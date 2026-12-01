@@ -14,7 +14,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 75
     env:
-      OFFICIAL: 854db4bc08b5ef543860b0dd61d0f99ce44bd6c8
+      OFFICIAL: c7fceef5437f273cf9ee2c4f95ff60397f0b3fd2
       BASE: 363bcbc6ded48db7d60e764ab69db10b272201e9
       BBGM_LONG_FOUR_WAY: 1
       BBGM_LONG_GENERATOR: growth-k-integrated
