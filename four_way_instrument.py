@@ -25,16 +25,25 @@ for action in actions[1:]:
     source = menu.read_text()
     i = source.index(start) + len(start)
     end = source.index("\n\t},", i)
-    menu.write_text(source[:i] + "\n\t\tawait perfDay(async () => {"
-                    + source[i:end] + "\n\t\t});" + source[end:])
+    body = source[i:end]
+    if '\n\t\t\tgame.play(numDays, conditions);' in body:
+        # Official accepts the menu action immediately and finishes the sim
+        # later. Keep that early reply and time the background work as well.
+        body = body.replace('game.play(numDays, conditions);',
+                            'void perfDay(() => game.play(numDays, conditions));')
+    else:
+        body = '\n\t\tawait perfDay(async () => {' + body + '\n\t\t});'
+    menu.write_text(source[:i] + body + source[end:])
 game_lock = 'lock.get("gameSim")' if "\n\tlock," in menu.read_text() else "sim.isActive()"
+replace(menu, 'import { perfDay }', 'import { perfDay, perfWaitForGameCompletion }')
 replace(menu, "const playMenu = {", """const playMenu = {
     perfTournamentPolicy: async () => {
         await league.setGameAttributes({spectator: true, stopOnInjury: false});
         await idb.cache.flush();
         return {spectator: g.get("spectator"), stopOnInjury: g.get("stopOnInjury")};
     },
-    perfGameLock: async () => BENCHMARK_GAME_LOCK,""".replace("BENCHMARK_GAME_LOCK", game_lock))
+    perfGameLock: async () => BENCHMARK_GAME_LOCK,
+    perfAwaitGameCompletion: async () => perfWaitForGameCompletion(),""".replace("BENCHMARK_GAME_LOCK", game_lock))
 
 ui_source = ui.read_text()
 old = '(name === "day" || name === "week")'
@@ -43,8 +52,18 @@ if ui_source.count(old) != 2:
 ui.write_text(ui_source.replace(old,
     '(["day", "week", "month", "untilPlayoffs", "throughPlayoffs"].includes(String(name)))'))
 
+replace(tap, "active = undefined;", "active = undefined;\n        perfFinishGame();")
 with tap.open("a") as out:
     out.write("""
+const gameWaiters = new Set<() => void>();
+export function perfWaitForGameCompletion() {
+    if (active) return new Promise<void>(resolve => gameWaiters.add(resolve));
+}
+function perfFinishGame() {
+    for (const resolve of gameWaiters) resolve();
+    gameWaiters.clear();
+}
+
 const transaction = IDBDatabase.prototype.transaction;
 IDBDatabase.prototype.transaction = function (...args: Parameters<typeof transaction>) {
     const tx = transaction.apply(this, args);

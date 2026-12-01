@@ -45,7 +45,7 @@ for size in sizes:
             }
             tx = [s["worker"]["stages"].get("nativeLeagueWrite", {}).get("calls", 0) for s in samples]
             timing = {key: median_stat([s["timing"].get(key) for s in samples])
-                      for key in ("scoreMs", "frameMs", "replyMs")}
+                      for key in ("scoreMs", "frameMs", "replyMs", "replyFrameMs")}
             game_mu = sum(s["games"] for s in samples) / len(samples)
             row = {
                 "games": [s["games"] for s in samples],

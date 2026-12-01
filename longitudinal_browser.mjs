@@ -302,6 +302,15 @@ async function operate(session, {checkpoint, variant, mode, repetition, seed, st
 		await playButton.click();
 		await item.click();
 		await page.waitForFunction(() => globalThis.__bbgmBrowserPerf?.paint !== undefined, null, {timeout: action === "Until playoffs" ? 660_000 : action ? 330_000 : 90_000});
+		if (fourWay && (action === "Until playoffs" || action === "Through playoffs")) {
+			await page.evaluate(async () => {
+				const tap = globalThis.__bbgmBrowserPerf;
+				tap.replyPaint = tap.paint;
+				await globalThis.__bbgmPerfToWorker("playMenu", "perfAwaitGameCompletion", undefined);
+				await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+				tap.paint = performance.now();
+			});
+		}
 	} finally {
 		if (stopTrace) trace = await stopTrace();
 	}
@@ -309,6 +318,7 @@ async function operate(session, {checkpoint, variant, mode, repetition, seed, st
 		const tap = globalThis.__bbgmBrowserPerf;
 		globalThis.__bbgmDisposeObserver?.();
 		return {replyMs: tap.workerReturned - tap.click, scoreMs: tap.scoreMs,
+			replyFrameMs: tap.replyPaint === undefined ? undefined : tap.replyPaint - tap.click,
 			frameMs: tap.paint - tap.click, longTasks: tap.longTasks.filter(t => t.startTime >= tap.click && t.startTime <= tap.paint)};
 	});
 	if (fourWay) {
@@ -627,7 +637,7 @@ async function measureFourWay(openingPath) {
 	result.workloads.push(...workloads.map(({path, ...row}) => row));
 	await save();
 
-	for (const [i, mode] of ["day", "week", "month", "season"].entries()) {
+	for (const [i, mode] of ["season", "day", "week", "month"].entries()) {
 		for (const [j, workload] of workloads.entries()) {
 			const start = (i + 2 * j) % variants.length;
 			for (const variant of [...variants.slice(start), ...variants.slice(0, start)]) {
@@ -673,6 +683,7 @@ async function measureFourWay(openingPath) {
 					const failure = {checkpoint: workload.label, variant, mode, error: String(error).split("\n")[0]};
 					result.errors.push(failure);
 					console.error(JSON.stringify(failure));
+					if (i === 0 && j === 0 && variant === "official") throw error;
 				} finally {
 					result.phaseReceipts.push({checkpoint: workload.label, variant, phases: localApp.phases});
 					await session?.context.close();
