@@ -54,4 +54,15 @@ menu.write_text('import { setDayGate, getDayGate, releaseDayGate } from "../util
     perfCloseWorker: async () => {
         setTimeout(() => (self as unknown as {close: () => void}).close(), 0);
     },
+    perfAbortNextPlayerJournal: async () => {
+        const add = IDBObjectStore.prototype.add;
+        IDBObjectStore.prototype.add = function (value, key) {
+            if (this.name === "playerDayJournal") {
+                IDBObjectStore.prototype.add = add;
+                this.transaction.abort();
+                throw new Error("Injected day-journal transaction abort");
+            }
+            return add.call(this, value, key);
+        };
+    },
 """))

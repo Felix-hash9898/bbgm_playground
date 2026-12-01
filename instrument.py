@@ -146,6 +146,21 @@ capture = "value: existed ? cloneCheckpointRecord(this._data[store][id]) : undef
 if capture in cache.read_text():
     only(cache, capture, 'value: existed ? perfSync("checkpointClone", () => cloneCheckpointRecord(this._data[store][id])) : undefined,')
     coverage["checkpointClone"] = True
+else:
+    restricted = ('? snapshotDayPlayer(this._data[store][id], checkpoint.gameDaySeason)\n'
+                  '\t\t\t\t\t: cloneCheckpointRecord(this._data[store][id])')
+    if restricted in cache.read_text():
+        only(cache, restricted,
+             '? perfSync("checkpointClone.players", () => snapshotDayPlayer(this._data[store][id], checkpoint.gameDaySeason!))\n'
+             '\t\t\t\t\t: perfSync("checkpointClone." + store, () => cloneCheckpointRecord(this._data[store][id]))')
+        coverage["checkpointClone"] = True
+consolidation = 'await compactPlayerJournal(leagueDB, g.get("season"))'
+if consolidation in cache.read_text():
+    coverage["playerJournalCompact"] = timed_call(cache, consolidation, "playerJournalCompact")
+diff_player = "diffPlayerForJournal(before.value, record)"
+if diff_player in cache.read_text():
+    only(cache, diff_player, 'perfSync("playerJournalDiff", () => diffPlayerForJournal(before.value, record))')
+    coverage["playerJournalDiff"] = True
 
 load = worker / "core/game/loadTeams.ts"
 if "const effective = getGameEffectiveBasketballMinutes({" in load.read_text():

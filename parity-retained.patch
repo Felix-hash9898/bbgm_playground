@@ -1,0 +1,139 @@
+diff --git a/src/test/gameAdvanceRecovery.test.browser.ts b/src/test/gameAdvanceRecovery.test.browser.ts
+index 37fa6e6c7..ebbb52d36 100644
+--- a/src/test/gameAdvanceRecovery.test.browser.ts
++++ b/src/test/gameAdvanceRecovery.test.browser.ts
+@@ -119,6 +119,8 @@ test("a failed native-IDB day retries, honors Stop and reopens with complete pla
+ 		const [savedGame] = savedGames;
+ 		expect(savedGame!.gid).toBe(1);
+ 		expect(savedGame!.teams[0].pts).toBeGreaterThan(0);
++		expect(await idb.league.count("playerDayJournal")).toBeGreaterThan(0);
++		await idb.cache.flush();
+ 		const physical = await idb.league.get("players", freeAgentPid);
+ 		expect((physical as any).playerStatsHistoryV1).toBeInstanceOf(Uint8Array);
+ 		idb.cache.stopAutoFlush();
+diff --git a/src/worker/core/game/play.ts b/src/worker/core/game/play.ts
+index dcf53092e..077a6ec79 100644
+--- a/src/worker/core/game/play.ts
++++ b/src/worker/core/game/play.ts
+@@ -265,7 +265,9 @@ const play = async (
+ 	// This is called when there are no more games to play, either due to the user's request (e.g. 1 week) elapsing or at the end of the regular season
+ 	const cbNoGames = async (playoffsOver: boolean = false) => {
+ 		await updateStatus("Saving...");
+-		await idb.cache.flush();
++		await idb.cache.flush(undefined, {
++			retainCommittedPlayerJournal: idb.cache.playerDayJournalEnabled,
++		});
+ 		await updateStatus("Idle");
+ 
+ 		let handedOff = false;
+diff --git a/src/worker/db/Cache.ts b/src/worker/db/Cache.ts
+index 72934fbe4..9363f73ed 100644
+--- a/src/worker/db/Cache.ts
++++ b/src/worker/db/Cache.ts
+@@ -5,6 +5,7 @@ import {
+ 	hasStagedPlayerJournal,
+ 	readCommittedPlayer,
+ 	rememberCommittedPlayerJournal,
++	stagedPlayerJournalDays,
+ 	type PlayerDayJournal,
+ } from "./playerDayJournal.ts";
+ import {
+@@ -911,6 +912,7 @@ class Cache {
+ 		updateLastPlayed = true,
+ 		recordScope?: FlushRecordScope,
+ 		checkpointToCommit?: CacheMutationCheckpoint,
++		retainCommittedPlayerJournal = false,
+ 	) {
+ 		if (!local.autoSave) {
+ 			return;
+@@ -920,7 +922,17 @@ class Cache {
+ 
+ 		const journalPlayers =
+ 			this.playerDayJournalEnabled && !!checkpointToCommit && hasPlayerJournal(leagueDB);
+-		if (!journalPlayers && storesToCheck.includes("players") && hasStagedPlayerJournal(leagueDB)) {
++		// A continuous request can finish with the exact committed journal still
++		// on disk. Consolidation bounds replay and precedes canonical writes.
++		const retainJournal =
++			retainCommittedPlayerJournal &&
++			this._dirtyRecords.players.size === 0 &&
++			this._deletes.players.size === 0;
++		if (
++			storesToCheck.includes("players") &&
++			hasStagedPlayerJournal(leagueDB) &&
++			((!journalPlayers && !retainJournal) || stagedPlayerJournalDays(leagueDB) >= 32)
++		) {
+ 			await compactPlayerJournal(leagueDB, g.get("season"));
+ 		}
+ 
+@@ -1092,6 +1104,7 @@ class Cache {
+ 			records?: FlushRecordScope;
+ 			autoFlushGeneration?: number;
+ 			checkpointToCommit?: CacheMutationCheckpoint;
++			retainCommittedPlayerJournal?: boolean;
+ 		},
+ 	) {
+ 		// A flush scoped to a captured league database must never use the global
+@@ -1133,6 +1146,7 @@ class Cache {
+ 				updateLastPlayed,
+ 				recordScope,
+ 				options?.checkpointToCommit,
++				options?.retainCommittedPlayerJournal,
+ 			);
+ 			this._flushPromise = promise;
+ 			try {
+diff --git a/src/worker/db/playerDayJournal.ts b/src/worker/db/playerDayJournal.ts
+index b76f7d528..6e9579ac8 100644
+--- a/src/worker/db/playerDayJournal.ts
++++ b/src/worker/db/playerDayJournal.ts
+@@ -91,7 +91,7 @@ export const diffPlayerForJournal = (before: Player, after: Player): PlayerChang
+ 
+ type PlayerEdit = Exclude<PlayerChange, {reset: true}>;
+ type Overlay = Map<number, PlayerEdit[]>;
+-const overlays = new WeakMap<IDBPDatabase<LeagueDB>, Overlay>();
++const staged = new WeakMap<IDBPDatabase<LeagueDB>, { overlay: Overlay; days: number }>();
+ 
+ const remember = (overlay: Overlay, journal: PlayerDayJournal) => {
+ 	for (const change of journal.changes) {
+@@ -130,22 +130,26 @@ export const applyPlayerJournal = (player: Player, edits: PlayerEdit[]) => {
+ };
+ 
+ export const rememberCommittedPlayerJournal = (db: IDBPDatabase<LeagueDB>, journal: PlayerDayJournal) => {
+-	let overlay = overlays.get(db);
+-	if (!overlay) {
+-		overlay = new Map();
+-		overlays.set(db, overlay);
++	let state = staged.get(db);
++	if (!state) {
++		state = { overlay: new Map(), days: 0 };
++		staged.set(db, state);
+ 	}
+-	remember(overlay, journal);
++	remember(state.overlay, journal);
++	state.days += 1;
+ };
+ 
+ export const readCommittedPlayer = (db: IDBPDatabase<LeagueDB>, player: Player) => {
+-	const edits = overlays.get(db)?.get(player.pid);
++	const edits = staged.get(db)?.overlay.get(player.pid);
+ 	const row = restorePlayerStats(player);
+ 	return edits ? applyPlayerJournal(row, structuredClone(edits)) : row;
+ };
+ 
+ export const hasStagedPlayerJournal = (db: IDBPDatabase<LeagueDB>) =>
+-	overlays.has(db);
++	staged.has(db);
++
++export const stagedPlayerJournalDays = (db: IDBPDatabase<LeagueDB>) =>
++	staged.get(db)?.days ?? 0;
+ 
+ export const hasPlayerJournal = (db: IDBPDatabase<LeagueDB>) =>
+ 	db.objectStoreNames?.contains("playerDayJournal") === true;
+@@ -186,7 +190,7 @@ export const compactPlayerJournal = async (db: IDBPDatabase<LeagueDB>, season?:
+ 			await journalStore.clear();
+ 		}
+ 		await tx.done;
+-		overlays.delete(db);
++		staged.delete(db);
+ 	} catch (error) {
+ 		try {
+ 			tx.abort();

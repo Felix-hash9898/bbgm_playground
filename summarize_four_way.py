@@ -15,7 +15,8 @@ requests = os.environ.get("BBGM_LONG_MODES", "day,week,month,season").split(",")
 modes = tuple(m for m in requests if m != "season") + (("regular-season", "playoffs") if "season" in requests else ())
 stage_names = ("GameSim", "idbCommitWait", "idbQueue", "nativeLeagueWrite",
                "historyEncoding", "uiRealtimeRoundTrip", "toUI.realtimeUpdate",
-               "checkpointClone.players", "youngRotation")
+               "checkpointClone.players", "playerJournalCompact", "playerJournalDiff", "youngRotation",
+               "loadTeams", "advancedStats", "processDayOver", "checkOtherRosters")
 errors = list(data["errors"])
 rows_by_key = defaultdict(list)
 for s in data["samples"]:
@@ -50,7 +51,7 @@ for size in sizes:
             }
             tx = [s["worker"]["stages"].get("nativeLeagueWrite", {}).get("calls", 0) for s in samples]
             timing = {key: median_stat([s["timing"].get(key) for s in samples])
-                      for key in ("scoreMs", "frameMs", "replyMs", "replyFrameMs")}
+                      for key in ("scoreMs", "committedScoreMs", "pendingScoreMs", "frameMs", "replyMs", "replyFrameMs")}
             game_mu = sum(s["games"] for s in samples) / len(samples)
             row = {
                 "games": [s["games"] for s in samples],
@@ -69,6 +70,15 @@ for size in sizes:
                 else:
                     row["diagnosticPlayerPutBytes"] = diagnostics[0]["worker"]["stages"].get(
                         "idb.players.put.jsonBytes", {}).get("calls")
+            if mode == "week" and os.environ.get("BBGM_LONG_PARITY_PROFILE") == "1" and size == "extended":
+                diagnostics = rows_by_key[size, "week-diagnostic", variant]
+                if len(diagnostics) != 1:
+                    errors.append({"weeklyStorageCoverage": [size, variant], "n": len(diagnostics)})
+                else:
+                    row["weeklyStorageRequests"] = {
+                        name: entry["calls"] for name, entry in diagnostics[0]["worker"]["stages"].items()
+                        if name.startswith(("idb.players.", "idb.playerDayJournal."))
+                    }
             groups.setdefault(size, {}).setdefault(mode, {})[variant] = row
             score = timing["scoreMs"]["p50"] if timing["scoreMs"] else "—"
             frame = timing["frameMs"]["p50"]
@@ -76,9 +86,10 @@ for size in sizes:
             commit = stages["idbCommitWait"]["p50"] if stages["idbCommitWait"] else "—"
             print(f"| {size} | {variant} | {mode} | {game_mu:g} | {median(row['days']):g} | {score} | {frame} | {cpu} | {commit} | {median(tx):g} |")
         comparisons = [("playground", "playground-optimized")]
-        if "combined-save" in variants:
+        if any(target in variants for target in ("combined-save", "daily-journal", "parity-candidate")):
             comparisons = [("playground-optimized", target)
-                           for target in ("combined-save", "daily-journal") if target in variants]
+                           for target in ("combined-save", "daily-journal", "parity-candidate", "parity-retained")
+                           if target in variants]
         for baseline, candidate in comparisons:
             before = rows_by_key[size, mode, baseline]
             after = rows_by_key[size, mode, candidate]

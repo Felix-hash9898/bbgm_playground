@@ -1,0 +1,356 @@
+diff --git a/src/common/types.ts b/src/common/types.ts
+index 1ba75e3b2..2997548f1 100644
+--- a/src/common/types.ts
++++ b/src/common/types.ts
+@@ -1029,6 +1029,11 @@ export type LocalStateUI = {
+ 	email?: string;
+ 	flagOverrides: Record<string, string>;
+ 	gameSimInProgress: boolean;
++	pendingGameScore?: {
++		lid: number;
++		gid: number;
++		teams: [{ tid: number; pts: number }, { tid: number; pts: number }];
++	};
+ 	games: {
+ 		finals?: boolean;
+ 		forceWin?: number; // Number of iterations - defined means result was forced
+diff --git a/src/ui/components/LeagueTopBar.tsx b/src/ui/components/LeagueTopBar.tsx
+index f12e392b1..07e72d44f 100644
+--- a/src/ui/components/LeagueTopBar.tsx
++++ b/src/ui/components/LeagueTopBar.tsx
+@@ -29,11 +29,20 @@ const hiddenStyle = {
+ const IS_SAFARI = /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
+ 
+ const LeagueTopBar = memo(() => {
+-	const { games, lid, liveGameInProgress, showLeagueTopBar } = useLocalPartial([
++	const {
++		games,
++		lid,
++		liveGameInProgress,
++		pendingGameScore,
++		showLeagueTopBar,
++		teamInfoCache,
++	} = useLocalPartial([
+ 		"games",
+ 		"lid",
+ 		"liveGameInProgress",
++		"pendingGameScore",
+ 		"showLeagueTopBar",
++		"teamInfoCache",
+ 	]);
+ 
+ 	const keepScrollToRightRef = useRef(true);
+@@ -176,14 +185,38 @@ const LeagueTopBar = memo(() => {
+ 				}}
+ 			/>
+ 			{showLeagueTopBar
+-				? games2.map((game, i) => (
+-						<ScoreBox
+-							key={game.gid}
+-							className={`me-2${i === 0 ? " ms-auto" : ""}`}
+-							game={game}
+-							small
+-						/>
+-					))
++				? games2.map((game, i) => {
++						if (
++							pendingGameScore?.lid === lid &&
++							pendingGameScore.gid === game.gid &&
++							game.teams[0].pts === undefined &&
++							!liveGameInProgress
++						) {
++							return (
++								<div
++									key={game.gid}
++									className="me-2 px-2 flex-shrink-0"
++									role="status"
++									data-pending-game-score
++								>
++									<div>Pending save</div>
++									{pendingGameScore.teams.map(({ tid, pts }) => (
++										<div key={tid}>
++											{teamInfoCache[tid]?.abbrev} {pts}
++										</div>
++									))}
++								</div>
++							);
++						}
++						return (
++							<ScoreBox
++								key={game.gid}
++								className={`me-2${i === 0 ? " ms-auto" : ""}`}
++								game={game}
++								small
++							/>
++						);
++					})
+ 				: null}
+ 		</div>
+ 	);
+diff --git a/src/ui/util/local.ts b/src/ui/util/local.ts
+index b6504c55c..94fd2d328 100644
+--- a/src/ui/util/local.ts
++++ b/src/ui/util/local.ts
+@@ -148,6 +148,7 @@ const useLocal = createWithEqualityFn<LocalStateWithActions>(
+ 					// Controller.tsx relies on this being undefined (or at least different than the new lid) to trigger calling beforeView.league
+ 					lid: undefined,
+ 					liveGameInProgress: false,
++					pendingGameScore: undefined,
+ 					numPeriods: defaultGameAttributes.numPeriods,
+ 					numWatchColors: defaultGameAttributes.numWatchColors,
+ 					phase: 0,
+diff --git a/src/worker/core/game/play.ts b/src/worker/core/game/play.ts
+index 39b9878ce..dcf53092e 100644
+--- a/src/worker/core/game/play.ts
++++ b/src/worker/core/game/play.ts
+@@ -252,6 +252,16 @@ const play = async (
+ 	gidOneGame?: number,
+ 	playByPlay?: boolean,
+ ) => {
++	let showingPendingScore = false;
++	const clearPendingScore = () => {
++		if (showingPendingScore) {
++			showingPendingScore = false;
++			void toUI("updateLocal", [{ pendingGameScore: undefined }]).catch(
++				console.error,
++			);
++		}
++	};
++
+ 	// This is called when there are no more games to play, either due to the user's request (e.g. 1 week) elapsing or at the end of the regular season
+ 	const cbNoGames = async (playoffsOver: boolean = false) => {
+ 		await updateStatus("Saving...");
+@@ -402,6 +412,7 @@ const play = async (
+ 				}
+ 
+ 				await toUI("mergeGames", [gamesToUi]);
++				clearPendingScore();
+ 			} else {
+ 				// This loads next game and calls mergeGames internally
+ 				await recomputeLocalUITeamOvrs();
+@@ -643,6 +654,28 @@ const play = async (
+ 			}
+ 		}
+ 
++		if (isSport("basketball") && !playByPlay) {
++			const userTid = g.get("userTid");
++			const result = results.find(
++				(row) => row.team[0].id === userTid || row.team[1].id === userTid,
++			);
++			if (result) {
++				showingPendingScore = true;
++				void toUI("updateLocal", [
++					{
++						pendingGameScore: {
++							lid: g.get("lid"),
++							gid: result.gid,
++							teams: [
++								{ tid: result.team[0].id, pts: result.team[0].stat.pts },
++								{ tid: result.team[1].id, pts: result.team[1].stat.pts },
++							],
++						},
++					},
++				]).catch(console.error);
++			}
++		}
++
+ 		return cbSaveResults(results, dayOver);
+ 	};
+ 
+@@ -731,14 +764,18 @@ const play = async (
+ 				tids.add(matchup.awayTid);
+ 			}
+ 
+-			const publishResults = await runDay(async () => {
+-				if (g.get("phase") !== PHASE.PLAYOFFS) {
+-					await team.checkRosterSizes("other");
+-				}
+-				const teams = await loadTeams(Array.from(tids), conditions);
+-				return cbSimGames(schedule, teams, dayOver);
+-			});
+-			await publishResults();
++			try {
++				const publishResults = await runDay(async () => {
++					if (g.get("phase") !== PHASE.PLAYOFFS) {
++						await team.checkRosterSizes("other");
++					}
++					const teams = await loadTeams(Array.from(tids), conditions);
++					return cbSimGames(schedule, teams, dayOver);
++				}, true);
++				await publishResults();
++			} finally {
++				clearPendingScore();
++			}
+ 		}
+ 	};
+ 
+diff --git a/src/worker/core/game/runDay.ts b/src/worker/core/game/runDay.ts
+index 3dbdef44d..0c7ca4123 100644
+--- a/src/worker/core/game/runDay.ts
++++ b/src/worker/core/game/runDay.ts
+@@ -1,10 +1,14 @@
++import { isSport } from "../../../common/index.ts";
+ import { idb } from "../../db/index.ts";
+-import { local, lock } from "../../util/index.ts";
++import { g, local, lock } from "../../util/index.ts";
+ import { beginGameDayNotifications } from "../../util/logEvent.ts";
+ 
+ // Reuse the Cache journal already used by phase changes. Each completed day is
+ // durable before it is published to the UI; a failed day can be retried in place.
+-const runDay = async <T>(operation: () => Promise<T>): Promise<T> => {
++const runDay = async <T>(
++	operation: () => Promise<T>,
++	statsDay = false,
++): Promise<T> => {
+ 	const cache = idb.cache;
+ 	const releaseAutoFlush = cache.pauseAutoFlush();
+ 	let checkpoint: ReturnType<typeof cache.beginMutationCheckpoint> | undefined;
+@@ -15,7 +19,9 @@ const runDay = async <T>(operation: () => Promise<T>): Promise<T> => {
+ 		// A timer may already have entered flush before the pause. Drain that
+ 		// transaction before taking snapshots or mutating its referenced records.
+ 		await cache._flushPromise;
+-		checkpoint = cache.beginMutationCheckpoint();
++		checkpoint = cache.beginMutationCheckpoint(
++			statsDay && isSport("basketball") ? g.get("season") : undefined,
++		);
+ 		notifications = beginGameDayNotifications();
+ 		const result = await operation();
+ 		await cache.flush(undefined, { checkpointToCommit: checkpoint });
+diff --git a/src/worker/core/player/value.ts b/src/worker/core/player/value.ts
+index 404aea1aa..1a2831601 100644
+--- a/src/worker/core/player/value.ts
++++ b/src/worker/core/player/value.ts
+@@ -92,16 +92,29 @@ const value = (
+ 	const intercept = 31.693;
+ 
+ 	// 1. Account for stats (and current ratings if not enough stats)
+-	const ps = p.stats.filter((playerStats) => !playerStats.playoffs);
+ 	let current = ovr;
+ 
+-	// No stats at all? Just look at ratings more, then.
+-	if (isSport("basketball") && ps.length > 0) {
+-		const ps1 = ps.at(-1); // Most recent stats
++	if (isSport("basketball")) {
++		let ps1: Player["stats"][number] | undefined;
++		let ps2: Player["stats"][number] | undefined;
++		for (let i = p.stats.length - 1; i >= 0; i--) {
++			if (!(i in p.stats) || p.stats[i].playoffs) {
++				continue;
++			}
++			if (ps1 === undefined) {
++				ps1 = p.stats[i];
++				if (ps1.min >= 2000 || !Object.hasOwn(ps1, "per")) {
++					break;
++				}
++			} else {
++				ps2 = p.stats[i];
++				break;
++			}
++		}
+ 
+ 		// PER may be undefined for exhibition game players from old historical seasons. See ps2 check below too.
+-		if (Object.hasOwn(ps1, "per")) {
+-			if (ps.length === 1 || ps1.min >= 2000) {
++		if (ps1 !== undefined && Object.hasOwn(ps1, "per")) {
++			if (ps2 === undefined) {
+ 				// Only one year of stats
+ 				current = intercept + slope * ps1.per;
+ 
+@@ -110,8 +123,6 @@ const value = (
+ 				}
+ 			} else {
+ 				// Two most recent seasons
+-				const ps2 = ps.at(-2)!;
+-
+ 				if (Object.hasOwn(ps2, "per")) {
+ 					if (ps1.min + ps2.min > 0) {
+ 						current =
+diff --git a/src/worker/db/Cache.ts b/src/worker/db/Cache.ts
+index 625520f58..d706af4ee 100644
+--- a/src/worker/db/Cache.ts
++++ b/src/worker/db/Cache.ts
+@@ -97,6 +97,30 @@ const cloneCheckpointRecord = <T>(value: T): T => {
+ 	}
+ };
+ 
++const snapshotDayPlayer = (player: Player, season: number) => {
++	const { stats } = player;
++	if (!Array.isArray(stats) || Object.keys(stats).length !== stats.length) {
++		return cloneCheckpointRecord(player);
++	}
++
++	// Game-day stat writers only update or append the final row. Keep that
++	// row and all rows from the current season in the copied portion.
++	let split = 0;
++	while (split < stats.length - 1 && stats[split]?.season < season) {
++		split += 1;
++	}
++	if (split === 0) {
++		return cloneCheckpointRecord(player);
++	}
++
++	const snapshot = cloneCheckpointRecord({
++		...player,
++		stats: stats.slice(split),
++	});
++	snapshot.stats = [...stats.slice(0, split), ...snapshot.stats];
++	return snapshot;
++};
++
+ type MutationCheckpointRecord = {
+ 	deleted: boolean;
+ 	dirty: boolean;
+@@ -109,6 +133,7 @@ type MutationCheckpointRecord = {
+ type MutationCheckpointState = {
+ 	active: boolean;
+ 	lid: number | undefined;
++	gameDaySeason?: number;
+ 	records: Map<Store, Map<number | string, MutationCheckpointRecord>>;
+ };
+ 
+@@ -1243,7 +1268,7 @@ class Cache {
+ 			: undefined;
+ 	}
+ 
+-	beginMutationCheckpoint(): CacheMutationCheckpoint {
++	beginMutationCheckpoint(gameDaySeason?: number): CacheMutationCheckpoint {
+ 		if (this._mutationCheckpoint?.active) {
+ 			throw new Error("Cache mutation checkpoints cannot be nested");
+ 		}
+@@ -1251,6 +1276,7 @@ class Cache {
+ 		const checkpoint: MutationCheckpointState = {
+ 			active: true,
+ 			lid: (g as any).lid,
++			gameDaySeason,
+ 			records: new Map(),
+ 		};
+ 		this._mutationCheckpoint = checkpoint;
+@@ -1352,7 +1378,11 @@ class Cache {
+ 			dirty: this._dirtyRecords[store].has(id),
+ 			existed,
+ 			token: this._getDirtyTokenMap(store).get(id),
+-			value: existed ? cloneCheckpointRecord(this._data[store][id]) : undefined,
++			value: existed
++				? store === "players" && checkpoint.gameDaySeason !== undefined
++					? snapshotDayPlayer(this._data[store][id], checkpoint.gameDaySeason)
++					: cloneCheckpointRecord(this._data[store][id])
++				: undefined,
+ 			// Older leagues can have a default in g without a stored row. A
+ 			// failed first write must preserve that default (including undefined).
+ 			globalDefault:
+diff --git a/src/worker/util/advStatsSave.ts b/src/worker/util/advStatsSave.ts
+index b4cb72811..642295a35 100644
+--- a/src/worker/util/advStatsSave.ts
++++ b/src/worker/util/advStatsSave.ts
+@@ -7,9 +7,10 @@ const advStatsSave = async (
+ 	updatedStats: Record<string, number[] | number[][]>,
+ ) => {
+ 	const keys = Object.keys(updatedStats);
++	const rawByPid = new Map(playersRaw.map((player) => [player.pid, player]));
+ 	await Promise.all(
+ 		players.map(async ({ pid }, i) => {
+-			const p = playersRaw.find((p2) => p2.pid === pid);
++			const p = rawByPid.get(pid);
+ 
+ 			if (p) {
+ 				const ps = p.stats.at(-1);

@@ -18,6 +18,8 @@ const variants = (process.env.BBGM_LONG_VARIANTS ?? "playground,growth-k,officia
 const fourWay = process.env.BBGM_LONG_FOUR_WAY === "1";
 const fourWayModes = (process.env.BBGM_LONG_MODES ?? "season,day,week,month").split(",");
 const parityRecovery = process.env.BBGM_LONG_PARITY_RECOVERY === "1";
+const parityProfile = process.env.BBGM_LONG_PARITY_PROFILE === "1";
+const retainedJournal = variant => variant === "parity-retained";
 const verifyHistory = process.env.BBGM_LONG_VERIFY_HISTORY === "1";
 const pilot = process.env.BBGM_LONG_PILOT === "1";
 const holdout = process.env.BBGM_LONG_HOLDOUT;
@@ -284,13 +286,19 @@ async function operate(session, {checkpoint, variant, mode, repetition, seed, st
 			tap.click = performance.now();
 			const bar = document.querySelector(".league-top-bar");
 			const old = bar?.textContent;
+			const completedLinks = () => Array.from(
+				bar.querySelectorAll('.score-box-score a[href*="/game_log/"]'),
+				link => link.getAttribute("href"),
+			).join(",");
+			const oldCompletedLinks = bar ? completedLinks() : undefined;
 			changes = new MutationObserver(() => {
 				if (bar.querySelector("[data-pending-game-score]")) {
 					tap.pendingScoreMs ??= performance.now() - tap.click;
-					return;
+				} else if (bar.textContent !== old) {
+					tap.scoreMs ??= performance.now() - tap.click;
 				}
-				if (bar.textContent !== old) {
-					tap.scoreMs = performance.now() - tap.click;
+				if (completedLinks() !== oldCompletedLinks) {
+					tap.committedScoreMs = performance.now() - tap.click;
 					changes.disconnect();
 				}
 			});
@@ -326,7 +334,8 @@ async function operate(session, {checkpoint, variant, mode, repetition, seed, st
 	const timing = await page.evaluate(() => {
 		const tap = globalThis.__bbgmBrowserPerf;
 		globalThis.__bbgmDisposeObserver?.();
-		return {replyMs: tap.workerReturned - tap.click, scoreMs: tap.scoreMs, pendingScoreMs: tap.pendingScoreMs,
+		return {replyMs: tap.workerReturned - tap.click, scoreMs: tap.scoreMs,
+			committedScoreMs: tap.committedScoreMs, pendingScoreMs: tap.pendingScoreMs,
 			replyFrameMs: tap.replyPaint === undefined ? undefined : tap.replyPaint - tap.click,
 			frameMs: tap.paint - tap.click, longTasks: tap.longTasks.filter(t => t.startTime >= tap.click && t.startTime <= tap.paint)};
 	});
@@ -346,7 +355,17 @@ async function operate(session, {checkpoint, variant, mode, repetition, seed, st
 		throw new Error(`advancement produced no games: ${JSON.stringify({progress, stages: Object.keys(worker.stages), schedule: before.scheduleStart[0]})}`);
 	}
 	const payloadSample = mode === "payload-full" || mode === "payload-control";
-	const after = await snapshot(session, detail || storage || payloadSample || verifyHistory || mode === "worker-restarted" || mode === "continuous", payloadSample);
+	const fullState = detail || storage || payloadSample || verifyHistory || mode === "worker-restarted" || mode === "continuous";
+	let consolidation;
+	if (retainedJournal(variant) && fullState) {
+		const pending = await snapshot(session, false);
+		if (pending.playerJournalEntries > 0) {
+			const start = performance.now();
+			await call(page, "perfFlush");
+			consolidation = {journalDays: pending.playerJournalEntries, ms: performance.now() - start};
+		}
+	}
+	const after = await snapshot(session, fullState, payloadSample);
 	const games = worker.stages.GameSim.calls;
 	if (fourWay) {
 		assert.equal(after.season, before.season, "play command changed the measured season");
@@ -356,7 +375,7 @@ async function operate(session, {checkpoint, variant, mode, repetition, seed, st
 	}
 	const headlines = await page.evaluate(() => globalThis.__bbgmPerfHeadlines);
 	const row = {checkpoint, variant, mode, repetition, storage, week, action, before, after, timing, worker, games,
-		dayCalls: worker.stages.writePlayerStats?.calls, importMs: session.importMs, trace,
+		dayCalls: worker.stages.writePlayerStats?.calls, importMs: session.importMs, trace, consolidation,
 		headlines: headlines && {visibleCount: headlines.length, hash: sha(JSON.stringify(headlines))}};
 	result.samples.push(row);
 	await save();
@@ -668,7 +687,8 @@ async function measureFourWay(openingPath) {
 						for (let repetition = 0; repetition < 4; repetition++) {
 							const storage = repetition === 3;
 							const row = await operate(session, {checkpoint, variant, mode: storage ? "day-diagnostic" : "day",
-								repetition, seed: seed + repetition, storage, detail: storage});
+								repetition, seed: seed + repetition, storage, detail: storage,
+								profile: parityProfile && storage && workload.label === "real"});
 							assert.equal(row.dayCalls, 1, "one-day command did not simulate one game day");
 						}
 					} else if (mode === "season") {
@@ -687,6 +707,12 @@ async function measureFourWay(openingPath) {
 						const row = await operate(session, {checkpoint, variant, mode, repetition: 0, seed,
 							action: mode === "week" ? "One week" : "One month", detail: parityRecovery});
 						assert.equal(row.dayCalls, mode === "week" ? 7 : 30, "native command was interrupted");
+						if (parityProfile && mode === "week" && workload.label === "extended") {
+							await operate(session, {
+								checkpoint, variant, mode: "week-diagnostic", repetition: 1, seed: seed + 1,
+								action: "One week", storage: true, detail: true,
+							});
+						}
 					}
 				} catch (error) {
 					const failure = {checkpoint: workload.label, variant, mode, error: String(error).split("\n")[0]};
@@ -706,8 +732,12 @@ async function measureFourWay(openingPath) {
 }
 
 async function measureParityRecovery(path) {
-	for (const variant of variants.filter(variant => variant !== "official")) {
-		for (const action of ["worker-loss", "stop"]) {
+	const extra = process.env.BBGM_LONG_RECOVERY_ONLY?.split(",") ?? [];
+	for (const variant of new Set([...variants.filter(variant => variant !== "official"), ...extra])) {
+		const actions = parityProfile && (variant === "parity-candidate" || retainedJournal(variant))
+			? ["worker-loss", "stop", "refresh-with-second-tab", "transaction-abort"]
+			: ["worker-loss", "stop"];
+		for (const action of actions) {
 			const localApp = await serve(variant);
 			let session;
 			try {
@@ -721,17 +751,44 @@ async function measureParityRecovery(path) {
 						() => { globalThis.__bbgmProbeResult = "done"; },
 						error => { globalThis.__bbgmProbeResult = String(error); });
 				});
-				await session.page.waitForFunction(async () => (
-					await globalThis.__bbgmPerfToWorker("playMenu", "perfReadDayGate", undefined)
-				).paused, null, {polling: 200, timeout: 60_000});
-				const gate = await call(session.page, "perfReadDayGate");
-				assert.equal(gate.completed, 3);
+				let gate;
+				for (const deadline = performance.now() + 60_000; performance.now() < deadline;) {
+					gate = await call(session.page, "perfReadDayGate");
+					if (gate.paused) break;
+					await wait(200);
+				}
+				assert(gate?.paused, "worker did not stop at the requested checkpoint");
+				assert.equal(gate.completed, 3, "unexpected number of completed game days at the checkpoint");
 				const paused = await snapshot(session, false);
 				if (action === "stop") {
 					await call(session.page, "stop");
 					await call(session.page, "perfReleaseDayGate");
 					await session.page.waitForFunction(() => globalThis.__bbgmProbeResult, null, {timeout: 45_000});
 					assert.equal(await session.page.evaluate(() => globalThis.__bbgmProbeResult), "done");
+				} else if (action === "transaction-abort") {
+					await call(session.page, "perfAbortNextPlayerJournal");
+					await call(session.page, "perfReleaseDayGate");
+					await session.page.waitForFunction(() => globalThis.__bbgmProbeResult, null, {timeout: 45_000});
+					assert.match(await session.page.evaluate(() => globalThis.__bbgmProbeResult), /Injected day-journal transaction abort/);
+					assert.equal(await call(session.page, "perfGameLock"), false);
+					assert.equal(await session.page.locator("[data-pending-game-score]").count(), 0);
+					// A failed request must leave preceding days replayable just like worker loss.
+					await call(session.page, "perfFlush");
+				} else if (action === "refresh-with-second-tab") {
+					const tab = await session.context.newPage();
+					await tab.goto(session.page.url());
+					await tab.locator("#play-button:visible").first().waitFor();
+					assert.equal(await call(tab, "perfGameLock"), true, "second tab did not see the simulation lock");
+					await session.page.reload();
+					await session.page.locator("#play-button:visible").first().waitFor();
+					assert.equal(await call(session.page, "perfGameLock"), true, "refresh dropped a live simulation lock");
+					await call(tab, "stop");
+					await call(tab, "perfReleaseDayGate");
+					for (const deadline = performance.now() + 45_000; performance.now() < deadline;) {
+						if (!(await call(tab, "perfGameLock"))) break;
+						await wait(200);
+					}
+					assert.equal(await call(tab, "perfGameLock"), false, "Stop did not release the simulation lock");
 				} else {
 					await call(session.page, "perfCloseWorker");
 					await wait(250);
@@ -744,14 +801,43 @@ async function measureParityRecovery(path) {
 				if (variant === "combined-save" && action === "worker-loss") assert.equal(kept, 0);
 				else assert(kept > 0 && kept === gate.cachedGames - before.seasonGames,
 					"durable opening snapshot did not retain exactly the three simulated days");
-				result.recoveryChecks.push({variant, action, gate, before, paused, after, kept});
+				const recovery = {variant, action, gate, before, paused, after, kept};
+				if (parityProfile && (variant === "parity-candidate" || retainedJournal(variant)) && action === "stop") {
+					const archive = await exportCheckpoint(session, `parity-portable-recovery-${variant}`, variant);
+					const contents = JSON.parse(gunzipSync(await readFile(archive)));
+					assert.equal(contents.version, 70);
+					assert(!Object.hasOwn(contents, "playerDayJournal"));
+					assert(contents.players.every(player => !Object.hasOwn(player, "playerStatsHistoryV1")));
+					const historyRows = contents.players.reduce((sum, player) => sum + player.stats.length, 0);
+					assert.equal(historyRows, after.stores.players.playerHistory.stats);
+					const imported = await importLeague(localApp, archive);
+					try {
+						const reopened = await snapshot(imported, true);
+						assert.equal(reopened.seasonGames, after.seasonGames);
+						assert.equal(reopened.stores.players.playerHistory.stats, historyRows);
+						recovery.portable = {version: contents.version, historyRows, games: reopened.seasonGames};
+					} finally {
+						await imported.context.close();
+					}
+				}
+				result.recoveryChecks.push(recovery);
 			} catch (error) {
-				result.errors.push({variant, mode: action, error: String(error).split("\n")[0]});
+				const receipt = {variant, mode: action, error: String(error), actual: error.actual, expected: error.expected};
+				result.errors.push(receipt);
+				console.error(JSON.stringify(receipt));
 			} finally {
 				await session?.context.close();
 				localApp.close();
 				await save();
 			}
+		}
+	}
+	for (const action of ["worker-loss", "stop"]) {
+		const reference = result.recoveryChecks.find(row => row.variant === "playground-optimized" && row.action === action);
+		if (!reference) continue;
+		for (const entry of result.recoveryChecks.filter(row => row.action === action && row.kept === reference.kept)) {
+			entry.differentLogicalStores = Object.keys(reference.after.stores).filter(
+				name => reference.after.stores[name].hash !== entry.after.stores[name]?.hash);
 		}
 	}
 }

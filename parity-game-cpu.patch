@@ -1,0 +1,148 @@
+diff --git a/src/worker/core/GameSim.basketball/index.ts b/src/worker/core/GameSim.basketball/index.ts
+index e8d8b355c..304e602cb 100644
+--- a/src/worker/core/GameSim.basketball/index.ts
++++ b/src/worker/core/GameSim.basketball/index.ts
+@@ -24,7 +24,7 @@ import { formatClock } from "../../../common/formatClock.ts";
+ import PlayByPlayLogger from "./PlayByPlayLogger.ts";
+ import {
+ 	getShotPriorityContext,
+-	getUsageSelectionWeights,
++	getUsageWeights,
+ 	isNeutralUsageBias,
+ 	SHOT_PRIORITY_SHARE_EPSILON,
+ 	type ShotPriorityContext,
+@@ -1684,10 +1684,14 @@ class GameSim extends GameSimBase {
+ 	updatePlayingTime(possessionLength: number) {
+ 		const min = possessionLength / 60;
+ 		for (const t of teamNums) {
++			const team = this.team[t];
++			const onCourt = this.playersOnCourt[t];
+ 			// Update minutes (overall, court, and bench)
+-			for (const p of this.team[t].player) {
+-				if (this.playersOnCourt[t].includes(p)) {
+-					this.recordStat(t, p, "min", min);
++			for (const p of team.player) {
++				if (onCourt.includes(p)) {
++					p.stat.min += min;
++					team.stat.min += min;
++					this.playByPlay?.logStat(t, p.id, "min", min);
+ 					p.stat.courtTime += min;
+ 
+ 					// This used to be 0.04. Increase more to lower PT
+@@ -1955,13 +1959,15 @@ class GameSim extends GameSimBase {
+ 			}
+ 		}
+ 
+-		const shotPriorityContext = this.getShotPriorityContext();
++		const shotPriorityContext = this.hasNeutralShotPriority()
++			? null
++			: this.getShotPriorityContext();
+ 		const shooter = this.pickPlayer(
+ 			"usage",
+ 			this.o,
+ 			1.25,
+ 			undefined,
+-			shotPriorityContext.adjustedWeights,
++			shotPriorityContext?.adjustedWeights,
+ 		);
+ 
+ 		// Non-shooting foul?
+@@ -2269,7 +2275,7 @@ class GameSim extends GameSimBase {
+ 		lateGamePutBack: boolean;
+ 		p: PlayerGameSim;
+ 		passer: PlayerGameSim | undefined;
+-		shotPriorityContext?: ShotPriorityContext;
++		shotPriorityContext?: ShotPriorityContext | null;
+ 		tipInFromOutOfBounds: boolean;
+ 		putBack: boolean;
+ 	}) {
+@@ -2438,10 +2444,10 @@ class GameSim extends GameSimBase {
+ 				type === "midRange" ||
+ 				type === "threePointer"
+ 			) {
+-				const { incrementalFraction } = this.getPlayerShotPriorityContext(
+-					p,
+-					shotPriorityContext,
+-				);
++				const incrementalFraction =
++					shotPriorityContext === null
++						? 0
++						: this.getPlayerShotPriorityContext(p, shotPriorityContext).incrementalFraction;
+ 				const adjusted = applyUsageMarginalShotQuality({
+ 					probAndOne,
+ 					probMake,
+@@ -2475,7 +2481,7 @@ class GameSim extends GameSimBase {
+ 		possessionStartsInFrontcourt: boolean,
+ 		tipInFromOutOfBounds: boolean,
+ 		lateGamePutBack: boolean,
+-		shotPriorityContext?: ShotPriorityContext,
++		shotPriorityContext?: ShotPriorityContext | null,
+ 	) {
+ 		const putBack = lateGamePutBack; // Eventually use this in more situations
+ 
+@@ -3278,7 +3284,7 @@ class GameSim extends GameSimBase {
+ 	 */
+ 	ratingArray(rating: CompositeRating, t: TeamNum, power: number = 1) {
+ 		if (rating === "usage" && power === 1.25) {
+-			return getUsageSelectionWeights(
++			return getUsageWeights(
+ 				this.playersOnCourt[t].map((p) => ({
+ 					usage: p.compositeRating.usage ?? 0,
+ 					usageBias: p.usageBias ?? 1,
+diff --git a/src/worker/core/GameSim.basketball/shotPriority.ts b/src/worker/core/GameSim.basketball/shotPriority.ts
+index bd30e1ad2..67ce0516f 100644
+--- a/src/worker/core/GameSim.basketball/shotPriority.ts
++++ b/src/worker/core/GameSim.basketball/shotPriority.ts
+@@ -24,14 +24,7 @@ export const SHOT_PRIORITY_SHARE_EPSILON = 1e-12;
+ export const isNeutralUsageBias = (usageBias: number) =>
+ 	usageBias === 1 || !Number.isFinite(usageBias) || usageBias <= 0;
+ 
+-export const getUsageSelectionWeights = (players: ShotPriorityInput[]) => {
+-	if (players.length === 0) {
+-		return {
+-			weights: [] as number[],
+-			shares: [] as number[],
+-		};
+-	}
+-
++export const getUsageWeights = (players: ShotPriorityInput[]) => {
+ 	const values = players.map(({ usage, usageBias, fatigueFactor }) => {
+ 		const safeUsage = Number.isFinite(usage) ? Math.max(0, usage) : 0;
+ 		const safeUsageBias =
+@@ -56,10 +49,7 @@ export const getUsageSelectionWeights = (players: ShotPriorityInput[]) => {
+ 
+ 	const totalBeforeFloor = weights.reduce((sum, weight) => sum + weight, 0);
+ 	if (!Number.isFinite(totalBeforeFloor) || totalBeforeFloor <= 0) {
+-		return {
+-			weights: players.map(() => 0),
+-			shares: players.map(() => 1 / players.length),
+-		};
++		return { weights: players.map(() => 0), total: 0 };
+ 	}
+ 
+ 	const floor = 0.05 * totalBeforeFloor;
+@@ -67,15 +57,19 @@ export const getUsageSelectionWeights = (players: ShotPriorityInput[]) => {
+ 	const totalAfterFloor = weights.reduce((sum, weight) => sum + weight, 0);
+ 
+ 	if (!Number.isFinite(totalAfterFloor) || totalAfterFloor <= 0) {
+-		return {
+-			weights: players.map(() => 0),
+-			shares: players.map(() => 1 / players.length),
+-		};
++		return { weights: players.map(() => 0), total: 0 };
+ 	}
+ 
++	return { weights, total: totalAfterFloor };
++};
++
++export const getUsageSelectionWeights = (players: ShotPriorityInput[]) => {
++	const { weights, total } = getUsageWeights(players);
+ 	return {
+ 		weights,
+-		shares: weights.map((weight) => weight / totalAfterFloor),
++		shares: total > 0
++			? weights.map((weight) => weight / total)
++			: players.map(() => 1 / players.length),
+ 	};
+ };
+ 

@@ -1,0 +1,133 @@
+diff --git a/src/test/playerDayJournal.test.browser.ts b/src/test/playerDayJournal.test.browser.ts
+index 3cebdd31c..c4e1edc3a 100644
+--- a/src/test/playerDayJournal.test.browser.ts
++++ b/src/test/playerDayJournal.test.browser.ts
+@@ -3,7 +3,12 @@ import { expect, test } from "vitest";
+ import { LEAGUE_INDEXEDDB_VERSION } from "../common/index.ts";
+ import type { Player } from "../common/types.ts";
+ import connectLeague from "../worker/db/connectLeague.ts";
+-import { diffPlayerForJournal, type PlayerDayJournal } from "../worker/db/playerDayJournal.ts";
++import getAll from "../worker/db/getAll.ts";
++import {
++	diffPlayerForJournal,
++	rememberCommittedPlayerJournal,
++	type PlayerDayJournal,
++} from "../worker/db/playerDayJournal.ts";
+ 
+ test("an appended game day survives reopen and a later aborted day rolls back", async () => {
+ 	const lid = 744_000 + Math.floor(Math.random() * 10_000);
+@@ -34,10 +39,13 @@ test("an appended game day survives reopen and a later aborted day rolls back",
+ 		expect(edit && "reset" in edit).toBe(false);
+ 
+ 		const append = db.transaction(["players", "playerDayJournal", "games"], "readwrite");
+-		await append.objectStore("playerDayJournal").add({changes: [edit!]} satisfies PlayerDayJournal);
++		const journal = { changes: [edit!] } satisfies PlayerDayJournal;
++		await append.objectStore("playerDayJournal").add(journal);
+ 		await append.objectStore("games").put({gid: 1, season: 2020} as any);
+ 		await append.done;
+ 		expect(await db.get("players", 3)).toEqual(original);
++		rememberCommittedPlayerJournal(db, journal);
++		expect(await getAll(db.transaction("players").store, 3)).toStrictEqual([first]);
+ 
+ 		const later = structuredClone(first);
+ 		later.stats[2].gp++;
+diff --git a/src/worker/api/index.ts b/src/worker/api/index.ts
+index 54fc9e66f..25486a12a 100644
+--- a/src/worker/api/index.ts
++++ b/src/worker/api/index.ts
+@@ -1,4 +1,5 @@
+ import { restorePlayerStats } from "../../common/playerStatsStorage.ts";
++import { hasStagedPlayerJournal, readCommittedPlayer } from "../db/playerDayJournal.ts";
+ import { csvFormat, csvFormatRows } from "d3-dsv";
+ import {
+ 	GAME_ACRONYM,
+@@ -769,6 +770,9 @@ const deleteOldData = async (options: {
+ 	playerStatsUnnotable: boolean;
+ 	playerStats: boolean;
+ }) => {
++	if (hasStagedPlayerJournal(idb.league)) {
++		await idb.cache.flush(["players"]);
++	}
+ 	const transaction = idb.league.transaction(
+ 		[
+ 			"allStars",
+@@ -2812,7 +2816,7 @@ const loadRetiredPlayers = async () => {
+ 	for await (const { value: pTemp } of idb.league.transaction("players")
+ 		.store) {
+ 		// Make sure we have latest version of this player
+-		const p = playersByPid[pTemp.pid] ?? pTemp;
++		const p = playersByPid[pTemp.pid] ?? readCommittedPlayer(idb.league, pTemp);
+ 
+ 		playerNames.push(formatPlayerRelativesList(p));
+ 	}
+diff --git a/src/worker/core/debug/recomputeHallOfFame.ts b/src/worker/core/debug/recomputeHallOfFame.ts
+index 6b3056ad1..5de76590b 100644
+--- a/src/worker/core/debug/recomputeHallOfFame.ts
++++ b/src/worker/core/debug/recomputeHallOfFame.ts
+@@ -1,10 +1,14 @@
+ import { restorePlayerStats } from "../../../common/playerStatsStorage.ts";
+ import { idb } from "../../db/index.ts";
++import { hasStagedPlayerJournal } from "../../db/playerDayJournal.ts";
+ import { toUI } from "../../util/index.ts";
+ import { player } from "../index.ts";
+ import { PLAYER } from "../../../common/index.ts";
+ 
+ const recomputeHallOfFame = async () => {
++	if (hasStagedPlayerJournal(idb.league)) {
++		await idb.cache.flush(["players"]);
++	}
+ 	const tx = idb.league.transaction("players", "readwrite");
+ 
+ 	for await (const cursor of tx.store) {
+diff --git a/src/worker/core/debug/recomputeOvr.ts b/src/worker/core/debug/recomputeOvr.ts
+index d65502ef1..1000895ba 100644
+--- a/src/worker/core/debug/recomputeOvr.ts
++++ b/src/worker/core/debug/recomputeOvr.ts
+@@ -1,8 +1,12 @@
+ import { idb } from "../../db/index.ts";
++import { hasStagedPlayerJournal } from "../../db/playerDayJournal.ts";
+ import { toUI } from "../../util/index.ts";
+ import { player } from "../index.ts";
+ 
+ const recomputeOvr = async () => {
++	if (hasStagedPlayerJournal(idb.league)) {
++		await idb.cache.flush(["players"]);
++	}
+ 	const ovrs: {
+ 		pid: number;
+ 		old: number;
+diff --git a/src/worker/db/Cache.ts b/src/worker/db/Cache.ts
+index f0d1ee306..72934fbe4 100644
+--- a/src/worker/db/Cache.ts
++++ b/src/worker/db/Cache.ts
+@@ -1,8 +1,16 @@
+ import {
+-	compactPlayerJournal, diffPlayerForJournal, hasPlayerJournal,
+-	hasStagedPlayerJournal, rememberCommittedPlayerJournal, type PlayerDayJournal,
++	compactPlayerJournal,
++	diffPlayerForJournal,
++	hasPlayerJournal,
++	hasStagedPlayerJournal,
++	readCommittedPlayer,
++	rememberCommittedPlayerJournal,
++	type PlayerDayJournal,
+ } from "./playerDayJournal.ts";
+-import { PLAYER_STATS_ARCHIVE_VERSION, restorePlayerStats, storePlayerStats } from "../../common/playerStatsStorage.ts";
++import {
++	PLAYER_STATS_ARCHIVE_VERSION,
++	storePlayerStats,
++} from "../../common/playerStatsStorage.ts";
+ import {
+ 	PLAYER,
+ 	helpers,
+@@ -506,7 +514,9 @@ class Cache {
+ 						.objectStore("players")
+ 						.index("tid")
+ 						.getAll(PLAYER.UNDRAFTED_FANTASY_TEMP);
+-					return players1.concat(players2).map(restorePlayerStats);
++					return players1
++						.concat(players2)
++						.map((player) => readCommittedPlayer(tx.db, player));
+ 				},
+ 				indexes: [
+ 					{
