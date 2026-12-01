@@ -44,19 +44,22 @@ index 9544fe7ab..c752a57e7 100644
      dependencies:
        flat-cache: 4.0.1
 diff --git a/src/common/constants.ts b/src/common/constants.ts
-index 59d349791..b25520637 100644
+index 59d349791..cfcfc0de3 100644
 --- a/src/common/constants.ts
 +++ b/src/common/constants.ts
-@@ -30,6 +30,8 @@ const DRAFT_BY_TEAM_OVR = bySport({
+@@ -30,6 +30,11 @@ const DRAFT_BY_TEAM_OVR = bySport({
  });
  
  const LEAGUE_DATABASE_VERSION = 70;
 +// IndexedDB can evolve separately from the portable league export.
-+const LEAGUE_INDEXEDDB_VERSION = 71;
++const LEAGUE_INDEXEDDB_VERSION = bySport({
++	basketball: 71,
++	default: LEAGUE_DATABASE_VERSION,
++});
  
  const NO_LOTTERY_DRAFT_TYPES: DraftType[] = [
  	"freeAgents",
-@@ -601,6 +603,7 @@ export {
+@@ -601,6 +606,7 @@ export {
  	GRACE_PERIOD,
  	JERSEYS,
  	LEAGUE_DATABASE_VERSION,
@@ -221,10 +224,33 @@ index 000000000..cd06d79d0
 +	return row;
 +};
 diff --git a/src/test/gameAdvanceRecovery.test.browser.ts b/src/test/gameAdvanceRecovery.test.browser.ts
-index daa575582..d55538be0 100644
+index daa575582..37fa6e6c7 100644
 --- a/src/test/gameAdvanceRecovery.test.browser.ts
 +++ b/src/test/gameAdvanceRecovery.test.browser.ts
-@@ -66,6 +66,11 @@ test("a failed native-IDB day retries once and persists its injury, contract, sc
+@@ -1,18 +1,19 @@
+ import type BasketballGameSim from "../worker/core/GameSim.basketball/index.ts";
+-import { deleteDB } from "@dumbmatter/idb";
++import { deleteDB, openDB } from "@dumbmatter/idb";
+ import { expect, test, vi } from "vitest";
+ import { DEFAULT_LEVEL } from "../common/budgetLevels.ts";
+-import { PHASE, PLAYER } from "../common/index.ts";
++import { LEAGUE_INDEXEDDB_VERSION, PHASE, PLAYER } from "../common/index.ts";
+ import { resetG } from "./helpers.ts";
+ import Cache, { STORES } from "../worker/db/Cache.ts";
+ import { connectLeague, idb } from "../worker/db/index.ts";
++import { getPlayersActiveSeason } from "../worker/db/getCopies/players.ts";
+ import { g, helpers, local, lock } from "../worker/util/index.ts";
+ import { GameSim, league, player, team, trade } from "../worker/core/index.ts";
+ import { getMinContractForPlayer } from "../worker/core/contracts/contractMinimum.ts";
+ import play from "../worker/core/game/play.ts";
+ 
+ // Native browser IndexedDB, including WebKit; no fake-indexeddb or mocked flush.
+-test("a failed native-IDB day retries once and persists its injury, contract, score, and schedule after reopen", async () => {
++test("a failed native-IDB day retries, honors Stop and reopens with complete player and game history", async () => {
+ 	resetG();
+ 	lock.reset();
+ 	const lid = 710_000 + Math.floor(Math.random() * 10_000);
+@@ -66,6 +67,11 @@ test("a failed native-IDB day retries once and persists its injury, contract, sc
  			exp: g.get("season"),
  			option: "player",
  		};
@@ -236,8 +262,35 @@ index daa575582..d55538be0 100644
  		const freeAgentPid = await idb.cache.players.add(freeAgent);
  		await idb.cache.schedule.add({ gid: 1, homeTid: 0, awayTid: 1, day: 1 });
  		await idb.cache.schedule.add({ gid: 2, homeTid: 1, awayTid: 0, day: 2 });
-@@ -106,12 +111,15 @@ test("a failed native-IDB day retries once and persists its injury, contract, sc
- 		const [savedGame] = await idb.league.getAll("games");
+@@ -81,6 +87,7 @@ test("a failed native-IDB day retries once and persists its injury, contract, sc
+ 			gamesRemaining: 8,
+ 		});
+ 		let injuredPid: number | undefined;
++		let requestStop = false;
+ 		const simulate = (GameSim as typeof BasketballGameSim).prototype.run;
+ 		vi.spyOn(
+ 			(GameSim as typeof BasketballGameSim).prototype,
+@@ -90,6 +97,9 @@ test("a failed native-IDB day retries once and persists its injury, contract, sc
+ 			const p = result.team.find((t) => t.id === 0)!.player[0]!;
+ 			p.pendingPostGameInjury = true;
+ 			injuredPid = p.id;
++			if (requestStop) {
++				void lock.set("stopGameSim", true);
++			}
+ 			return result;
+ 		});
+ 		const baseline = structuredClone(await idb.cache.players.getAll());
+@@ -102,16 +112,29 @@ test("a failed native-IDB day retries once and persists its injury, contract, sc
+ 		expect(await idb.league.getAll("schedule")).toHaveLength(2);
+ 		expect(idb.cache._dirty).toBe(false);
+ 		expect(lock.get("gameSim")).toBe(false);
+-		await play(1, {});
+-		const [savedGame] = await idb.league.getAll("games");
++		requestStop = true;
++		await play(2, {});
++		const savedGames = await idb.league.getAll("games");
++		expect(savedGames).toHaveLength(1);
++		const [savedGame] = savedGames;
  		expect(savedGame!.gid).toBe(1);
  		expect(savedGame!.teams[0].pts).toBeGreaterThan(0);
 +		const physical = await idb.league.get("players", freeAgentPid);
@@ -248,10 +301,46 @@ index daa575582..d55538be0 100644
  		idb.cache = new Cache();
  		await idb.cache.fill();
  		expect(await idb.cache.games.getAll()).toEqual([savedGame]);
-+		expect((await idb.cache.players.get(freeAgentPid))!.stats.slice(0, 2)).toEqual(history);
++		expect(
++			(await idb.cache.players.get(freeAgentPid))!.stats.slice(0, 2),
++		).toEqual(history);
++		const fromIndex = await getPlayersActiveSeason(
++			idb.league,
++			g.get("season") - 1,
++		);
++		expect(fromIndex.find((p) => p.pid === freeAgentPid)?.stats.slice(0, 2)).toEqual(history);
  		expect((await idb.cache.schedule.getAll()).map((g) => g.gid)).toEqual([2]);
  		expect(
  			(await idb.cache.players.get(freeAgentPid))!.contract.option,
+@@ -134,3 +157,28 @@ test("a failed native-IDB day retries once and persists its injury, contract, sc
+ 		lock.reset();
+ 	}
+ });
++
++test("opening a version 70 database preserves the original player rows", async () => {
++	const lid = 730_000 + Math.floor(Math.random() * 10_000);
++	const name = `league${lid}`;
++	const oldPlayer = {
++		pid: 14,
++		stats: [{ season: 2018, gp: 80 }, { season: 2019, gp: 81 }],
++	};
++	const oldDb = await openDB(name, 70, {
++		upgrade(db) {
++			db.createObjectStore("players", { keyPath: "pid" });
++		},
++	});
++	await oldDb.put("players", oldPlayer);
++	oldDb.close();
++
++	const upgraded = await connectLeague(lid);
++	try {
++		expect(upgraded.version).toBe(LEAGUE_INDEXEDDB_VERSION);
++		expect(await upgraded.get("players", oldPlayer.pid)).toEqual(oldPlayer);
++	} finally {
++		upgraded.close();
++		await deleteDB(name);
++	}
++});
 diff --git a/src/ui/util/makeExportStream.ts b/src/ui/util/makeExportStream.ts
 index e590b4037..7f80607a6 100644
 --- a/src/ui/util/makeExportStream.ts

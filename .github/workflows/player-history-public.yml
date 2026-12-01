@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - research/bbgm-long-save-player-history-20261201
+      - research/bbgm-long-save-recovery-20261201
 
 permissions:
   contents: read
@@ -57,7 +58,7 @@ jobs:
               node_modules/.bin/playwright install --with-deps chromium
             fi
           done
-      - name: Verify codec and rollback before instrumentation
+      - name: Verify codec, Stop, rollback and the prior database version
         run: |
           set -euo pipefail
           cd "$RUNNER_TEMP/bbgm/compact-history"
@@ -70,6 +71,7 @@ jobs:
           node_modules/.bin/vitest run --config perf.chromium.config.ts --project browser \
             --maxWorkers=1 --no-file-parallelism src/test/gameAdvanceRecovery.test.browser.ts | tee "$receipt/chromium-regression.log"
       - name: Build both application variants
+        if: ${{ github.ref_name == 'research/bbgm-long-save-player-history-20261201' }}
         run: |
           set -eu
           root="$RUNNER_TEMP/bbgm"
@@ -80,12 +82,14 @@ jobs:
             node --run build
           done
       - name: Pair current gameplay, single clicks and continuous week in two real checkpoints
+        if: ${{ github.ref_name == 'research/bbgm-long-save-player-history-20261201' }}
         run: |
           set -eu
           node longitudinal_browser.mjs "$RUNNER_TEMP/bbgm" fixtures/league11-2021.json.gz receipts/late-L11-2021
           BBGM_LONG_HOLDOUT=opening-L11-2022 node longitudinal_browser.mjs \
             "$RUNNER_TEMP/bbgm" fixtures/league11-2022.json.gz receipts/opening-L11-2022
       - name: Repeat with additional artificial history on the real game schedule
+        if: ${{ !cancelled() && github.ref_name == 'research/bbgm-long-save-player-history-20261201' }}
         run: |
           set -eu
           python3 - <<'PY'
