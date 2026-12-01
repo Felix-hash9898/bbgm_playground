@@ -2,15 +2,17 @@
 from collections import defaultdict
 import json
 from math import ceil
+import os
 from pathlib import Path
 from statistics import median
 import sys
 
 source, destination = map(Path, sys.argv[1:3])
 data = json.loads(source.read_text())
-variants = ("official", "playground", "playground-optimized", "growth-k-integrated")
+variants = tuple(os.environ.get("BBGM_LONG_VARIANTS", "official,playground,playground-optimized,growth-k-integrated").split(","))
 sizes = ("real", "extended")
-modes = ("day", "week", "month", "regular-season", "playoffs")
+requests = os.environ.get("BBGM_LONG_MODES", "day,week,month,season").split(",")
+modes = tuple(m for m in requests if m != "season") + (("regular-season", "playoffs") if "season" in requests else ())
 stage_names = ("GameSim", "idbCommitWait", "idbQueue", "nativeLeagueWrite",
                "historyEncoding", "uiRealtimeRoundTrip", "toUI.realtimeUpdate",
                "checkpointClone.players", "youngRotation")
@@ -70,8 +72,9 @@ for size in sizes:
             cpu = stages["GameSim"]["p50"]
             commit = stages["idbCommitWait"]["p50"] if stages["idbCommitWait"] else "—"
             print(f"| {size} | {variant} | {mode} | {game_mu:g} | {median(row['days']):g} | {score} | {frame} | {cpu} | {commit} | {median(tx):g} |")
-        before = rows_by_key[size, mode, "playground"]
-        after = rows_by_key[size, mode, "playground-optimized"]
+        comparison = ("playground-optimized", "combined-save") if "combined-save" in variants else ("playground", "playground-optimized")
+        before = rows_by_key[size, mode, comparison[0]]
+        after = rows_by_key[size, mode, comparison[1]]
         for left, right in zip(before, after):
             test = {
                 "size": size, "mode": mode, "repetition": left["repetition"],
@@ -97,5 +100,5 @@ summary = {
 destination.write_text(json.dumps(summary, indent=2) + "\n")
 if errors:
     raise SystemExit(f"Coverage errors: {json.dumps(errors)}")
-if len(data["seasonRuns"]) != 8:
-    raise SystemExit(f"Expected 8 completed seasons; got {len(data['seasonRuns'])}")
+if "season" in requests and len(data["seasonRuns"]) != len(sizes) * len(variants):
+    raise SystemExit(f"Incomplete season coverage: {len(data['seasonRuns'])}")

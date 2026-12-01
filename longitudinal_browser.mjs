@@ -16,6 +16,7 @@ const playwrightRoot = process.env.BBGM_LONG_PLAYWRIGHT_ROOT ?? "playground";
 const { chromium } = createRequire(join(root, playwrightRoot, "package.json"))("playwright");
 const variants = (process.env.BBGM_LONG_VARIANTS ?? "playground,growth-k,official").split(",");
 const fourWay = process.env.BBGM_LONG_FOUR_WAY === "1";
+const fourWayModes = (process.env.BBGM_LONG_MODES ?? "season,day,week,month").split(",");
 const verifyHistory = process.env.BBGM_LONG_VERIFY_HISTORY === "1";
 const pilot = process.env.BBGM_LONG_PILOT === "1";
 const holdout = process.env.BBGM_LONG_HOLDOUT;
@@ -637,7 +638,7 @@ async function measureFourWay(openingPath) {
 	result.workloads.push(...workloads.map(({path, ...row}) => row));
 	await save();
 
-	for (const [i, mode] of ["season", "day", "week", "month"].entries()) {
+	for (const [i, mode] of fourWayModes.entries()) {
 		for (const [j, workload] of workloads.entries()) {
 			const start = (i + 2 * j) % variants.length;
 			for (const variant of [...variants.slice(start), ...variants.slice(0, start)]) {
@@ -719,7 +720,9 @@ try {
 		const common = await exportCheckpoint(generation, "shared-regular-opening", generator);
 		await generation.context.close();
 		await measureFourWay(common);
-		assert.equal(result.seasonRuns.length, 2 * variants.length, "incomplete full-season matrix");
+		if (fourWayModes.includes("season")) {
+			assert.equal(result.seasonRuns.length, 2 * variants.length, "incomplete full-season matrix");
+		}
 	} else if (holdout) {
 		if (attr("phase") === 0) await reachRegular(generation);
 		const checkpoint = await exportCheckpoint(generation, holdout, generator, attr("phase") !== 0);
