@@ -712,6 +712,9 @@ try {
 	if (fourWay) {
 		await call(generation.page, "perfTournamentPolicy");
 		if (attr("phase") !== 0) await nextPreseason(generation, startSeason + 1);
+		await generation.page.waitForFunction(() =>
+			globalThis.__bbgmPerfToWorker("playMenu", "perfTransactionReady", undefined),
+			null, {polling: 200, timeout: 60_000});
 		await reachRegular(generation);
 		const common = await exportCheckpoint(generation, "shared-regular-opening", generator);
 		await generation.context.close();

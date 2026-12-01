@@ -43,6 +43,10 @@ replace(menu, "const playMenu = {", """const playMenu = {
         return {spectator: g.get("spectator"), stopOnInjury: g.get("stopOnInjury")};
     },
     perfGameLock: async () => BENCHMARK_GAME_LOCK,
+    perfTransactionReady: async () => {
+        const cache = idb.cache as any;
+        return !cache._mutationCheckpoint?.active && !cache._flushPromise && !cache._autoFlushPauseCount;
+    },
     perfAwaitGameCompletion: async () => perfWaitForGameCompletion(),""".replace("BENCHMARK_GAME_LOCK", game_lock))
 
 ui_source = ui.read_text()
