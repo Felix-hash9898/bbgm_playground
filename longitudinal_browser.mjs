@@ -1,0 +1,660 @@
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { createWriteStream } from "node:fs";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { createServer } from "node:http";
+import { createRequire } from "node:module";
+import { availableParallelism, cpus } from "node:os";
+import { extname, join, resolve } from "node:path";
+import { pipeline } from "node:stream/promises";
+import { gunzipSync } from "node:zlib";
+import { startProfile } from "./profile.mjs";
+
+const [rootArg, fixture, output] = process.argv.slice(2);
+const root = resolve(rootArg);
+const playwrightRoot = process.env.BBGM_LONG_PLAYWRIGHT_ROOT ?? "playground";
+const { chromium } = createRequire(join(root, playwrightRoot, "package.json"))("playwright");
+const variants = (process.env.BBGM_LONG_VARIANTS ?? "playground,growth-k,official").split(",");
+const verifyHistory = process.env.BBGM_LONG_VERIFY_HISTORY === "1";
+const pilot = process.env.BBGM_LONG_PILOT === "1";
+const holdout = process.env.BBGM_LONG_HOLDOUT;
+const payloadProbe = process.env.BBGM_LONG_PAYLOAD_PROBE === "1";
+const payloadOnly = process.env.BBGM_LONG_PAYLOAD_ONLY === "1";
+const verifyNews = process.env.BBGM_LONG_VERIFY_NEWS === "1";
+const runRestarts = process.env.BBGM_LONG_NATIVE_RESTARTS !== "0";
+const latestPhasesOnly = process.env.BBGM_LONG_LATER_CHECKPOINTS === "1";
+const payloadTimingPairs = Number(process.env.BBGM_LONG_PAYLOAD_TIMING_PAIRS ?? (latestPhasesOnly ? 2 : 4));
+assert(Number.isInteger(payloadTimingPairs) && payloadTimingPairs >= 2 && payloadTimingPairs % 2 === 0,
+	"payload timing requires an even number of pairs");
+assert(!payloadOnly || (holdout && payloadProbe), "payload-only mode requires a named fixture and the payload probe");
+const repeats = Number(process.env.BBGM_LONG_REPEATS ?? 3);
+const traces = process.env.BBGM_LONG_TRACE === "1";
+const initial = await readFile(fixture);
+const file = JSON.parse(gunzipSync(initial));
+const attr = (key) => {
+	const value = file.gameAttributes[key];
+	return Array.isArray(value) ? value.at(-1)?.value : value;
+};
+const userTid = attr("userTid");
+const startSeason = attr("season");
+assert(Number.isInteger(userTid) && Number.isInteger(startSeason));
+const stores = ["players", "releasedPlayers", "awards", "teams", "teamSeasons", "teamStats",
+	"headToHeads", "schedule", "playoffSeries", "draftPicks", "gameAttributes", "trade", "negotiations",
+	"draftLotteryResults", "messages", "playerFeats", "allStars", "scheduledEvents", "seasonLeaders",
+	"savedTrades", "savedTradingBlock", "events", "games"];
+const types = new Map([[".html", "text/html"], [".js", "text/javascript"], [".css", "text/css"],
+	[".json", "application/json"], [".svg", "image/svg+xml"], [".png", "image/png"], [".wasm", "application/wasm"]]);
+const sha = (value) => createHash("sha256").update(value).digest("hex");
+const wait = (ms) => new Promise((resolveWait) => setTimeout(resolveWait, ms));
+await mkdir(output, {recursive: true});
+const checkpointRoot = join(root, "dynamic-checkpoints");
+await mkdir(checkpointRoot, {recursive: true});
+
+const browser = await chromium.launch({headless: true, args: ["--disable-background-networking",
+	"--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1"]});
+const result = {
+	mode: payloadOnly ? "payload-only" : holdout ? "holdout" : pilot ? "pilot" : "longitudinal",
+	fixture: {sha256: sha(initial), season: startSeason, phase: attr("phase"), userTid},
+	environment: {browser: browser.version(), cpu: cpus()[0]?.model, cores: availableParallelism(), node: process.version},
+	checkpoints: [], samples: [], transitions: [], phaseReceipts: [], restartPairs: [], payloadPairs: [], historyPairs: [], recoveryChecks: [], newsChecks: [], errors: [],
+};
+const save = () => writeFile(join(output, "longitudinal.json"), JSON.stringify(result, null, 2));
+
+async function serve(variant) {
+	const events = [];
+	const app = {events, phases: [], checkpointPath: undefined};
+	const server = createServer(async (req, res) => {
+		try {
+			const path = new URL(req.url, "http://127.0.0.1").pathname;
+			if (path === "/__perf/event" || path === "/__perf/phase") {
+				let raw = "";
+				for await (const chunk of req) raw += chunk;
+				(path === "/__perf/event" ? events : app.phases).push(JSON.parse(raw));
+				res.writeHead(204).end();
+				return;
+			}
+			if (path === "/__perf/checkpoint" && req.method === "POST" && app.checkpointPath) {
+				await pipeline(req, createWriteStream(app.checkpointPath, {flags: "wx", mode: 0o600}));
+				res.writeHead(204).end();
+				return;
+			}
+			if (path === "/__perf/blank") {
+				res.writeHead(200, {"Content-Type": "text/html"}).end("<!doctype html><title>Checkpoint</title>");
+				return;
+			}
+			const asset = !extname(path) ? "/index.html" : path;
+			const body = await readFile(join(root, variant, "build", asset));
+			res.writeHead(200, {"Content-Type": types.get(extname(asset)) ?? "application/octet-stream"}).end(body);
+		} catch {
+			res.writeHead(404).end();
+		}
+	});
+	await new Promise((bound) => server.listen(0, "127.0.0.1", bound));
+	return Object.assign(app, {origin: `http://127.0.0.1:${server.address().port}`, close: () => server.close()});
+}
+
+function call(page, name, param) {
+	return page.evaluate(([method, arg]) => globalThis.__bbgmPerfToWorker("playMenu", method, arg), [name, param]);
+}
+
+async function openContext(app, storageState) {
+	const context = await browser.newContext({serviceWorkers: "block", viewport: {width: 1365, height: 900}, storageState});
+	await context.route("**/*", (route) => route.request().url().startsWith(app.origin + "/") ? route.continue() : route.abort());
+	const page = await context.newPage();
+	page.setDefaultTimeout(25_000);
+	const pageErrors = [];
+	page.on("pageerror", error => pageErrors.push(error.name));
+	return {context, page, pageErrors};
+}
+
+async function importLeague(app, path) {
+	const {context, page, pageErrors} = await openContext(app);
+	const begin = performance.now();
+	try {
+		await page.goto(app.origin + "/new_league");
+		await page.locator("select").filter({has: page.locator('option[value="custom-rosters"]')}).selectOption("custom-rosters");
+		await page.locator('input[type="file"]').setInputFiles(path);
+		await page.getByText("Done!", {exact: true}).waitFor();
+		await page.getByLabel("Pick your team").selectOption(String(userTid));
+		await page.getByRole("button", {name: /^(?:Create|Import) League/i}).click();
+		await page.waitForURL(/\/l\/\d+(?:[/?]|$)/);
+		const lid = Number(new URL(page.url()).pathname.split("/")[2]);
+		await page.locator("#play-button:visible").first().waitFor();
+		return {context, page, lid, app, importMs: performance.now() - begin, pageErrors};
+	} catch (error) {
+		await context.close();
+		throw error;
+	}
+}
+
+async function restartFromNativeStores(session, storageState) {
+	const {app, lid} = session;
+	const {context, page, pageErrors} = await openContext(app, storageState);
+	const start = performance.now();
+	try {
+		await page.goto(`${app.origin}/l/${lid}`);
+		await page.locator("#play-button:visible").first().waitFor();
+		return {context, page, lid, app, importMs: performance.now() - start, pageErrors};
+	} catch (error) {
+		await context.close();
+		throw error;
+	}
+}
+
+// Timing and checkpoints use different transactions. Per-store bytes are a
+// reproducible UTF-8 JSON size, not the LevelDB bytes consumed on disk.
+async function snapshot(session, detail, projectCurrentStats = false) {
+	return session.page.evaluate(async ({lid, detail, projectCurrentStats}) => {
+		const get = (request) => new Promise((resolveRequest, reject) => {
+			request.onsuccess = () => resolveRequest(request.result);
+			request.onerror = () => reject(request.error);
+		});
+		const db = await get(indexedDB.open(`league${lid}`));
+		try {
+			const names = Array.from(db.objectStoreNames);
+			const tx = db.transaction(names);
+		const schedule = tx.objectStore("schedule");
+		const attributes = tx.objectStore("gameAttributes");
+		const games = tx.objectStore("games");
+			const [season, phase, first, count] = await Promise.all([
+				get(attributes.get("season")), get(attributes.get("phase")), get(schedule.getAll(undefined, 30)), get(games.count()),
+			]);
+			const state = {season: season.value, phase: phase.value, games: count,
+				scheduleStart: first.map(row => [row.gid, row.day, row.homeTid, row.awayTid])};
+			if (!detail) return state;
+			const encoder = new TextEncoder();
+			const entries = [];
+			for (const name of names) {
+				const rows = await get(db.transaction(name).objectStore(name).getAll());
+				let compactRows;
+				let compactBytes;
+				if (name === "players" && typeof globalThis.__bbgmPerfRestorePlayerStats === "function") {
+					compactRows = 0;
+					compactBytes = 0;
+					for (const row of rows) {
+						if (row.playerStatsHistoryV1 instanceof Uint8Array) {
+							compactRows++;
+							compactBytes += row.playerStatsHistoryV1.byteLength;
+							globalThis.__bbgmPerfRestorePlayerStats(row);
+						}
+					}
+				}
+				const bytes = encoder.encode(JSON.stringify(rows));
+				const hashBytes = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
+				const hash = Array.from(hashBytes, n => n.toString(16).padStart(2, "0")).join("");
+				const entry = {rows: rows.length, jsonBytes: bytes.length, hash, compactRows, compactBytes};
+				if (name === "players") {
+					const groups = {active: {rows: 0, jsonBytes: 0}, retired: {rows: 0, jsonBytes: 0}};
+					entry.playerHistory = {stats: 0, ratings: 0, awards: 0, transactions: 0};
+					for (const player of rows) {
+						const group = groups[player.tid >= -2 ? "active" : "retired"];
+						group.rows++;
+						group.jsonBytes += encoder.encode(JSON.stringify(player)).length;
+						for (const key of Object.keys(entry.playerHistory)) entry.playerHistory[key] += player[key]?.length ?? 0;
+					}
+					entry.groups = groups;
+				if (projectCurrentStats) {
+					const projected = rows.map((row) => ({...row, stats: row.stats.filter(stat => stat.season >= season.value)}));
+					const normalized = new Uint8Array(await crypto.subtle.digest("SHA-256", encoder.encode(JSON.stringify(projected))));
+					entry.currentStatsHash = Array.from(normalized, n => n.toString(16).padStart(2, "0")).join("");
+				}
+				}
+				entries.push([name, entry]);
+			}
+			return {...state, stores: Object.fromEntries(entries), storageEstimate: await navigator.storage.estimate()};
+		} finally {
+			db.close();
+		}
+	}, {lid: session.lid, detail, projectCurrentStats});
+}
+
+async function metrics(session) {
+	const cdp = await session.context.newCDPSession(session.page);
+	try {
+		await cdp.send("Performance.enable");
+		const {metrics: entries} = await cdp.send("Performance.getMetrics");
+		return Object.fromEntries(entries.filter(({name}) => /^(JSHeap|Nodes$|Documents$|JSEventListeners$)/.test(name))
+			.map(({name, value}) => [name, value]));
+	} finally {
+		await cdp.detach();
+	}
+}
+
+async function workerHeap(origin) {
+	const cdp = await browser.newBrowserCDPSession();
+	let connection;
+	let timer;
+	try {
+		const {targetInfos} = await cdp.send("Target.getTargets");
+		const active = targetInfos.find(info => info.type === "shared_worker" && info.url.startsWith(origin + "/"));
+		if (!active) return {error: "SharedWorker was not visible to CDP"};
+		connection = await cdp.send("Target.attachToTarget", {targetId: active.targetId, flatten: false});
+		const reply = new Promise((resolveReply, reject) => {
+			timer = setTimeout(() => reject(new Error("Worker heap metrics timed out")), 2500);
+			cdp.on("Target.receivedMessageFromTarget", ({sessionId, message}) => {
+				if (sessionId !== connection.sessionId) return;
+				const packet = JSON.parse(message);
+				if (packet.id === 1) resolveReply(packet.result ?? packet.error);
+			});
+		});
+		await cdp.send("Target.sendMessageToTarget", {sessionId: connection.sessionId,
+			message: JSON.stringify({id: 1, method: "Runtime.getHeapUsage"})});
+		return await reply;
+	} catch (error) {
+		return {error: String(error)};
+	} finally {
+		clearTimeout(timer);
+		if (connection) await cdp.send("Target.detachFromTarget", {sessionId: connection.sessionId}).catch(() => {});
+		await cdp.detach();
+	}
+}
+
+async function operate(session, {checkpoint, variant, mode, repetition, seed, storage = false, week = false, profile = false, historySeason}) {
+	const {page, app} = session;
+	const before = await snapshot(session, false);
+	await call(page, "perfSettings", {seed, storage, historySeason});
+	const records = app.events.length;
+	const name = week ? "One week" : "One day";
+	await page.evaluate((label) => {
+		globalThis.__bbgmDisposeObserver?.();
+		const tap = {requests: [], longTasks: []};
+		globalThis.__bbgmBrowserPerf = tap;
+		const meter = new PerformanceObserver(list => tap.longTasks.push(...list.getEntries().map(({startTime, duration}) => ({startTime, duration}))));
+		meter.observe({type: "longtask"});
+		meter.takeRecords();
+		let changes;
+		const listen = (event) => {
+			if (!event.target.closest(".dropdown-item")?.textContent.trim().startsWith(label)) return;
+			tap.click = performance.now();
+			const bar = document.querySelector(".league-top-bar");
+			const old = bar?.textContent;
+			changes = new MutationObserver(() => {
+				if (bar.textContent !== old) {
+					tap.scoreMs = performance.now() - tap.click;
+					changes.disconnect();
+				}
+			});
+			if (bar) changes.observe(bar, {subtree: true, childList: true, characterData: true});
+		};
+		document.addEventListener("click", listen, {capture: true});
+		globalThis.__bbgmDisposeObserver = () => {
+			meter.disconnect();
+			changes?.disconnect();
+			document.removeEventListener("click", listen, {capture: true});
+		};
+	}, name);
+	const playButton = page.locator("#play-button:visible").first();
+	const item = page.locator(".play-button-wrapper .dropdown-item:visible").filter({hasText: new RegExp(`^${name}(?! \\()`)}).first();
+	const stopTrace = profile ? await startProfile(browser) : undefined;
+	let trace;
+	try {
+		await playButton.click();
+		await item.click();
+		await page.waitForFunction(() => globalThis.__bbgmBrowserPerf?.paint !== undefined, null, {timeout: 90_000});
+	} finally {
+		if (stopTrace) trace = await stopTrace();
+	}
+	const timing = await page.evaluate(() => {
+		const tap = globalThis.__bbgmBrowserPerf;
+		globalThis.__bbgmDisposeObserver?.();
+		return {replyMs: tap.workerReturned - tap.click, scoreMs: tap.scoreMs,
+			frameMs: tap.paint - tap.click, longTasks: tap.longTasks.filter(t => t.startTime >= tap.click && t.startTime <= tap.paint)};
+	});
+	await playButton.click();
+	await item.waitFor();
+	await playButton.click();
+	for (let i = 0; app.events.length === records && i < 100; i++) await wait(30);
+	assert.equal(app.events.length, records + 1, "expected one instrumented worker response");
+	const worker = app.events.at(-1);
+	if (!worker.success || !(worker.stages.GameSim?.calls > 0)) {
+		const progress = await call(page, "perfProgress");
+		throw new Error(`advancement produced no games: ${JSON.stringify({progress, stages: Object.keys(worker.stages), schedule: before.scheduleStart[0]})}`);
+	}
+	const payloadSample = mode === "payload-full" || mode === "payload-control";
+	const after = await snapshot(session, storage || payloadSample || verifyHistory || mode === "worker-restarted" || mode === "continuous", payloadSample);
+	const games = worker.stages.GameSim.calls;
+	assert.equal(after.games - before.games, games, "durable game count did not match simulation");
+	const headlines = await page.evaluate(() => globalThis.__bbgmPerfHeadlines);
+	const row = {checkpoint, variant, mode, repetition, storage, week, before, after, timing, worker, games,
+		dayCalls: worker.stages.writePlayerStats?.calls, importMs: session.importMs, trace,
+		headlines: headlines && {visibleCount: headlines.length, hash: sha(JSON.stringify(headlines))}};
+	result.samples.push(row);
+	await save();
+	console.log(`Sample ${checkpoint} ${variant} ${mode} ${repetition}: ${games} games in ${timing.replyMs.toFixed(1)} ms`);
+	return row;
+}
+
+async function measurePayload(label, path, variant, season) {
+	const modes = ["payload-full", "payload-control"];
+	const sessions = new Map();
+	const servers = [];
+	try {
+		for (const mode of modes) {
+			const app = await serve(variant);
+			servers.push(app);
+			sessions.set(mode, await importLeague(app, path));
+		}
+		const fullStart = await snapshot(sessions.get("payload-full"), true);
+		const controlStart = await snapshot(sessions.get("payload-control"), true);
+		const hashes = ({stores}) => Object.fromEntries(Object.entries(stores).map(([name, store]) => [name, store.hash]));
+		assert.deepEqual(hashes(fullStart), hashes(controlStart), "paired imports did not start from identical durable state");
+
+		// The two worker caches retain the complete players. Interleave only
+		// the browser operations so each phase of the run sees both workloads.
+		for (let repetition = 0; repetition <= payloadTimingPairs; repetition++) {
+			const order = repetition % 2 === 0 ? modes : [...modes].reverse();
+			const rows = new Map();
+			const storage = repetition === payloadTimingPairs;
+			for (const mode of order) {
+				const session = sessions.get(mode);
+				await session.page.bringToFront();
+				rows.set(mode, await operate(session, {checkpoint: label, variant, mode, repetition,
+					seed: 271811 + repetition, storage, historySeason: mode === "payload-control" ? season : undefined}));
+			}
+			const full = rows.get("payload-full");
+			const control = rows.get("payload-control");
+			const otherStoreDifferences = Object.keys(full.after.stores).filter(name =>
+				name !== "players" && full.after.stores[name].hash !== control.after.stores[name]?.hash);
+			const pair = {variant, checkpoint: label, repetition, first: order[0], storage, games: full.games,
+				initialWorkloadMatches: JSON.stringify(full.before) === JSON.stringify(control.before),
+				currentPlayersMatch: full.after.stores.players.currentStatsHash === control.after.stores.players.currentStatsHash,
+				otherStoreDifferences, sameRngDraws: full.worker.draws === control.worker.draws,
+				replyMs: [full.timing.replyMs, control.timing.replyMs],
+				commitWaitMs: [full.worker.stages.idbCommitWait?.ms, control.worker.stages.idbCommitWait?.ms],
+				playerPutBytes: [full.worker.stages["idb.players.put.jsonBytes"]?.calls, control.worker.stages["idb.players.put.jsonBytes"]?.calls]};
+			result.payloadPairs.push(pair);
+			await save();
+			assert(pair.initialWorkloadMatches && pair.currentPlayersMatch && pair.sameRngDraws &&
+				full.games === control.games && otherStoreDifferences.length === 0,
+				"payload control changed the simulated day or durable state outside the projected history");
+		}
+	} finally {
+		for (const session of sessions.values()) await session.context.close();
+		for (const app of servers) app.close();
+	}
+}
+
+async function exportCheckpoint(session, label, variant, useOriginal = false) {
+	const {app, page} = session;
+	const state = await call(page, "perfState");
+	await call(page, "perfFlush");
+	const data = await snapshot(session, true);
+	const path = useOriginal ? fixture : join(checkpointRoot, `${label}.json.gz`);
+	if (!useOriginal) {
+		app.checkpointPath = path;
+		await page.evaluate((list) => globalThis.__bbgmPerfExport(list), stores);
+		app.checkpointPath = undefined;
+	}
+	const gzip = await readFile(path);
+	result.checkpoints.push({label, variant, state, data, rendererHeap: await metrics(session), workerHeap: await workerHeap(app.origin),
+		sha256: sha(gzip), gzipBytes: gzip.length});
+	await save();
+	console.log(`Checkpoint ${label}: season ${state.season} phase ${state.phase}, ${state.gameDays} scheduled days, ${state.calibratedPlayers} shooting profiles`);
+	return path;
+}
+
+async function nextPreseason(session, season) {
+	const started = performance.now();
+	const original = await call(session.page, "perfProgress");
+	await call(session.page, "perfAuto", {season, phase: 0});
+	let current;
+	let idlePolls = 0;
+	let exercisedOptions = 0;
+	for (const deadline = Date.now() + 600_000; Date.now() < deadline;) {
+		await wait(1250);
+		current = await call(session.page, "perfProgress");
+		if (current.autoError) throw new Error(current.autoError);
+		if (!current.auto && !current.phaseBusy && current.cacheStatus === "full") {
+			idlePolls++;
+			if (current.phase === 7 && idlePolls === 2 && exercisedOptions === 0) {
+				exercisedOptions = await call(session.page, "perfExerciseTeamOptions");
+				if (exercisedOptions > 0) {
+					console.log(`Resolved ${exercisedOptions} pending team options through the normal action`);
+					await call(session.page, "perfAuto", {season, phase: 0});
+					idlePolls = 0;
+				}
+			}
+			if (current.season === season && current.phase === 0) {
+				const durable = await snapshot(session, false);
+				if (durable.season === season && durable.phase === 0) break;
+			}
+			if (idlePolls >= 12) break;
+		}
+	}
+	assert(current?.season === season && current.phase === 0 && !current.phaseBusy && current.cacheStatus === "full",
+		`expected ready preseason ${season}, got ${JSON.stringify(current)}`);
+	await call(session.page, "perfFlush");
+	result.transitions.push({name: "natural-autoplay", from: original, to: current,
+		exercisedOptions, elapsedMs: performance.now() - started});
+	await save();
+}
+
+async function reachRegular(session) {
+	const started = performance.now();
+	await call(session.page, "untilRegularSeason");
+	const roster = await call(session.page, "perfPrepareOpening");
+	await call(session.page, "perfFlush");
+	const progress = await call(session.page, "perfProgress");
+	assert.equal(progress.phase, 1);
+	result.transitions.push({name: "native-opening-day", to: progress, roster, elapsedMs: performance.now() - started});
+}
+
+async function measureCheckpoint(label, path, generation, generator, index, compareOnly = false) {
+	const seed = 212979 + 137 * index;
+	const archivedStores = compareOnly || !runRestarts || pilot || holdout ? undefined : await generation.context.storageState({indexedDB: true});
+	const continuing = compareOnly ? undefined : await operate(generation, {checkpoint: label, variant: generator, mode: "continuous", repetition: 0, seed});
+	if (archivedStores && continuing) {
+		const restarted = await restartFromNativeStores(generation, archivedStores);
+		try {
+			const before = await snapshot(restarted, true);
+			const original = result.checkpoints.find(row => row.label === label).data;
+			const beforeDifferences = Object.keys(original.stores).filter(name => original.stores[name].hash !== before.stores[name]?.hash);
+			const sample = await operate(restarted, {checkpoint: label, variant: generator, mode: "worker-restarted", repetition: 0, seed});
+			const afterDifferences = Object.keys(continuing.after.stores).filter(name => continuing.after.stores[name].hash !== sample.after.stores[name]?.hash);
+			result.restartPairs.push({label, beforeDifferences, afterDifferences,
+				drawDifference: continuing.worker.draws - sample.worker.draws,
+				continuousMs: continuing.timing.replyMs, restartedMs: sample.timing.replyMs});
+		} finally {
+			await restarted.context.close();
+		}
+	}
+	const rotated = index % variants.length;
+	for (const variant of [...variants.slice(rotated), ...variants.slice(0, rotated)]) {
+		const app = await serve(variant);
+		let session;
+		try {
+			session = await importLeague(app, path);
+			const pre = await snapshot(session, false);
+			const original = result.checkpoints.find(row => row.label === label).data;
+			assert.deepEqual(pre, {season: original.season, phase: original.phase,
+				games: original.games, scheduleStart: original.scheduleStart}, "checkpoint import changed the measured workload");
+			if (variant === "official" && pre.phase === 1) {
+				const roster = await call(session.page, "perfPrepareOpening");
+				if (roster.rosterRepaired) {
+					await call(session.page, "perfFlush");
+					result.transitions.push({name: "official-own-roster-limits", variant, checkpoint: label, roster});
+				}
+			}
+			for (let repetition = 0; repetition < repeats; repetition++) {
+				if (repetition === 1) {
+					await session.page.goto(`${app.origin}/l/${session.lid}/roster`);
+					await session.page.locator("#play-button:visible").first().waitFor();
+					await session.page.goto(`${app.origin}/l/${session.lid}`);
+					await session.page.locator("#play-button:visible").first().waitFor();
+				}
+				await operate(session, {checkpoint: label, variant, mode: repetition ? "warm" : "cold-import", repetition, seed: seed + repetition});
+			}
+			if (!pilot && !holdout) {
+				await operate(session, {checkpoint: label, variant, mode: "continuous-week", repetition: repeats, seed: seed + repeats, week: true});
+			}
+			if (!pilot) {
+				await operate(session, {checkpoint: label, variant, mode: "storage-ledger", repetition: repeats + 1, seed: seed + repeats + 1, storage: true});
+				if (traces && variant === generator && (index === 0 || index === 4)) {
+					await operate(session, {checkpoint: label, variant, mode: "profile", repetition: repeats + 2, seed: seed + repeats + 2, profile: true});
+				}
+			}
+			if (verifyNews && variant.endsWith("-optimized")) {
+				const checks = await call(session.page, "perfVerifyNews");
+				result.newsChecks.push({checkpoint: label, variant, ...checks});
+				assert(Object.values(checks).every(Boolean), "dashboard headlines diverged from their baseline");
+			}
+		} catch (error) {
+			const failure = {checkpoint: label, variant, error: String(error).split("\n")[0], pageErrors: session?.pageErrors};
+			result.errors.push(failure);
+			console.error(JSON.stringify(failure));
+			await save();
+		} finally {
+			result.phaseReceipts.push({variant, checkpoint: label, phases: app.phases});
+			await session?.context.close();
+			app.close();
+		}
+	}
+}
+
+async function compareHistory(label, path) {
+	assert.equal(variants.length, 2);
+	const sessions = [];
+	const apps = [];
+	const hashes = ({stores}) => Object.fromEntries(Object.entries(stores).map(([name, store]) => [name, store.hash]));
+	try {
+		for (const variant of variants) {
+			const variantApp = await serve(variant);
+			apps.push(variantApp);
+			sessions.push(await importLeague(variantApp, path));
+		}
+		const begins = await Promise.all(sessions.map(session => snapshot(session, true)));
+		assert.deepEqual(hashes(begins[0]), hashes(begins[1]), "same initial logical stores");
+		for (let repetition = 0; repetition < 7; repetition++) {
+			const week = repetition === 4 || repetition === 5;
+			const storage = repetition === 6;
+			const order = repetition % 2 === 0 ? [0, 1] : [1, 0];
+			const pairRows = [];
+			const mode = week ? "week" : repetition === 0 ? "cold-import" : storage ? "storage-ledger" : "warm";
+			for (const index of order) {
+				const session = sessions[index];
+				await session.page.bringToFront();
+				pairRows[index] = await operate(session, {checkpoint: label, variant: variants[index], mode,
+					repetition, seed: 277401 + repetition, storage, week});
+			}
+			assert.deepEqual(pairRows[0].before, pairRows[1].before, "equal schedule before starting");
+			assert.equal(pairRows[0].games, pairRows[1].games, "same actual games");
+			assert.equal(pairRows[0].worker.draws, pairRows[1].worker.draws, "same random draws");
+			assert.deepEqual(hashes(pairRows[0].after), hashes(pairRows[1].after), "complete logical end state, including historical stats");
+			const candidatePlayers = pairRows[1].after.stores.players;
+			assert(candidatePlayers.compactRows > 0, "candidate must have committed compact records");
+			result.historyPairs.push({label, repetition, mode, order: order.map(i => variants[i]),
+				games: pairRows[0].games, rngDraws: pairRows[0].worker.draws, exactStores: true,
+				frameMs: pairRows.map(r => r.timing.frameMs), replyMs: pairRows.map(r => r.timing.replyMs),
+				scoreMs: pairRows.map(r => r.timing.scoreMs), commitWaitMs: pairRows.map(r => r.worker.stages.idbCommitWait?.ms),
+				encodingMs: pairRows.map(r => r.worker.stages.historyEncoding?.ms),
+				compactRows: candidatePlayers.compactRows, compactBytes: candidatePlayers.compactBytes});
+			await save();
+			if (repetition === 0) {
+				for (let i = 0; i < sessions.length; i++) {
+					const session = sessions[i];
+					const tab = await session.context.newPage();
+					const start = performance.now();
+					try {
+						await tab.goto(`${session.app.origin}/l/${session.lid}`);
+						await tab.locator("#play-button:visible").first().waitFor();
+						assert.deepEqual(hashes(await snapshot({...session, page: tab}, true)), hashes(pairRows[i].after));
+					} finally {
+						await tab.close();
+					}
+					await session.page.reload();
+					await session.page.locator("#play-button:visible").first().waitFor();
+					assert.deepEqual(hashes(await snapshot(session, true)), hashes(pairRows[i].after));
+					result.recoveryChecks.push({label, variant: variants[i], refresh: true, secondTab: true, elapsedMs: performance.now() - start});
+				}
+			}
+		}
+		const outputs = [];
+		for (let i = 0; i < sessions.length; i++) {
+			const exported = await exportCheckpoint(sessions[i], label + "-export-" + variants[i], variants[i]);
+			outputs.push(JSON.parse(gunzipSync(await readFile(exported))));
+		}
+		assert(outputs[0].players.some(p => p.stats.some(row => row.season < startSeason)), "exports need genuine historical rows");
+		assert.deepEqual(outputs[0], outputs[1], "export format and contents must match");
+		assert(!outputs[1].players.some(p => Object.hasOwn(p, "playerStatsHistoryV1")));
+		result.recoveryChecks.push({label, portableExport: true, version: outputs[1].version});
+		await save();
+	} finally {
+		for (const session of sessions) await session.context.close();
+		for (const variantApp of apps) variantApp.close();
+	}
+}
+
+const generator = process.env.BBGM_LONG_GENERATOR ?? "growth-k";
+const app = await serve(generator);
+let generation;
+const deferredChecks = [];
+async function record(label, path, index) {
+	if (latestPhasesOnly) {
+		await operate(generation, {checkpoint: label, variant: generator, mode: "continuous", repetition: 0, seed: 212979 + 137 * index});
+		if (index > 0) deferredChecks.push({label, path, index});
+	} else {
+		await measureCheckpoint(label, path, generation, generator, index);
+	}
+}
+try {
+	generation = await importLeague(app, fixture);
+	if (holdout) {
+		if (attr("phase") === 0) await reachRegular(generation);
+		const checkpoint = await exportCheckpoint(generation, holdout, generator, attr("phase") !== 0);
+		if (verifyHistory) {
+			await generation.context.close();
+			await compareHistory(holdout, checkpoint);
+		} else if (payloadOnly) await generation.context.close();
+		else await measureCheckpoint(holdout, checkpoint, generation, generator, 0);
+		if (payloadProbe) {
+			for (const variant of payloadOnly ? variants : ["playground", "growth-k"]) {
+				await measurePayload(holdout, checkpoint, variant, startSeason);
+			}
+		}
+	} else {
+		let checkpoint = await exportCheckpoint(generation, "2021-late", generator, true);
+		await record("2021-late", checkpoint, 0);
+		await nextPreseason(generation, startSeason + 1);
+		await reachRegular(generation);
+		checkpoint = await exportCheckpoint(generation, "2022-early", generator);
+		await record("2022-early", checkpoint, 1);
+		if (!pilot) {
+			for (const [index, label, remaining] of [[2, "2022-mid", 43], [3, "2022-late", 17]]) {
+				let {gameDays} = await call(generation.page, "perfState");
+				assert(gameDays > remaining);
+				for (let attempt = 0; attempt < 6 && gameDays > remaining; attempt++) {
+					await call(generation.page, "perfAdvance", {days: gameDays - remaining});
+					const after = await call(generation.page, "perfState");
+					assert(after.gameDays < gameDays, "native advance did not move toward the target checkpoint");
+					gameDays = after.gameDays;
+				}
+				assert(gameDays <= remaining, "native advance did not reach the target checkpoint");
+				checkpoint = await exportCheckpoint(generation, label, generator);
+				await record(label, checkpoint, index);
+			}
+			await nextPreseason(generation, startSeason + 2);
+			await reachRegular(generation);
+			checkpoint = await exportCheckpoint(generation, "2023-early", generator);
+			await record("2023-early", checkpoint, 4);
+		}
+		if (latestPhasesOnly) await generation.context.close();
+		if (payloadProbe) {
+			for (const variant of latestPhasesOnly ? ["growth-k"] : ["playground", "growth-k"]) {
+				await measurePayload("2021-late", fixture, variant, startSeason);
+			}
+		}
+		for (const {label, path, index} of deferredChecks.reverse()) {
+			await measureCheckpoint(label, path, generation, generator, index, true);
+		}
+	}
+	assert.equal(result.errors.length, 0, "one or more checkpoint comparisons failed");
+} catch (error) {
+	result.errors.push({stage: "generation", error: String(error).split("\n")[0], pageErrors: generation?.pageErrors});
+	throw error;
+} finally {
+	result.phaseReceipts.push({variant: generator, checkpoint: "trajectory", phases: app.phases});
+	await save();
+	await generation?.context.close();
+	app.close();
+	await browser.close();
+}

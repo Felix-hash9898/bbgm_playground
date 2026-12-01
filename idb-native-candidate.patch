@@ -1,0 +1,52 @@
+diff --git a/src/worker/db/Cache.ts b/src/worker/db/Cache.ts
+index 128ef0a..1cbd561 100644
+--- a/src/worker/db/Cache.ts
++++ b/src/worker/db/Cache.ts
+@@ -38,7 +38,7 @@ import type {
+ 	SavedTradingBlock,
+ 	NonEmptyArray,
+ } from "../../common/types.ts";
+-import type { IDBPTransaction } from "@dumbmatter/idb";
++import { unwrap, type IDBPTransaction } from "@dumbmatter/idb";
+ import type { LeagueDB } from "./connectLeague.ts";
+ import getAll from "./getAll.ts";
+ import { league } from "../core/index.ts";
+@@ -922,12 +922,16 @@ class Cache {
+ 					tokens.set(id, this._getDirtyTokenMap(store).get(id) ?? 0);
+ 				}
+ 				captured.set(store, { deletes, records, tokens });
++				const objectStore = transaction.objectStore(store);
++				// Cache observes the transaction outcome. Individual request results
++				// are unused, and request errors still abort the transaction.
++				const nativeStore = unwrap(objectStore) as IDBObjectStore | undefined;
+ 				for (const id of deletes) {
+-					// This is synchronous to prevent any race condition
+-					void transaction
+-						.objectStore(store)
+-						.delete(id)
+-						.catch(() => {});
++					if (nativeStore) {
++						nativeStore.delete(id);
++					} else {
++						void objectStore.delete(id).catch(() => {});
++					}
+ 				}
+ 
+ 				for (const id of records) {
+@@ -935,11 +939,11 @@ class Cache {
+ 
+ 					// If record was deleted after being marked as dirty, it will be undefined here
+ 					if (record !== undefined) {
+-						// This is synchronous to prevent any race condition
+-						void transaction
+-							.objectStore(store)
+-							.put(record)
+-							.catch(() => {});
++						if (nativeStore) {
++							nativeStore.put(record);
++						} else {
++							void objectStore.put(record).catch(() => {});
++						}
+ 					}
+ 				}
+ 			}

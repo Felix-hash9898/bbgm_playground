@@ -1,0 +1,110 @@
+name: BBGM lossless player history in real long saves
+
+on:
+  push:
+    branches:
+      - research/bbgm-long-save-player-history-20261201
+
+permissions:
+  contents: read
+
+jobs:
+  scenario:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      BBGM_LONG_HOLDOUT: late-L11-2021
+      BBGM_LONG_VERIFY_HISTORY: 1
+      BBGM_LONG_GENERATOR: playground
+      BBGM_LONG_VARIANTS: playground,compact-history
+      HUSKY: 0
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: 1
+      SPORT: basketball
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24.x"
+      - name: Prepare two builds from the same public source
+        run: |
+          set -eu
+          sha256sum --check fixtures/sha256.txt
+          mkdir -p receipts
+          root="$RUNNER_TEMP/bbgm"
+          mkdir "$root"
+          git init --quiet "$root/playground"
+          git -C "$root/playground" fetch --quiet --depth=1 \
+            "https://github.com/$GITHUB_REPOSITORY.git" 363bcbc6ded48db7d60e764ab69db10b272201e9
+          git -C "$root/playground" checkout --quiet --detach FETCH_HEAD
+          git -C "$root/playground" apply "$GITHUB_WORKSPACE/game-cpu-playground.patch"
+          git -C "$root/playground" apply "$GITHUB_WORKSPACE/idb-native-candidate.patch"
+          mkdir "$root/compact-history"
+          git -C "$root/playground" archive HEAD .browserslistrc LICENSE.md package.json pnpm-lock.yaml \
+            tsconfig.json vitest.config.ts eslint.config.js tools/pre-test.ts tools/build tools/lib \
+            tools/watch tools/babel-plugin-sport-functions public data src | tar -x -C "$root/compact-history"
+          git -C "$root/compact-history" init --quiet
+          git -C "$root/compact-history" apply "$GITHUB_WORKSPACE/game-cpu-playground.patch"
+          git -C "$root/compact-history" apply "$GITHUB_WORKSPACE/idb-native-candidate.patch"
+          git -C "$root/compact-history" apply "$GITHUB_WORKSPACE/player-history-candidate.patch"
+          for variant in playground compact-history; do
+            cd "$root/$variant"
+            npm exec --yes --package=pnpm@10 -- pnpm install --frozen-lockfile --ignore-scripts
+            if [ "$variant" = playground ]; then
+              node_modules/.bin/playwright install --with-deps chromium
+            fi
+          done
+      - name: Verify codec and rollback before instrumentation
+        run: |
+          set -eu
+          cd "$RUNNER_TEMP/bbgm/compact-history"
+          node --run pre-test
+          cp "$GITHUB_WORKSPACE/chromium.config.ts" ./perf.chromium.config.ts
+          receipt="$GITHUB_WORKSPACE/receipts"
+          node_modules/.bin/vitest run --project basketball --maxWorkers=1 --no-file-parallelism \
+            src/common/playerStatsStorage.test.ts src/worker/db/Cache.test.ts \
+            src/worker/core/game/play.transaction.test.ts | tee "$receipt/node-regression.log"
+          node_modules/.bin/vitest run --config perf.chromium.config.ts --project browser \
+            --maxWorkers=1 --no-file-parallelism src/test/gameAdvanceRecovery.test.browser.ts | tee "$receipt/chromium-regression.log"
+      - name: Build both application variants
+        run: |
+          set -eu
+          root="$RUNNER_TEMP/bbgm"
+          for variant in playground compact-history; do
+            cd "$root/$variant"
+            python3 "$GITHUB_WORKSPACE/instrument.py" "$root/$variant" > "$GITHUB_WORKSPACE/receipts/$variant-instrumentation.json"
+            python3 "$GITHUB_WORKSPACE/longitudinal_instrument.py" "$root/$variant" > "$GITHUB_WORKSPACE/receipts/$variant-longitudinal-instrumentation.json"
+            node --run build
+          done
+      - name: Pair current gameplay, single clicks and continuous week in two real checkpoints
+        run: |
+          set -eu
+          node longitudinal_browser.mjs "$RUNNER_TEMP/bbgm" fixtures/league11-2021.json.gz receipts/late-L11-2021
+          BBGM_LONG_HOLDOUT=opening-L11-2022 node longitudinal_browser.mjs \
+            "$RUNNER_TEMP/bbgm" fixtures/league11-2022.json.gz receipts/opening-L11-2022
+      - name: Repeat with additional artificial history on the real game schedule
+        run: |
+          set -eu
+          python3 - <<'PY'
+          import gzip, json, os
+          with gzip.open('fixtures/league11-2021.json.gz', 'rt') as source:
+              data = json.load(source)
+          season = data['gameAttributes']['season']
+          for player in data['players']:
+              archived = [
+                  {**row, 'season': row['season'] - 30}
+                  for row in player['stats'] if row['season'] < season
+              ]
+              player['stats'] = archived + player['stats']
+          with gzip.open(os.path.join(os.environ['RUNNER_TEMP'], 'synthetic-history.json.gz'), 'wt') as target:
+              json.dump(data, target, separators=(',', ':'))
+          PY
+          BBGM_LONG_HOLDOUT=synthetic-extra-history node longitudinal_browser.mjs \
+            "$RUNNER_TEMP/bbgm" "$RUNNER_TEMP/synthetic-history.json.gz" receipts/synthetic-extra-history
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bbgm-player-history
+          path: receipts/
+          retention-days: 2
