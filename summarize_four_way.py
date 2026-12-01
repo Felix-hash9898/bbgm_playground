@@ -1,0 +1,101 @@
+"""Audit the matched workload and summarize timings on the Actions runner."""
+from collections import defaultdict
+import json
+from math import ceil
+from pathlib import Path
+from statistics import median
+import sys
+
+source, destination = map(Path, sys.argv[1:3])
+data = json.loads(source.read_text())
+variants = ("official", "playground", "playground-optimized", "growth-k-integrated")
+sizes = ("real", "extended")
+modes = ("day", "week", "month", "regular-season", "playoffs")
+stage_names = ("GameSim", "idbCommitWait", "idbQueue", "nativeLeagueWrite",
+               "historyEncoding", "uiRealtimeRoundTrip", "toUI.realtimeUpdate",
+               "checkpointClone.players", "youngRotation")
+errors = list(data["errors"])
+rows_by_key = defaultdict(list)
+for s in data["samples"]:
+    rows_by_key[s["checkpoint"], s["mode"], s["variant"]].append(s)
+
+
+def median_stat(values):
+    values = sorted(x for x in values if x is not None)
+    if not values:
+        return None
+    return {"n": len(values), "p50": round(median(values), 1),
+            "p95": round(values[ceil(len(values) * 0.95) - 1], 1)}
+
+
+groups = {}
+paired = []
+print("| History | Variant | Request | Games | Days | First score ms | Frame ms | GameSim ms | Commit wait ms | Write tx |")
+print("|---|---|---|---:|---:|---:|---:|---:|---:|---:|")
+for size in sizes:
+    for mode in modes:
+        for variant in variants:
+            samples = rows_by_key[size, mode, variant]
+            if len(samples) != (3 if mode == "day" else 1):
+                errors.append({"missingOrExtra": [size, mode, variant], "n": len(samples)})
+                continue
+            stages = {
+                stage: median_stat([s["worker"]["stages"].get(stage, {}).get("ms") for s in samples])
+                for stage in stage_names
+            }
+            tx = [s["worker"]["stages"].get("nativeLeagueWrite", {}).get("calls", 0) for s in samples]
+            timing = {key: median_stat([s["timing"].get(key) for s in samples])
+                      for key in ("scoreMs", "frameMs", "replyMs")}
+            game_mu = sum(s["games"] for s in samples) / len(samples)
+            row = {
+                "games": [s["games"] for s in samples],
+                "days": [s["dayCalls"] for s in samples],
+                "nativeWriteTx": tx,
+                "perGameFrameMs": median_stat([s["timing"]["frameMs"] / s["games"] for s in samples]),
+                "timing": timing,
+                "worker": stages,
+            }
+            if mode == "day":
+                row["coldFrameMs"] = samples[0]["timing"]["frameMs"]
+                row["warmFrameMs"] = median_stat([s["timing"]["frameMs"] for s in samples[1:]])
+                diagnostics = rows_by_key[size, "day-diagnostic", variant]
+                if len(diagnostics) != 1:
+                    errors.append({"diagnosticCoverage": [size, variant], "n": len(diagnostics)})
+                else:
+                    row["diagnosticPlayerPutBytes"] = diagnostics[0]["worker"]["stages"].get(
+                        "idb.players.put.jsonBytes", {}).get("calls")
+            groups.setdefault(size, {}).setdefault(mode, {})[variant] = row
+            score = timing["scoreMs"]["p50"] if timing["scoreMs"] else "—"
+            frame = timing["frameMs"]["p50"]
+            cpu = stages["GameSim"]["p50"]
+            commit = stages["idbCommitWait"]["p50"] if stages["idbCommitWait"] else "—"
+            print(f"| {size} | {variant} | {mode} | {game_mu:g} | {median(row['days']):g} | {score} | {frame} | {cpu} | {commit} | {median(tx):g} |")
+        before = rows_by_key[size, mode, "playground"]
+        after = rows_by_key[size, mode, "playground-optimized"]
+        for left, right in zip(before, after):
+            test = {
+                "size": size, "mode": mode, "repetition": left["repetition"],
+                "workloadMatch": left["games"] == right["games"] and left["before"] == right["before"],
+                "rngMatch": left["worker"]["draws"] == right["worker"]["draws"],
+            }
+            if "stores" in left["after"] and "stores" in right["after"]:
+                test["differentLogicalStores"] = [
+                    k for k, value in left["after"]["stores"].items()
+                    if value["hash"] != right["after"]["stores"].get(k, {}).get("hash")
+                ]
+            paired.append(test)
+
+summary = {
+    "environment": data["environment"],
+    "sharedOpening": data["checkpoints"],
+    "workloads": data["workloads"],
+    "groups": groups,
+    "seasons": data["seasonRuns"],
+    "playgroundEquivalence": paired,
+    "errors": errors,
+}
+destination.write_text(json.dumps(summary, indent=2) + "\n")
+if errors:
+    raise SystemExit(f"Coverage errors: {json.dumps(errors)}")
+if len(data["seasonRuns"]) != 8:
+    raise SystemExit(f"Expected 8 completed seasons; got {len(data['seasonRuns'])}")

@@ -7,7 +7,7 @@ import { createRequire } from "node:module";
 import { availableParallelism, cpus } from "node:os";
 import { extname, join, resolve } from "node:path";
 import { pipeline } from "node:stream/promises";
-import { gunzipSync } from "node:zlib";
+import { gunzipSync, gzipSync } from "node:zlib";
 import { startProfile } from "./profile.mjs";
 
 const [rootArg, fixture, output] = process.argv.slice(2);
@@ -15,6 +15,7 @@ const root = resolve(rootArg);
 const playwrightRoot = process.env.BBGM_LONG_PLAYWRIGHT_ROOT ?? "playground";
 const { chromium } = createRequire(join(root, playwrightRoot, "package.json"))("playwright");
 const variants = (process.env.BBGM_LONG_VARIANTS ?? "playground,growth-k,official").split(",");
+const fourWay = process.env.BBGM_LONG_FOUR_WAY === "1";
 const verifyHistory = process.env.BBGM_LONG_VERIFY_HISTORY === "1";
 const pilot = process.env.BBGM_LONG_PILOT === "1";
 const holdout = process.env.BBGM_LONG_HOLDOUT;
@@ -53,10 +54,10 @@ await mkdir(checkpointRoot, {recursive: true});
 const browser = await chromium.launch({headless: true, args: ["--disable-background-networking",
 	"--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1"]});
 const result = {
-	mode: payloadOnly ? "payload-only" : holdout ? "holdout" : pilot ? "pilot" : "longitudinal",
+	mode: fourWay ? "four-way" : payloadOnly ? "payload-only" : holdout ? "holdout" : pilot ? "pilot" : "longitudinal",
 	fixture: {sha256: sha(initial), season: startSeason, phase: attr("phase"), userTid},
 	environment: {browser: browser.version(), cpu: cpus()[0]?.model, cores: availableParallelism(), node: process.version},
-	checkpoints: [], samples: [], transitions: [], phaseReceipts: [], restartPairs: [], payloadPairs: [], historyPairs: [], recoveryChecks: [], newsChecks: [], errors: [],
+	checkpoints: [], samples: [], transitions: [], phaseReceipts: [], restartPairs: [], payloadPairs: [], historyPairs: [], seasonRuns: [], workloads: [], recoveryChecks: [], newsChecks: [], errors: [],
 };
 const save = () => writeFile(join(output, "longitudinal.json"), JSON.stringify(result, null, 2));
 
@@ -100,6 +101,7 @@ function call(page, name, param) {
 async function openContext(app, storageState) {
 	const context = await browser.newContext({serviceWorkers: "block", viewport: {width: 1365, height: 900}, storageState});
 	await context.route("**/*", (route) => route.request().url().startsWith(app.origin + "/") ? route.continue() : route.abort());
+	if (fourWay) await context.addInitScript(() => { globalThis.__bbgmFourWay = true; });
 	const page = await context.newPage();
 	page.setDefaultTimeout(25_000);
 	const pageErrors = [];
@@ -161,6 +163,14 @@ async function snapshot(session, detail, projectCurrentStats = false) {
 			]);
 			const state = {season: season.value, phase: phase.value, games: count,
 				scheduleStart: first.map(row => [row.gid, row.day, row.homeTid, row.awayTid])};
+			if (globalThis.__bbgmFourWay) {
+				const [seasonGames, scheduled] = await Promise.all([
+					get(games.index("season").count(season.value)), get(schedule.getAll()),
+				]);
+				state.seasonGames = seasonGames;
+				state.scheduledGames = scheduled.filter(row => row.homeTid >= 0 && row.awayTid >= 0).length;
+				state.scheduledDays = new Set(scheduled.filter(row => row.homeTid >= 0 && row.awayTid >= 0).map(row => row.day)).size;
+			}
 			if (!detail) return state;
 			const encoder = new TextEncoder();
 			const entries = [];
@@ -249,12 +259,12 @@ async function workerHeap(origin) {
 	}
 }
 
-async function operate(session, {checkpoint, variant, mode, repetition, seed, storage = false, week = false, profile = false, historySeason}) {
+async function operate(session, {checkpoint, variant, mode, repetition, seed, storage = false, week = false, profile = false, historySeason, action, detail = false}) {
 	const {page, app} = session;
 	const before = await snapshot(session, false);
 	await call(page, "perfSettings", {seed, storage, historySeason});
 	const records = app.events.length;
-	const name = week ? "One week" : "One day";
+	const name = action ?? (week ? "One week" : "One day");
 	await page.evaluate((label) => {
 		globalThis.__bbgmDisposeObserver?.();
 		const tap = {requests: [], longTasks: []};
@@ -290,7 +300,7 @@ async function operate(session, {checkpoint, variant, mode, repetition, seed, st
 	try {
 		await playButton.click();
 		await item.click();
-		await page.waitForFunction(() => globalThis.__bbgmBrowserPerf?.paint !== undefined, null, {timeout: 90_000});
+		await page.waitForFunction(() => globalThis.__bbgmBrowserPerf?.paint !== undefined, null, {timeout: action === "Until playoffs" ? 660_000 : action ? 330_000 : 90_000});
 	} finally {
 		if (stopTrace) trace = await stopTrace();
 	}
@@ -300,9 +310,14 @@ async function operate(session, {checkpoint, variant, mode, repetition, seed, st
 		return {replyMs: tap.workerReturned - tap.click, scoreMs: tap.scoreMs,
 			frameMs: tap.paint - tap.click, longTasks: tap.longTasks.filter(t => t.startTime >= tap.click && t.startTime <= tap.paint)};
 	});
-	await playButton.click();
-	await item.waitFor();
-	await playButton.click();
+	if (fourWay) {
+		await playButton.waitFor();
+		assert.equal(await call(page, "perfGameLock"), false, "simulator still holds the game lock after UI reply");
+	} else {
+		await playButton.click();
+		await item.waitFor();
+		await playButton.click();
+	}
 	for (let i = 0; app.events.length === records && i < 100; i++) await wait(30);
 	assert.equal(app.events.length, records + 1, "expected one instrumented worker response");
 	const worker = app.events.at(-1);
@@ -311,11 +326,16 @@ async function operate(session, {checkpoint, variant, mode, repetition, seed, st
 		throw new Error(`advancement produced no games: ${JSON.stringify({progress, stages: Object.keys(worker.stages), schedule: before.scheduleStart[0]})}`);
 	}
 	const payloadSample = mode === "payload-full" || mode === "payload-control";
-	const after = await snapshot(session, storage || payloadSample || verifyHistory || mode === "worker-restarted" || mode === "continuous", payloadSample);
+	const after = await snapshot(session, detail || storage || payloadSample || verifyHistory || mode === "worker-restarted" || mode === "continuous", payloadSample);
 	const games = worker.stages.GameSim.calls;
-	assert.equal(after.games - before.games, games, "durable game count did not match simulation");
+	if (fourWay) {
+		assert.equal(after.season, before.season, "play command changed the measured season");
+		assert.equal(after.seasonGames - before.seasonGames, games, "durable current-season game count did not match simulation");
+	} else {
+		assert.equal(after.games - before.games, games, "durable game count did not match simulation");
+	}
 	const headlines = await page.evaluate(() => globalThis.__bbgmPerfHeadlines);
-	const row = {checkpoint, variant, mode, repetition, storage, week, before, after, timing, worker, games,
+	const row = {checkpoint, variant, mode, repetition, storage, week, action, before, after, timing, worker, games,
 		dayCalls: worker.stages.writePlayerStats?.calls, importMs: session.importMs, trace,
 		headlines: headlines && {visibleCount: headlines.length, hash: sha(JSON.stringify(headlines))}};
 	result.samples.push(row);
@@ -584,6 +604,84 @@ async function compareHistory(label, path) {
 	}
 }
 
+async function measureFourWay(openingPath) {
+	const source = JSON.parse(gunzipSync(await readFile(openingPath)));
+	const season = source.gameAttributes.season;
+	assert(Number.isInteger(season), "scalar opening season");
+	const syntheticPath = join(checkpointRoot, "extended-opening.json.gz");
+	let addedHistoryRows = 0;
+	for (const p of source.players) {
+		const old = p.stats.filter(row => row.season < season);
+		const extra = old.map(row => ({...row, season: row.season - 30}));
+		addedHistoryRows += extra.length;
+		p.stats = [...extra, ...p.stats];
+	}
+	assert(addedHistoryRows > 0, "artificial history must extend the save");
+	const syntheticGzip = gzipSync(JSON.stringify(source));
+	await writeFile(syntheticPath, syntheticGzip);
+	const workloads = [
+		{label: "real", path: openingPath, sha256: sha(await readFile(openingPath)), addedHistoryRows: 0},
+		{label: "extended", path: syntheticPath, sha256: sha(syntheticGzip), addedHistoryRows},
+	];
+	result.workloads.push(...workloads.map(({path, ...row}) => row));
+	await save();
+
+	for (const [i, mode] of ["day", "week", "month", "season"].entries()) {
+		for (const [j, workload] of workloads.entries()) {
+			const start = (i + 2 * j) % variants.length;
+			for (const variant of [...variants.slice(start), ...variants.slice(0, start)]) {
+				const localApp = await serve(variant);
+				let session;
+				try {
+					session = await importLeague(localApp, workload.path);
+					assert.deepEqual(await call(session.page, "perfTournamentPolicy"), {spectator: true, stopOnInjury: false});
+					const state = await call(session.page, "perfState");
+					assert.equal(state.phase, 1, "sample must start in the regular season");
+					if (variant === "growth-k-integrated") assert(state.calibratedPlayers > 500, "Growth K profiles are inactive");
+					const input = await snapshot(session, mode === "day" || mode === "season");
+					result.workloads.push({label: workload.label, variant, mode, state, input});
+					const regularGames = input.scheduledGames;
+					assert(regularGames >= 1200, "expected a full league schedule");
+					const checkpoint = workload.label;
+					const seed = 23001 + i * 100;
+					if (mode === "day") {
+						for (let repetition = 0; repetition < 4; repetition++) {
+							const storage = repetition === 3;
+							const row = await operate(session, {checkpoint, variant, mode: storage ? "day-diagnostic" : "day",
+								repetition, seed: seed + repetition, storage, detail: storage});
+							assert.equal(row.dayCalls, 1, "one-day command did not simulate one game day");
+						}
+					} else if (mode === "season") {
+						const regular = await operate(session, {checkpoint, variant, mode: "regular-season",
+							repetition: 0, seed, action: "Until playoffs", detail: true});
+						assert.equal(regular.games, regularGames, "the regular-season command must exhaust the common schedule");
+						assert.equal(regular.after.phase, 3, "regular season must finish at the playoffs");
+						const playoff = await operate(session, {checkpoint, variant, mode: "playoffs",
+							repetition: 0, seed: seed + 1, action: "Through playoffs", detail: true});
+						assert(playoff.after.phase > 3, "full season must include the completed playoffs");
+						result.seasonRuns.push({checkpoint, variant, regularGames: regular.games, playoffGames: playoff.games,
+							simulationDays: regular.dayCalls + playoff.dayCalls,
+							frameMs: regular.timing.frameMs + playoff.timing.frameMs});
+					} else {
+						const row = await operate(session, {checkpoint, variant, mode, repetition: 0, seed,
+							action: mode === "week" ? "One week" : "One month"});
+						assert.equal(row.dayCalls, mode === "week" ? 7 : 30, "native command was interrupted");
+					}
+				} catch (error) {
+					const failure = {checkpoint: workload.label, variant, mode, error: String(error).split("\n")[0]};
+					result.errors.push(failure);
+					console.error(JSON.stringify(failure));
+				} finally {
+					result.phaseReceipts.push({checkpoint: workload.label, variant, phases: localApp.phases});
+					await session?.context.close();
+					localApp.close();
+					await save();
+				}
+			}
+		}
+	}
+}
+
 const generator = process.env.BBGM_LONG_GENERATOR ?? "growth-k";
 const app = await serve(generator);
 let generation;
@@ -598,7 +696,15 @@ async function record(label, path, index) {
 }
 try {
 	generation = await importLeague(app, fixture);
-	if (holdout) {
+	if (fourWay) {
+		await call(generation.page, "perfTournamentPolicy");
+		if (attr("phase") !== 0) await nextPreseason(generation, startSeason + 1);
+		await reachRegular(generation);
+		const common = await exportCheckpoint(generation, "shared-regular-opening", generator);
+		await generation.context.close();
+		await measureFourWay(common);
+		assert.equal(result.seasonRuns.length, 2 * variants.length, "incomplete full-season matrix");
+	} else if (holdout) {
 		if (attr("phase") === 0) await reachRegular(generation);
 		const checkpoint = await exportCheckpoint(generation, holdout, generator, attr("phase") !== 0);
 		if (verifyHistory) {
