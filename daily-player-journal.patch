@@ -11,6 +11,19 @@ index cfcfc0de3..97f5bd800 100644
  	default: LEAGUE_DATABASE_VERSION,
  });
  
+diff --git a/src/common/playerStatsStorage.ts b/src/common/playerStatsStorage.ts
+index cd06d79d0..ac32a82ea 100644
+--- a/src/common/playerStatsStorage.ts
++++ b/src/common/playerStatsStorage.ts
+@@ -1,6 +1,8 @@
+ import { deflateSync, inflateSync, strFromU8, strToU8 } from "fflate";
+ import type { Player } from "./types.ts";
+ 
++export const PLAYER_STATS_ARCHIVE_VERSION = 71;
++
+ // This marker exists only on physical player rows in IndexedDB.
+ type StoredHistory = { playerStatsHistoryV1?: Uint8Array };
+ const compressionMemo = new WeakMap<Player, { json: string; bytes: Uint8Array }>();
 diff --git a/src/test/playerDayJournal.test.browser.ts b/src/test/playerDayJournal.test.browser.ts
 new file mode 100644
 index 000000000..3cebdd31c
@@ -119,18 +132,25 @@ index f36517955..7019134e4 100644
  	}
  
 diff --git a/src/worker/db/Cache.ts b/src/worker/db/Cache.ts
-index 7c99f4c4d..625520f58 100644
+index 7c99f4c4d..251a09a81 100644
 --- a/src/worker/db/Cache.ts
 +++ b/src/worker/db/Cache.ts
-@@ -1,3 +1,7 @@
+@@ -1,9 +1,12 @@
+-import { restorePlayerStats, storePlayerStats } from "../../common/playerStatsStorage.ts";
 +import {
 +	compactPlayerJournal, diffPlayerForJournal, hasPlayerJournal,
 +	hasStagedPlayerJournal, rememberCommittedPlayerJournal, type PlayerDayJournal,
 +} from "./playerDayJournal.ts";
- import { restorePlayerStats, storePlayerStats } from "../../common/playerStatsStorage.ts";
++import { PLAYER_STATS_ARCHIVE_VERSION, restorePlayerStats, storePlayerStats } from "../../common/playerStatsStorage.ts";
  import {
  	PLAYER,
-@@ -283,6 +287,9 @@ class Cache {
+ 	helpers,
+ 	isSport,
+-	LEAGUE_INDEXEDDB_VERSION,
+ } from "../../common/index.ts";
+ import { idb } from "./index.ts";
+ import cmp from "./cmp.ts";
+@@ -283,6 +286,9 @@ class Cache {
  
  	_mutationCheckpoint: MutationCheckpointState | undefined;
  
@@ -140,20 +160,25 @@ index 7c99f4c4d..625520f58 100644
  	storeInfos: Record<
  		Store,
  		{
-@@ -877,6 +884,12 @@ class Cache {
+@@ -877,6 +883,12 @@ class Cache {
  
  		this._validateStatus("full");
  
 +		const journalPlayers =
 +			this.playerDayJournalEnabled && !!checkpointToCommit && hasPlayerJournal(leagueDB);
 +		if (!journalPlayers && storesToCheck.includes("players") && hasStagedPlayerJournal(leagueDB)) {
-+			await compactPlayerJournal(leagueDB);
++			await compactPlayerJournal(leagueDB, g.get("season"));
 +		}
 +
  		// Only open transaction on stores with dirty records - code below does nothing unless this._deletes or this._dirtyRecords has something in it
  		const allowedKeys = (store: Store) =>
  			recordScope === undefined ? undefined : new Set(recordScope[store] ?? []);
-@@ -906,7 +919,13 @@ class Cache {
+@@ -902,11 +914,17 @@ class Cache {
+ 
+ 		const historySeason =
+ 			isSport("basketball") &&
+-			leagueDB.version >= LEAGUE_INDEXEDDB_VERSION &&
++			leagueDB.version >= PLAYER_STATS_ARCHIVE_VERSION &&
  			checkpointToCommit
  				? g.get("season")
  				: undefined;
@@ -168,7 +193,7 @@ index 7c99f4c4d..625520f58 100644
  
  		const captured = new Map<
  			Store,
-@@ -939,6 +958,9 @@ class Cache {
+@@ -939,6 +957,9 @@ class Cache {
  				// are unused, and request errors still abort the transaction.
  				const nativeStore = unwrap(objectStore) as IDBObjectStore | undefined;
  				for (const id of deletes) {
@@ -178,7 +203,7 @@ index 7c99f4c4d..625520f58 100644
  					if (nativeStore) {
  						nativeStore.delete(id);
  					} else {
-@@ -951,6 +973,21 @@ class Cache {
+@@ -951,6 +972,21 @@ class Cache {
  
  					// If record was deleted after being marked as dirty, it will be undefined here
  					if (record !== undefined) {
@@ -200,7 +225,7 @@ index 7c99f4c4d..625520f58 100644
  						const value =
  							store === "players" && historySeason !== undefined
  								? storePlayerStats(record, historySeason)
-@@ -964,6 +1001,10 @@ class Cache {
+@@ -964,6 +1000,10 @@ class Cache {
  				}
  			}
  
@@ -211,7 +236,7 @@ index 7c99f4c4d..625520f58 100644
  			await transaction.done;
  		} catch (error) {
  			// IDB put/delete may throw synchronously (for example DataCloneError).
-@@ -982,6 +1023,9 @@ class Cache {
+@@ -982,6 +1022,9 @@ class Cache {
  		// Final day saves finish their journal at the durable boundary. Do this
  		// before dirty cleanup, avoiding snapshots that would be discarded right
  		// afterward. Ordinary/scoped saves still rebase active phase journals.
@@ -378,12 +403,12 @@ index 160d0a787..f72ad2844 100644
  					PLAYER.RETIRED,
 diff --git a/src/worker/db/playerDayJournal.ts b/src/worker/db/playerDayJournal.ts
 new file mode 100644
-index 000000000..2869d3ced
+index 000000000..b76f7d528
 --- /dev/null
 +++ b/src/worker/db/playerDayJournal.ts
-@@ -0,0 +1,188 @@
+@@ -0,0 +1,197 @@
 +import type { IDBPDatabase } from "@dumbmatter/idb";
-+import { restorePlayerStats } from "../../common/playerStatsStorage.ts";
++import { restorePlayerStats, storePlayerStats } from "../../common/playerStatsStorage.ts";
 +import type { Player } from "../../common/types.ts";
 +import type { LeagueDB } from "./connectLeague.ts";
 +
@@ -536,15 +561,23 @@ index 000000000..2869d3ced
 +
 +// Replay and clear in one transaction. If the browser exits or any write fails
 +// during consolidation, the original canonical rows and complete log survive.
-+export const compactPlayerJournal = async (db: IDBPDatabase<LeagueDB>) => {
++export const compactPlayerJournal = async (db: IDBPDatabase<LeagueDB>, season?: number) => {
 +	if (!hasPlayerJournal(db)) {
 +		return;
 +	}
-+	const tx = db.transaction(["players", "playerDayJournal"], "readwrite");
++	const readSeason = season === undefined && db.objectStoreNames.contains("gameAttributes");
++	const stores = ["players", "playerDayJournal"] as ("players" | "playerDayJournal" | "gameAttributes")[];
++	if (readSeason) {
++		stores.push("gameAttributes");
++	}
++	const tx = db.transaction(stores, "readwrite");
 +	const journalStore = tx.objectStore("playerDayJournal");
 +	try {
 +		const journals = await journalStore.getAll();
 +		if (journals.length > 0) {
++			const archiveBefore = readSeason
++				? (await tx.objectStore("gameAttributes").get("season"))?.value
++				: season;
 +			const overlay: Overlay = new Map();
 +			for (const journal of journals) {
 +				remember(overlay, journal);
@@ -556,7 +589,8 @@ index 000000000..2869d3ced
 +				if (!row) {
 +					throw new Error(`Missing base player ${pid} while recovering day journal`);
 +				}
-+				await players.put(applyPlayerJournal(restorePlayerStats(row), edits));
++				const player = applyPlayerJournal(restorePlayerStats(row), edits);
++				await players.put(typeof archiveBefore === "number" ? storePlayerStats(player, archiveBefore) : player);
 +			}));
 +			await journalStore.clear();
 +		}
