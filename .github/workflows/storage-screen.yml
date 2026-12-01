@@ -1,0 +1,38 @@
+name: BBGM long-save storage screen
+
+on:
+  push:
+    branches:
+      - research/bbgm-long-save-storage-20261201
+
+permissions:
+  contents: read
+
+jobs:
+  storage:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: 1
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24.x"
+      - name: Install the benchmark's single browser engine
+        run: |
+          npm install --no-save --no-package-lock --ignore-scripts playwright@1.58.2
+          node_modules/.bin/playwright install --with-deps chromium
+      - name: Compare indexed records and verify recovered data
+        run: |
+          sha256sum --check fixtures/sha256.txt
+          mkdir -p receipts
+          node storage_screen.mjs fixtures/league11-2021.json.gz receipts/storage.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bbgm-storage-screen
+          path: receipts/storage.json
+          retention-days: 2
