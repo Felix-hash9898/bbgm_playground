@@ -82,6 +82,10 @@ jobs:
       - name: Check coverage and attach the numeric receipt
         if: always()
         run: |
+          if [[ ! -s receipts/longitudinal.json ]]; then
+            echo "The replay did not start." >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
           python3 summarize_four_way.py receipts/longitudinal.json receipts/four-way-summary.json >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: always()

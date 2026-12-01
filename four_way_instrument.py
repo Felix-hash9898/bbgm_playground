@@ -66,5 +66,7 @@ source = cache.read_text()
 prefix = "\t\t\tfor (const { store, deletes, dirtyRecords } of pending) {"
 if prefix in source:
     end = '\n\t\t\tawait perfAsync("idbCommitWait", () => tx.done);'
-    replace(cache, prefix, '\t\t\tperfSync("idbQueue", () => {\n' + prefix)
+    before_queue = '\t\t\ttx = db.transaction(stores, "readwrite");\n\n'
+    replace(cache, before_queue + prefix,
+            before_queue + '\t\t\tperfSync("idbQueue", () => {\n' + prefix)
     replace(cache, end, '\n\t\t\t});\n' + end)
