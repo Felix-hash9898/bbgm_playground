@@ -169,6 +169,7 @@ async function snapshot(session, detail, projectCurrentStats = false) {
 				]);
 				state.seasonGames = seasonGames;
 				state.scheduledGames = scheduled.filter(row => row.homeTid >= 0 && row.awayTid >= 0).length;
+				state.scheduledAllStarGames = scheduled.filter(row => row.homeTid === -1 && row.awayTid === -2).length;
 				state.scheduledDays = new Set(scheduled.filter(row => row.homeTid >= 0 && row.awayTid >= 0).map(row => row.day)).size;
 			}
 			if (!detail) return state;
@@ -654,7 +655,8 @@ async function measureFourWay(openingPath) {
 					} else if (mode === "season") {
 						const regular = await operate(session, {checkpoint, variant, mode: "regular-season",
 							repetition: 0, seed, action: "Until playoffs", detail: true});
-						assert.equal(regular.games, regularGames, "the regular-season command must exhaust the common schedule");
+						assert.equal(regular.games, regularGames + input.scheduledAllStarGames,
+							"the regular-season command must exhaust the common schedule, including the All-Star game");
 						assert.equal(regular.after.phase, 3, "regular season must finish at the playoffs");
 						const playoff = await operate(session, {checkpoint, variant, mode: "playoffs",
 							repetition: 0, seed: seed + 1, action: "Through playoffs", detail: true});
