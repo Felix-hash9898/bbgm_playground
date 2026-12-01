@@ -1,0 +1,695 @@
+diff --git a/src/common/constants.ts b/src/common/constants.ts
+index cfcfc0de3..97f5bd800 100644
+--- a/src/common/constants.ts
++++ b/src/common/constants.ts
+@@ -32,7 +32,7 @@ const DRAFT_BY_TEAM_OVR = bySport({
+ const LEAGUE_DATABASE_VERSION = 70;
+ // IndexedDB can evolve separately from the portable league export.
+ const LEAGUE_INDEXEDDB_VERSION = bySport({
+-	basketball: 71,
++	basketball: 72,
+ 	default: LEAGUE_DATABASE_VERSION,
+ });
+ 
+diff --git a/src/test/playerDayJournal.test.browser.ts b/src/test/playerDayJournal.test.browser.ts
+new file mode 100644
+index 000000000..3cebdd31c
+--- /dev/null
++++ b/src/test/playerDayJournal.test.browser.ts
+@@ -0,0 +1,61 @@
++import { deleteDB, openDB } from "@dumbmatter/idb";
++import { expect, test } from "vitest";
++import { LEAGUE_INDEXEDDB_VERSION } from "../common/index.ts";
++import type { Player } from "../common/types.ts";
++import connectLeague from "../worker/db/connectLeague.ts";
++import { diffPlayerForJournal, type PlayerDayJournal } from "../worker/db/playerDayJournal.ts";
++
++test("an appended game day survives reopen and a later aborted day rolls back", async () => {
++	const lid = 744_000 + Math.floor(Math.random() * 10_000);
++	const name = "league" + lid;
++	const original = {
++		pid: 3, tid: 0, draft: {year: 2011},
++		stats: [{season: 2018, gp: 82}, {season: 2019, gp: 82}, {season: 2020, gp: 15}],
++	} as Player;
++
++	// Open a previously upgraded (71) database with an ordinary player row.
++	const previous = await openDB(name, 71, {
++		upgrade(db) {
++			db.createObjectStore("players", {keyPath: "pid"});
++			db.createObjectStore("games", {keyPath: "gid"});
++		},
++	});
++	await previous.put("players", original);
++	previous.close();
++
++	let db = await connectLeague(lid);
++	try {
++		expect(db.version).toBe(LEAGUE_INDEXEDDB_VERSION);
++		const first = structuredClone(original);
++		first.stats[2].gp++;
++		first.stats[2].updated = undefined;
++		const edit = diffPlayerForJournal(original, first);
++		expect(edit).toBeDefined();
++		expect(edit && "reset" in edit).toBe(false);
++
++		const append = db.transaction(["players", "playerDayJournal", "games"], "readwrite");
++		await append.objectStore("playerDayJournal").add({changes: [edit!]} satisfies PlayerDayJournal);
++		await append.objectStore("games").put({gid: 1, season: 2020} as any);
++		await append.done;
++		expect(await db.get("players", 3)).toEqual(original);
++
++		const later = structuredClone(first);
++		later.stats[2].gp++;
++		const failed = db.transaction(["playerDayJournal", "games"], "readwrite");
++		const failedDone = failed.done.catch(() => undefined);
++		await failed.objectStore("playerDayJournal").add({changes: [diffPlayerForJournal(first, later)!]});
++		await failed.objectStore("games").put({gid: 2, season: 2020} as any);
++		failed.abort();
++		await failedDone;
++
++		db.close();
++		db = await connectLeague(lid);
++		expect(await db.get("players", 3)).toStrictEqual(first);
++		expect(await db.get("games", 1)).toMatchObject({gid: 1});
++		expect(await db.get("games", 2)).toBeUndefined();
++		expect(await db.count("playerDayJournal")).toBe(0);
++	} finally {
++		db.close();
++		await deleteDB(name);
++	}
++});
+diff --git a/src/worker/core/game/play.ts b/src/worker/core/game/play.ts
+index 3b92f707e..39b9878ce 100644
+--- a/src/worker/core/game/play.ts
++++ b/src/worker/core/game/play.ts
+@@ -831,11 +831,15 @@ const play = async (
+ 		const canStartGames = await lock.canStartGames();
+ 
+ 		if (canStartGames) {
++			const cache = idb.cache;
++			cache.playerDayJournalEnabled = isSport("basketball") && numDays > 1 && gidOneGame === undefined;
+ 			try {
+-				await idb.cache._flushPromise;
++				await cache._flushPromise;
+ 				await cbRunDay();
+ 			} catch (error) {
+ 				await cleanupAfterError(error);
++			} finally {
++				cache.playerDayJournalEnabled = false;
+ 			}
+ 		}
+ 	} else {
+diff --git a/src/worker/core/phase/newPhaseDraft.ts b/src/worker/core/phase/newPhaseDraft.ts
+index f36517955..7019134e4 100644
+--- a/src/worker/core/phase/newPhaseDraft.ts
++++ b/src/worker/core/phase/newPhaseDraft.ts
+@@ -1,4 +1,4 @@
+-import { restorePlayerStats } from "../../../common/playerStatsStorage.ts";
++import { readCommittedPlayer } from "../../db/playerDayJournal.ts";
+ import { PLAYER } from "../../../common/index.ts";
+ import { draft, league } from "../index.ts";
+ import { idb } from "../../db/index.ts";
+@@ -36,7 +36,7 @@ const newPhaseDraft = async (conditions: Conditions): Promise<PhaseReturn> => {
+ 
+ 		if (Math.random() < probDeath) {
+ 			p.diedYear = currentSeason;
+-			promises.push(idb.cache.players.put(restorePlayerStats(p)));
++			promises.push(idb.cache.players.put(readCommittedPlayer(idb.league, p)));
+ 		}
+ 	}
+ 
+diff --git a/src/worker/db/Cache.ts b/src/worker/db/Cache.ts
+index 7c99f4c4d..625520f58 100644
+--- a/src/worker/db/Cache.ts
++++ b/src/worker/db/Cache.ts
+@@ -1,3 +1,7 @@
++import {
++	compactPlayerJournal, diffPlayerForJournal, hasPlayerJournal,
++	hasStagedPlayerJournal, rememberCommittedPlayerJournal, type PlayerDayJournal,
++} from "./playerDayJournal.ts";
+ import { restorePlayerStats, storePlayerStats } from "../../common/playerStatsStorage.ts";
+ import {
+ 	PLAYER,
+@@ -283,6 +287,9 @@ class Cache {
+ 
+ 	_mutationCheckpoint: MutationCheckpointState | undefined;
+ 
++	/** True while processing a continuous Play request. */
++	playerDayJournalEnabled = false;
++
+ 	storeInfos: Record<
+ 		Store,
+ 		{
+@@ -877,6 +884,12 @@ class Cache {
+ 
+ 		this._validateStatus("full");
+ 
++		const journalPlayers =
++			this.playerDayJournalEnabled && !!checkpointToCommit && hasPlayerJournal(leagueDB);
++		if (!journalPlayers && storesToCheck.includes("players") && hasStagedPlayerJournal(leagueDB)) {
++			await compactPlayerJournal(leagueDB);
++		}
++
+ 		// Only open transaction on stores with dirty records - code below does nothing unless this._deletes or this._dirtyRecords has something in it
+ 		const allowedKeys = (store: Store) =>
+ 			recordScope === undefined ? undefined : new Set(recordScope[store] ?? []);
+@@ -906,7 +919,13 @@ class Cache {
+ 			checkpointToCommit
+ 				? g.get("season")
+ 				: undefined;
+-		const transaction = leagueDB.transaction(stores, "readwrite");
++		const writeJournal = journalPlayers && stores.includes("players");
++		const journal: PlayerDayJournal = { changes: [] };
++		const transaction = leagueDB.transaction(
++			writeJournal ? [...stores, "playerDayJournal"] : stores,
++			"readwrite",
++		);
++		let journalToRemember: PlayerDayJournal | undefined;
+ 
+ 		const captured = new Map<
+ 			Store,
+@@ -939,6 +958,9 @@ class Cache {
+ 				// are unused, and request errors still abort the transaction.
+ 				const nativeStore = unwrap(objectStore) as IDBObjectStore | undefined;
+ 				for (const id of deletes) {
++					if (writeJournal && store === "players") {
++						journal.changes.push({pid: id as number, reset: true});
++					}
+ 					if (nativeStore) {
+ 						nativeStore.delete(id);
+ 					} else {
+@@ -951,6 +973,21 @@ class Cache {
+ 
+ 					// If record was deleted after being marked as dirty, it will be undefined here
+ 					if (record !== undefined) {
++						if (writeJournal && store === "players") {
++							const before = this._mutationCheckpoint?.records.get(store)?.get(id);
++							if (before?.existed && !before.dirty && !before.deleted) {
++								const change = diffPlayerForJournal(before.value, record);
++								if (!change) {
++									continue;
++								}
++								journal.changes.push(change);
++								if (!("reset" in change)) {
++									continue;
++								}
++							} else {
++								journal.changes.push({pid: id as number, reset: true});
++							}
++						}
+ 						const value =
+ 							store === "players" && historySeason !== undefined
+ 								? storePlayerStats(record, historySeason)
+@@ -964,6 +1001,10 @@ class Cache {
+ 				}
+ 			}
+ 
++			if (journal.changes.length > 0) {
++				journalToRemember = structuredClone(journal);
++				void transaction.objectStore("playerDayJournal").add(journalToRemember).catch(() => {});
++			}
+ 			await transaction.done;
+ 		} catch (error) {
+ 			// IDB put/delete may throw synchronously (for example DataCloneError).
+@@ -982,6 +1023,9 @@ class Cache {
+ 		// Final day saves finish their journal at the durable boundary. Do this
+ 		// before dirty cleanup, avoiding snapshots that would be discarded right
+ 		// afterward. Ordinary/scoped saves still rebase active phase journals.
++		if (journalToRemember) {
++			rememberCommittedPlayerJournal(leagueDB, journalToRemember);
++		}
+ 		checkpointToCommit?.commit();
+ 		for (const store of stores) {
+ 			const state = captured.get(store)!;
+diff --git a/src/worker/db/connectLeague.ts b/src/worker/db/connectLeague.ts
+index 8ea033914..8fadb5952 100644
+--- a/src/worker/db/connectLeague.ts
++++ b/src/worker/db/connectLeague.ts
+@@ -1,3 +1,4 @@
++import { compactPlayerJournal, type PlayerDayJournal } from "./playerDayJournal.ts";
+ import { unwrap } from "@dumbmatter/idb";
+ import {
+ 	DEFAULT_PLAY_THROUGH_INJURIES,
+@@ -54,6 +55,10 @@ import { orderBy } from "../../common/utils.ts";
+ import { actualPhase } from "../util/actualPhase.ts";
+ 
+ export interface LeagueDB extends DBSchema {
++	playerDayJournal: {
++		key: number;
++		value: PlayerDayJournal;
++	};
+ 	allStars: {
+ 		key: number;
+ 		value: AllStars;
+@@ -521,6 +526,9 @@ export const upgradeGamesVersion65 = async ({
+  * @param {number} lid Integer league ID number for new league.
+  */
+ const create = (db: IDBPDatabase<LeagueDB>) => {
++	if (isSport("basketball")) {
++		db.createObjectStore("playerDayJournal", { autoIncrement: true });
++	}
+ 	// rid ("row id") is used as the keyPath for objects without an innate unique identifier
+ 	db.createObjectStore("awards", {
+ 		keyPath: "season",
+@@ -1690,15 +1698,26 @@ const migrate = async ({
+ 			}
+ 		}
+ 	}
++	if (isSport("basketball") && oldVersion < 72) {
++		db.createObjectStore("playerDayJournal", { autoIncrement: true });
++	}
+ };
+ 
+-const connectLeague = (lid: number) =>
+-	connectIndexedDB<LeagueDB>({
++const connectLeague = async (lid: number) => {
++	const db = await connectIndexedDB<LeagueDB>({
+ 		name: `league${lid}`,
+ 		version: LEAGUE_INDEXEDDB_VERSION,
+ 		lid,
+ 		create,
+ 		migrate,
+ 	});
++	try {
++		await compactPlayerJournal(db);
++		return db;
++	} catch (error) {
++		db.close();
++		throw error;
++	}
++};
+ 
+ export default connectLeague;
+diff --git a/src/worker/db/getAll.ts b/src/worker/db/getAll.ts
+index a9371d8d5..7fb11f4e9 100644
+--- a/src/worker/db/getAll.ts
++++ b/src/worker/db/getAll.ts
+@@ -1,5 +1,6 @@
+-import { restorePlayerStats } from "../../common/playerStatsStorage.ts";
++import { readCommittedPlayer } from "./playerDayJournal.ts";
+ import type {
++	IDBPDatabase,
+ 	IDBPObjectStore,
+ 	IDBPIndex,
+ 	StoreNames,
+@@ -29,12 +30,14 @@ const getAll = async <StoreName extends StoreNames<LeagueDB>>(
+ ) => {
+ 	const objs: StoreValue<LeagueDB, StoreName>[] = [];
+ 
+-	const playerStore =
+-		("objectStore" in store ? store.objectStore.name : store.name) === "players";
++	const objectStore = "objectStore" in store ? store.objectStore : store;
++	const playerStore = objectStore.name === "players";
+ 	for await (const { value: row } of store.iterate(key)) {
+-		const value = playerStore ? restorePlayerStats(row) : row;
+-		if (cb === undefined || cb(value)) {
+-			objs.push(value);
++		const value = playerStore
++			? readCommittedPlayer(objectStore.transaction.db as IDBPDatabase<LeagueDB>, row as any)
++			: row;
++		if (cb === undefined || cb(value as StoreValue<LeagueDB, StoreName>)) {
++			objs.push(value as StoreValue<LeagueDB, StoreName>);
+ 		}
+ 	}
+ 
+diff --git a/src/worker/db/getCopies/players.ts b/src/worker/db/getCopies/players.ts
+index 160d0a787..f72ad2844 100644
+--- a/src/worker/db/getCopies/players.ts
++++ b/src/worker/db/getCopies/players.ts
+@@ -1,4 +1,4 @@
+-import { restorePlayerStats } from "../../../common/playerStatsStorage.ts";
++import { readCommittedPlayer } from "../playerDayJournal.ts";
+ import { PLAYER } from "../../../common/index.ts";
+ import { getAll, idb } from "../index.ts";
+ import { mergeByPk } from "./helpers.ts";
+@@ -50,7 +50,7 @@ export const getPlayersActiveSeason = (
+ 				cursor.continue([draftYear2, season]);
+ 			} else {
+ 				try {
+-					players.push(restorePlayerStats(cursor.value));
++					players.push(readCommittedPlayer(league, cursor.value));
+ 				} catch (error) {
+ 					reject(error);
+ 					return;
+@@ -120,7 +120,7 @@ const getCopies = async (
+ 
+ 		const p2 = await idb.league.get("players", pid);
+ 		if (p2) {
+-			return [restorePlayerStats(p2)];
++			return [readCommittedPlayer(idb.league, p2)];
+ 		}
+ 
+ 		return [];
+@@ -138,7 +138,7 @@ const getCopies = async (
+ 		let i = 0;
+ 
+ 		for await (const cursor of store.iterate(range)) {
+-			const p = restorePlayerStats(cursor.value);
++			const p = readCommittedPlayer(idb.league, cursor.value);
+ 			const targetPid = sortedPids[i];
+ 
+ 			if (p.pid === targetPid) {
+@@ -211,7 +211,7 @@ const getCopies = async (
+ 						cursor.continue([draftYear + 1, retiredYear]);
+ 					} else {
+ 						try {
+-							players.push(restorePlayerStats(cursor.value));
++							players.push(readCommittedPlayer(idb.league, cursor.value));
+ 						} catch (error) {
+ 							reject(error);
+ 							return;
+@@ -265,7 +265,7 @@ const getCopies = async (
+ 					.transaction("players")
+ 					.store.index("tid")
+ 					.getAll(IDBKeyRange.lowerBound(PLAYER.FREE_AGENT))
+-					.then((rows) => rows.map(restorePlayerStats)),
++					.then((rows) => rows.map(row => readCommittedPlayer(idb.league, row))),
+ 			),
+ 			[].concat(
+ 				// @ts-expect-error
+@@ -339,7 +339,7 @@ const getCopies = async (
+ 				.getAll(
+ 					IDBKeyRange.bound([draftYear, -Infinity], [draftYear, Infinity]),
+ 				)
+-				.then((rows) => rows.map(restorePlayerStats)),
++				.then((rows) => rows.map(row => readCommittedPlayer(idb.league, row))),
+ 			(
+ 				await idb.cache.players.indexGetAll("playersByTid", [
+ 					PLAYER.RETIRED,
+diff --git a/src/worker/db/playerDayJournal.ts b/src/worker/db/playerDayJournal.ts
+new file mode 100644
+index 000000000..2869d3ced
+--- /dev/null
++++ b/src/worker/db/playerDayJournal.ts
+@@ -0,0 +1,188 @@
++import type { IDBPDatabase } from "@dumbmatter/idb";
++import { restorePlayerStats } from "../../common/playerStatsStorage.ts";
++import type { Player } from "../../common/types.ts";
++import type { LeagueDB } from "./connectLeague.ts";
++
++type Fields = Record<string, unknown>;
++type FieldChanges = {
++	set: [string, unknown][];
++	remove: string[];
++};
++type StatsChanges = {
++	length: number;
++	rows: [number, unknown][];
++};
++type PlayerChange =
++	| { pid: number; reset: true }
++	| { pid: number; fields: FieldChanges; stats?: StatsChanges };
++export type PlayerDayJournal = { changes: PlayerChange[] };
++
++// The canonical IndexedDB indices must continue to find exactly the same rows
++// while their values have unapplied changes in the journal.
++const indexFields = ["tid", "retiredYear", "hof", "watch", "noteBool", "srID", "statsTids", "draft"];
++
++// Compare the full value, including key order, holes, undefined and signed zero.
++// Other structured-clone values stay on the ordinary player write path.
++const sameValue = (a: unknown, b: unknown, depth = 0): boolean => {
++	if (Object.is(a, b)) {
++		return true;
++	}
++	if (!a || !b || typeof a !== "object" || typeof b !== "object" || depth > 12) {
++		return false;
++	}
++	if (Object.getPrototypeOf(a) !== Object.getPrototypeOf(b)) {
++		return false;
++	}
++	if (Array.isArray(a)) {
++		if (!Array.isArray(b) || a.length !== b.length) {
++			return false;
++		}
++	} else if (Object.getPrototypeOf(a) !== Object.prototype) {
++		return false;
++	}
++	const left = a as Fields;
++	const right = b as Fields;
++	const keys = Object.keys(left);
++	const other = Object.keys(right);
++	return keys.length === other.length && keys.every(
++		(key, i) => key === other[i] && sameValue(left[key], right[key], depth + 1),
++	);
++};
++
++export const diffPlayerForJournal = (before: Player, after: Player): PlayerChange | undefined => {
++	const previous = before as unknown as Fields;
++	const current = after as unknown as Fields;
++	if (indexFields.some(key => !sameValue(previous[key], current[key]))) {
++		return {pid: after.pid, reset: true};
++	}
++	const oldKeys = Object.keys(previous);
++	const newKeys = Object.keys(current);
++	const remove = oldKeys.filter(key => !Object.hasOwn(current, key));
++	const expected = oldKeys.filter(key => Object.hasOwn(current, key)).concat(
++		newKeys.filter(key => !Object.hasOwn(previous, key)),
++	);
++	if (expected.some((key, index) => key !== newKeys[index])) {
++		return {pid: after.pid, reset: true};
++	}
++	const set: FieldChanges["set"] = [];
++	let stats: StatsChanges | undefined;
++	for (const key of newKeys) {
++		if (key === "stats" && Array.isArray(before.stats) && Array.isArray(after.stats) &&
++			Object.keys(before.stats).length === before.stats.length &&
++			Object.keys(after.stats).length === after.stats.length) {
++			const rows: StatsChanges["rows"] = [];
++			for (let i = 0; i < after.stats.length; i++) {
++				if (i >= before.stats.length || !sameValue(before.stats[i], after.stats[i])) {
++					rows.push([i, after.stats[i]]);
++				}
++			}
++			if (rows.length > 0 || after.stats.length !== before.stats.length) {
++				stats = {length: after.stats.length, rows};
++			}
++		} else if (!Object.hasOwn(previous, key) || !sameValue(previous[key], current[key])) {
++			set.push([key, current[key]]);
++		}
++	}
++	if (set.length === 0 && remove.length === 0 && !stats) {
++		return undefined;
++	}
++	return {pid: after.pid, fields: {set, remove}, stats};
++};
++
++type PlayerEdit = Exclude<PlayerChange, {reset: true}>;
++type Overlay = Map<number, PlayerEdit[]>;
++const overlays = new WeakMap<IDBPDatabase<LeagueDB>, Overlay>();
++
++const remember = (overlay: Overlay, journal: PlayerDayJournal) => {
++	for (const change of journal.changes) {
++		if ("reset" in change) {
++			overlay.delete(change.pid);
++		} else {
++			const edits = overlay.get(change.pid);
++			if (edits) {
++				edits.push(change);
++			} else {
++				overlay.set(change.pid, [change]);
++			}
++		}
++	}
++};
++
++export const applyPlayerJournal = (player: Player, edits: PlayerEdit[]) => {
++	const record = player as unknown as Fields;
++	for (const {fields, stats} of edits) {
++		for (const key of fields.remove) {
++			delete record[key];
++		}
++		for (const [key, value] of fields.set) {
++			Object.defineProperty(record, key, {
++				value, writable: true, configurable: true, enumerable: true,
++			});
++		}
++		if (stats) {
++			player.stats.length = stats.length;
++			for (const [index, value] of stats.rows) {
++				player.stats[index] = value;
++			}
++		}
++	}
++	return player;
++};
++
++export const rememberCommittedPlayerJournal = (db: IDBPDatabase<LeagueDB>, journal: PlayerDayJournal) => {
++	let overlay = overlays.get(db);
++	if (!overlay) {
++		overlay = new Map();
++		overlays.set(db, overlay);
++	}
++	remember(overlay, journal);
++};
++
++export const readCommittedPlayer = (db: IDBPDatabase<LeagueDB>, player: Player) => {
++	const edits = overlays.get(db)?.get(player.pid);
++	const row = restorePlayerStats(player);
++	return edits ? applyPlayerJournal(row, structuredClone(edits)) : row;
++};
++
++export const hasStagedPlayerJournal = (db: IDBPDatabase<LeagueDB>) =>
++	overlays.has(db);
++
++export const hasPlayerJournal = (db: IDBPDatabase<LeagueDB>) =>
++	db.objectStoreNames?.contains("playerDayJournal") === true;
++
++// Replay and clear in one transaction. If the browser exits or any write fails
++// during consolidation, the original canonical rows and complete log survive.
++export const compactPlayerJournal = async (db: IDBPDatabase<LeagueDB>) => {
++	if (!hasPlayerJournal(db)) {
++		return;
++	}
++	const tx = db.transaction(["players", "playerDayJournal"], "readwrite");
++	const journalStore = tx.objectStore("playerDayJournal");
++	try {
++		const journals = await journalStore.getAll();
++		if (journals.length > 0) {
++			const overlay: Overlay = new Map();
++			for (const journal of journals) {
++				remember(overlay, journal);
++			}
++			const players = tx.objectStore("players");
++			// Queue reads together before processing their results.
++			await Promise.all([...overlay].map(async ([pid, edits]) => {
++				const row = await players.get(pid);
++				if (!row) {
++					throw new Error(`Missing base player ${pid} while recovering day journal`);
++				}
++				await players.put(applyPlayerJournal(restorePlayerStats(row), edits));
++			}));
++			await journalStore.clear();
++		}
++		await tx.done;
++		overlays.delete(db);
++	} catch (error) {
++		try {
++			tx.abort();
++		} catch {}
++		await tx.done.catch(() => {});
++		throw error;
++	}
++};
+diff --git a/src/worker/util/formatEventText.ts b/src/worker/util/formatEventText.ts
+index a3de73b96..fe934c158 100644
+--- a/src/worker/util/formatEventText.ts
++++ b/src/worker/util/formatEventText.ts
+@@ -1,4 +1,4 @@
+-import { restorePlayerStats } from "../../common/playerStatsStorage.ts";
++import { readCommittedPlayer } from "../db/playerDayJournal.ts";
+ import { PHASE } from "../../common/index.ts";
+ import type {
+ 	DraftPickSeason,
+@@ -43,7 +43,7 @@ export const getPlayerFromPick = async (dp: PickAsset) => {
+ 			.store.index("draft.year, retiredYear")
+ 			.iterate(IDBKeyRange.bound([dp.season], [dp.season, Infinity]), "prev")) {
+ 			if (p2.draft.dpid === dp.dpid) {
+-				p = restorePlayerStats(p2);
++				p = readCommittedPlayer(idb.league, p2);
+ 				break;
+ 			}
+ 		}
+diff --git a/src/worker/views/colleges.ts b/src/worker/views/colleges.ts
+index f97eaf412..a15afc1d9 100644
+--- a/src/worker/views/colleges.ts
++++ b/src/worker/views/colleges.ts
+@@ -1,4 +1,4 @@
+-import { restorePlayerStats } from "../../common/playerStatsStorage.ts";
++import { readCommittedPlayer } from "../db/playerDayJournal.ts";
+ import { idb } from "../db/index.ts";
+ import { g, helpers, processPlayersHallOfFame } from "../util/index.ts";
+ import type { UpdateEvents, Player } from "../../common/types.ts";
+@@ -131,7 +131,7 @@ export const genView = (
+ 			const infosTemp: { [key: string]: InfoTemp } = {};
+ 			for await (const { value: p } of idb.league.transaction("players")
+ 				.store) {
+-				reducer(type, infosTemp, restorePlayerStats(p));
++				reducer(type, infosTemp, readCommittedPlayer(idb.league, p));
+ 			}
+ 
+ 			const infos = await Promise.all(
+diff --git a/src/worker/views/frivolitiesDraftClasses.ts b/src/worker/views/frivolitiesDraftClasses.ts
+index 1ccb5cf77..8934641ba 100644
+--- a/src/worker/views/frivolitiesDraftClasses.ts
++++ b/src/worker/views/frivolitiesDraftClasses.ts
+@@ -1,4 +1,4 @@
+-import { restorePlayerStats } from "../../common/playerStatsStorage.ts";
++import { readCommittedPlayer } from "../db/playerDayJournal.ts";
+ import { idb } from "../db/index.ts";
+ import { g, processPlayersHallOfFame } from "../util/index.ts";
+ import type {
+@@ -60,7 +60,7 @@ const updateFrivolitiesDraftClasses = async (
+ 					[mostRecentDraftYear, Infinity],
+ 				),
+ 			)) {
+-			const value = playerValue(restorePlayerStats(p));
++			const value = playerValue(readCommittedPlayer(idb.league, p));
+ 
+ 			if (draftClass === undefined || p.draft.year !== draftClass.season) {
+ 				draftClass = {
+diff --git a/src/worker/views/gmHistory.ts b/src/worker/views/gmHistory.ts
+index 7016acb77..41a972c63 100644
+--- a/src/worker/views/gmHistory.ts
++++ b/src/worker/views/gmHistory.ts
+@@ -1,4 +1,4 @@
+-import { restorePlayerStats } from "../../common/playerStatsStorage.ts";
++import { readCommittedPlayer } from "../db/playerDayJournal.ts";
+ import { idb } from "../db/index.ts";
+ import { g } from "../util/index.ts";
+ import type { UpdateEvents, TeamSeason, Player } from "../../common/types.ts";
+@@ -81,7 +81,7 @@ const updateGmHistory = async (inputs: unknown, updateEvents: UpdateEvents) => {
+ 						continue;
+ 					}
+ 
+-					addPlayer(restorePlayerStats(p));
++					addPlayer(readCommittedPlayer(idb.league, p));
+ 					pids.add(p.pid);
+ 				}
+ 			}
+@@ -96,7 +96,7 @@ const updateGmHistory = async (inputs: unknown, updateEvents: UpdateEvents) => {
+ 					}
+ 				}
+ 				if (hasTid) {
+-					addPlayer(restorePlayerStats(p));
++					addPlayer(readCommittedPlayer(idb.league, p));
+ 				}
+ 			}
+ 		}
+diff --git a/src/worker/views/leaders.ts b/src/worker/views/leaders.ts
+index 595c87243..81f273a34 100644
+--- a/src/worker/views/leaders.ts
++++ b/src/worker/views/leaders.ts
+@@ -1,4 +1,4 @@
+-import { restorePlayerStats } from "../../common/playerStatsStorage.ts";
++import { readCommittedPlayer } from "../db/playerDayJournal.ts";
+ import { bySport, isSport, PHASE } from "../../common/index.ts";
+ import { idb } from "../db/index.ts";
+ import {
+@@ -605,7 +605,7 @@ export const iterateAllPlayersWithStats = async (
+ 		if (useRange && retiredYear < season) {
+ 			cursor = await cursor.continue([draftYear, season]);
+ 		} else {
+-			const p = cachePlayersByPid[cursor.value.pid] ?? restorePlayerStats(cursor.value);
++			const p = cachePlayersByPid[cursor.value.pid] ?? readCommittedPlayer(idb.league, cursor.value);
+ 			await applyCB(p);
+ 			cursor = await cursor.continue();
+ 		}
+diff --git a/src/worker/views/most.ts b/src/worker/views/most.ts
+index 242284282..1a5c31adb 100644
+--- a/src/worker/views/most.ts
++++ b/src/worker/views/most.ts
+@@ -1,4 +1,4 @@
+-import { restorePlayerStats } from "../../common/playerStatsStorage.ts";
++import { readCommittedPlayer } from "../db/playerDayJournal.ts";
+ import { idb } from "../db/index.ts";
+ import { g, helpers, processPlayersHallOfFame } from "../util/index.ts";
+ import type {
+@@ -42,7 +42,7 @@ const getMostXPlayers = async ({
+ 		.transaction("players")
+ 		.store.index("draft.year, retiredYear")
+ 		.iterate(IDBKeyRange.bound([-Infinity], [g.get("season") - 1, Infinity]))) {
+-		const p = restorePlayerStats(row);
++		const p = readCommittedPlayer(idb.league, row);
+ 		if (filter !== undefined && !filter(p)) {
+ 			continue;
+ 		}

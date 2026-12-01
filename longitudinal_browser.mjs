@@ -17,6 +17,7 @@ const { chromium } = createRequire(join(root, playwrightRoot, "package.json"))("
 const variants = (process.env.BBGM_LONG_VARIANTS ?? "playground,growth-k,official").split(",");
 const fourWay = process.env.BBGM_LONG_FOUR_WAY === "1";
 const fourWayModes = (process.env.BBGM_LONG_MODES ?? "season,day,week,month").split(",");
+const parityRecovery = process.env.BBGM_LONG_PARITY_RECOVERY === "1";
 const verifyHistory = process.env.BBGM_LONG_VERIFY_HISTORY === "1";
 const pilot = process.env.BBGM_LONG_PILOT === "1";
 const holdout = process.env.BBGM_LONG_HOLDOUT;
@@ -154,7 +155,7 @@ async function snapshot(session, detail, projectCurrentStats = false) {
 		});
 		const db = await get(indexedDB.open(`league${lid}`));
 		try {
-			const names = Array.from(db.objectStoreNames);
+			const names = Array.from(db.objectStoreNames).filter(name => name !== "playerDayJournal");
 			const tx = db.transaction(names);
 		const schedule = tx.objectStore("schedule");
 		const attributes = tx.objectStore("gameAttributes");
@@ -172,6 +173,9 @@ async function snapshot(session, detail, projectCurrentStats = false) {
 				state.scheduledGames = scheduled.filter(row => row.homeTid >= 0 && row.awayTid >= 0).length;
 				state.scheduledAllStarGames = scheduled.filter(row => row.homeTid === -1 && row.awayTid === -2).length;
 				state.scheduledDays = new Set(scheduled.filter(row => row.homeTid >= 0 && row.awayTid >= 0).map(row => row.day)).size;
+				if (db.objectStoreNames.contains("playerDayJournal")) {
+					state.playerJournalEntries = await get(db.transaction("playerDayJournal").objectStore("playerDayJournal").count());
+				}
 			}
 			if (!detail) return state;
 			const encoder = new TextEncoder();
@@ -677,7 +681,7 @@ async function measureFourWay(openingPath) {
 							frameMs: regular.timing.frameMs + playoff.timing.frameMs});
 					} else {
 						const row = await operate(session, {checkpoint, variant, mode, repetition: 0, seed,
-							action: mode === "week" ? "One week" : "One month"});
+							action: mode === "week" ? "One week" : "One month", detail: parityRecovery});
 						assert.equal(row.dayCalls, mode === "week" ? 7 : 30, "native command was interrupted");
 					}
 				} catch (error) {
@@ -691,6 +695,57 @@ async function measureFourWay(openingPath) {
 					localApp.close();
 					await save();
 				}
+			}
+		}
+	}
+	if (parityRecovery) await measureParityRecovery(openingPath);
+}
+
+async function measureParityRecovery(path) {
+	for (const variant of variants.filter(variant => variant !== "official")) {
+		for (const action of ["worker-loss", "stop"]) {
+			const localApp = await serve(variant);
+			let session;
+			try {
+				session = await importLeague(localApp, path);
+				await call(session.page, "perfTournamentPolicy");
+				const before = await snapshot(session, false);
+				await call(session.page, "perfSetDayGate", 3);
+				await session.page.evaluate(() => {
+					void globalThis.__bbgmPerfToWorker("playMenu", "perfAdvance", {days: 7}).then(
+						() => { globalThis.__bbgmProbeResult = "done"; },
+						error => { globalThis.__bbgmProbeResult = String(error); });
+				});
+				await session.page.waitForFunction(async () => (
+					await globalThis.__bbgmPerfToWorker("playMenu", "perfReadDayGate", undefined)
+				).paused, null, {polling: 200, timeout: 60_000});
+				const gate = await call(session.page, "perfReadDayGate");
+				assert.equal(gate.completed, 3);
+				const paused = await snapshot(session, false);
+				if (action === "stop") {
+					await call(session.page, "stop");
+					await call(session.page, "perfReleaseDayGate");
+					await session.page.waitForFunction(() => globalThis.__bbgmProbeResult, null, {timeout: 45_000});
+					assert.equal(await session.page.evaluate(() => globalThis.__bbgmProbeResult), "done");
+				} else {
+					await call(session.page, "perfCloseWorker");
+					await wait(250);
+					await session.page.reload();
+					await session.page.locator("#play-button:visible").first().waitFor();
+					assert.equal((await call(session.page, "perfReadDayGate")).completed, 0, "worker was not replaced");
+				}
+				const after = await snapshot(session, true);
+				const kept = after.seasonGames - before.seasonGames;
+				if (variant === "combined-save" && action === "worker-loss") assert.equal(kept, 0);
+				else assert(kept > 0 && kept === gate.cachedGames - before.seasonGames,
+					"durable opening snapshot did not retain exactly the three simulated days");
+				result.recoveryChecks.push({variant, action, gate, before, paused, after, kept});
+			} catch (error) {
+				result.errors.push({variant, mode: action, error: String(error).split("\n")[0]});
+			} finally {
+				await session?.context.close();
+				localApp.close();
+				await save();
 			}
 		}
 	}
