@@ -285,6 +285,10 @@ async function operate(session, {checkpoint, variant, mode, repetition, seed, st
 			const bar = document.querySelector(".league-top-bar");
 			const old = bar?.textContent;
 			changes = new MutationObserver(() => {
+				if (bar.querySelector("[data-pending-game-score]")) {
+					tap.pendingScoreMs ??= performance.now() - tap.click;
+					return;
+				}
 				if (bar.textContent !== old) {
 					tap.scoreMs = performance.now() - tap.click;
 					changes.disconnect();
@@ -322,7 +326,7 @@ async function operate(session, {checkpoint, variant, mode, repetition, seed, st
 	const timing = await page.evaluate(() => {
 		const tap = globalThis.__bbgmBrowserPerf;
 		globalThis.__bbgmDisposeObserver?.();
-		return {replyMs: tap.workerReturned - tap.click, scoreMs: tap.scoreMs,
+		return {replyMs: tap.workerReturned - tap.click, scoreMs: tap.scoreMs, pendingScoreMs: tap.pendingScoreMs,
 			replyFrameMs: tap.replyPaint === undefined ? undefined : tap.replyPaint - tap.click,
 			frameMs: tap.paint - tap.click, longTasks: tap.longTasks.filter(t => t.startTime >= tap.click && t.startTime <= tap.paint)};
 	});
@@ -709,6 +713,7 @@ async function measureParityRecovery(path) {
 			try {
 				session = await importLeague(localApp, path);
 				await call(session.page, "perfTournamentPolicy");
+				await call(session.page, "perfSettings", {seed: 23133, storage: false});
 				const before = await snapshot(session, false);
 				await call(session.page, "perfSetDayGate", 3);
 				await session.page.evaluate(() => {

@@ -29,6 +29,9 @@ def median_stat(values):
     return {"n": len(values), "p50": round(median(values), 1),
             "p95": round(values[ceil(len(values) * 0.95) - 1], 1)}
 
+def logical_opening(data):
+    return {key: value for key, value in data.items() if key != "playerJournalEntries"}
+
 
 groups = {}
 paired = []
@@ -72,21 +75,28 @@ for size in sizes:
             cpu = stages["GameSim"]["p50"]
             commit = stages["idbCommitWait"]["p50"] if stages["idbCommitWait"] else "—"
             print(f"| {size} | {variant} | {mode} | {game_mu:g} | {median(row['days']):g} | {score} | {frame} | {cpu} | {commit} | {median(tx):g} |")
-        comparison = ("playground-optimized", "combined-save") if "combined-save" in variants else ("playground", "playground-optimized")
-        before = rows_by_key[size, mode, comparison[0]]
-        after = rows_by_key[size, mode, comparison[1]]
-        for left, right in zip(before, after):
-            test = {
-                "size": size, "mode": mode, "repetition": left["repetition"],
-                "workloadMatch": left["games"] == right["games"] and left["before"] == right["before"],
-                "rngMatch": left["worker"]["draws"] == right["worker"]["draws"],
-            }
-            if "stores" in left["after"] and "stores" in right["after"]:
-                test["differentLogicalStores"] = [
-                    k for k, value in left["after"]["stores"].items()
-                    if value["hash"] != right["after"]["stores"].get(k, {}).get("hash")
-                ]
-            paired.append(test)
+        comparisons = [("playground", "playground-optimized")]
+        if "combined-save" in variants:
+            comparisons = [("playground-optimized", target)
+                           for target in ("combined-save", "daily-journal") if target in variants]
+        for baseline, candidate in comparisons:
+            before = rows_by_key[size, mode, baseline]
+            after = rows_by_key[size, mode, candidate]
+            for left, right in zip(before, after):
+                test = {
+                    "size": size, "mode": mode, "repetition": left["repetition"], "candidate": candidate,
+                    "workloadMatch": (
+                        left["games"] == right["games"] and left["dayCalls"] == right["dayCalls"]
+                        and logical_opening(left["before"]) == logical_opening(right["before"])
+                    ),
+                    "rngMatch": left["worker"]["draws"] == right["worker"]["draws"],
+                }
+                if "stores" in left["after"] and "stores" in right["after"]:
+                    test["differentLogicalStores"] = [
+                        k for k, value in left["after"]["stores"].items()
+                        if value["hash"] != right["after"]["stores"].get(k, {}).get("hash")
+                    ]
+                paired.append(test)
 
 summary = {
     "environment": data["environment"],
