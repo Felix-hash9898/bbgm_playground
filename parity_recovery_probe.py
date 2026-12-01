@@ -37,6 +37,14 @@ s = menu.read_text()
 anchor = "const playMenu = {"
 if s.count(anchor) != 1:
     raise ValueError("play menu anchor is missing")
+advance = """        await game.play(days, conditions);
+        await idb.cache.flush();"""
+if s.count(advance) != 1:
+    raise ValueError("recovery command anchor is missing")
+s = s.replace(advance, """        await perfDay(async () => {
+            await game.play(days, conditions);
+            await idb.cache.flush();
+        });""")
 menu.write_text('import { setDayGate, getDayGate, releaseDayGate } from "../util/performanceAuditTap.ts";\n' +
     s.replace(anchor, anchor + """
     perfSetDayGate: async (day: number) => setDayGate(day),
