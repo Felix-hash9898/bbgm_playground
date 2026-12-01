@@ -38,6 +38,7 @@ jobs:
           git -C "$root/playground" fetch --quiet --depth=1 \
             "https://github.com/$GITHUB_REPOSITORY.git" 363bcbc6ded48db7d60e764ab69db10b272201e9
           git -C "$root/playground" checkout --quiet --detach FETCH_HEAD
+          git -C "$root/playground" apply "$GITHUB_WORKSPACE/public-boot-routes.patch"
           git -C "$root/playground" apply "$GITHUB_WORKSPACE/game-cpu-playground.patch"
           git -C "$root/playground" apply "$GITHUB_WORKSPACE/idb-native-candidate.patch"
           mkdir "$root/compact-history"
@@ -45,6 +46,7 @@ jobs:
             tsconfig.json vitest.config.ts eslint.config.js tools/pre-test.ts tools/build tools/lib \
             tools/watch tools/babel-plugin-sport-functions public data src | tar -x -C "$root/compact-history"
           git -C "$root/compact-history" init --quiet
+          git -C "$root/compact-history" apply "$GITHUB_WORKSPACE/public-boot-routes.patch"
           git -C "$root/compact-history" apply "$GITHUB_WORKSPACE/game-cpu-playground.patch"
           git -C "$root/compact-history" apply "$GITHUB_WORKSPACE/idb-native-candidate.patch"
           git -C "$root/compact-history" apply "$GITHUB_WORKSPACE/player-history-candidate.patch"
@@ -57,7 +59,7 @@ jobs:
           done
       - name: Verify codec and rollback before instrumentation
         run: |
-          set -eu
+          set -euo pipefail
           cd "$RUNNER_TEMP/bbgm/compact-history"
           node --run pre-test
           cp "$GITHUB_WORKSPACE/chromium.config.ts" ./perf.chromium.config.ts

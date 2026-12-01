@@ -108,10 +108,10 @@ index 000000000..15b58688d
 +});
 diff --git a/src/common/playerStatsStorage.ts b/src/common/playerStatsStorage.ts
 new file mode 100644
-index 000000000..3cb6be258
+index 000000000..cd06d79d0
 --- /dev/null
 +++ b/src/common/playerStatsStorage.ts
-@@ -0,0 +1,105 @@
+@@ -0,0 +1,108 @@
 +import { deflateSync, inflateSync, strFromU8, strToU8 } from "fflate";
 +import type { Player } from "./types.ts";
 +
@@ -165,7 +165,10 @@ index 000000000..3cb6be258
 +	}
 +};
 +
-+export const storePlayerStats = (player: Player, season: number): Player & StoredHistory => {
++export const storePlayerStats = (
++	player: Player,
++	season: number,
++): Player & StoredHistory => {
 +	if (
 +		Object.hasOwn(player, "playerStatsHistoryV1") ||
 +		!Array.isArray(player.stats) ||
@@ -217,8 +220,40 @@ index 000000000..3cb6be258
 +	}
 +	return row;
 +};
+diff --git a/src/test/gameAdvanceRecovery.test.browser.ts b/src/test/gameAdvanceRecovery.test.browser.ts
+index daa575582..d55538be0 100644
+--- a/src/test/gameAdvanceRecovery.test.browser.ts
++++ b/src/test/gameAdvanceRecovery.test.browser.ts
+@@ -66,6 +66,11 @@ test("a failed native-IDB day retries once and persists its injury, contract, sc
+ 			exp: g.get("season"),
+ 			option: "player",
+ 		};
++		const history = [
++			{ season: g.get("season") - 2, tid: 0, playoffs: false, gp: 51 },
++			{ season: g.get("season") - 1, tid: 1, playoffs: false, gp: 62 },
++		];
++		freeAgent.stats = [...history, ...freeAgent.stats];
+ 		const freeAgentPid = await idb.cache.players.add(freeAgent);
+ 		await idb.cache.schedule.add({ gid: 1, homeTid: 0, awayTid: 1, day: 1 });
+ 		await idb.cache.schedule.add({ gid: 2, homeTid: 1, awayTid: 0, day: 2 });
+@@ -106,12 +111,15 @@ test("a failed native-IDB day retries once and persists its injury, contract, sc
+ 		const [savedGame] = await idb.league.getAll("games");
+ 		expect(savedGame!.gid).toBe(1);
+ 		expect(savedGame!.teams[0].pts).toBeGreaterThan(0);
++		const physical = await idb.league.get("players", freeAgentPid);
++		expect((physical as any).playerStatsHistoryV1).toBeInstanceOf(Uint8Array);
+ 		idb.cache.stopAutoFlush();
+ 		idb.league.close();
+ 		idb.league = await connectLeague(lid);
+ 		idb.cache = new Cache();
+ 		await idb.cache.fill();
+ 		expect(await idb.cache.games.getAll()).toEqual([savedGame]);
++		expect((await idb.cache.players.get(freeAgentPid))!.stats.slice(0, 2)).toEqual(history);
+ 		expect((await idb.cache.schedule.getAll()).map((g) => g.gid)).toEqual([2]);
+ 		expect(
+ 			(await idb.cache.players.get(freeAgentPid))!.contract.option,
 diff --git a/src/ui/util/makeExportStream.ts b/src/ui/util/makeExportStream.ts
-index e590b4037..1f7b525a5 100644
+index e590b4037..7f80607a6 100644
 --- a/src/ui/util/makeExportStream.ts
 +++ b/src/ui/util/makeExportStream.ts
 @@ -1,8 +1,10 @@
@@ -241,17 +276,20 @@ index e590b4037..1f7b525a5 100644
  		{
  			blocking() {
  				leagueDB.close();
-@@ -250,7 +252,7 @@ const makeExportStream = async (
+@@ -250,7 +252,10 @@ const makeExportStream = async (
  							: undefined;
  					cursor = await transaction.objectStore(store).openCursor(range);
  					while (cursor) {
 -						let value = cursor.value;
-+						let value = store === "players" ? restorePlayerStats(cursor.value) : cursor.value;
++						let value =
++						store === "players"
++							? restorePlayerStats(cursor.value)
++							: cursor.value;
  
  						if (!filter[store] || filter[store](value)) {
  							// count += 1;
 diff --git a/src/worker/api/index.ts b/src/worker/api/index.ts
-index 55f375cb6..deab553cf 100644
+index 55f375cb6..54fc9e66f 100644
 --- a/src/worker/api/index.ts
 +++ b/src/worker/api/index.ts
 @@ -1,3 +1,4 @@
@@ -277,15 +315,6 @@ index 55f375cb6..deab553cf 100644
  				if (p2) {
  					await cursor.update(p2);
  				}
-@@ -2811,7 +2812,7 @@ const loadRetiredPlayers = async () => {
- 	for await (const { value: pTemp } of idb.league.transaction("players")
- 		.store) {
- 		// Make sure we have latest version of this player
--		const p = playersByPid[pTemp.pid] ?? pTemp;
-+		const p = playersByPid[pTemp.pid] ?? restorePlayerStats(pTemp);
- 
- 		playerNames.push(formatPlayerRelativesList(p));
- 	}
 diff --git a/src/worker/core/debug/recomputeHallOfFame.ts b/src/worker/core/debug/recomputeHallOfFame.ts
 index 6a3530c0c..6b3056ad1 100644
 --- a/src/worker/core/debug/recomputeHallOfFame.ts
@@ -304,18 +333,41 @@ index 6a3530c0c..6b3056ad1 100644
  
  		const made = p.tid === PLAYER.RETIRED && player.madeHof(p);
  
+diff --git a/src/worker/core/phase/newPhaseDraft.ts b/src/worker/core/phase/newPhaseDraft.ts
+index a0eb8fc80..f36517955 100644
+--- a/src/worker/core/phase/newPhaseDraft.ts
++++ b/src/worker/core/phase/newPhaseDraft.ts
+@@ -1,3 +1,4 @@
++import { restorePlayerStats } from "../../../common/playerStatsStorage.ts";
+ import { PLAYER } from "../../../common/index.ts";
+ import { draft, league } from "../index.ts";
+ import { idb } from "../../db/index.ts";
+@@ -35,7 +36,7 @@ const newPhaseDraft = async (conditions: Conditions): Promise<PhaseReturn> => {
+ 
+ 		if (Math.random() < probDeath) {
+ 			p.diedYear = currentSeason;
+-			promises.push(idb.cache.players.put(p));
++			promises.push(idb.cache.players.put(restorePlayerStats(p)));
+ 		}
+ 	}
+ 
 diff --git a/src/worker/db/Cache.ts b/src/worker/db/Cache.ts
-index 1cbd5611d..b38682fb3 100644
+index 1cbd5611d..7c99f4c4d 100644
 --- a/src/worker/db/Cache.ts
 +++ b/src/worker/db/Cache.ts
-@@ -1,4 +1,5 @@
+@@ -1,4 +1,10 @@
 -import { PLAYER, helpers } from "../../common/index.ts";
 +import { restorePlayerStats, storePlayerStats } from "../../common/playerStatsStorage.ts";
-+import { PLAYER, helpers, isSport, LEAGUE_INDEXEDDB_VERSION } from "../../common/index.ts";
++import {
++	PLAYER,
++	helpers,
++	isSport,
++	LEAGUE_INDEXEDDB_VERSION,
++} from "../../common/index.ts";
  import { idb } from "./index.ts";
  import cmp from "./cmp.ts";
  import { g, local, lock } from "../util/index.ts";
-@@ -469,7 +470,7 @@ class Cache {
+@@ -469,7 +475,7 @@ class Cache {
  						.objectStore("players")
  						.index("tid")
  						.getAll(PLAYER.UNDRAFTED_FANTASY_TEMP);
@@ -324,18 +376,20 @@ index 1cbd5611d..b38682fb3 100644
  				},
  				indexes: [
  					{
-@@ -894,6 +895,10 @@ class Cache {
+@@ -894,6 +900,12 @@ class Cache {
  			return;
  		}
  
 +		const historySeason =
-+			isSport("basketball") && leagueDB.version >= LEAGUE_INDEXEDDB_VERSION && checkpointToCommit
++			isSport("basketball") &&
++			leagueDB.version >= LEAGUE_INDEXEDDB_VERSION &&
++			checkpointToCommit
 +				? g.get("season")
 +				: undefined;
  		const transaction = leagueDB.transaction(stores, "readwrite");
  
  		const captured = new Map<
-@@ -939,10 +944,14 @@ class Cache {
+@@ -939,10 +951,14 @@ class Cache {
  
  					// If record was deleted after being marked as dirty, it will be undefined here
  					if (record !== undefined) {
@@ -375,7 +429,7 @@ index 453e1756b..8ea033914 100644
  		create,
  		migrate,
 diff --git a/src/worker/db/getAll.ts b/src/worker/db/getAll.ts
-index 080654e4b..46df63827 100644
+index 080654e4b..a9371d8d5 100644
 --- a/src/worker/db/getAll.ts
 +++ b/src/worker/db/getAll.ts
 @@ -1,3 +1,4 @@
@@ -383,19 +437,20 @@ index 080654e4b..46df63827 100644
  import type {
  	IDBPObjectStore,
  	IDBPIndex,
-@@ -28,7 +29,9 @@ const getAll = async <StoreName extends StoreNames<LeagueDB>>(
+@@ -28,7 +29,10 @@ const getAll = async <StoreName extends StoreNames<LeagueDB>>(
  ) => {
  	const objs: StoreValue<LeagueDB, StoreName>[] = [];
  
 -	for await (const { value } of store.iterate(key)) {
-+	const playerStore = ("objectStore" in store ? store.objectStore.name : store.name) === "players";
++	const playerStore =
++		("objectStore" in store ? store.objectStore.name : store.name) === "players";
 +	for await (const { value: row } of store.iterate(key)) {
 +		const value = playerStore ? restorePlayerStats(row) : row;
  		if (cb === undefined || cb(value)) {
  			objs.push(value);
  		}
 diff --git a/src/worker/db/getCopies/players.ts b/src/worker/db/getCopies/players.ts
-index f4bc5076b..552096d07 100644
+index f4bc5076b..160d0a787 100644
 --- a/src/worker/db/getCopies/players.ts
 +++ b/src/worker/db/getCopies/players.ts
 @@ -1,3 +1,4 @@
@@ -455,19 +510,38 @@ index f4bc5076b..552096d07 100644
  					.store.index("tid")
 -					.getAll(IDBKeyRange.lowerBound(PLAYER.FREE_AGENT)),
 +					.getAll(IDBKeyRange.lowerBound(PLAYER.FREE_AGENT))
-+					.then(rows => rows.map(restorePlayerStats)),
++					.then((rows) => rows.map(restorePlayerStats)),
  			),
  			[].concat(
  				// @ts-expect-error
-@@ -326,7 +338,7 @@ const getCopies = async (
+@@ -326,7 +338,8 @@ const getCopies = async (
  				.store.index("draft.year, retiredYear")
  				.getAll(
  					IDBKeyRange.bound([draftYear, -Infinity], [draftYear, Infinity]),
 -				),
-+				).then(rows => rows.map(restorePlayerStats)),
++				)
++				.then((rows) => rows.map(restorePlayerStats)),
  			(
  				await idb.cache.players.indexGetAll("playersByTid", [
  					PLAYER.RETIRED,
+diff --git a/src/worker/util/formatEventText.ts b/src/worker/util/formatEventText.ts
+index be7ee2a4f..a3de73b96 100644
+--- a/src/worker/util/formatEventText.ts
++++ b/src/worker/util/formatEventText.ts
+@@ -1,3 +1,4 @@
++import { restorePlayerStats } from "../../common/playerStatsStorage.ts";
+ import { PHASE } from "../../common/index.ts";
+ import type {
+ 	DraftPickSeason,
+@@ -42,7 +43,7 @@ export const getPlayerFromPick = async (dp: PickAsset) => {
+ 			.store.index("draft.year, retiredYear")
+ 			.iterate(IDBKeyRange.bound([dp.season], [dp.season, Infinity]), "prev")) {
+ 			if (p2.draft.dpid === dp.dpid) {
+-				p = p2;
++				p = restorePlayerStats(p2);
+ 				break;
+ 			}
+ 		}
 diff --git a/src/worker/views/colleges.ts b/src/worker/views/colleges.ts
 index 3322624b1..f97eaf412 100644
 --- a/src/worker/views/colleges.ts
