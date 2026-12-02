@@ -6,9 +6,11 @@ import { g } from "../../../util/index.ts";
 const addDraftProspects = async ({
 	players,
 	scoutingLevel,
+	useOpeningGrowth = false,
 }: {
 	players: PlayerWithoutKey[];
 	scoutingLevel: number;
+	useOpeningGrowth?: boolean;
 }) => {
 	const draftProspectsByDraftYear = Map.groupBy(
 		players.filter((p) => p.tid === PLAYER.UNDRAFTED),
@@ -30,27 +32,20 @@ const addDraftProspects = async ({
 	if (g.get("phase") >= 0) {
 		const upcomingDraftYear = g.get("season") + seasonOffset;
 		for (const [season, draftClass] of draftProspectsByDraftYear) {
-			if (season < upcomingDraftYear) {
-				// Should never happen, but maybe in custom file or God Mode
-				continue;
-			} else if (season === upcomingDraftYear) {
-				// If the draft has already happened this season but next year's class hasn't been bumped up, don't create any PLAYER.UNDRAFTED
-				if (
-					g.get("phase") <= PHASE.DRAFT_LOTTERY ||
-					g.get("phase") >= PHASE.RESIGN_PLAYERS
-				) {
-					const extraPlayers = await draft.genPlayersWithoutSaving(
-						season,
-						scoutingLevel,
-						draftClass,
-					);
-					players.push(...extraPlayers);
-				}
-			} else {
+			// Skip a past draft, including the current draft after it has started.
+			const phase = g.get("phase");
+			if (
+				season > upcomingDraftYear ||
+				(season === upcomingDraftYear &&
+					(phase <= PHASE.DRAFT_LOTTERY || phase >= PHASE.RESIGN_PLAYERS))
+			) {
 				const extraPlayers = await draft.genPlayersWithoutSaving(
 					season,
 					scoutingLevel,
 					draftClass,
+					undefined,
+					undefined,
+					useOpeningGrowth,
 				);
 				players.push(...extraPlayers);
 			}

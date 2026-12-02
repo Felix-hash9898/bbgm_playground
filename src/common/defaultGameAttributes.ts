@@ -79,6 +79,7 @@ const gameAttributesKeysSportSpecific = {
 		"errorFactor",
 	] as GameAttributeKey[],
 	basketball: [
+		"basketballOpeningProspectsSeason",
 		"basketballPlayoffDaysProcessedThrough",
 		"threePointers",
 		"threePointTendencyFactor",
@@ -248,6 +249,8 @@ const defaultGameAttributes: GameAttributesLeagueWithHistory = {
 	pace: 100,
 	threePointers: true,
 	threePointTendencyFactor: 1,
+	basketballOffenseCalibration: null,
+	basketballOpeningProspectsSeason: null,
 	threePointAccuracyFactor: 1,
 	twoPointAccuracyFactor: 1,
 	ftAccuracyFactor: 1,
