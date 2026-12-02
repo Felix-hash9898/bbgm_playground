@@ -1,0 +1,2577 @@
+diff --git a/src/worker/core/GameSim.basketball/index.ts b/src/worker/core/GameSim.basketball/index.ts
+index c8cba66f6..34abdcdbc 100644
+--- a/src/worker/core/GameSim.basketball/index.ts
++++ b/src/worker/core/GameSim.basketball/index.ts
+@@ -132,6 +132,9 @@ type PlayerGameSim = {
+ 	_onCourt?: boolean;
+ 	_wasOnCourt?: boolean;
+ 	_ovr?: number;
++	_zeroTargetLocked?: boolean;
++	_positiveTargetAppeared?: boolean;
++	_positiveTargetCompletedStint?: boolean;
+ };
+ type TeamGameSim = {
+ 	id: number;
+@@ -424,6 +427,14 @@ class GameSim extends GameSimBase {
+ 	private _sortedDescBuf: number[] = [];
+ 	private _lastDiff: [number, number] = [NaN, NaN];
+ 	private _lastPerfFactor: [number, number] = [1, 1];
++	private _subOrderRoster: [PlayerGameSim[] | undefined, PlayerGameSim[] | undefined] = [
++		undefined,
++		undefined,
++	];
++	private _subOrderSorted: [PlayerGameSim[] | undefined, PlayerGameSim[] | undefined] = [
++		undefined,
++		undefined,
++	];
+ 
+ 	dynamicMinutesState: [DynamicMinutesState, DynamicMinutesState] = [0, 1].map(
+ 		() => ({
+@@ -667,6 +678,9 @@ class GameSim extends GameSimBase {
+ 				delete p._onCourt;
+ 				delete p._wasOnCourt;
+ 				delete p._ovr;
++				delete p._zeroTargetLocked;
++				delete p._positiveTargetAppeared;
++				delete p._positiveTargetCompletedStint;
+ 			}
+ 		}
+ 
+@@ -1078,11 +1092,12 @@ class GameSim extends GameSimBase {
+ 		// bounds plays jump back into this same possession. Count only when the
+ 		// previous play did not explicitly preserve possession.
+ 		if (!possessionContinues(this.prevPossessionOutcome)) {
+-			for (const p of this.playersOnCourt[this.o]) {
+-				p.stat.offPossOn += 1;
+-			}
+-			for (const p of this.playersOnCourt[this.d]) {
+-				p.stat.defPossOn += 1;
++			const offCourt = this.playersOnCourt[this.o];
++			const defCourt = this.playersOnCourt[this.d];
++			const nCourt = this.numPlayersOnCourt;
++			for (let i = 0; i < nCourt; i++) {
++				offCourt[i]!.stat.offPossOn += 1;
++				defCourt[i]!.stat.defPossOn += 1;
+ 			}
+ 		}
+ 		this.updateTeamCompositeRatings();
+@@ -1312,6 +1327,24 @@ class GameSim extends GameSimBase {
+ 		const positionCutoff =
+ 			this.numPlayersOnCourt >= 5 ? 2 : this.numPlayersOnCourt >= 3 ? 1 : 0;
+ 		const nCourt = this.numPlayersOnCourt;
++		const fastInit = this._fastInit === true;
++		const elapsedRatio = elapsed / regulationMinutes;
++		const dynDenom = Math.max(
++			DYNAMIC_MINUTES_CONFIG.stabilityFloorMinutes * (regulationMinutes / 48),
++			regulationMinutes - elapsed,
++		);
++		const DYN_MIN = DYNAMIC_MINUTES_CONFIG.minMultiplier;
++		const DYN_MAX = DYNAMIC_MINUTES_CONFIG.maxMultiplier;
++		const DYN_GAIN = DYNAMIC_MINUTES_CONFIG.gain;
++		const DYN_FAT_SOFT = DYNAMIC_MINUTES_CONFIG.fatigueEnergySoft;
++		const DYN_FAT_SPAN = DYNAMIC_MINUTES_CONFIG.fatigueEnergySoft - DYNAMIC_MINUTES_CONFIG.fatigueEnergyHard;
++		const DYN_STINT_SOFT = DYNAMIC_MINUTES_CONFIG.continuousStintSoft;
++		const DYN_STINT_SPAN = DYNAMIC_MINUTES_CONFIG.continuousStintHard - DYNAMIC_MINUTES_CONFIG.continuousStintSoft;
++		const DYN_CAP_SOFT = DYNAMIC_MINUTES_CONFIG.fatiguePositiveCapSoft;
++		const DYN_CAP_DELTA = DYNAMIC_MINUTES_CONFIG.fatiguePositiveCapHard - DYNAMIC_MINUTES_CONFIG.fatiguePositiveCapSoft;
++		const DYN_TINY_MAX = DYNAMIC_MINUTES_CONFIG.tinyTargetMaxMinutes;
++		const DYN_TINY_TOL = DYNAMIC_MINUTES_CONFIG.tinyCompletionToleranceMinutes;
++		const DYN_TINY_REENTRY = DYNAMIC_MINUTES_CONFIG.tinyReentryMaxMultiplier;
+ 
+ 		for (const t of teamNums) {
+ 			const state = this.dynamicMinutesState[t];
+@@ -1326,6 +1359,7 @@ class GameSim extends GameSimBase {
+ 					rp._wasOnCourt = on;
+ 					if (checkZeroStarters && !on && state.zeroTargetOpeningStarters.has(rp.id)) {
+ 						state.zeroTargetLocked.add(rp.id);
++						rp._zeroTargetLocked = true;
+ 					}
+ 				}
+ 			}
+@@ -1334,10 +1368,20 @@ class GameSim extends GameSimBase {
+ 			}
+ 
+ 			const controllerActive = this.overtimes === 0 && !state.abandonedPlan;
+-			const players =
+-				controllerActive && !recordStarters
+-					? this.getSubstitutionOrder(t)
+-					: roster;
++			let players: PlayerGameSim[];
++			if (controllerActive && !recordStarters) {
++				if (fastInit && this._subOrderRoster[t] === roster && this._subOrderSorted[t] !== undefined) {
++					players = this._subOrderSorted[t]!;
++				} else {
++					players = this.getSubstitutionOrder(t);
++					if (fastInit) {
++						this._subOrderRoster[t] = roster;
++						this._subOrderSorted[t] = players;
++					}
++				}
++			} else {
++				players = roster;
++			}
+ 			const playersLen = players.length;
+ 
+ 			let availablePositive = 0;
+@@ -1408,38 +1452,68 @@ class GameSim extends GameSimBase {
+ 							fat *
+ 							(!lateGame ? random.uniform(0.9, 1.1) : 1);
+ 						if (controllerActive) {
+-							if (
+-								p.plannedMinutes <= 0 &&
+-								!emergency &&
+-								state.zeroTargetLocked.has(p.id)
+-							) {
++							const locked =
++								state.zeroTargetLocked.size > 0 &&
++								(p._zeroTargetLocked === true || state.zeroTargetLocked.has(p.id));
++							if (p.plannedMinutes <= 0 && !emergency && locked) {
+ 								p._ovr = -Infinity;
+ 								continue;
+ 							}
+ 							const on = p._onCourt === true;
+-							let dynamicMinutesMultiplier = getDynamicMinutesMultiplierFast(
+-								p.plannedMinutes,
+-								regulationMinutes,
+-								elapsed,
+-								p.stat.min ?? 0,
+-								p.stat.energy,
+-								on,
+-								Math.max(0, p.stat.courtTime),
+-								state.positiveTargetCompletedStint.has(p.id),
+-							);
+-							if (lateGame && p.plannedMinutes > 0) {
++							const targetMin = p.plannedMinutes;
++							let dynamicMinutesMultiplier: number;
++							if (targetMin <= 0) {
++								dynamicMinutesMultiplier = DYN_MIN;
++							} else {
++								const playedMin = p.stat.min ?? 0;
++								const deficit = targetMin * elapsedRatio - playedMin;
++								let rawMult = Math.exp(DYN_GAIN * (deficit / dynDenom));
++								if (rawMult < DYN_MIN) {
++									rawMult = DYN_MIN;
++								} else if (rawMult > DYN_MAX) {
++									rawMult = DYN_MAX;
++								}
++								dynamicMinutesMultiplier = rawMult;
++								if (on && rawMult > 1) {
++									let fatSev = (DYN_FAT_SOFT - p.stat.energy) / DYN_FAT_SPAN;
++									if (fatSev < 0) fatSev = 0;
++									else if (fatSev > 1) fatSev = 1;
++									const stint = p.stat.courtTime > 0 ? p.stat.courtTime : 0;
++									let stintSev = (stint - DYN_STINT_SOFT) / DYN_STINT_SPAN;
++									if (stintSev < 0) stintSev = 0;
++									else if (stintSev > 1) stintSev = 1;
++									const sev = fatSev > stintSev ? fatSev : stintSev;
++									if (sev > 0) {
++										const posCap = DYN_CAP_SOFT + sev * DYN_CAP_DELTA;
++										if (posCap < dynamicMinutesMultiplier) {
++											dynamicMinutesMultiplier = posCap;
++										}
++									}
++								}
+ 								if (
+-									p.plannedMinutes < DYNAMIC_MINUTES_CONFIG.tinyTargetMaxMinutes
++									!on &&
++									targetMin < DYN_TINY_MAX &&
++									state.positiveTargetCompletedStint.size > 0 &&
++									(p._positiveTargetCompletedStint === true ||
++										state.positiveTargetCompletedStint.has(p.id)) &&
++									playedMin >= (targetMin > DYN_TINY_TOL ? targetMin - DYN_TINY_TOL : 0)
+ 								) {
+-									dynamicMinutesMultiplier = Math.min(
+-										1.05,
+-										dynamicMinutesMultiplier,
+-									);
++									if (DYN_TINY_REENTRY < dynamicMinutesMultiplier) {
++										dynamicMinutesMultiplier = DYN_TINY_REENTRY;
++									}
++								}
++							}
++							if (lateGame && targetMin > 0) {
++								if (targetMin < DYN_TINY_MAX) {
++									if (dynamicMinutesMultiplier > 1.05) {
++										dynamicMinutesMultiplier = 1.05;
++									}
+ 								} else {
+-									dynamicMinutesMultiplier = Math.min(
+-										1.05,
+-										Math.max(0.95, dynamicMinutesMultiplier),
+-									);
++									if (dynamicMinutesMultiplier < 0.95) {
++										dynamicMinutesMultiplier = 0.95;
++									} else if (dynamicMinutesMultiplier > 1.05) {
++										dynamicMinutesMultiplier = 1.05;
++									}
+ 								}
+ 							}
+ 							value *= dynamicMinutesMultiplier;
+@@ -1448,7 +1522,12 @@ class GameSim extends GameSimBase {
+ 						if (blowout) {
+ 							value *= (i + 1) / 10;
+ 						} else {
+-							value *= this.getFoulTroubleFactor(p, foulLimit);
++							const pf = p.stat.pf;
++							if (pf === foulLimit) {
++								value *= 0.75;
++							} else if (pf > foulLimit) {
++								value *= 0.1;
++							}
+ 						}
+ 						p._ovr = value;
+ 						if (value > -Infinity) {
+@@ -1462,8 +1541,17 @@ class GameSim extends GameSimBase {
+ 					getOvrs(true);
+ 				}
+ 
++				let anyOnCourtCanSub = false;
+ 				for (let i = 0; i < nCourt; i++) {
+-					this._ovrBuf[i] = onCourt[i]!._ovr!;
++					const oc = onCourt[i]!;
++					const ov = oc._ovr!;
++					this._ovrBuf[i] = ov;
++					if (ov === -Infinity || oc.stat.courtTime > 2) {
++						anyOnCourtCanSub = true;
++					}
++				}
++				if (!anyOnCourtCanSub) {
++					return false;
+ 				}
+ 				if (nCourt <= 30) {
+ 					fillSortedIndexes(
+@@ -1489,6 +1577,9 @@ class GameSim extends GameSimBase {
+ 					if (t === this.o && p === shooter) {
+ 						continue;
+ 					}
++					if (!onCourtIsIneligible && p.stat.courtTime <= 2) {
++						continue;
++					}
+ 
+ 					for (let bi = 0; bi < playersLen; bi++) {
+ 						const b = players[bi]!;
+@@ -1499,7 +1590,8 @@ class GameSim extends GameSimBase {
+ 							controllerActive &&
+ 							!emergency &&
+ 							b.plannedMinutes <= 0 &&
+-							state.zeroTargetLocked.has(b.id)
++							state.zeroTargetLocked.size > 0 &&
++							(b._zeroTargetLocked === true || state.zeroTargetLocked.has(b.id))
+ 						) {
+ 							continue;
+ 						}
+@@ -1555,6 +1647,7 @@ class GameSim extends GameSimBase {
+ 							state.zeroTargetOpeningStarters.has(p.id)
+ 						) {
+ 							state.zeroTargetLocked.add(p.id);
++							p._zeroTargetLocked = true;
+ 						}
+ 						passSubstitutions = true;
+ 						b.stat.courtTime = random.uniform(-2, 2);
+@@ -1606,11 +1699,13 @@ class GameSim extends GameSimBase {
+ 					if (p.plannedMinutes > 0) {
+ 						if (isOnCourt) {
+ 							state.positiveTargetAppeared.add(p.id);
++							p._positiveTargetAppeared = true;
+ 						}
+ 					} else if (isOnCourt) {
+ 						state.zeroTargetOpeningStarters.add(p.id);
+ 					} else {
+ 						state.zeroTargetLocked.add(p.id);
++						p._zeroTargetLocked = true;
+ 					}
+ 				}
+ 			} else if (teamSubstitutions) {
+@@ -1659,13 +1754,16 @@ class GameSim extends GameSimBase {
+ 					if (p.plannedMinutes > 0) {
+ 						if (isOnCourt) {
+ 							state.positiveTargetAppeared.add(p.id);
++							p._positiveTargetAppeared = true;
+ 						}
+ 						if (
+ 							wasOnCourt &&
+ 							!isOnCourt &&
+-							state.positiveTargetAppeared.has(p.id)
++							state.positiveTargetAppeared.size > 0 &&
++							(p._positiveTargetAppeared === true || state.positiveTargetAppeared.has(p.id))
+ 						) {
+ 							state.positiveTargetCompletedStint.add(p.id);
++							p._positiveTargetCompletedStint = true;
+ 						}
+ 					}
+ 				}
+@@ -3710,10 +3808,11 @@ class GameSim extends GameSimBase {
+ 					this.team[t].stat.ptsQtrs[this.team[t].stat.ptsQtrs.length - 1] +=
+ 						amt;
+ 
+-					for (const i of [0, 1] as const) {
++					for (let i = 0; i < 2; i++) {
++						const delta = i === t ? amt : -amt;
++						const oc = this.playersOnCourt[i];
+ 						for (let j = 0; j < this.numPlayersOnCourt; j++) {
+-							const p2 = this.playersOnCourt[i][j]!;
+-							p2.stat.pm += i === t ? amt : -amt;
++							oc[j]!.stat.pm += delta;
+ 						}
+ 					}
+ 
+diff --git a/src/worker/core/freeAgents/autoSign.ts b/src/worker/core/freeAgents/autoSign.ts
+index 5de365025..be9166061 100644
+--- a/src/worker/core/freeAgents/autoSign.ts
++++ b/src/worker/core/freeAgents/autoSign.ts
+@@ -1,6 +1,6 @@
+-import { isSport, PLAYER } from "../../../common/index.ts";
++import { DRAFT_BY_TEAM_OVR, isSport, PLAYER } from "../../../common/index.ts";
+ import { team } from "../index.ts";
+-import getBest from "./getBest.ts";
++import getBest, { KEY_POSITIONS_NEEDED } from "./getBest.ts";
+ import { helpers, local, random } from "../../util/index.ts";
+ import { orderBy } from "../../../common/utils.ts";
+ import {
+@@ -8,7 +8,10 @@ import {
+ 	getMaxContractForPlayerAndTerm,
+ 	hasDesignatedVeteranContractRights,
+ } from "../contracts/contractLimits.ts";
+-import { isMinimumContractForPlayer } from "../contracts/contractMinimum.ts";
++import {
++	getContractCapHit,
++	isMinimumContractForPlayer,
++} from "../contracts/contractMinimum.ts";
+ import {
+ 	canOfferTwoWay,
+ 	canTeamAddTwoWay,
+@@ -44,35 +47,42 @@ const autoSign = async () => {
+ 		return;
+ 	}
+ 
+-	// For midseason FA signings, pre-count remaining schedule games per team so that
+-	// signing priority uses real remaining games rather than a league-wide daysLeft
+-	// countdown (Defect A fix). We compute this once here and pass to signPriority.
+-	const hasInjuredFA =
+-		isSport("basketball") && players.some((p) => p.injury.gamesRemaining > 0);
+-	const scheduleGamesByTid = hasInjuredFA
+-		? await (async () => {
+-				const schedule = await context.cache.schedule.getAll();
+-				const byTid = new Map<number, number>();
+-				for (const game of schedule) {
+-					byTid.set(game.homeTid, (byTid.get(game.homeTid) ?? 0) + 1);
+-					byTid.set(game.awayTid, (byTid.get(game.awayTid) ?? 0) + 1);
+-				}
+-				return byTid;
+-			})()
+-		: null;
++	const basketball = isSport("basketball");
++	let scheduleGamesByTid: Map<number, number> | null | undefined;
++	const getScheduleGamesByTid = async () => {
++		if (scheduleGamesByTid !== undefined) {
++			return scheduleGamesByTid;
++		}
++		const hasInjuredFA =
++			basketball && players.some((p) => p.injury.gamesRemaining > 0);
++		if (!hasInjuredFA) {
++			scheduleGamesByTid = null;
++			return scheduleGamesByTid;
++		}
++		const schedule = await context.cache.schedule.getAll();
++		const byTid = new Map<number, number>();
++		for (const game of schedule) {
++			byTid.set(game.homeTid, (byTid.get(game.homeTid) ?? 0) + 1);
++			byTid.set(game.awayTid, (byTid.get(game.awayTid) ?? 0) + 1);
++		}
++		scheduleGamesByTid = byTid;
++		return scheduleGamesByTid;
++	};
+ 
+-	// List of free agents, sorted by value / signing priority
+-	// For basketball midseason signings, signing priority incorporates team-specific
+-	// schedule remaining for injured players (Defect A fix). Since we're sorting
+-	// FAs for all teams at once, use undefined (fallback to numGames) here; the
+-	// per-team priority is re-evaluated at signing time when needed for ordering.
+-	let playersSorted = isSport("basketball")
+-		? orderBy(
+-				players,
+-				[(p) => getBasketballSigningPriority(p, context), "value"],
+-				["desc", "desc"],
+-			)
+-		: orderBy(players, "value", "desc");
++	let playersSorted: typeof players | undefined;
++	const ensurePlayersSorted = () => {
++		if (playersSorted !== undefined) {
++			return playersSorted;
++		}
++		playersSorted = basketball
++			? orderBy(
++					players,
++					[(p) => getBasketballSigningPriority(p, context), "value"],
++					["desc", "desc"],
++				)
++			: orderBy(players, "value", "desc");
++		return playersSorted;
++	};
+ 
+ 	// Randomly order teams
+ 	const teams = await context.cache.teams.getAll();
+@@ -224,14 +234,16 @@ const autoSign = async () => {
+ 
+ 		// Ignore roster size, will drop bad player if necessary in checkRosterSizes, and getBest won't sign min contract player unless under the roster limit
+ 		const payroll = await team.getPayroll(t.tid, undefined, context.cache);
++		const teamScheduleByTid = await getScheduleGamesByTid();
++		const basePlayersSorted = ensurePlayersSorted();
+ 
+ 		// For basketball midseason signings, re-sort FAs using this team's specific
+ 		// remaining schedule games so injured player priority is team-specific (Defect A fix).
+-		let playersSortedForTeam = playersSorted;
+-		if (isSport("basketball") && scheduleGamesByTid !== null) {
+-			const teamScheduleGames = scheduleGamesByTid.get(t.tid);
++		let playersSortedForTeam = basePlayersSorted;
++		if (basketball && teamScheduleByTid !== null) {
++			const teamScheduleGames = teamScheduleByTid.get(t.tid);
+ 			playersSortedForTeam = orderBy(
+-				playersSorted,
++				basePlayersSorted,
+ 				[
+ 					(p) => getBasketballSigningPriority(p, context, teamScheduleGames),
+ 					"value",
+@@ -243,88 +255,199 @@ const autoSign = async () => {
+ 		// The stored demand describes the market. Requote it for this team before
+ 		// selection so an external team cannot inherit a prior team's five-year ask,
+ 		// and a qualifying prior team can use its rights even when already over cap.
+-		const quotes =
+-			isSport("basketball") && context.salaryCapType !== "none"
+-				? playersSortedForTeam.flatMap((original) => {
+-						const p = {
+-							...original,
+-							contract: normalizeAIContractOption(
+-								original,
+-								original.contract,
+-								context,
++		let quote: (typeof players)[number] | undefined;
++		let p: (typeof players)[number] | undefined;
++		if (basketball && !DRAFT_BY_TEAM_OVR && !KEY_POSITIONS_NEEDED) {
++			const maxRosterSize = context.maxRosterSize;
++			const salaryCap = context.salaryCap;
++			const salaryCapType = context.salaryCapType;
++			const numActiveTeams = context.numActiveTeams;
++			const skipSalaryCapCheck =
++				salaryCapType === "none" && Math.random() < 2 / numActiveTeams;
++			const canSignMinContract = standardPlayersOnRoster.length < maxRosterSize - 2;
++			const isSoftCap = salaryCapType === "soft";
++			const isCapped = salaryCapType !== "none";
++
++			for (let qi = 0; qi < playersSortedForTeam.length; qi++) {
++				const original = playersSortedForTeam[qi]!;
++				let quotedContract: (typeof original)["contract"] | undefined;
++				let pQuoted: (typeof original) | undefined;
++				if (isCapped) {
++					const optContract = normalizeAIContractOption(
++						original,
++						original.contract,
++						context,
++						t.tid,
++					);
++					const cand = { ...original, contract: optContract };
++					const birdException =
++						isSoftCap && hasDesignatedVeteranContractRights(cand, t.tid);
++					const currentException = getContractException({
++						birdException,
++						contract: optContract,
++						p: cand,
++						payroll,
++						team: t,
++					}).type;
++					if (
++						currentException !== undefined &&
++						optContract.amount <=
++							getMaxContractForPlayerAndTerm(
++								cand,
+ 								t.tid,
+-							),
+-						};
+-						const birdException =
+-							context.salaryCapType === "soft" &&
+-							hasDesignatedVeteranContractRights(p, t.tid);
+-						const currentException = getContractException({
+-							birdException,
+-							contract: p.contract,
+-							p,
+-							payroll,
+-							team: t,
+-						}).type;
+-						if (
+-							currentException !== undefined &&
+-							p.contract.amount <=
+-								getMaxContractForPlayerAndTerm(
+-									p,
+-									t.tid,
+-									getContractYearsFromExpiration({
+-										expiration: p.contract.exp,
+-										context,
+-									}),
+-									p.contract.option,
+-								)
+-						) {
+-							return [p];
+-						}
++								getContractYearsFromExpiration({
++									expiration: optContract.exp,
++									context,
++								}),
++								optContract.option,
++							)
++					) {
++						quotedContract = optContract;
++						pQuoted = cand;
++					} else {
+ 						const mechanism = birdException ? "bird" : "capSpace";
+-						const contract = getBasketballContractForMechanism(p, mechanism, {
+-							context,
+-							teamTid: t.tid,
+-						});
+-						return contract ? [{ ...p, contract }] : [];
+-					})
+-				: playersSortedForTeam.flatMap((p) => {
+-						let contract = normalizeAIContractOption(
+-							p,
+-							p.contract,
+-							context,
+-							t.tid,
++						const nextContract = getBasketballContractForMechanism(
++							cand,
++							mechanism,
++							{
++								context,
++								teamTid: t.tid,
++							},
+ 						);
+-						if (isSport("basketball")) {
+-							const years = getContractYearsFromExpiration({
+-								expiration: contract.exp,
++						if (!nextContract) {
++							continue;
++						}
++						quotedContract = nextContract;
++						pQuoted = { ...cand, contract: nextContract };
++					}
++				} else {
++					let contract = normalizeAIContractOption(
++						original,
++						original.contract,
++						context,
++						t.tid,
++					);
++					const years = getContractYearsFromExpiration({
++						expiration: contract.exp,
++						context,
++					});
++					if (
++						years < context.minContractLength ||
++						years > context.maxContractLength
++					) {
++						const nextContract = getBasketballContractForMechanism(
++							original,
++							"none",
++							{
+ 								context,
+-							});
++								teamTid: t.tid,
++							},
++						);
++						if (!nextContract) {
++							continue;
++						}
++						contract = nextContract;
++					}
++					quotedContract = contract;
++					pQuoted = { ...original, contract };
++				}
++
++				const isMin = isMinimumContractForPlayer(pQuoted, quotedContract);
++				const salaryCapCheck =
++					skipSalaryCapCheck ||
++					(isSoftCap && hasDesignatedVeteranContractRights(pQuoted, t.tid)) ||
++					getContractCapHit(quotedContract) + payroll <= salaryCap;
++				if ((salaryCapCheck && !isMin) || (isMin && canSignMinContract)) {
++					quote = pQuoted;
++					p = original;
++					break;
++				}
++			}
++		} else {
++			const quotes =
++				isSport("basketball") && context.salaryCapType !== "none"
++					? playersSortedForTeam.flatMap((original) => {
++							const p = {
++								...original,
++								contract: normalizeAIContractOption(
++									original,
++									original.contract,
++									context,
++									t.tid,
++								),
++							};
++							const birdException =
++								context.salaryCapType === "soft" &&
++								hasDesignatedVeteranContractRights(p, t.tid);
++							const currentException = getContractException({
++								birdException,
++								contract: p.contract,
++								p,
++								payroll,
++								team: t,
++							}).type;
+ 							if (
+-								years < context.minContractLength ||
+-								years > context.maxContractLength
++								currentException !== undefined &&
++								p.contract.amount <=
++									getMaxContractForPlayerAndTerm(
++										p,
++										t.tid,
++										getContractYearsFromExpiration({
++											expiration: p.contract.exp,
++											context,
++										}),
++										p.contract.option,
++									)
+ 							) {
+-								const quote = getBasketballContractForMechanism(p, "none", {
++								return [p];
++							}
++							const mechanism = birdException ? "bird" : "capSpace";
++							const contract = getBasketballContractForMechanism(p, mechanism, {
++								context,
++								teamTid: t.tid,
++							});
++							return contract ? [{ ...p, contract }] : [];
++						})
++					: playersSortedForTeam.flatMap((p) => {
++							let contract = normalizeAIContractOption(
++								p,
++								p.contract,
++								context,
++								t.tid,
++							);
++							if (isSport("basketball")) {
++								const years = getContractYearsFromExpiration({
++									expiration: contract.exp,
+ 									context,
+-									teamTid: t.tid,
+ 								});
+-								if (!quote) {
+-									return [];
++								if (
++									years < context.minContractLength ||
++									years > context.maxContractLength
++								) {
++									const quote = getBasketballContractForMechanism(p, "none", {
++										context,
++										teamTid: t.tid,
++									});
++									if (!quote) {
++										return [];
++									}
++									contract = quote;
+ 								}
+-								contract = quote;
+ 							}
+-						}
+-						return [{ ...p, contract }];
+-					});
+-		const quote = getBest(
+-			playersOnRoster,
+-			quotes,
+-			payroll,
+-			(p) =>
+-				context.salaryCapType === "soft" &&
+-				isSport("basketball") &&
+-				hasDesignatedVeteranContractRights(p, t.tid),
+-		);
+-		const p = quote && playersSortedForTeam.find((p) => p.pid === quote.pid);
++							return [{ ...p, contract }];
++						});
++			const foundQuote = getBest(
++				playersOnRoster,
++				quotes,
++				payroll,
++				(p) =>
++					context.salaryCapType === "soft" &&
++					isSport("basketball") &&
++					hasDesignatedVeteranContractRights(p, t.tid),
++			);
++			quote = foundQuote || undefined;
++			p = quote && playersSortedForTeam.find((p) => p.pid === quote!.pid);
++		}
+ 		let signedViaGetBest = false;
+ 		if (p) {
+ 			// Mechanism-specific contract derivation (Defect B fix):
+@@ -375,7 +498,7 @@ const autoSign = async () => {
+ 			}
+ 
+ 			if (contractToSign !== undefined) {
+-				playersSorted = playersSorted.filter((p2) => p2 !== p);
++				playersSorted = basePlayersSorted.filter((p2) => p2 !== p);
+ 				const signedPlayer = await completeSigning(
+ 					p,
+ 					t.tid,
+@@ -391,7 +514,8 @@ const autoSign = async () => {
+ 			let mleContractForSigning:
+ 				| (typeof players)[number]["contract"]
+ 				| undefined;
+-			const pMidLevel = playersSorted.find((p2) => {
++			const mlePool = ensurePlayersSorted();
++			const pMidLevel = mlePool.find((p2) => {
+ 				if (isMinimumContractForPlayer(p2, p2.contract)) {
+ 					return false;
+ 				}
+@@ -431,7 +555,7 @@ const autoSign = async () => {
+ 			});
+ 
+ 			if (pMidLevel) {
+-				playersSorted = playersSorted.filter((p2) => p2 !== pMidLevel);
++				playersSorted = mlePool.filter((p2) => p2 !== pMidLevel);
+ 				const teamWithMLE = helpers.deepCopy(t);
+ 				teamWithMLE.midLevelExceptionUsedSeason = context.mleSeason;
+ 				const pMidLevelForSigning = helpers.deepCopy(pMidLevel);
+@@ -457,9 +581,10 @@ const autoSign = async () => {
+ 				context.minRosterSize &&
+ 			canTeamAddTwoWay(playersOnRoster, t.tid)
+ 		) {
+-			const pTwoWay = playersSorted.find((p) => canOfferTwoWay(p));
++			const twoWayPool = ensurePlayersSorted();
++			const pTwoWay = twoWayPool.find((p) => canOfferTwoWay(p));
+ 			if (pTwoWay) {
+-				playersSorted = playersSorted.filter((p) => p !== pTwoWay);
++				playersSorted = twoWayPool.filter((p) => p !== pTwoWay);
+ 
+ 				const signedPlayer = await completeSigning(
+ 					pTwoWay,
+diff --git a/src/worker/core/freeAgents/play.ts b/src/worker/core/freeAgents/play.ts
+index 7f3f06b02..a5afe10f0 100644
+--- a/src/worker/core/freeAgents/play.ts
++++ b/src/worker/core/freeAgents/play.ts
+@@ -1,5 +1,5 @@
+ import initUILocalGames from "../../util/initUILocalGames.ts";
+-import { PHASE } from "../../../common/index.ts";
++import { isSport, PHASE } from "../../../common/index.ts";
+ import { league, phase, trade } from "../index.ts";
+ import autoSign from "./autoSign.ts";
+ import decreaseDemands from "./decreaseDemands.ts";
+@@ -38,7 +38,9 @@ const createPlayRequestContext = async (
+ 			cache,
+ 			leagueDB: idb.league,
+ 			releaseAutoFlush,
+-			checkpoint: cache.beginMutationCheckpoint(),
++			checkpoint: cache.beginMutationCheckpoint(
++				isSport("basketball") ? g.get("season") : undefined,
++			),
+ 			finalFlushAttempted: false,
+ 			releasedSimulation: false,
+ 			batchUiRefresh,
+@@ -55,6 +57,7 @@ const flushPlayRequest = async (context: PlayRequestContext) => {
+ 	await context.cache.flush(undefined, {
+ 		league: context.leagueDB,
+ 		updateLastPlayed: false,
++		relaxedDurability: true,
+ 	});
+ };
+ 
+diff --git a/src/worker/core/game/loadTeams.ts b/src/worker/core/game/loadTeams.ts
+index 227518289..cd7b71cb7 100644
+--- a/src/worker/core/game/loadTeams.ts
++++ b/src/worker/core/game/loadTeams.ts
+@@ -100,6 +100,28 @@ export const getBasketballCompositeInjuryFactor = (
+ let playerStats: Record<string, number | number[]>;
+ let teamStats: Record<string, number>;
+ 
++const COMPOSITE_WEIGHTS_ENTRIES = Object.entries(COMPOSITE_WEIGHTS);
++const COMPOSITE_WEIGHTS_KEYS = Object.keys(COMPOSITE_WEIGHTS);
++const BASKETBALL_COMPOSITE_KEYS = isSport("basketball")
++	? COMPOSITE_WEIGHTS_KEYS
++	: undefined;
++
++const baseCompositeCache = new WeakMap<
++	MinimalPlayerRatings,
++	{ ovr: number; vals: Float64Array }
++>();
++
++const fuzzedRatingCache = new WeakMap<
++	MinimalPlayerRatings,
++	{
++		ovr: number;
++		fuzz: number;
++		ovrs: any;
++		fuzzedOvr: number;
++		fuzzedOvrs: any;
++	}
++>();
++
+ export const getActualPlayThroughInjuries = (
+ 	t: { tid: number; playThroughInjuries: [number, number] } | "default",
+ ) => {
+@@ -170,30 +192,56 @@ export const processTeam = async (
+ 		}
+ 	}
+ 
++	const basketball = isSport("basketball");
+ 	// Initialize team composite rating object
+ 	const compositeRating: any = {};
+ 
+-	if (isSport("basketball")) {
+-		for (const rating of Object.keys(COMPOSITE_WEIGHTS)) {
+-			compositeRating[rating] = 0;
++	if (basketball) {
++		for (let i = 0; i < BASKETBALL_COMPOSITE_KEYS!.length; i++) {
++			compositeRating[BASKETBALL_COMPOSITE_KEYS![i]!] = 0;
+ 		}
+ 	}
+ 
+ 	const playoffs = g.get("phase") === PHASE.PLAYOFFS;
++	const currentSeason = g.get("season");
++	const userTids = g.get("userTids");
++	const spectator = g.get("spectator");
++	const isAiOrSpectator = !userTids.includes(teamInput.tid) || spectator;
+ 
+ 	const actualPlayThroughInjuries = getActualPlayThroughInjuries(teamInput);
+ 
+ 	// Injury-adjusted ovr
+-	const playersCurrent = players.map((p) => ({
+-		pid: p.pid,
+-		injury: p.injury,
+-		value: p.value,
+-		ratings: {
+-			ovr: player.fuzzRating(p.ratings.at(-1)!.ovr, p.ratings.at(-1)!.fuzz),
+-			ovrs: player.fuzzOvrs(p.ratings.at(-1)!.ovrs, p.ratings.at(-1)!.fuzz),
+-			pos: p.ratings.at(-1)!.pos,
+-		},
+-	}));
++	const playersCurrent = new Array(players.length);
++	for (let i = 0; i < players.length; i++) {
++		const p = players[i]!;
++		const rLast = p.ratings.at(-1)!;
++		let cachedFuzz = fuzzedRatingCache.get(rLast);
++		if (
++			cachedFuzz === undefined ||
++			cachedFuzz.ovr !== rLast.ovr ||
++			cachedFuzz.fuzz !== rLast.fuzz ||
++			cachedFuzz.ovrs !== rLast.ovrs
++		) {
++			cachedFuzz = {
++				ovr: rLast.ovr,
++				fuzz: rLast.fuzz,
++				ovrs: rLast.ovrs,
++				fuzzedOvr: player.fuzzRating(rLast.ovr, rLast.fuzz),
++				fuzzedOvrs: player.fuzzOvrs(rLast.ovrs, rLast.fuzz),
++			};
++			fuzzedRatingCache.set(rLast, cachedFuzz);
++		}
++		playersCurrent[i] = {
++			pid: p.pid,
++			injury: p.injury,
++			value: p.value,
++			ratings: {
++				ovr: cachedFuzz.fuzzedOvr,
++				ovrs: cachedFuzz.fuzzedOvrs,
++				pos: rLast.pos,
++			},
++		};
++	}
+ 	const ovr = team.ovr(playersCurrent, {
+ 		accountForInjuredPlayers: {
+ 			numDaysInFuture: 0,
+@@ -240,7 +288,7 @@ export const processTeam = async (
+ 			id: p.pid,
+ 			pid: p.pid, // for getDepthPlayers, eventually do it all this way
+ 			name: `${p.firstName} ${p.lastName}`,
+-			age: g.get("season") - p.born.year,
++			age: currentSeason - p.born.year,
+ 			pos: rating.pos,
+ 			valueNoPot: p.valueNoPot * injuryFactor,
+ 			stat: {} as any,
+@@ -261,7 +309,7 @@ export const processTeam = async (
+ 		};
+ 
+ 		// Reset ptModifier for AI teams. This should not be necessary since it should always be 1, but let's be safe.
+-		if (!g.get("userTids").includes(t.id) || g.get("spectator")) {
++		if (isAiOrSpectator) {
+ 			p2.ptModifier = 1;
+ 			p2.targetMinutes = undefined;
+ 			p2.usageBias = 1;
+@@ -269,45 +317,65 @@ export const processTeam = async (
+ 		const seasonStats: Record<string, number> = {};
+ 
+ 		// These use the same formulas as the skill definitions in player.skills!
+-		for (const [k, weightInfo] of Object.entries(COMPOSITE_WEIGHTS)) {
+-			const compositeInjuryFactor = isSport("basketball")
+-				? getBasketballCompositeInjuryFactor(k, injuryFactor)
+-				: injuryFactor;
+-			p2.compositeRating[k] =
+-				player.compositeRating(
+-					rating,
+-					weightInfo.ratings,
+-					weightInfo.weights,
+-					false,
+-				) * compositeInjuryFactor;
+-
+-			if (isSport("hockey") && k === "goalkeeping") {
+-				const numConsecutiveGamesG = p.numConsecutiveGamesG ?? 0;
+-
+-				if (p.numConsecutiveGamesG !== undefined) {
+-					(p2 as any).numConsecutiveGamesG = p.numConsecutiveGamesG;
++		if (basketball) {
++			let baseComp = baseCompositeCache.get(rating);
++			if (baseComp === undefined || baseComp.ovr !== rating.ovr) {
++				const vals = new Float64Array(COMPOSITE_WEIGHTS_ENTRIES.length);
++				for (let wi = 0; wi < COMPOSITE_WEIGHTS_ENTRIES.length; wi++) {
++					const weightInfo = COMPOSITE_WEIGHTS_ENTRIES[wi]![1];
++					vals[wi] = player.compositeRating(
++						rating,
++						weightInfo.ratings,
++						weightInfo.weights,
++						false,
++					);
+ 				}
++				baseComp = { ovr: rating.ovr, vals };
++				baseCompositeCache.set(rating, baseComp);
++			}
++			const baseVals = baseComp.vals;
++			for (let wi = 0; wi < COMPOSITE_WEIGHTS_ENTRIES.length; wi++) {
++				const k = COMPOSITE_WEIGHTS_KEYS[wi]!;
++				const compositeInjuryFactor =
++					k === "turnovers" ? 1 : injuryFactor;
++				playerCompositeRatings[k] = baseVals[wi]! * compositeInjuryFactor;
++			}
++			playerCompositeRatings.usage = playerCompositeRatings.usage ** 1.9;
++		} else {
++			for (const [k, weightInfo] of COMPOSITE_WEIGHTS_ENTRIES) {
++				const compositeInjuryFactor = injuryFactor;
++				p2.compositeRating[k] =
++					player.compositeRating(
++						rating,
++						weightInfo.ratings,
++						weightInfo.weights,
++						false,
++					) * compositeInjuryFactor;
++
++				if (isSport("hockey") && k === "goalkeeping") {
++					const numConsecutiveGamesG = p.numConsecutiveGamesG ?? 0;
++
++					if (p.numConsecutiveGamesG !== undefined) {
++						(p2 as any).numConsecutiveGamesG = p.numConsecutiveGamesG;
++					}
+ 
+-				if (numConsecutiveGamesG > 0) {
+-					if (playoffs && game6EliminationGameOrGame7 === undefined) {
+-						game6EliminationGameOrGame7 = await isGame6EliminationGameOrGame7(
++					if (numConsecutiveGamesG > 0) {
++						if (playoffs && game6EliminationGameOrGame7 === undefined) {
++							game6EliminationGameOrGame7 = await isGame6EliminationGameOrGame7(
++								playoffs,
++								teamInput.tid,
++							);
++						}
++
++						p2.compositeRating[k] *= await getNumConsecutiveGamesGFactor(
++							numConsecutiveGamesG,
+ 							playoffs,
+-							teamInput.tid,
++							game6EliminationGameOrGame7,
+ 						);
+ 					}
+-
+-					p2.compositeRating[k] *= await getNumConsecutiveGamesGFactor(
+-						numConsecutiveGamesG,
+-						playoffs,
+-						game6EliminationGameOrGame7,
+-					);
+ 				}
+ 			}
+ 		}
+-
+-		if (isSport("basketball")) {
+-			p2.compositeRating.usage = p2.compositeRating.usage ** 1.9;
+-		}
+ 		const seasonStatsKeys = bySport({
+ 			baseball: [
+ 				"pa",
+diff --git a/src/worker/core/game/play.ts b/src/worker/core/game/play.ts
+index aacbc2ff3..dd85f4ae8 100644
+--- a/src/worker/core/game/play.ts
++++ b/src/worker/core/game/play.ts
+@@ -46,6 +46,35 @@ import {
+ 	getDaysOffBeforeGame,
+ 	getDaysOffSimulationPlan,
+ } from "../season/getBasketballPlayoffDaysOff.ts";
++import { isTeamRosterOrderClean } from "../team/rosterAutoSort.basketball.ts";
++import { isStandardContract } from "../contracts/contractTwoWay.ts";
++
++type GameDayPipeline = {
++	gidsKey: string;
++	results: GameResults[];
++};
++
++const yieldMacrotask = () =>
++	new Promise<void>((resolve) => {
++		if (typeof MessageChannel !== "undefined") {
++			const channel = new MessageChannel();
++			channel.port1.onmessage = () => {
++				channel.port1.onmessage = null;
++				resolve();
++			};
++			channel.port2.postMessage(null);
++		} else {
++			setTimeout(resolve, 0);
++		}
++	});
++
++const scheduleGidsKey = (schedule: ScheduleGame[]) => {
++	let key = "";
++	for (let i = 0; i < schedule.length; i++) {
++		key += i > 0 ? `,${schedule[i]!.gid}` : String(schedule[i]!.gid);
++	}
++	return key;
++};
+ 
+ export const updateUIAfterDaysOff = async (
+ 	conditions: Conditions,
+@@ -261,10 +290,14 @@ const play = async (
+ 	gidOneGame?: number,
+ 	playByPlay?: boolean,
+ 	viewUpdates?: GameDayViewUpdates,
++	pipelineHolder?: { current: GameDayPipeline | undefined },
+ ) => {
+ 	if (start && isSport("basketball") && numDays > 1 && gidOneGame === undefined) {
+ 		viewUpdates = { days: 0, pending: new Set() };
+ 	}
++	if (start && !pipelineHolder) {
++		pipelineHolder = { current: undefined };
++	}
+ 	const publishViewUpdates = async () => {
+ 		if (viewUpdates && viewUpdates.pending.size > 0) {
+ 			const events = [...viewUpdates.pending];
+@@ -473,7 +506,7 @@ const play = async (
+ 				viewUpdates.days += 1;
+ 				if (
+ 					viewUpdates.days === 1 ||
+-					viewUpdates.days % 8 === 0 ||
++					viewUpdates.days % 16 === 0 ||
+ 					numDays <= 1 ||
+ 					playoffsOver ||
+ 					lock.get("stopGameSim")
+@@ -495,6 +528,7 @@ const play = async (
+ 					undefined,
+ 					undefined,
+ 					viewUpdates,
++					pipelineHolder,
+ 				);
+ 			}
+ 		};
+@@ -559,11 +593,10 @@ const play = async (
+ 		}).run();
+ 	};
+ 
+-	// Simulates a day of games (whatever is in schedule) and passes the results to cbSaveResults
+-	const cbSimGames = async (
++	const simulateGamesForSchedule = async (
+ 		schedule: ScheduleGame[],
+ 		teams: Record<number, any>,
+-		dayOver: boolean,
++		emitPendingScore: boolean,
+ 	) => {
+ 		const results: GameResults[] = [];
+ 		const scoringTid =
+@@ -571,6 +604,7 @@ const play = async (
+ 		const acceptResult = (result: GameResults) => {
+ 			results.push(result);
+ 			if (
++				!emitPendingScore ||
+ 				scoringTid === undefined ||
+ 				showingPendingScore ||
+ 				(result.team[0].id !== scoringTid && result.team[1].id !== scoringTid)
+@@ -731,9 +765,82 @@ const play = async (
+ 			}
+ 		}
+ 
++		return results;
++	};
++
++	// Simulates a day of games (whatever is in schedule) and passes the results to cbSaveResults
++	const cbSimGames = async (
++		schedule: ScheduleGame[],
++		teams: Record<number, any>,
++		dayOver: boolean,
++	) => {
++		const results = await simulateGamesForSchedule(schedule, teams, true);
+ 		return cbSaveResults(results, dayOver);
+ 	};
+ 
++	const loadTeamsForSchedule = async (tids: Set<number>) => {
++		return await loadTeams(Array.from(tids), conditions);
++	};
++
++	const canPrefetchNextDay = async (nextSchedule: ScheduleGame[]) => {
++		if (
++			nextSchedule.length === 0 ||
++			(nextSchedule[0]?.homeTid === -3 && nextSchedule[0]?.awayTid === -3) ||
++			(nextSchedule[0]?.homeTid === -1 && nextSchedule[0]?.awayTid === -2)
++		) {
++			return false;
++		}
++		if (typeof (idb.cache as any)._teamRosterVersion?.get !== "function") {
++			return false;
++		}
++		const phaseVal = g.get("phase");
++		if (phaseVal === PHASE.PLAYOFFS) {
++			if (nextSchedule[0]?.day !== undefined) {
++				const gap = getDaysOffBeforeGame(
++					nextSchedule[0].day,
++					await idb.cache.games.getAll(),
++					g.get("season"),
++					g.get("basketballPlayoffDaysProcessedThrough"),
++				);
++				if (gap > 0) {
++					return false;
++				}
++			}
++			return true;
++		}
++		const allTeams = await idb.cache.teams.getAll();
++		const userTids = g.get("userTids");
++		const minRosterSize = g.get("minRosterSize");
++		const maxRosterSize = g.get("maxRosterSize");
++		for (let i = 0; i < allTeams.length; i++) {
++			const tm = allTeams[i]!;
++			if (tm.disabled || userTids.includes(tm.tid)) {
++				continue;
++			}
++			const roster = await idb.cache.players.indexGetAll("playersByTid", tm.tid);
++			let stdCount = 0;
++			for (let j = 0; j < roster.length; j++) {
++				if (isStandardContract(roster[j]!.contract)) {
++					stdCount += 1;
++				}
++			}
++			if (stdCount < minRosterSize || stdCount > maxRosterSize) {
++				return false;
++			}
++		}
++		const nextTids = new Set<number>();
++		for (let i = 0; i < nextSchedule.length; i++) {
++			nextTids.add(nextSchedule[i]!.homeTid);
++			nextTids.add(nextSchedule[i]!.awayTid);
++		}
++		for (const tid of nextTids) {
++			if (!(await isTeamRosterOrderClean(tid))) {
++				return false;
++			}
++		}
++		return true;
++	};
++
+ 	// Simulates a day of games. If there are no games left, it calls cbNoGames.
+ 	// Promise is resolved after games are run
+ 	const cbPlayGames = async () => {
+@@ -826,14 +933,76 @@ const play = async (
+ 				tids.add(matchup.awayTid);
+ 			}
+ 
+-			try {
+-				const publishResults = await runDay(async () => {
+-					if (g.get("phase") !== PHASE.PLAYOFFS) {
+-						await team.checkRosterSizes("other");
++			const canOverlapNext =
++				pipelineHolder !== undefined &&
++				numDays > 1 &&
++				gidOneGame === undefined &&
++				isSport("basketball") &&
++				!playByPlay &&
++				!lock.get("stopGameSim");
++			const overlapCommit = canOverlapNext
++				? async () => {
++						try {
++							await yieldMacrotask();
++							if (lock.get("stopGameSim")) {
++								return;
++							}
++							const nextSchedule = await season.getSchedule(true);
++							if (!(await canPrefetchNextDay(nextSchedule))) {
++								return;
++							}
++							const nextTids = new Set<number>();
++							for (let i = 0; i < nextSchedule.length; i++) {
++								nextTids.add(nextSchedule[i]!.homeTid);
++								nextTids.add(nextSchedule[i]!.awayTid);
++							}
++							const nextTeams = await loadTeamsForSchedule(nextTids);
++							const nextResults = await simulateGamesForSchedule(
++								nextSchedule,
++								nextTeams,
++								false,
++							);
++							pipelineHolder.current = {
++								gidsKey: scheduleGidsKey(nextSchedule),
++								results: nextResults,
++							};
++						} catch {
++							if (pipelineHolder) {
++								pipelineHolder.current = undefined;
++							}
++						}
+ 					}
+-					const teams = await loadTeams(Array.from(tids), conditions);
+-					return cbSimGames(schedule, teams, dayOver);
+-				}, true);
++				: undefined;
++
++			try {
++				const publishResults = await runDay(
++					async () => {
++						const prefetched = pipelineHolder?.current;
++						if (pipelineHolder) {
++							pipelineHolder.current = undefined;
++						}
++						const dirtyPlayersBefore =
++							idb.cache._dirtyRecords?.players?.size ?? -1;
++						const dirtyTeamsBefore =
++							idb.cache._dirtyRecords?.teams?.size ?? -1;
++						if (g.get("phase") !== PHASE.PLAYOFFS) {
++							await team.checkRosterSizes("other");
++						}
++						if (
++							prefetched !== undefined &&
++							dirtyPlayersBefore !== -1 &&
++							idb.cache._dirtyRecords.players.size === dirtyPlayersBefore &&
++							idb.cache._dirtyRecords.teams.size === dirtyTeamsBefore &&
++							prefetched.gidsKey === scheduleGidsKey(schedule)
++						) {
++							return cbSaveResults(prefetched.results, dayOver);
++						}
++						const teams = await loadTeamsForSchedule(tids);
++						return cbSimGames(schedule, teams, dayOver);
++					},
++					true,
++					overlapCommit,
++				);
+ 				await publishResults();
+ 			} finally {
+ 				clearPendingScore();
+diff --git a/src/worker/core/game/runDay.ts b/src/worker/core/game/runDay.ts
+index 7410ee704..fb0dc3843 100644
+--- a/src/worker/core/game/runDay.ts
++++ b/src/worker/core/game/runDay.ts
+@@ -8,6 +8,7 @@ import { beginGameDayNotifications } from "../../util/logEvent.ts";
+ const runDay = async <T>(
+ 	operation: () => Promise<T>,
+ 	statsDay = false,
++	overlapCommit?: (baseDone: Promise<unknown>) => Promise<void>,
+ ): Promise<T> => {
+ 	const cache = idb.cache;
+ 	const releaseAutoFlush = cache.pauseAutoFlush();
+@@ -28,6 +29,7 @@ const runDay = async <T>(
+ 		await cache.flush(undefined, {
+ 			checkpointToCommit: checkpoint,
+ 			updateLastPlayed: false,
++			overlapCommit,
+ 		});
+ 		checkpoint.commit();
+ 		checkpoint = undefined;
+diff --git a/src/worker/core/game/writeGameStats.ts b/src/worker/core/game/writeGameStats.ts
+index ada1e9fbe..7fd5a9935 100644
+--- a/src/worker/core/game/writeGameStats.ts
++++ b/src/worker/core/game/writeGameStats.ts
+@@ -255,27 +255,40 @@ export const gameSimToBoxScore = async (results: GameResults, att: number) => {
+ 		allStars = await idb.cache.allStars.get(g.get("season"));
+ 	}
+ 
++	const basketball = isSport("basketball");
++	const baseball = !basketball && isSport("baseball");
++	const baseballMaybeKeys = baseball ? ["battingOrder", "subIndex"] : undefined;
++
+ 	for (const t of [0, 1] as const) {
+-		for (const key of Object.keys(results.team[t].stat)) {
+-			(gameStats.teams[t] as any)[key] = results.team[t].stat[key];
++		const teamStat = results.team[t].stat;
++		const dstTeam = gameStats.teams[t] as any;
++		for (const key in teamStat) {
++			if (Object.hasOwn(teamStat, key)) {
++				dstTeam[key] = teamStat[key];
++			}
+ 		}
+ 
+ 		if (results.team[t].playerFeat) {
+-			gameStats.teams[t].playerFeat = true;
++			dstTeam.playerFeat = true;
+ 		}
+ 
+-		for (const p0 of results.team[t].player) {
++		const srcPlayers = results.team[t].player;
++		const dstPlayers = dstTeam.players;
++		for (let pi = 0; pi < srcPlayers.length; pi++) {
++			const p0 = srcPlayers[pi]!;
+ 			// In basketball, players who didn't play are shown in box score. In other sports, they aren't. So only save box score stats for players who actually played
+-			if (!isSport("basketball")) {
++			if (!basketball) {
+ 				if (p0.stat.gp === 0) {
+ 					continue;
+ 				}
+ 			}
+ 
+ 			const p: Record<string, any> = {};
+-
+-			for (const key of Object.keys(p0.stat)) {
+-				p[key] = p0.stat[key];
++			const p0Stat = p0.stat;
++			for (const key in p0Stat) {
++				if (Object.hasOwn(p0Stat, key)) {
++					p[key] = p0Stat[key];
++				}
+ 			}
+ 
+ 			p.name = p0.name;
+@@ -297,12 +310,11 @@ export const gameSimToBoxScore = async (results: GameResults, att: number) => {
+ 			}
+ 			p.jerseyNumber = p0.jerseyNumber;
+ 
+-			if (isSport("baseball")) {
++			if (baseball) {
+ 				p.seasonStats = p0.seasonStats;
+ 
+ 				// These are either integers or undefined
+-				const baseballMaybeKeys = ["battingOrder", "subIndex"];
+-				for (const key of baseballMaybeKeys) {
++				for (const key of baseballMaybeKeys!) {
+ 					const value = p0[key];
+ 					if (value !== undefined) {
+ 						p[key] = value;
+@@ -310,52 +322,85 @@ export const gameSimToBoxScore = async (results: GameResults, att: number) => {
+ 				}
+ 			}
+ 
+-			gameStats.teams[t].players.push(p);
++			dstPlayers.push(p);
+ 		}
+ 	}
+ 
+-	if (isSport("basketball")) {
+-		const teamsRaw = gameStats.teams.map((team, i) => {
+-			const opponent = gameStats.teams[1 - i]!;
+-			const stats = {
+-				...team,
+-				gp: 1,
+-				trb: team.drb + team.orb,
+-				oppPts: opponent.pts,
+-				oppFg: opponent.fg,
+-				oppFga: opponent.fga,
+-				oppTp: opponent.tp,
+-				oppTpa: opponent.tpa,
+-				oppFt: opponent.ft,
+-				oppFta: opponent.fta,
+-				oppOrb: opponent.orb,
+-				oppDrb: opponent.drb,
+-				oppAst: opponent.ast,
+-				oppTov: opponent.tov,
+-				oppStl: opponent.stl,
+-				oppBlk: opponent.blk,
+-				oppPf: opponent.pf,
+-				oppTrb: opponent.drb + opponent.orb,
+-			};
+-			return { tid: team.tid, stats };
+-		});
+-		const players = gameStats.teams.flatMap((team) =>
+-			team.players.map((p) => ({
+-				pid: p.pid,
+-				tid: team.tid,
+-				ratings: { pos: p.pos },
++	if (basketball) {
++		const t0 = gameStats.teams[0];
++		const t1 = gameStats.teams[1];
++		const teamsRaw = [
++			{
++				tid: t0.tid,
+ 				stats: {
+-					...p,
+-					trb: p.drb + p.orb,
++					...t0,
++					gp: 1,
++					trb: t0.drb + t0.orb,
++					oppPts: t1.pts,
++					oppFg: t1.fg,
++					oppFga: t1.fga,
++					oppTp: t1.tp,
++					oppTpa: t1.tpa,
++					oppFt: t1.ft,
++					oppFta: t1.fta,
++					oppOrb: t1.orb,
++					oppDrb: t1.drb,
++					oppAst: t1.ast,
++					oppTov: t1.tov,
++					oppStl: t1.stl,
++					oppBlk: t1.blk,
++					oppPf: t1.pf,
++					oppTrb: t1.drb + t1.orb,
+ 				},
+-			})),
+-		);
+-		const possOnByPlayerId = new Map(
+-			players.map((p) => [
+-				p.pid,
+-				((p.stats.offPossOn ?? 0) + (p.stats.defPossOn ?? 0)) / 2,
+-			]),
+-		);
++			},
++			{
++				tid: t1.tid,
++				stats: {
++					...t1,
++					gp: 1,
++					trb: t1.drb + t1.orb,
++					oppPts: t0.pts,
++					oppFg: t0.fg,
++					oppFga: t0.fga,
++					oppTp: t0.tp,
++					oppTpa: t0.tpa,
++					oppFt: t0.ft,
++					oppFta: t0.fta,
++					oppOrb: t0.orb,
++					oppDrb: t0.drb,
++					oppAst: t0.ast,
++					oppTov: t0.tov,
++					oppStl: t0.stl,
++					oppBlk: t0.blk,
++					oppPf: t0.pf,
++					oppTrb: t0.drb + t0.orb,
++				},
++			},
++		];
++		const players: any[] = [];
++		const possOnByPlayerId = new Map<number, number>();
++		const possOnPairs: [number, number][] = [];
++		for (let ti = 0; ti < 2; ti++) {
++			const tm = gameStats.teams[ti]!;
++			const tmPlayers = tm.players;
++			const tid = tm.tid;
++			for (let pi = 0; pi < tmPlayers.length; pi++) {
++				const bp = tmPlayers[pi]!;
++				const offPoss = bp.offPossOn ?? 0;
++				const defPoss = bp.defPossOn ?? 0;
++				possOnByPlayerId.set(bp.pid, (offPoss + defPoss) / 2);
++				possOnPairs.push([offPoss, defPoss]);
++				players.push({
++					pid: bp.pid,
++					tid,
++					ratings: { pos: bp.pos },
++					stats: {
++						...bp,
++						trb: bp.drb + bp.orb,
++					},
++				});
++			}
++		}
+ 		const bpm = calculateAdvancedStatsFromRawGameData(
+ 			players,
+ 			teamsRaw,
+@@ -363,15 +408,17 @@ export const gameSimToBoxScore = async (results: GameResults, att: number) => {
+ 		);
+ 		if (bpm) {
+ 			let idx = 0;
+-			for (const team of gameStats.teams) {
+-				for (const boxScorePlayer of team.players) {
+-					const p = players[idx]!;
++			for (let ti = 0; ti < 2; ti++) {
++				const tmPlayers = gameStats.teams[ti]!.players;
++				for (let pi = 0; pi < tmPlayers.length; pi++) {
++					const boxScorePlayer = tmPlayers[pi]!;
++					const pair = possOnPairs[idx]!;
++					const singleGameBpm = bpm.obpm[idx]! + bpm.dbpm[idx]!;
+ 					idx += 1;
+-					const singleGameBpm = bpm.obpm[idx - 1]! + bpm.dbpm[idx - 1]!;
+ 					const bpmImpact = calculateBPMImpact(
+ 						singleGameBpm,
+-						p.stats.offPossOn ?? 0,
+-						p.stats.defPossOn ?? 0,
++						pair[0],
++						pair[1],
+ 					);
+ 					if (Number.isFinite(singleGameBpm)) {
+ 						boxScorePlayer.singleGameBpm = singleGameBpm;
+@@ -385,10 +432,12 @@ export const gameSimToBoxScore = async (results: GameResults, att: number) => {
+ 
+ 		// These are single-game accounting fields. Do not let the normal player
+ 		// stat writer accidentally accumulate them into season totals.
+-		for (const team of results.team) {
+-			for (const player of team.player) {
+-				delete player.stat.offPossOn;
+-				delete player.stat.defPossOn;
++		for (let ti = 0; ti < 2; ti++) {
++			const resPlayers = results.team[ti].player;
++			for (let pi = 0; pi < resPlayers.length; pi++) {
++				const st = resPlayers[pi]!.stat;
++				delete st.offPossOn;
++				delete st.defPossOn;
+ 			}
+ 		}
+ 	}
+diff --git a/src/worker/core/phase/finalize.ts b/src/worker/core/phase/finalize.ts
+index 344f3ee17..b879dd991 100644
+--- a/src/worker/core/phase/finalize.ts
++++ b/src/worker/core/phase/finalize.ts
+@@ -1,6 +1,11 @@
+-import { PHASE } from "../../../common/index.ts";
++import { isSport, PHASE } from "../../../common/index.ts";
+ import { league } from "../index.ts";
+-import { idb } from "../../db/index.ts";
++import { idb, type CacheMutationCheckpoint } from "../../db/index.ts";
++import {
++	hasPlayerJournal,
++	hasStagedPlayerJournal,
++	stagedPlayerJournalDays,
++} from "../../db/playerDayJournal.ts";
+ import {
+ 	local,
+ 	lock,
+@@ -30,6 +35,7 @@ const finalize = async (
+ 	phase: Phase,
+ 	conditions: Conditions,
+ 	{ redirect, updateEvents = [] }: PhaseReturn,
++	checkpoint?: CacheMutationCheckpoint,
+ ) => {
+ 	await updateStatus("Saving...");
+ 
+@@ -39,7 +45,24 @@ const finalize = async (
+ 	});
+ 
+ 	// Fill only in preseason, because not much changes before then
+-	await idb.cache.flush();
++	const keepJournal =
++		checkpoint !== undefined &&
++		phase !== PHASE.PRESEASON &&
++		isSport("basketball") &&
++		hasPlayerJournal(idb.league) &&
++		hasStagedPlayerJournal(idb.league) &&
++		stagedPlayerJournalDays(idb.league) < 200;
++	if (keepJournal) {
++		await idb.cache.flush(undefined, {
++			checkpointToCommit: checkpoint,
++			retainCommittedPlayerJournal: true,
++			relaxedDurability: true,
++		});
++		checkpoint.commit();
++	} else {
++		idb.cache.playerDayJournalEnabled = false;
++		await idb.cache.flush(undefined, { relaxedDurability: true });
++	}
+ 
+ 	if (phase === PHASE.PRESEASON) {
+ 		await idb.cache.fill();
+diff --git a/src/worker/core/phase/newPhase.ts b/src/worker/core/phase/newPhase.ts
+index 6c4e9a811..484dcbf11 100644
+--- a/src/worker/core/phase/newPhase.ts
++++ b/src/worker/core/phase/newPhase.ts
+@@ -1,5 +1,10 @@
+ import { league } from "../index.ts";
+-import { PHASE, WEBSITE_ROOT } from "../../../common/index.ts";
++import { isSport, PHASE, WEBSITE_ROOT } from "../../../common/index.ts";
++import {
++	hasPlayerJournal,
++	hasStagedPlayerJournal,
++	stagedPlayerJournalDays,
++} from "../../db/playerDayJournal.ts";
+ import finalize from "./finalize.ts";
+ import newPhasePreseason from "./newPhasePreseason.ts";
+ import newPhaseRegularSeason from "./newPhaseRegularSeason.ts";
+@@ -92,7 +97,19 @@ const newPhase = async (phase: Phase, conditions: Conditions, extra?: any) => {
+ 	} else {
+ 		const cache = idb.cache;
+ 		const releaseAutoFlush = cache.pauseAutoFlush();
+-		const checkpoint = cache.beginMutationCheckpoint();
++		const prevJournalEnabled = cache.playerDayJournalEnabled;
++		const useJournal =
++			phase !== PHASE.PRESEASON &&
++			isSport("basketball") &&
++			hasPlayerJournal(idb.league) &&
++			hasStagedPlayerJournal(idb.league) &&
++			stagedPlayerJournalDays(idb.league) < 200;
++		if (useJournal) {
++			cache.playerDayJournalEnabled = true;
++		}
++		const checkpoint = cache.beginMutationCheckpoint(
++			useJournal ? g.get("season") : undefined,
++		);
+ 		let continueAutoPlay = false;
+ 		try {
+ 			await lock.set("newPhase", true);
+@@ -136,7 +153,7 @@ const newPhase = async (phase: Phase, conditions: Conditions, extra?: any) => {
+ 						await toUI("realtimeUpdate", [result.updateEvents ?? []]);
+ 					}
+ 				} else {
+-					await finalize(phase, conditions, result);
++					await finalize(phase, conditions, result, useJournal ? checkpoint : undefined);
+ 				}
+ 				checkpoint.commit();
+ 				continueAutoPlay = !result.abort && !!local.autoPlayUntil;
+@@ -158,6 +175,7 @@ const newPhase = async (phase: Phase, conditions: Conditions, extra?: any) => {
+ 			);
+ 			throw error;
+ 		} finally {
++			cache.playerDayJournalEnabled = prevJournalEnabled;
+ 			releaseAutoFlush();
+ 		}
+ 		// The next simulation owns its own journal. Finish this phase before
+diff --git a/src/worker/core/phase/newPhasePreseason.ts b/src/worker/core/phase/newPhasePreseason.ts
+index 8c3804bfb..02c7e3a7f 100644
+--- a/src/worker/core/phase/newPhasePreseason.ts
++++ b/src/worker/core/phase/newPhasePreseason.ts
+@@ -457,10 +457,10 @@ const newPhasePreseason = async (
+ 
+ 	// Again, so updateValues can happen after new mean/std is calculated
+ 	local.playerOvrMeanStdStale = true;
+-	for (const p of players) {
+-		if (!repeatSeason) {
+-			// Update player values after ratings changes
+-			await player.updateValues(p);
++	if (!repeatSeason) {
++		await player.updateOvrMeanStd(idb.cache, local);
++		for (let i = 0; i < players.length; i++) {
++			player.updateValuesSync(players[i]!, local);
+ 		}
+ 	}
+ 
+diff --git a/src/worker/core/phase/newPhaseRegularSeason.ts b/src/worker/core/phase/newPhaseRegularSeason.ts
+index d38ded4b7..53298d1a7 100644
+--- a/src/worker/core/phase/newPhaseRegularSeason.ts
++++ b/src/worker/core/phase/newPhaseRegularSeason.ts
+@@ -50,7 +50,7 @@ const deleteOldBoxScores = async () => {
+ 		// Not deleting anything
+ 	} else {
+ 		// Extra flush before reading games from IndexedDB, in case there is a game in memory with an added/deleted note
+-		await idb.cache.flush(["games"]);
++		await idb.cache.flush(["games"], { relaxedDurability: true });
+ 
+ 		// readwrite index is slow here in Firefox unless we iterate using openKeyCursor, but that means it's difficult to apply complex logic to deciding when to delete a game. So iterate with full objects in a readonly cursor, and save the deleting for later (happens at the end of phase change, so very soon) because just deleting a bunch of games by their primary key is fast (well, kind of... if you have like 100k games or something it's fairly slow, but that shouldn't happen unless the user does something weird).
+ 		const gameIndex = idb.league.transaction("games").store.index("season");
+diff --git a/src/worker/core/team/rosterAutoSort.basketball.ts b/src/worker/core/team/rosterAutoSort.basketball.ts
+index 532a9237d..f1f374b5f 100644
+--- a/src/worker/core/team/rosterAutoSort.basketball.ts
++++ b/src/worker/core/team/rosterAutoSort.basketball.ts
+@@ -110,6 +110,9 @@ export const getRosterOrderByPid = (
+ type RosterSortCacheEntry = {
+ 	season: number;
+ 	isUserTeam: boolean;
++	teamVersion: number;
++	ovrMean: number;
++	ovrStd: number;
+ 	pids: number[];
+ 	pos: string[];
+ 	val: number[];
+@@ -138,6 +141,25 @@ const rosterAutoSort = async (
+ 	if (ovrMeanStd.playerOvrMeanStdStale) {
+ 		await updateOvrMeanStd(cache, ovrMeanStd);
+ 	}
++	const userTid = capturedContext?.userTid ?? g.get("userTid");
++	const isUserTeam = tid === userTid;
++	const teamVersion =
++		typeof (cache as any)._teamRosterVersion?.get === "function"
++			? ((cache as any)._teamRosterVersion.get(tid) ?? 0)
++			: -1;
++	let byTid = rosterSortCache.get(cache);
++	const cached = byTid?.get(tid);
++	if (
++		cached !== undefined &&
++		teamVersion !== -1 &&
++		cached.teamVersion === teamVersion &&
++		cached.ovrMean === ovrMeanStd.playerOvrMean &&
++		cached.ovrStd === ovrMeanStd.playerOvrStd &&
++		cached.season === season &&
++		cached.isUserTeam === isUserTeam
++	) {
++		return;
++	}
+ 	const repeatSeason = capturedContext
+ 		? capturedContext.repeatSeason
+ 		: Object.hasOwn(g, "repeatSeason")
+@@ -161,10 +183,6 @@ const rosterAutoSort = async (
+ 		updateValuesSync(playersFromCache[i]!, ovrMeanStd, valueOptions);
+ 	}
+ 
+-	const userTid = capturedContext?.userTid ?? g.get("userTid");
+-	const isUserTeam = tid === userTid;
+-	let byTid = rosterSortCache.get(cache);
+-	const cached = byTid?.get(tid);
+ 	const n = playersFromCache.length;
+ 	const players = new Array<{
+ 		pid: number;
+@@ -181,8 +199,11 @@ const rosterAutoSort = async (
+ 
+ 	for (let i = 0; i < n; i++) {
+ 		const p = playersFromCache[i]!;
++		const rLast = p.ratings.at(-1)!;
+ 		const ratings =
+-			p.ratings.find((rating) => rating.season === season) ?? p.ratings.at(-1)!;
++			rLast.season === season
++				? rLast
++				: (p.ratings.find((rating) => rating.season === season) ?? rLast);
+ 		const pos = ratings.pos;
+ 		const val = isUserTeam ? p.valueNoPotFuzz : p.valueNoPot;
+ 		if (
+@@ -203,6 +224,11 @@ const rosterAutoSort = async (
+ 	}
+ 
+ 	if (cacheHit) {
++		if (teamVersion !== -1 && cached !== undefined) {
++			cached.teamVersion = teamVersion;
++			cached.ovrMean = ovrMeanStd.playerOvrMean;
++			cached.ovrStd = ovrMeanStd.playerOvrStd;
++		}
+ 		return;
+ 	}
+ 
+@@ -233,6 +259,10 @@ const rosterAutoSort = async (
+ 		nextOrder[i] = p.rosterOrder;
+ 	}
+ 
++	const nextTeamVersion =
++		typeof (cache as any)._teamRosterVersion?.get === "function"
++			? ((cache as any)._teamRosterVersion.get(tid) ?? 0)
++			: -1;
+ 	if (byTid === undefined) {
+ 		byTid = new Map();
+ 		rosterSortCache.set(cache, byTid);
+@@ -240,6 +270,9 @@ const rosterAutoSort = async (
+ 	byTid.set(tid, {
+ 		season,
+ 		isUserTeam,
++		teamVersion: nextTeamVersion,
++		ovrMean: ovrMeanStd.playerOvrMean,
++		ovrStd: ovrMeanStd.playerOvrStd,
+ 		pids: nextPids,
+ 		pos: nextPos,
+ 		val: nextVal,
+@@ -247,4 +280,123 @@ const rosterAutoSort = async (
+ 	});
+ };
+ 
++export const isTeamRosterOrderClean = async (tid: number): Promise<boolean> => {
++	const cache = idb.cache;
++	const season = g.get("season");
++	const ovrMeanStd = local;
++	if (ovrMeanStd.playerOvrMeanStdStale) {
++		return false;
++	}
++	const userTid = g.get("userTid");
++	const isUserTeam = tid === userTid;
++	const teamVersion =
++		typeof (cache as any)._teamRosterVersion?.get === "function"
++			? ((cache as any)._teamRosterVersion.get(tid) ?? 0)
++			: -1;
++	let byTid = rosterSortCache.get(cache);
++	const cached = byTid?.get(tid);
++	if (
++		cached !== undefined &&
++		teamVersion !== -1 &&
++		cached.teamVersion === teamVersion &&
++		cached.ovrMean === ovrMeanStd.playerOvrMean &&
++		cached.ovrStd === ovrMeanStd.playerOvrStd &&
++		cached.season === season &&
++		cached.isUserTeam === isUserTeam
++	) {
++		return true;
++	}
++	const repeatSeason = Object.hasOwn(g, "repeatSeason")
++		? g.get("repeatSeason")
++		: undefined;
++	const playersFromCache = await cache.players.indexGetAll("playersByTid", tid);
++	const n = playersFromCache.length;
++	const valueOptions = {
++		captured: true as const,
++		repeatSeason,
++		season: undefined,
++	};
++	for (let i = 0; i < n; i++) {
++		updateValuesSync(playersFromCache[i]!, ovrMeanStd, valueOptions);
++	}
++	const players = new Array<{
++		pid: number;
++		valueNoPot: number;
++		valueNoPotFuzz: number;
++		ratings: { pos: string };
++	}>(n);
++	let cacheHit =
++		cached !== undefined &&
++		cached.season === season &&
++		cached.isUserTeam === isUserTeam &&
++		cached.pids.length === n;
++	for (let i = 0; i < n; i++) {
++		const p = playersFromCache[i]!;
++		const rLast = p.ratings.at(-1)!;
++		const ratings =
++			rLast.season === season
++				? rLast
++				: (p.ratings.find((rating) => rating.season === season) ?? rLast);
++		const pos = ratings.pos;
++		const val = isUserTeam ? p.valueNoPotFuzz : p.valueNoPot;
++		if (
++			cacheHit &&
++			(cached!.pids[i] !== p.pid ||
++				cached!.pos[i] !== pos ||
++				cached!.val[i] !== val ||
++				cached!.rosterOrder[i] !== p.rosterOrder)
++		) {
++			cacheHit = false;
++		}
++		players[i] = {
++			pid: p.pid,
++			valueNoPot: p.valueNoPot,
++			valueNoPotFuzz: p.valueNoPotFuzz,
++			ratings: { pos },
++		};
++	}
++	if (cacheHit) {
++		if (teamVersion !== -1 && cached !== undefined) {
++			cached.teamVersion = teamVersion;
++			cached.ovrMean = ovrMeanStd.playerOvrMean;
++			cached.ovrStd = ovrMeanStd.playerOvrStd;
++		}
++		return true;
++	}
++	const rosterOrders = getRosterOrderByPid(players, tid, true, userTid);
++	const nextPids = new Array<number>(n);
++	const nextPos = new Array<string>(n);
++	const nextVal = new Array<number>(n);
++	const nextOrder = new Array<number>(n);
++	for (let i = 0; i < n; i++) {
++		const p = playersFromCache[i]!;
++		const rosterOrder = rosterOrders.get(p.pid);
++		if (rosterOrder !== undefined && rosterOrder !== p.rosterOrder) {
++			return false;
++		}
++		nextPids[i] = p.pid;
++		nextPos[i] = players[i]!.ratings.pos;
++		nextVal[i] = isUserTeam ? p.valueNoPotFuzz : p.valueNoPot;
++		nextOrder[i] = p.rosterOrder;
++	}
++	if (byTid === undefined) {
++		byTid = new Map();
++		rosterSortCache.set(cache, byTid);
++	}
++	if (teamVersion !== -1) {
++		byTid.set(tid, {
++			season,
++			isUserTeam,
++			teamVersion,
++			ovrMean: ovrMeanStd.playerOvrMean,
++			ovrStd: ovrMeanStd.playerOvrStd,
++			pids: nextPids,
++			pos: nextPos,
++			val: nextVal,
++			rosterOrder: nextOrder,
++		});
++	}
++	return true;
++};
++
+ export default rosterAutoSort;
+diff --git a/src/worker/db/Cache.ts b/src/worker/db/Cache.ts
+index 5d67c8ea7..fd594b205 100644
+--- a/src/worker/db/Cache.ts
++++ b/src/worker/db/Cache.ts
+@@ -4,6 +4,7 @@ import {
+ 	hasPlayerJournal,
+ 	hasStagedPlayerJournal,
+ 	readCommittedPlayer,
++	registerCompactionPlayers,
+ 	rememberCommittedPlayerJournal,
+ 	stagedPlayerJournalDays,
+ 	type PlayerDayJournal,
+@@ -131,6 +132,9 @@ const cloneStatsRowFast = (row: any) => {
+ 	if (!row || typeof row !== "object") {
+ 		return row;
+ 	}
++	if (isSport("basketball")) {
++		return { ...row };
++	}
+ 	const copy: any = {};
+ 	for (const k in row) {
+ 		if (Object.hasOwn(row, k)) {
+@@ -141,11 +145,20 @@ const cloneStatsRowFast = (row: any) => {
+ 	return copy;
+ };
+ 
++const isDenseStatsArray = (stats: any[]) => {
++	for (let i = 0; i < stats.length; i++) {
++		if (!(i in stats)) {
++			return false;
++		}
++	}
++	return true;
++};
++
+ const cloneDayPlayerFast = (player: any, season: number): any => {
+ 	const { stats, ratings } = player;
+ 	if (
+ 		!Array.isArray(stats) ||
+-		Object.keys(stats).length !== stats.length ||
++		!isDenseStatsArray(stats) ||
+ 		!Array.isArray(ratings) ||
+ 		ratings.length === 0
+ 	) {
+@@ -244,6 +257,77 @@ const snapshotDayPlayer = (player: Player, season: number) => {
+ 	return cloneDayPlayerFast(player, season);
+ };
+ 
++const cloneJournalValue = (value: unknown, depth = 0): any => {
++	if (!value || typeof value !== "object") {
++		return value;
++	}
++	if (depth >= 4) {
++		return structuredClone(value);
++	}
++	if (Array.isArray(value)) {
++		const len = value.length;
++		const out = new Array(len);
++		for (let i = 0; i < len; i++) {
++			if (i in value) {
++				out[i] = cloneJournalValue(value[i], depth + 1);
++			}
++		}
++		return out;
++	}
++	if (Object.getPrototypeOf(value) !== Object.prototype) {
++		return structuredClone(value);
++	}
++	const src = value as Record<string, unknown>;
++	const copy: Record<string, unknown> = {};
++	for (const k in src) {
++		if (Object.hasOwn(src, k)) {
++			copy[k] = cloneJournalValue(src[k], depth + 1);
++		}
++	}
++	return copy;
++};
++
++const clonePlayerDayJournalQuick = (journal: PlayerDayJournal): PlayerDayJournal => {
++	const changes = journal.changes;
++	const outChanges = new Array(changes.length);
++	for (let i = 0; i < changes.length; i++) {
++		const c = changes[i]!;
++		if ("reset" in c) {
++			outChanges[i] = { pid: c.pid, reset: true };
++		} else {
++			const set = c.fields.set;
++			const outSet: [string, unknown][] = new Array(set.length);
++			for (let j = 0; j < set.length; j++) {
++				const pair = set[j]!;
++				outSet[j] = [pair[0], cloneJournalValue(pair[1], 0)];
++			}
++			const next: any = {
++				pid: c.pid,
++				fields: {
++					set: outSet,
++					remove: c.fields.remove.length > 0 ? [...c.fields.remove] : [],
++				},
++			};
++			if (c.stats !== undefined) {
++				const st = c.stats;
++				const nextStats: any = {
++					length: st.length,
++					rows: st.rows.map((r) => [r[0], cloneJournalValue(r[1], 0)]),
++				};
++				if (st.fields !== undefined) {
++					nextStats.fields = st.fields.map((f) => [
++						f[0],
++						f[1].map((p) => [p[0], cloneJournalValue(p[1], 0)]),
++					]);
++				}
++				next.stats = nextStats;
++			}
++			outChanges[i] = next;
++		}
++	}
++	return { changes: outChanges };
++};
++
+ const snapshotDayPlayers = (players: Player[], season: number) => {
+ 	const snapshots = new Array<Player>(players.length);
+ 	for (let i = 0; i < players.length; i++) {
+@@ -479,6 +563,12 @@ class Cache {
+ 	/** Bumped whenever active player tid/ovr/fuzz changes (for loadTeams rotation percentiles cache). */
+ 	_playerRosterVersion = 0;
+ 
++	_playerRosterMeta: Map<number, { tid: number; ovr: number; fuzz: number }>;
++
++	_teamRosterVersion: Map<number, number>;
++
++	_indexRowKeys: Partial<Record<Store, Map<any, any[]>>>;
++
+ 	storeInfos: Record<
+ 		Store,
+ 		{
+@@ -575,6 +665,9 @@ class Cache {
+ 		this._flushPromise = undefined;
+ 		this._metaUpdatePending = false;
+ 		this._mutationCheckpoint = undefined;
++		this._playerRosterMeta = new Map();
++		this._teamRosterVersion = new Map();
++		this._indexRowKeys = {};
+ 		this._dirtyTokens = {} as Record<Store, Map<number | string, number>>;
+ 		this._mutationCounters = {} as Record<Store, number>;
+ 		for (const store of STORES) {
+@@ -902,6 +995,16 @@ class Cache {
+ 		}
+ 
+ 		if (row) {
++			const prevKeys = this._indexRowKeys[store]?.get(row);
++			if (prevKeys !== undefined) {
++				for (let i = 0; i < indexes.length; i++) {
++					if (getIndexKey(indexes[i]!, row) !== prevKeys[i]) {
++						this._dirtyIndexes.add(store);
++						break;
++					}
++				}
++				return;
++			}
+ 			for (const index of indexes) {
+ 				const key = getIndexKey(index, row);
+ 
+@@ -929,33 +1032,106 @@ class Cache {
+ 		const storeInfo = this.storeInfos[store];
+ 
+ 		if (storeInfo.indexes) {
+-			for (const index of storeInfo.indexes) {
+-				this._indexes[index.name] = {};
+-
+-				for (const row of Object.values(this._data[store])) {
++			const rowKeys = new Map<any, any[]>();
++			const numIndexes = storeInfo.indexes.length;
++			for (let ii = 0; ii < numIndexes; ii++) {
++				const index = storeInfo.indexes[ii]!;
++				const indexMap: any = {};
++				this._indexes[index.name] = indexMap;
++
++				const rows = Object.values(this._data[store]);
++				for (let ri = 0; ri < rows.length; ri++) {
++					const row = rows[ri];
+ 					if (index.filter && !index.filter(row)) {
+ 						continue;
+ 					}
+ 
+ 					const key = getIndexKey(index, row);
++					let entryKeys = rowKeys.get(row);
++					if (entryKeys === undefined) {
++						entryKeys = new Array(numIndexes);
++						rowKeys.set(row, entryKeys);
++					}
++					entryKeys[ii] = key;
+ 
+ 					if (!index.unique) {
+-						if (!Object.hasOwn(this._indexes[index.name], key)) {
+-							this._indexes[index.name][key] = [row];
++						if (!Object.hasOwn(indexMap, key)) {
++							indexMap[key] = [row];
+ 						} else {
+-							this._indexes[index.name][key].push(row);
++							indexMap[key].push(row);
+ 						}
+ 					} else {
+-						this._indexes[index.name][key] = row;
++						indexMap[key] = row;
+ 					}
+ 				}
+ 			}
+ 
++			this._indexRowKeys[store] = rowKeys;
+ 			this._dirtyIndexes.delete(store);
+ 		}
+ 	}
+ 
+ 	// append is for autoSave false in rare situations
++	_updatePlayerRosterTracking(pid: number, obj: any) {
++		const rLast =
++			Array.isArray(obj.ratings) && obj.ratings.length > 0
++				? obj.ratings[obj.ratings.length - 1]
++				: undefined;
++		const tid = typeof obj.tid === "number" ? obj.tid : -999;
++		const ovr = typeof rLast?.ovr === "number" ? rLast.ovr : -999;
++		const fuzz = typeof rLast?.fuzz === "number" ? rLast.fuzz : 0;
++		const prevMeta = this._playerRosterMeta.get(pid);
++		if (prevMeta === undefined) {
++			this._playerRosterMeta.set(pid, { tid, ovr, fuzz });
++			this._playerRosterVersion += 1;
++			if (tid >= 0) {
++				this._teamRosterVersion.set(
++					tid,
++					(this._teamRosterVersion.get(tid) ?? 0) + 1,
++				);
++			}
++			return;
++		}
++		if (
++			prevMeta.tid !== tid ||
++			((prevMeta.tid >= 0 || tid >= 0) &&
++				(prevMeta.ovr !== ovr || prevMeta.fuzz !== fuzz))
++		) {
++			this._playerRosterVersion += 1;
++		}
++		if (prevMeta.tid >= 0 && prevMeta.tid !== tid) {
++			this._teamRosterVersion.set(
++				prevMeta.tid,
++				(this._teamRosterVersion.get(prevMeta.tid) ?? 0) + 1,
++			);
++		}
++		if (tid >= 0) {
++			this._teamRosterVersion.set(
++				tid,
++				(this._teamRosterVersion.get(tid) ?? 0) + 1,
++			);
++		}
++		prevMeta.tid = tid;
++		prevMeta.ovr = ovr;
++		prevMeta.fuzz = fuzz;
++	}
++
++	_deletePlayerRosterTracking(pid: number) {
++		const prevMeta = this._playerRosterMeta.get(pid);
++		if (prevMeta !== undefined) {
++			if (prevMeta.tid >= 0) {
++				this._playerRosterVersion += 1;
++				this._teamRosterVersion.set(
++					prevMeta.tid,
++					(this._teamRosterVersion.get(prevMeta.tid) ?? 0) + 1,
++				);
++			}
++			this._playerRosterMeta.delete(pid);
++		} else {
++			this._playerRosterVersion += 1;
++		}
++	}
++
+ 	async _loadStore(
+ 		store: Store,
+ 		transaction: IDBPTransaction<LeagueDB>,
+@@ -984,6 +1160,13 @@ class Cache {
+ 				this._data[store][key] = row;
+ 			}
+ 			if (store === "players") {
++				if (!append) {
++					this._playerRosterMeta.clear();
++					this._teamRosterVersion.clear();
++				}
++				for (const row of data) {
++					this._updatePlayerRosterTracking(row.pid, row);
++				}
+ 				this._playerRosterVersion += 1;
+ 			}
+ 
+@@ -1072,6 +1255,8 @@ class Cache {
+ 		recordScope?: FlushRecordScope,
+ 		checkpointToCommit?: CacheMutationCheckpoint,
+ 		retainCommittedPlayerJournal = false,
++		overlapCommit?: (baseDone: Promise<unknown>) => Promise<void>,
++		relaxedDurability = false,
+ 	) {
+ 		if (!local.autoSave) {
+ 			return;
+@@ -1092,6 +1277,13 @@ class Cache {
+ 			hasStagedPlayerJournal(leagueDB) &&
+ 			((!journalPlayers && !retainJournal) || stagedPlayerJournalDays(leagueDB) >= 128)
+ 		) {
++			const knownPlayers =
++				this._dirtyRecords.players.size === 0 &&
++				this._deletes.players.size === 0 &&
++				leagueDB === idb.league
++					? this._data.players
++					: undefined;
++			registerCompactionPlayers(leagueDB, knownPlayers);
+ 			await compactPlayerJournal(leagueDB, g.get("season"));
+ 		}
+ 
+@@ -1127,17 +1319,33 @@ class Cache {
+ 		const writeJournal = journalPlayers && stores.includes("players");
+ 		const journal: PlayerDayJournal = { changes: [] };
+ 		const txStores = writeJournal ? [...stores, "playerDayJournal"] : stores;
+-		let transaction: any;
+-		if (checkpointToCommit !== undefined) {
++		let rawTransaction: any;
++		if (checkpointToCommit !== undefined || relaxedDurability) {
+ 			try {
+-				transaction = (leagueDB.transaction as any)(txStores, "readwrite", {
++				rawTransaction = (leagueDB.transaction as any)(txStores, "readwrite", {
+ 					durability: "relaxed",
+ 				});
+ 			} catch {
+-				transaction = leagueDB.transaction(txStores, "readwrite");
++				rawTransaction = leagueDB.transaction(txStores, "readwrite");
+ 			}
+ 		} else {
+-			transaction = leagueDB.transaction(txStores, "readwrite");
++			rawTransaction = leagueDB.transaction(txStores, "readwrite");
++		}
++		let transaction: any = rawTransaction;
++		if (overlapCommit) {
++			let wrappedDone: Promise<unknown> | undefined;
++			transaction = {
++				objectStore: (name: Store | "playerDayJournal") =>
++					rawTransaction.objectStore(name),
++				abort: () => rawTransaction.abort(),
++				get done() {
++					if (wrappedDone === undefined) {
++						const baseDone = rawTransaction.done;
++						wrappedDone = Promise.all([baseDone, overlapCommit(baseDone)]);
++					}
++					return wrappedDone;
++				},
++			};
+ 		}
+ 		let journalToRemember: PlayerDayJournal | undefined;
+ 
+@@ -1216,7 +1424,7 @@ class Cache {
+ 			}
+ 
+ 			if (journal.changes.length > 0) {
+-				journalToRemember = structuredClone(journal);
++				journalToRemember = clonePlayerDayJournalQuick(journal);
+ 				void transaction.objectStore("playerDayJournal").add(journalToRemember).catch(() => {});
+ 			}
+ 			await transaction.done;
+@@ -1273,6 +1481,8 @@ class Cache {
+ 			autoFlushGeneration?: number;
+ 			checkpointToCommit?: CacheMutationCheckpoint;
+ 			retainCommittedPlayerJournal?: boolean;
++			overlapCommit?: (baseDone: Promise<unknown>) => Promise<void>;
++			relaxedDurability?: boolean;
+ 		},
+ 	) {
+ 		// A flush scoped to a captured league database must never use the global
+@@ -1315,6 +1525,8 @@ class Cache {
+ 				recordScope,
+ 				options?.checkpointToCommit,
+ 				options?.retainCommittedPlayerJournal,
++				options?.overlapCommit,
++				options?.relaxedDurability,
+ 			);
+ 			this._flushPromise = promise;
+ 			try {
+@@ -1507,9 +1719,16 @@ class Cache {
+ 						}
+ 
+ 						if (old.existed) {
+-							this._data[store][id] = helpers.deepCopy(old.value);
++							const restored = helpers.deepCopy(old.value);
++							this._data[store][id] = restored;
++							if (store === "players") {
++								this._updatePlayerRosterTracking(Number(id), restored);
++							}
+ 						} else {
+ 							delete this._data[store][id];
++							if (store === "players") {
++								this._deletePlayerRosterTracking(Number(id));
++							}
+ 						}
+ 						if (old.deleted) {
+ 							this._deletes[store].add(id);
+@@ -1800,16 +2019,7 @@ class Cache {
+ 				: obj[pk];
+ 		this._captureCheckpointRecord(store, idParsed);
+ 		if (store === "players") {
+-			const prev = this._data.players[obj[pk]];
+-			if (
+-				prev === undefined ||
+-				prev.tid !== obj.tid ||
+-				((prev.tid >= 0 || obj.tid >= 0) &&
+-					(prev.ratings?.at(-1)?.ovr !== obj.ratings?.at(-1)?.ovr ||
+-						prev.ratings?.at(-1)?.fuzz !== obj.ratings?.at(-1)?.fuzz))
+-			) {
+-				this._playerRosterVersion += 1;
+-			}
++			this._updatePlayerRosterTracking(idParsed as number, obj);
+ 		}
+ 		this._data[store][obj[pk]] = obj;
+ 
+@@ -1857,16 +2067,7 @@ class Cache {
+ 				: obj[pk];
+ 		this._captureCheckpointRecord(store, idParsed);
+ 		if (store === "players") {
+-			const prev = this._data.players[obj[pk]];
+-			if (
+-				prev === undefined ||
+-				prev.tid !== obj.tid ||
+-				((prev.tid >= 0 || obj.tid >= 0) &&
+-					(prev.ratings?.at(-1)?.ovr !== obj.ratings?.at(-1)?.ovr ||
+-						prev.ratings?.at(-1)?.fuzz !== obj.ratings?.at(-1)?.fuzz))
+-			) {
+-				this._playerRosterVersion += 1;
+-			}
++			this._updatePlayerRosterTracking(idParsed as number, obj);
+ 		}
+ 		this._data[store][obj[pk]] = obj;
+ 
+@@ -1909,8 +2110,8 @@ class Cache {
+ 		this._captureCheckpointRecord(store, idParsed);
+ 
+ 		if (Object.hasOwn(this._data[store], id)) {
+-			if (store === "players" && this._data.players[id]?.tid >= 0) {
+-				this._playerRosterVersion += 1;
++			if (store === "players") {
++				this._deletePlayerRosterTracking(Number(id));
+ 			}
+ 			delete this._data[store][id];
+ 		}
+@@ -1926,6 +2127,8 @@ class Cache {
+ 	async _clear(store: Store) {
+ 		await this._waitForStatus("full");
+ 		if (store === "players") {
++			this._playerRosterMeta.clear();
++			this._teamRosterVersion.clear();
+ 			this._playerRosterVersion += 1;
+ 		}
+ 
+diff --git a/src/worker/db/playerDayJournal.ts b/src/worker/db/playerDayJournal.ts
+index 9129c7df8..4aee4ac64 100644
+--- a/src/worker/db/playerDayJournal.ts
++++ b/src/worker/db/playerDayJournal.ts
+@@ -45,9 +45,16 @@ const sameValue = (a: unknown, b: unknown, depth = 0): boolean => {
+ 	const right = b as Fields;
+ 	const keys = Object.keys(left);
+ 	const other = Object.keys(right);
+-	return keys.length === other.length && keys.every(
+-		(key, i) => key === other[i] && sameValue(left[key], right[key], depth + 1),
+-	);
++	if (keys.length !== other.length) {
++		return false;
++	}
++	for (let i = 0; i < keys.length; i++) {
++		const key = keys[i]!;
++		if (key !== other[i] || !sameValue(left[key], right[key], depth + 1)) {
++			return false;
++		}
++	}
++	return true;
+ };
+ 
+ // An unchanged row needs no write. Sparse updates retain the original property
+@@ -71,7 +78,8 @@ const diffStatsFields = (before: unknown, after: unknown) => {
+ 		return undefined;
+ 	}
+ 	const changes: FieldChanges["set"] = [];
+-	for (const [index, key] of newKeys.entries()) {
++	for (let index = 0; index < newKeys.length; index++) {
++		const key = newKeys[index]!;
+ 		if (key !== oldKeys[index]) {
+ 			return undefined;
+ 		}
+@@ -85,7 +93,16 @@ const diffStatsFields = (before: unknown, after: unknown) => {
+ export const diffPlayerForJournal = (before: Player, after: Player): PlayerChange | undefined => {
+ 	const previous = before as unknown as Fields;
+ 	const current = after as unknown as Fields;
+-	if (indexFields.some(key => !sameValue(previous[key], current[key]))) {
++	if (
++		previous.tid !== current.tid ||
++		previous.retiredYear !== current.retiredYear ||
++		previous.hof !== current.hof ||
++		previous.watch !== current.watch ||
++		previous.noteBool !== current.noteBool ||
++		previous.srID !== current.srID ||
++		!sameValue(previous.statsTids, current.statsTids) ||
++		!sameValue(previous.draft, current.draft)
++	) {
+ 		return {pid: after.pid, reset: true};
+ 	}
+ 	const oldKeys = Object.keys(previous);
+@@ -221,9 +238,26 @@ export const stagedPlayerJournalDays = (db: IDBPDatabase<LeagueDB>) =>
+ export const hasPlayerJournal = (db: IDBPDatabase<LeagueDB>) =>
+ 	db.objectStoreNames?.contains("playerDayJournal") === true;
+ 
++const compactionKnownPlayers = new WeakMap<
++	IDBPDatabase<LeagueDB>,
++	Record<number, Player> | undefined
++>();
++
++export const registerCompactionPlayers = (
++	db: IDBPDatabase<LeagueDB>,
++	players: Record<number, Player> | undefined,
++) => {
++	compactionKnownPlayers.set(db, players);
++};
++
+ // Replay and clear in one transaction. If the browser exits or any write fails
+ // during consolidation, the original canonical rows and complete log survive.
+-export const compactPlayerJournal = async (db: IDBPDatabase<LeagueDB>, season?: number) => {
++export const compactPlayerJournal = async (
++	db: IDBPDatabase<LeagueDB>,
++	season?: number,
++) => {
++	const knownPlayers = compactionKnownPlayers.get(db);
++	compactionKnownPlayers.delete(db);
+ 	if (!hasPlayerJournal(db)) {
+ 		return;
+ 	}
+@@ -232,7 +266,12 @@ export const compactPlayerJournal = async (db: IDBPDatabase<LeagueDB>, season?:
+ 	if (readSeason) {
+ 		stores.push("gameAttributes");
+ 	}
+-	const tx = db.transaction(stores, "readwrite");
++	let tx: any;
++	try {
++		tx = (db.transaction as any)(stores, "readwrite", { durability: "relaxed" });
++	} catch {
++		tx = db.transaction(stores, "readwrite");
++	}
+ 	const journalStore = tx.objectStore("playerDayJournal");
+ 	try {
+ 		const journals = await journalStore.getAll();
+@@ -247,7 +286,37 @@ export const compactPlayerJournal = async (db: IDBPDatabase<LeagueDB>, season?:
+ 			const players = tx.objectStore("players");
+ 			const nativePlayers = unwrap(players) as IDBObjectStore | undefined;
+ 			const archiveSeason = typeof archiveBefore === "number" ? archiveBefore : undefined;
+-			if (overlay.size >= 100) {
++			if (knownPlayers !== undefined) {
++				const fallbackPids: number[] = [];
++				for (const pid of overlay.keys()) {
++					const known = knownPlayers[pid];
++					if (known !== undefined) {
++						const nextRow =
++							archiveSeason !== undefined ? storePlayerStats(known, archiveSeason) : known;
++						if (nativePlayers) {
++							nativePlayers.put(nextRow);
++						} else {
++							void players.put(nextRow).catch(() => {});
++						}
++					} else {
++						fallbackPids.push(pid);
++					}
++				}
++				if (fallbackPids.length > 0) {
++					await Promise.all(
++						fallbackPids.map(async (pid) => {
++							const row = await players.get(pid);
++							if (!row) {
++								throw new Error(`Missing base player ${pid} while recovering day journal`);
++							}
++							const player = applyPlayerJournal(restorePlayerStats(row), overlay.get(pid)!);
++							await players.put(
++								archiveSeason !== undefined ? storePlayerStats(player, archiveSeason) : player,
++							);
++						}),
++					);
++				}
++			} else if (overlay.size >= 100) {
+ 				const allRows = await players.getAll();
+ 				let applied = 0;
+ 				for (let i = 0; i < allRows.length; i++) {
+diff --git a/src/worker/util/advStats.basketball.ts b/src/worker/util/advStats.basketball.ts
+index 4d024809b..d148238d3 100644
+--- a/src/worker/util/advStats.basketball.ts
++++ b/src/worker/util/advStats.basketball.ts
+@@ -923,8 +923,9 @@ const advStats = async () => {
+ 		0, // Active players have tid >= 0
+ 		Infinity,
+ 	]);
+-	const players: any[] = [];
++	let players: any[] = [];
+ 	const fallbackRaw: typeof playersRaw = [];
++	const fallbackSlots: number[] = [];
+ 	for (let i = 0; i < playersRaw.length; i++) {
+ 		const p = playersRaw[i]!;
+ 		const st = p.stats;
+@@ -947,6 +948,8 @@ const advStats = async () => {
+ 			}
+ 		}
+ 		if (matchCount > 1) {
++			fallbackSlots.push(players.length);
++			players.push(undefined);
+ 			fallbackRaw.push(p);
+ 			continue;
+ 		}
+@@ -964,6 +967,8 @@ const advStats = async () => {
+ 			matchRow.orb === undefined ||
+ 			matchRow.drb === undefined
+ 		) {
++			fallbackSlots.push(players.length);
++			players.push(undefined);
+ 			fallbackRaw.push(p);
+ 			continue;
+ 		}
+@@ -995,43 +1000,49 @@ const advStats = async () => {
+ 		});
+ 	}
+ 	if (fallbackRaw.length > 0) {
+-		const fallbackPlayers = (
+-			await idb.getCopies.playersPlus(fallbackRaw, {
+-				attrs: ["pid", "tid"],
+-				stats: [
+-					"min",
+-					"tp",
+-					"ast",
+-					"fg",
+-					"ft",
+-					"tov",
+-					"fga",
+-					"fta",
+-					"trb",
+-					"orb",
+-					"stl",
+-					"blk",
+-					"pf",
+-					"drb",
+-					"pts",
+-					"pm",
+-
+-					// For statsRowIsCurrenet
+-					"tid",
+-					"season",
+-					"playoffs",
+-				],
+-				ratings: ["pos"],
+-				season: currentSeason,
+-				playoffs,
+-				regularSeason: !playoffs,
+-				statType: "totals",
+-			})
+-		).filter((p) => {
+-			return statsRowIsCurrent(p.stats, p.tid, playoffs);
++		const fallbackPlayers = await idb.getCopies.playersPlus(fallbackRaw, {
++			attrs: ["pid", "tid"],
++			stats: [
++				"min",
++				"tp",
++				"ast",
++				"fg",
++				"ft",
++				"tov",
++				"fga",
++				"fta",
++				"trb",
++				"orb",
++				"stl",
++				"blk",
++				"pf",
++				"drb",
++				"pts",
++				"pm",
++
++				// For statsRowIsCurrenet
++				"tid",
++				"season",
++				"playoffs",
++			],
++			ratings: ["pos"],
++			season: currentSeason,
++			playoffs,
++			regularSeason: !playoffs,
++			statType: "totals",
+ 		});
+-		for (const fp of fallbackPlayers) {
+-			players.push(fp);
++		let compactNeeded = false;
++		for (let i = 0; i < fallbackPlayers.length; i++) {
++			const fp = fallbackPlayers[i]!;
++			const slot = fallbackSlots[i]!;
++			if (statsRowIsCurrent(fp.stats, fp.tid, playoffs)) {
++				players[slot] = fp;
++			} else {
++				compactNeeded = true;
++			}
++		}
++		if (compactNeeded) {
++			players = players.filter((p) => p !== undefined);
+ 		}
+ 	}
+ 

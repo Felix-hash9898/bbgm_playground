@@ -1,0 +1,323 @@
+diff --git a/src/worker/core/game/play.ts b/src/worker/core/game/play.ts
+index bf1acbb44..aacbc2ff3 100644
+--- a/src/worker/core/game/play.ts
++++ b/src/worker/core/game/play.ts
+@@ -438,7 +438,15 @@ const play = async (
+ 				clearPendingScore();
+ 			} else {
+ 				// This loads next game and calls mergeGames internally
+-				await recomputeLocalUITeamOvrs();
++				if (
++					!viewUpdates ||
++					viewUpdates.days === 0 ||
++					numDays <= 1 ||
++					playoffsOver ||
++					lock.get("stopGameSim")
++				) {
++					await recomputeLocalUITeamOvrs();
++				}
+ 			}
+ 
+ 			let raw;
+@@ -465,7 +473,7 @@ const play = async (
+ 				viewUpdates.days += 1;
+ 				if (
+ 					viewUpdates.days === 1 ||
+-					viewUpdates.days % 4 === 0 ||
++					viewUpdates.days % 8 === 0 ||
+ 					numDays <= 1 ||
+ 					playoffsOver ||
+ 					lock.get("stopGameSim")
+@@ -838,7 +846,9 @@ const play = async (
+ 		const userTeamSizeError = await team.checkRosterSizes("user");
+ 
+ 		if (!userTeamSizeError) {
+-			await updatePlayMenu();
++			if (start) {
++				await updatePlayMenu();
++			}
+ 
+ 			if (numDays > 0) {
+ 				// If we didn't just stop games, let's play
+@@ -929,7 +939,7 @@ const play = async (
+ 
+ 		if (canStartGames) {
+ 			const cache = idb.cache;
+-			cache.playerDayJournalEnabled = isSport("basketball") && numDays > 1 && gidOneGame === undefined;
++			cache.playerDayJournalEnabled = isSport("basketball") && numDays >= 1 && gidOneGame === undefined;
+ 			try {
+ 				await cache._flushPromise;
+ 				await cbRunDay();
+diff --git a/src/worker/core/game/runDay.ts b/src/worker/core/game/runDay.ts
+index 0c7ca4123..7410ee704 100644
+--- a/src/worker/core/game/runDay.ts
++++ b/src/worker/core/game/runDay.ts
+@@ -24,7 +24,11 @@ const runDay = async <T>(
+ 		);
+ 		notifications = beginGameDayNotifications();
+ 		const result = await operation();
+-		await cache.flush(undefined, { checkpointToCommit: checkpoint });
++		cache._metaUpdatePending = true;
++		await cache.flush(undefined, {
++			checkpointToCommit: checkpoint,
++			updateLastPlayed: false,
++		});
+ 		checkpoint.commit();
+ 		checkpoint = undefined;
+ 		await notifications.commit();
+diff --git a/src/worker/db/Cache.ts b/src/worker/db/Cache.ts
+index fefa396db..0d1a1e06a 100644
+--- a/src/worker/db/Cache.ts
++++ b/src/worker/db/Cache.ts
+@@ -127,34 +127,128 @@ const prepareDayPlayerSnapshot = (player: Player, season: number) => {
+ 	};
+ };
+ 
+-const snapshotDayPlayer = (player: Player, season: number) => {
+-	const prepared = prepareDayPlayerSnapshot(player, season);
+-	const snapshot = cloneCheckpointRecord(prepared.player);
+-	if (prepared.history) {
+-		snapshot.stats = [...prepared.history, ...snapshot.stats];
++const cloneStatsRowFast = (row: any) => {
++	if (!row || typeof row !== "object") {
++		return row;
++	}
++	const copy: any = {};
++	for (const k in row) {
++		if (Object.hasOwn(row, k)) {
++			const v = row[k];
++			copy[k] = Array.isArray(v) ? [...v] : v;
++		}
+ 	}
+-	return snapshot;
++	return copy;
+ };
+ 
+-const snapshotDayPlayers = (players: Player[], season: number) => {
+-	const prepared = players.map((player) =>
+-		prepareDayPlayerSnapshot(player, season),
+-	);
+-	const records = prepared.map(({ player }) => player);
+-	let snapshots: Player[];
+-	try {
+-		snapshots = structuredClone(records);
+-	} catch {
+-		// A non-cloneable value must not change the clone path for its peers.
+-		snapshots = records.map(cloneCheckpointRecord);
++const cloneDayPlayerFast = (player: any, season: number): any => {
++	const { stats, ratings } = player;
++	if (
++		!Array.isArray(stats) ||
++		Object.keys(stats).length !== stats.length ||
++		!Array.isArray(ratings) ||
++		ratings.length === 0
++	) {
++		const prepared = prepareDayPlayerSnapshot(player, season);
++		const snapshot = cloneCheckpointRecord(prepared.player);
++		if (prepared.history) {
++			snapshot.stats = [...prepared.history, ...snapshot.stats];
++		}
++		return snapshot;
++	}
++
++	let split = 0;
++	while (split < stats.length - 1 && stats[split]?.season < season) {
++		split += 1;
+ 	}
+-	for (let i = 0; i < snapshots.length; i++) {
+-		const snapshot = snapshots[i]!;
+-		const { history } = prepared[i]!;
+-		if (history) {
+-			snapshot.stats = [...history, ...snapshot.stats];
++	const statsLen = stats.length;
++	const nextStats = new Array(statsLen);
++	for (let i = 0; i < split; i++) {
++		nextStats[i] = stats[i];
++	}
++	for (let i = split; i < statsLen; i++) {
++		nextStats[i] = cloneStatsRowFast(stats[i]);
++	}
++
++	const rLen = ratings.length;
++	const nextRatings = new Array(rLen);
++	let rSplit = 0;
++	while (rSplit < rLen - 1 && ratings[rSplit]?.season < season) {
++		rSplit += 1;
++	}
++	for (let i = 0; i < rSplit; i++) {
++		nextRatings[i] = ratings[i];
++	}
++	for (let i = rSplit; i < rLen; i++) {
++		const r = ratings[i];
++		if (r && typeof r === "object") {
++			const rCopy: any = { ...r };
++			if (Array.isArray(r.skills)) {
++				rCopy.skills = [...r.skills];
++			}
++			if (r.ovrs && typeof r.ovrs === "object") {
++				rCopy.ovrs = { ...r.ovrs };
++			}
++			if (r.pots && typeof r.pots === "object") {
++				rCopy.pots = { ...r.pots };
++			}
++			nextRatings[i] = rCopy;
++		} else {
++			nextRatings[i] = r;
+ 		}
+ 	}
++
++	const copy: any = { ...player };
++	copy.stats = nextStats;
++	copy.ratings = nextRatings;
++	if (player.contract && typeof player.contract === "object") {
++		copy.contract = { ...player.contract };
++	}
++	if (player.injury && typeof player.injury === "object") {
++		copy.injury = { ...player.injury };
++	}
++	if (Array.isArray(player.injuries)) {
++		copy.injuries =
++			player.injuries.length > 0
++				? player.injuries.map((x: any) => (x && typeof x === "object" ? { ...x } : x))
++				: [];
++	}
++	if (Array.isArray(player.salaries)) {
++		copy.salaries =
++			player.salaries.length > 0
++				? player.salaries.map((s: any) => (s && typeof s === "object" ? { ...s } : s))
++				: [];
++	}
++	if (Array.isArray(player.statsTids)) {
++		copy.statsTids = [...player.statsTids];
++	}
++	if (Array.isArray(player.transactions)) {
++		copy.transactions =
++			player.transactions.length > 0
++				? player.transactions.map((t: any) => (t && typeof t === "object" ? { ...t } : t))
++				: [];
++	}
++	if (Array.isArray(player.awards)) {
++		copy.awards = [...player.awards];
++	}
++	if (Array.isArray(player.moodTraits)) {
++		copy.moodTraits = [...player.moodTraits];
++	}
++	if (player.tradeReputationByTid && typeof player.tradeReputationByTid === "object") {
++		copy.tradeReputationByTid = { ...player.tradeReputationByTid };
++	}
++	return copy;
++};
++
++const snapshotDayPlayer = (player: Player, season: number) => {
++	return cloneDayPlayerFast(player, season);
++};
++
++const snapshotDayPlayers = (players: Player[], season: number) => {
++	const snapshots = new Array<Player>(players.length);
++	for (let i = 0; i < players.length; i++) {
++		snapshots[i] = cloneDayPlayerFast(players[i]!, season);
++	}
+ 	return snapshots;
+ };
+ 
+@@ -220,6 +314,13 @@ export const NUM_PRIOR_SEASONS_TEAM_SEASONS = 2;
+ 
+ // Hacks to support stringifying/parsing an array containing strings and numbers, including Infinity. Currently used for retiredYear.
+ const stringifyInfinity = (array: (number | string | boolean)[]) => {
++	if (array.length === 2) {
++		const a = array[0];
++		const b = array[1];
++		if (typeof a === "number" && typeof b === "number") {
++			return `[${Number.isFinite(a) ? a : "null"},${Number.isFinite(b) ? b : "null"}]`;
++		}
++	}
+ 	return JSON.stringify(array);
+ };
+ const parseInfinity = (string: string) => {
+@@ -234,6 +335,16 @@ const getIndexKey = (
+ 	if (index.key.length === 1) {
+ 		return row[index.key[0]];
+ 	}
++	if (index.key.length === 2) {
++		const k0 = index.key[0];
++		const k1 = index.key[1];
++		const a = k0 === "draft.year" ? row.draft.year : row[k0];
++		const b = k1 === "draft.year" ? row.draft.year : row[k1];
++		if (typeof a === "number" && typeof b === "number") {
++			return `[${Number.isFinite(a) ? a : "null"},${Number.isFinite(b) ? b : "null"}]`;
++		}
++		return JSON.stringify([a, b]);
++	}
+ 
+ 	// Array keys are special, because they need to be stored in a JS object and then recovered
+ 	return stringifyInfinity(
+@@ -1006,10 +1117,19 @@ class Cache {
+ 				: undefined;
+ 		const writeJournal = journalPlayers && stores.includes("players");
+ 		const journal: PlayerDayJournal = { changes: [] };
+-		const transaction = leagueDB.transaction(
+-			writeJournal ? [...stores, "playerDayJournal"] : stores,
+-			"readwrite",
+-		);
++		const txStores = writeJournal ? [...stores, "playerDayJournal"] : stores;
++		let transaction: any;
++		if (checkpointToCommit !== undefined) {
++			try {
++				transaction = (leagueDB.transaction as any)(txStores, "readwrite", {
++					durability: "relaxed",
++				});
++			} catch {
++				transaction = leagueDB.transaction(txStores, "readwrite");
++			}
++		} else {
++			transaction = leagueDB.transaction(txStores, "readwrite");
++		}
+ 		let journalToRemember: PlayerDayJournal | undefined;
+ 
+ 		const captured = new Map<
+diff --git a/src/worker/db/playerDayJournal.ts b/src/worker/db/playerDayJournal.ts
+index cd787f1d3..87c1cfb9c 100644
+--- a/src/worker/db/playerDayJournal.ts
++++ b/src/worker/db/playerDayJournal.ts
+@@ -90,12 +90,26 @@ export const diffPlayerForJournal = (before: Player, after: Player): PlayerChang
+ 	}
+ 	const oldKeys = Object.keys(previous);
+ 	const newKeys = Object.keys(current);
+-	const remove = oldKeys.filter(key => !Object.hasOwn(current, key));
+-	const expected = oldKeys.filter(key => Object.hasOwn(current, key)).concat(
+-		newKeys.filter(key => !Object.hasOwn(previous, key)),
+-	);
+-	if (expected.some((key, index) => key !== newKeys[index])) {
+-		return {pid: after.pid, reset: true};
++	let sameKeyOrder = oldKeys.length === newKeys.length;
++	if (sameKeyOrder) {
++		for (let i = 0; i < newKeys.length; i++) {
++			if (oldKeys[i] !== newKeys[i]) {
++				sameKeyOrder = false;
++				break;
++			}
++		}
++	}
++	let remove: string[];
++	if (sameKeyOrder) {
++		remove = [];
++	} else {
++		remove = oldKeys.filter(key => !Object.hasOwn(current, key));
++		const expected = oldKeys.filter(key => Object.hasOwn(current, key)).concat(
++			newKeys.filter(key => !Object.hasOwn(previous, key)),
++		);
++		if (expected.some((key, index) => key !== newKeys[index])) {
++			return {pid: after.pid, reset: true};
++		}
+ 	}
+ 	const set: FieldChanges["set"] = [];
+ 	let stats: StatsChanges | undefined;
+@@ -126,7 +140,7 @@ export const diffPlayerForJournal = (before: Player, after: Player): PlayerChang
+ 					fields: fields.length > 0 ? fields : undefined,
+ 				};
+ 			}
+-		} else if (!Object.hasOwn(previous, key) || !sameValue(previous[key], current[key])) {
++		} else if ((!sameKeyOrder && !Object.hasOwn(previous, key)) || !sameValue(previous[key], current[key])) {
+ 			set.push([key, current[key]]);
+ 		}
+ 	}

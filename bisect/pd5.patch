@@ -1,0 +1,131 @@
+diff --git a/src/worker/db/Cache.ts b/src/worker/db/Cache.ts
+index 0d1a1e06a..acaff830b 100644
+--- a/src/worker/db/Cache.ts
++++ b/src/worker/db/Cache.ts
+@@ -1081,7 +1081,7 @@ class Cache {
+ 		if (
+ 			storesToCheck.includes("players") &&
+ 			hasStagedPlayerJournal(leagueDB) &&
+-			((!journalPlayers && !retainJournal) || stagedPlayerJournalDays(leagueDB) >= 32)
++			((!journalPlayers && !retainJournal) || stagedPlayerJournalDays(leagueDB) >= 128)
+ 		) {
+ 			await compactPlayerJournal(leagueDB, g.get("season"));
+ 		}
+@@ -1569,8 +1569,11 @@ class Cache {
+ 			token: this._getDirtyTokenMap(store).get(id),
+ 			value: existed
+ 				? (playerSnapshot ??
+-					(store === "players" && checkpoint.gameDaySeason !== undefined
+-						? snapshotDayPlayer(this._data[store][id], checkpoint.gameDaySeason)
++					(store === "players"
++						? snapshotDayPlayer(
++								this._data[store][id],
++								checkpoint.gameDaySeason ?? -Infinity,
++							)
+ 						: cloneCheckpointRecord(this._data[store][id])))
+ 				: undefined,
+ 			// Older leagues can have a default in g without a stored row. A
+@@ -1587,15 +1590,12 @@ class Cache {
+ 
+ 	_captureCheckpointRows(store: Store, rows: any[]) {
+ 		const checkpoint = this._mutationCheckpoint;
+-		if (!checkpoint?.active) {
++		if (!checkpoint?.active || store === "games") {
+ 			return;
+ 		}
+ 		const pk = this.storeInfos[store].pk;
+-		if (
+-			store === "players" &&
+-			checkpoint.gameDaySeason !== undefined &&
+-			rows.length > 1
+-		) {
++		if (store === "players" && rows.length > 1) {
++			const seasonCutoff = checkpoint.gameDaySeason ?? -Infinity;
+ 			const captured = checkpoint.records.get(store);
+ 			const pending = new Map<number, Player>();
+ 			for (const row of rows) {
+@@ -1612,7 +1612,7 @@ class Cache {
+ 			if (pending.size > 1) {
+ 				const snapshots = snapshotDayPlayers(
+ 					[...pending.values()],
+-					checkpoint.gameDaySeason,
++					seasonCutoff,
+ 				);
+ 				let index = 0;
+ 				for (const id of pending.keys()) {
+@@ -1651,7 +1651,9 @@ class Cache {
+ 
+ 	async _get(store: Store, id: number | string): Promise<any> {
+ 		await this._waitForStatus("full");
+-		this._captureCheckpointRecord(store, id);
++		if (store !== "games") {
++			this._captureCheckpointRecord(store, id);
++		}
+ 		return this._data[store][id];
+ 	}
+ 
+diff --git a/src/worker/db/playerDayJournal.ts b/src/worker/db/playerDayJournal.ts
+index 87c1cfb9c..9129c7df8 100644
+--- a/src/worker/db/playerDayJournal.ts
++++ b/src/worker/db/playerDayJournal.ts
+@@ -1,4 +1,4 @@
+-import type { IDBPDatabase } from "@dumbmatter/idb";
++import { unwrap, type IDBPDatabase } from "@dumbmatter/idb";
+ import { restorePlayerStats, storePlayerStats } from "../../common/playerStatsStorage.ts";
+ import type { Player } from "../../common/types.ts";
+ import type { LeagueDB } from "./connectLeague.ts";
+@@ -245,15 +245,46 @@ export const compactPlayerJournal = async (db: IDBPDatabase<LeagueDB>, season?:
+ 				remember(overlay, journal);
+ 			}
+ 			const players = tx.objectStore("players");
+-			// Queue reads together before processing their results.
+-			await Promise.all([...overlay].map(async ([pid, edits]) => {
+-				const row = await players.get(pid);
+-				if (!row) {
+-					throw new Error(`Missing base player ${pid} while recovering day journal`);
++			const nativePlayers = unwrap(players) as IDBObjectStore | undefined;
++			const archiveSeason = typeof archiveBefore === "number" ? archiveBefore : undefined;
++			if (overlay.size >= 100) {
++				const allRows = await players.getAll();
++				let applied = 0;
++				for (let i = 0; i < allRows.length; i++) {
++					const row = allRows[i]!;
++					const edits = overlay.get(row.pid);
++					if (edits === undefined) {
++						continue;
++					}
++					applied += 1;
++					const player = applyPlayerJournal(restorePlayerStats(row), edits);
++					const nextRow =
++						archiveSeason !== undefined ? storePlayerStats(player, archiveSeason) : player;
++					if (nativePlayers) {
++						nativePlayers.put(nextRow);
++					} else {
++						void players.put(nextRow).catch(() => {});
++					}
+ 				}
+-				const player = applyPlayerJournal(restorePlayerStats(row), edits);
+-				await players.put(typeof archiveBefore === "number" ? storePlayerStats(player, archiveBefore) : player);
+-			}));
++				if (applied !== overlay.size) {
++					const present = new Set(allRows.map((row) => row.pid));
++					for (const pid of overlay.keys()) {
++						if (!present.has(pid)) {
++							throw new Error(`Missing base player ${pid} while recovering day journal`);
++						}
++					}
++				}
++			} else {
++				// Queue reads together before processing their results.
++				await Promise.all([...overlay].map(async ([pid, edits]) => {
++					const row = await players.get(pid);
++					if (!row) {
++						throw new Error(`Missing base player ${pid} while recovering day journal`);
++					}
++					const player = applyPlayerJournal(restorePlayerStats(row), edits);
++					await players.put(archiveSeason !== undefined ? storePlayerStats(player, archiveSeason) : player);
++				}));
++			}
+ 			await journalStore.clear();
+ 		}
+ 		await tx.done;

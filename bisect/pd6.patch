@@ -1,0 +1,40 @@
+diff --git a/src/worker/core/freeAgents/play.ts b/src/worker/core/freeAgents/play.ts
+index 9cbc949a0..7f3f06b02 100644
+--- a/src/worker/core/freeAgents/play.ts
++++ b/src/worker/core/freeAgents/play.ts
+@@ -114,9 +114,11 @@ async function play(
+ 			if (g.get("daysLeft") > 0 && numDays > 0) {
+ 				if (!currentContext.batchUiRefresh) {
+ 					await toUI("realtimeUpdate", [["playerMovement"]]);
++					await recomputeLocalUITeamOvrs();
++					await updateStatus(helpers.daysLeft(true));
++				} else if (g.get("daysLeft") % 5 === 0) {
++					await updateStatus(helpers.daysLeft(true));
+ 				}
+-				await recomputeLocalUITeamOvrs();
+-				await updateStatus(helpers.daysLeft(true));
+ 				if (currentContext.batchUiRefresh) {
+ 					await trade.betweenAiTeams({ deferUiRefresh: true });
+ 				} else {
+diff --git a/src/worker/db/Cache.ts b/src/worker/db/Cache.ts
+index acaff830b..5d67c8ea7 100644
+--- a/src/worker/db/Cache.ts
++++ b/src/worker/db/Cache.ts
+@@ -399,7 +399,16 @@ class StoreAPI<Input, Output, ID extends string | number> {
+ 		return this.cache._put(this.store, obj) as any;
+ 	}
+ 
+-	putAll(objs: Input[]): Promise<void> {
++	async putAll(objs: Input[]): Promise<void> {
++		if (
++			this.put !== StoreAPI.prototype.put ||
++			this.cache._put !== Cache.prototype._put
++		) {
++			for (let i = 0; i < objs.length; i++) {
++				await this.put(objs[i]!);
++			}
++			return;
++		}
+ 		return this.cache._putAll(this.store, objs);
+ 	}
+ 

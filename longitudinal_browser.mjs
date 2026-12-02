@@ -24,7 +24,11 @@ const nextSeasonReplay = process.env.BBGM_LONG_NEXT_SEASON === "1";
 const retainedJournal = variant => [
 	"parity-retained", "growth-k-parity", "parity-hotspots", "parity-fields", "parity-packed", "parity-batch-copy",
 	"playground-deep", "growth-k-deep",
-].includes(variant);
+].includes(variant) || /^(pd|kd)\d/.test(variant);
+// Equivalence bisect options. All default off so earlier workflows replay unchanged.
+const sizeFilter = process.env.BBGM_LONG_SIZES?.split(",");
+const detailAll = process.env.BBGM_LONG_DETAIL_ALL === "1";
+const dumpRoot = process.env.BBGM_LONG_DUMP_DIR;
 const verifyHistory = process.env.BBGM_LONG_VERIFY_HISTORY === "1";
 const pilot = process.env.BBGM_LONG_PILOT === "1";
 const holdout = process.env.BBGM_LONG_HOLDOUT;
@@ -239,6 +243,52 @@ async function snapshot(session, detail, projectCurrentStats = false) {
 	}, {lid: session.lid, detail, projectCurrentStats});
 }
 
+// Canonical (recursively key-sorted) per-record JSON of every logical store, for
+// record- and field-level equivalence diffs between builds. Written on the runner only.
+async function dumpStores(session, directory) {
+	await mkdir(directory, {recursive: true});
+	const names = await session.page.evaluate(async (lid) => {
+		const db = await new Promise((ok, fail) => { const r = indexedDB.open(`league${lid}`); r.onsuccess = () => ok(r.result); r.onerror = () => fail(r.error); });
+		try { return Array.from(db.objectStoreNames).filter(name => name !== "playerDayJournal"); } finally { db.close(); }
+	}, session.lid);
+	for (const name of names) {
+		const lines = [];
+		for (let offset = 0; ; offset += 400) {
+			const chunk = await session.page.evaluate(async ({lid, name, offset}) => {
+				const get = (request) => new Promise((ok, fail) => { request.onsuccess = () => ok(request.result); request.onerror = () => fail(request.error); });
+				const db = await get(indexedDB.open(`league${lid}`));
+				try {
+					const store = db.transaction(name).objectStore(name);
+					const [keys, rows] = await Promise.all([get(store.getAllKeys()), get(store.getAll())]);
+					const canon = (value) => {
+						if (value instanceof Uint8Array) return {__bytes: Array.from(value)};
+						if (Array.isArray(value)) return value.map(canon);
+						if (value && typeof value === "object") {
+							const out = {};
+							for (const key of Object.keys(value).sort()) if (value[key] !== undefined) out[key] = canon(value[key]);
+							return out;
+						}
+						if (typeof value === "number" && !Number.isFinite(value)) return {__number: String(value)};
+						return value;
+					};
+					const out = [];
+					for (let i = offset; i < Math.min(rows.length, offset + 400); i++) {
+						const row = rows[i];
+						if (name === "players" && row?.playerStatsHistoryV1 instanceof Uint8Array && typeof globalThis.__bbgmPerfRestorePlayerStats === "function") {
+							globalThis.__bbgmPerfRestorePlayerStats(row);
+						}
+						out.push(JSON.stringify([keys[i], canon(row)]));
+					}
+					return {lines: out, done: offset + 400 >= rows.length};
+				} finally { db.close(); }
+			}, {lid: session.lid, name, offset});
+			lines.push(...chunk.lines);
+			if (chunk.done) break;
+		}
+		await writeFile(join(directory, `${name}.jsonl.gz`), gzipSync(lines.join("\n")));
+	}
+}
+
 async function metrics(session) {
 	const cdp = await session.context.newCDPSession(session.page);
 	try {
@@ -379,6 +429,7 @@ async function operate(session, {checkpoint, variant, mode, repetition, seed, st
 		}
 	}
 	const after = await snapshot(session, fullState, payloadSample);
+	if (dumpRoot && fullState) await dumpStores(session, join(dumpRoot, variant, `${checkpoint}-${mode}-${repetition}`));
 	const games = worker.stages.GameSim.calls;
 	if (fourWay) {
 		assert.equal(after.season, before.season, "play command changed the measured season");
@@ -675,6 +726,7 @@ async function measureFourWay(openingPath) {
 		{label: "real", path: openingPath, sha256: sha(await readFile(openingPath)), addedHistoryRows: 0},
 		{label: "extended", path: syntheticPath, sha256: sha(syntheticGzip), addedHistoryRows},
 	];
+	if (sizeFilter) workloads.splice(0, workloads.length, ...workloads.filter(({label}) => sizeFilter.includes(label)));
 	result.workloads.push(...workloads.map(({path, ...row}) => row));
 	await save();
 
@@ -700,7 +752,7 @@ async function measureFourWay(openingPath) {
 						for (let repetition = 0; repetition < 4; repetition++) {
 							const storage = repetition === 3;
 							const row = await operate(session, {checkpoint, variant, mode: storage ? "day-diagnostic" : "day",
-								repetition, seed: seed + repetition, storage, detail: storage,
+								repetition, seed: seed + repetition, storage, detail: storage || detailAll,
 								profile: parityProfile && storage && workload.label === "real"});
 							assert.equal(row.dayCalls, 1, "one-day command did not simulate one game day");
 						}
@@ -736,7 +788,7 @@ async function measureFourWay(openingPath) {
 						}
 					} else {
 						const row = await operate(session, {checkpoint, variant, mode, repetition: 0, seed,
-							action: mode === "week" ? "One week" : "One month", detail: parityRecovery});
+							action: mode === "week" ? "One week" : "One month", detail: parityRecovery || detailAll});
 						assert.equal(row.dayCalls, mode === "week" ? 7 : 30, "native command was interrupted");
 						if (parityProfile && mode === "week" && workload.label === "extended") {
 							await operate(session, {
@@ -905,7 +957,7 @@ try {
 		await generation.context.close();
 		await measureFourWay(common);
 		if (fourWayModes.includes("season")) {
-			assert.equal(result.seasonRuns.length, 2 * variants.length, "incomplete full-season matrix");
+			assert.equal(result.seasonRuns.length, (sizeFilter?.length ?? 2) * variants.length, "incomplete full-season matrix");
 		}
 		if (nextSeasonReplay) {
 			assert.equal(result.seasonContinuations.length, variants.length, "incomplete next-season matrix");
