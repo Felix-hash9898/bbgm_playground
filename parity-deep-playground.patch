@@ -2242,6 +2242,24 @@ index 6f2198b27..8a5f2b98a 100644
  };
  
  export default decreaseDemands;
+diff --git a/src/worker/core/freeAgents/play.ts b/src/worker/core/freeAgents/play.ts
+index 9cbc949a0..7f3f06b02 100644
+--- a/src/worker/core/freeAgents/play.ts
++++ b/src/worker/core/freeAgents/play.ts
+@@ -114,9 +114,11 @@ async function play(
+ 			if (g.get("daysLeft") > 0 && numDays > 0) {
+ 				if (!currentContext.batchUiRefresh) {
+ 					await toUI("realtimeUpdate", [["playerMovement"]]);
++					await recomputeLocalUITeamOvrs();
++					await updateStatus(helpers.daysLeft(true));
++				} else if (g.get("daysLeft") % 5 === 0) {
++					await updateStatus(helpers.daysLeft(true));
+ 				}
+-				await recomputeLocalUITeamOvrs();
+-				await updateStatus(helpers.daysLeft(true));
+ 				if (currentContext.batchUiRefresh) {
+ 					await trade.betweenAiTeams({ deferUiRefresh: true });
+ 				} else {
 diff --git a/src/worker/core/game/loadTeams.ts b/src/worker/core/game/loadTeams.ts
 index 415bba839..227518289 100644
 --- a/src/worker/core/game/loadTeams.ts
