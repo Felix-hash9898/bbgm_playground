@@ -32,6 +32,16 @@ if s.count(anchor) != 1:
 run.write_text('import { pauseAtCheckpoint } from "../../util/performanceAuditTap.ts";\n' +
                s.replace(anchor, anchor + "\n\t\tawait pauseAtCheckpoint();"))
 
+# Pipelined days become durable and visible in the day pipeline instead.
+pipeline = root / "core/game/dayCommitPipeline.ts"
+if pipeline.exists():
+    s = pipeline.read_text()
+    anchor = "\tawait p.notifications.commit();\n};"
+    if s.count(anchor) != 1:
+        raise ValueError("pipelined day completion anchor is missing")
+    pipeline.write_text('import { pauseAtCheckpoint } from "../../util/performanceAuditTap.ts";\n' +
+                        s.replace(anchor, "\tawait p.notifications.commit();\n\tawait pauseAtCheckpoint();\n};"))
+
 menu = root / "api/playMenu.ts"
 s = menu.read_text()
 anchor = "const playMenu = {"
