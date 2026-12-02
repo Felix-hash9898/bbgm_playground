@@ -1,0 +1,4729 @@
+diff --git a/src/worker/core/GameSim.basketball/dynamicMinutes.ts b/src/worker/core/GameSim.basketball/dynamicMinutes.ts
+index fc774055d..cc9edc11f 100644
+--- a/src/worker/core/GameSim.basketball/dynamicMinutes.ts
++++ b/src/worker/core/GameSim.basketball/dynamicMinutes.ts
+@@ -49,43 +49,28 @@ export const DYNAMIC_MINUTES_CONFIG = {
+ 	tinyReentryMaxMultiplier: 0.2,
+ } as const;
+ 
+-const getSeverity = ({
+-	value,
+-	soft,
+-	hard,
+-	inverted,
+-}: {
+-	value: number;
+-	soft: number;
+-	hard: number;
+-	inverted: boolean;
+-}) => {
++const getSeverity = (
++	value: number,
++	soft: number,
++	hard: number,
++	inverted: boolean,
++) => {
+ 	const denominator = inverted ? soft - hard : hard - soft;
+ 	return inverted
+ 		? clamp((soft - value) / denominator, 0, 1)
+ 		: clamp((value - soft) / denominator, 0, 1);
+ };
+ 
+-/** Frozen Dynamic-final controller, extracted from the validated scratch arm. */
+-const getDynamicMinutesMultiplier = ({
+-	targetMinutes,
+-	regulationMinutes,
+-	elapsed,
+-	playedMinutes,
+-	energy,
+-	onCourt,
+-	continuousStintMinutes,
+-	completedPositiveStint,
+-}: {
+-	targetMinutes: number;
+-	regulationMinutes: number;
+-	elapsed: number;
+-	playedMinutes: number;
+-	energy: number;
+-	onCourt: boolean;
+-	continuousStintMinutes: number;
+-	completedPositiveStint: boolean;
+-}) => {
++export const getDynamicMinutesMultiplierFast = (
++	targetMinutes: number,
++	regulationMinutes: number,
++	elapsed: number,
++	playedMinutes: number,
++	energy: number,
++	onCourt: boolean,
++	continuousStintMinutes: number,
++	completedPositiveStint: boolean,
++) => {
+ 	const config = DYNAMIC_MINUTES_CONFIG;
+ 	const deficit = targetMinutes * (elapsed / regulationMinutes) - playedMinutes;
+ 	const denominator = Math.max(
+@@ -103,18 +88,18 @@ const getDynamicMinutesMultiplier = ({
+ 	let multiplier = rawMultiplier;
+ 
+ 	if (onCourt && rawMultiplier > 1) {
+-		const fatigueSeverity = getSeverity({
+-			value: energy,
+-			soft: config.fatigueEnergySoft,
+-			hard: config.fatigueEnergyHard,
+-			inverted: true,
+-		});
+-		const stintSeverity = getSeverity({
+-			value: continuousStintMinutes,
+-			soft: config.continuousStintSoft,
+-			hard: config.continuousStintHard,
+-			inverted: false,
+-		});
++		const fatigueSeverity = getSeverity(
++			energy,
++			config.fatigueEnergySoft,
++			config.fatigueEnergyHard,
++			true,
++		);
++		const stintSeverity = getSeverity(
++			continuousStintMinutes,
++			config.continuousStintSoft,
++			config.continuousStintHard,
++			false,
++		);
+ 		const severity = Math.max(fatigueSeverity, stintSeverity);
+ 		if (severity > 0) {
+ 			const positiveCap =
+@@ -138,4 +123,35 @@ const getDynamicMinutesMultiplier = ({
+ 	return multiplier;
+ };
+ 
++/** Frozen Dynamic-final controller, extracted from the validated scratch arm. */
++const getDynamicMinutesMultiplier = ({
++	targetMinutes,
++	regulationMinutes,
++	elapsed,
++	playedMinutes,
++	energy,
++	onCourt,
++	continuousStintMinutes,
++	completedPositiveStint,
++}: {
++	targetMinutes: number;
++	regulationMinutes: number;
++	elapsed: number;
++	playedMinutes: number;
++	energy: number;
++	onCourt: boolean;
++	continuousStintMinutes: number;
++	completedPositiveStint: boolean;
++}) =>
++	getDynamicMinutesMultiplierFast(
++		targetMinutes,
++		regulationMinutes,
++		elapsed,
++		playedMinutes,
++		energy,
++		onCourt,
++		continuousStintMinutes,
++		completedPositiveStint,
++	);
++
+ export default getDynamicMinutesMultiplier;
+diff --git a/src/worker/core/GameSim.basketball/index.ts b/src/worker/core/GameSim.basketball/index.ts
+index 701cdfecf..a4b12907e 100644
+--- a/src/worker/core/GameSim.basketball/index.ts
++++ b/src/worker/core/GameSim.basketball/index.ts
+@@ -4,6 +4,7 @@ import jumpBallWinnerStartsThisPeriodWithPossession from "./jumpBallWinnerStarts
+ import getInjuryRate, { getInjuryOverloadFactor } from "./getInjuryRate.ts";
+ import getDynamicMinutesMultiplier, {
+ 	DYNAMIC_MINUTES_CONFIG,
++	getDynamicMinutesMultiplierFast,
+ 	getPlanAwareCourtTimer,
+ } from "./dynamicMinutes.ts";
+ import type {
+@@ -24,6 +25,7 @@ import getWinner from "../../../common/getWinner.ts";
+ import { formatClock } from "../../../common/formatClock.ts";
+ import PlayByPlayLogger from "./PlayByPlayLogger.ts";
+ import {
++	fillUsageWeightsInto,
+ 	getShotPriorityContext,
+ 	getUsageWeights,
+ 	isNeutralUsageBias,
+@@ -130,6 +132,9 @@ type PlayerGameSim = {
+ 	basketballFinishing?: { atRim: number; lowPost: number };
+ 	pendingPostGameInjury?: boolean;
+ 	newInjuryMode?: "inGame" | "postGame";
++	_onCourt?: boolean;
++	_wasOnCourt?: boolean;
++	_ovr?: number;
+ };
+ type TeamGameSim = {
+ 	id: number;
+@@ -185,7 +190,48 @@ export const possessionContinues = (outcome: PossessionOutcome | undefined) =>
+ // The set is to handle ties.
+ // The descending sort and reverse is so ties are handled with the later entry in ovrs getting the lower index, like:
+ // [0, 0, 0, 0, 0] => [4, 3, 2, 1, 0]
++// Fill out[0..n-1] with indexes of ovrs[0..n-1] sorted from smallest to largest,
++// preserving exact legacy getSortedIndexes tie semantics without allocations.
++const fillSortedIndexes = (
++	ovrs: number[],
++	n: number,
++	descBuf: number[],
++	out: number[],
++) => {
++	for (let i = 0; i < n; i++) {
++		const v = ovrs[i]!;
++		let j = i;
++		while (j > 0 && descBuf[j - 1]! < v) {
++			descBuf[j] = descBuf[j - 1]!;
++			j -= 1;
++		}
++		descBuf[j] = v;
++	}
++
++	let usedMask = 0;
++	for (let k = 0; k < n; k++) {
++		const ovr = descBuf[k]!;
++		let index = 0;
++		while (index < n && ovrs[index] !== ovr) {
++			index += 1;
++		}
++		while (usedMask & (1 << index)) {
++			index += 1;
++		}
++		usedMask |= 1 << index;
++		out[n - 1 - k] = index;
++	}
++};
++
+ export const getSortedIndexes = (ovrs: number[]) => {
++	const n = ovrs.length;
++	if (n <= 30) {
++		const desc = new Array<number>(n);
++		const out = new Array<number>(n);
++		fillSortedIndexes(ovrs, n, desc, out);
++		return out;
++	}
++
+ 	const ovrsSortedDesc = [...ovrs].sort((a, b) => b - a);
+ 	const usedIndexes = new Set();
+ 	const sortedIndexes = ovrsSortedDesc
+@@ -351,6 +397,37 @@ class GameSim extends GameSimBase {
+ 	possessionLength = 0;
+ 	lastOrbPlayer: PlayerGameSim | undefined;
+ 
++	// Cached per-game league attributes and scratch buffers (with ?? g.get fallback for Object.create tests)
++	private _pbpActive?: boolean;
++	private _quarterLength?: number;
++	private _foulsNeededToFoulOut?: number;
++	private _foulsUntilBonus?: [number, number, number];
++	private _pace?: number;
++	private _foulRateFactor?: number;
++	private _turnoverFactor?: number;
++	private _stealFactor?: number;
++	private _threePointTendencyFactor?: number;
++	private _threePointers?: boolean;
++	private _threePointAccuracyFactor?: number;
++	private _twoPointAccuracyFactor?: number;
++	private _blockFactor?: number;
++	private _assistFactor?: number;
++	private _ftAccuracyFactor?: number;
++	private _orbFactor?: number;
++	private _userTid?: number;
++	private _elamOvertime?: boolean;
++	private _elamMinutes?: number;
++	private _elamPoints?: number;
++	private _fastInit?: boolean;
++
++	private _weightBuf: number[] = [];
++	private _fatigueBuf: number[] = [];
++	private _ovrBuf: number[] = [];
++	private _sortedIdxBuf: number[] = [];
++	private _sortedDescBuf: number[] = [];
++	private _lastDiff: [number, number] = [NaN, NaN];
++	private _lastPerfFactor: [number, number] = [1, 1];
++
+ 	dynamicMinutesState: [DynamicMinutesState, DynamicMinutesState] = [0, 1].map(
+ 		() => ({
+ 			abandonedPlan: false,
+@@ -398,9 +475,30 @@ class GameSim extends GameSimBase {
+ 			neutralSite,
+ 		});
+ 		this.playByPlay = new PlayByPlayLogger(doPlayByPlay);
++		this._pbpActive = this.playByPlay.active;
++		this._quarterLength = g.get("quarterLength");
++		this._foulsNeededToFoulOut = g.get("foulsNeededToFoulOut");
++		this._foulsUntilBonus = g.get("foulsUntilBonus");
++		this._pace = g.get("pace");
++		this._foulRateFactor = g.get("foulRateFactor");
++		this._turnoverFactor = g.get("turnoverFactor");
++		this._stealFactor = g.get("stealFactor");
++		this._threePointTendencyFactor = g.get("threePointTendencyFactor");
++		this._threePointers = g.get("threePointers");
++		this._threePointAccuracyFactor = g.get("threePointAccuracyFactor");
++		this._twoPointAccuracyFactor = g.get("twoPointAccuracyFactor");
++		this._blockFactor = g.get("blockFactor");
++		this._assistFactor = g.get("assistFactor");
++		this._ftAccuracyFactor = g.get("ftAccuracyFactor");
++		this._orbFactor = g.get("orbFactor");
++		this._userTid = g.get("userTid");
++		this._elamOvertime = g.get("elamOvertime");
++		this._elamMinutes = g.get("elamMinutes");
++		this._elamPoints = g.get("elamPoints");
++		this._fastInit = true;
+ 
+ 		this.team = teams; // If a team plays twice in a day, this needs to be a deep copy
+-		this.t = g.get("quarterLength") * 60; // Game clock, in seconds
++		this.t = this._quarterLength * 60; // Game clock, in seconds
+ 		this.numPeriods = g.get("numPeriods");
+ 		this.gender = g.get("gender");
+ 
+@@ -410,13 +508,19 @@ class GameSim extends GameSimBase {
+ 			this.team[0].player.slice(0, this.numPlayersOnCourt),
+ 			this.team[1].player.slice(0, this.numPlayersOnCourt),
+ 		];
++		for (const t of teamNums) {
++			const roster = this.team[t].player;
++			for (let i = 0; i < roster.length; i++) {
++				roster[i]!._onCourt = i < this.numPlayersOnCourt;
++			}
++		}
+ 
+ 		this.updatePlayersOnCourt({
+ 			recordStarters: true,
+ 		});
+ 		this.updateSynergy();
+ 
+-		this.paceFactor = g.get("pace") / 100;
++		this.paceFactor = this._pace / 100;
+ 		this.paceFactor +=
+ 			0.025 * helpers.bound((this.paceFactor - 1) / 0.2, -1, 1);
+ 
+@@ -472,14 +576,15 @@ class GameSim extends GameSimBase {
+ 			}
+ 
+ 			for (let p = 0; p < this.team[t].player.length; p++) {
+-				for (const r of Object.keys(this.team[t].player[p]!.compositeRating)) {
++				const comp = this.team[t].player[p]!.compositeRating;
++				for (const r in comp) {
+ 					if (r !== "endurance") {
+ 						if (r === "turnovers" || r === "fouling") {
+ 							// These are negative ratings, so the bonus or penalty should be inversed
+-							this.team[t].player[p]!.compositeRating[r] /= factor;
++							comp[r] /= factor;
+ 						} else {
+ 							// Apply bonus or penalty
+-							this.team[t].player[p]!.compositeRating[r] *= factor;
++							comp[r] *= factor;
+ 						}
+ 					}
+ 				}
+@@ -533,9 +638,11 @@ class GameSim extends GameSimBase {
+ 
+ 		this.doShootout();
+ 
+-		this.playByPlay.logEvent({
+-			type: "gameOver",
+-		});
++		if (this._pbpActive ?? this.playByPlay.active) {
++			this.playByPlay.logEvent({
++				type: "gameOver",
++			});
++		}
+ 
+ 		// Delete stuff that isn't needed before returning
+ 		for (const t of teamNums) {
+@@ -562,6 +669,9 @@ class GameSim extends GameSimBase {
+ 				delete p.stat.benchTime;
+ 				delete p.stat.courtTime;
+ 				delete p.stat.energy;
++				delete p._onCourt;
++				delete p._wasOnCourt;
++				delete p._ovr;
+ 			}
+ 		}
+ 
+@@ -658,9 +768,11 @@ class GameSim extends GameSimBase {
+ 		}
+ 
+ 		if (this.team[0].stat.sPts === this.team[1].stat.sPts) {
+-			this.playByPlay.logEvent({
+-				type: "shootoutTie",
+-			});
++			if (this._pbpActive ?? this.playByPlay.active) {
++				this.playByPlay.logEvent({
++					type: "shootoutTie",
++				});
++			}
+ 
+ 			while (this.team[0].stat.sPts === this.team[1].stat.sPts) {
+ 				for (const t of reversedTeamNums) {
+@@ -703,45 +815,54 @@ class GameSim extends GameSimBase {
+ 		// Team assignments are the opposite of what you'd expect, cause in simPossession it swaps possession at top
+ 		this.o = Math.random() < prob ? 1 : 0;
+ 		this.d = this.o === 0 ? 1 : 0;
+-		this.playByPlay.logEvent({
+-			type: "jumpBall",
+-			t: this.d,
+-			pid: jumpers[this.d].id,
+-			pid2: jumpers[this.o].id,
+-			clock: this.t,
+-		});
++		if (this._pbpActive ?? this.playByPlay.active) {
++			this.playByPlay.logEvent({
++				type: "jumpBall",
++				t: this.d,
++				pid: jumpers[this.d].id,
++				pid2: jumpers[this.o].id,
++				clock: this.t,
++			});
++		}
+ 		return this.d;
+ 	}
+ 
+ 	checkElamEnding() {
++		const elamOvertime = this._elamOvertime ?? g.get("elamOvertime");
++		const elamMinutes = this._elamMinutes ?? g.get("elamMinutes");
++		const elamPoints = this._elamPoints ?? g.get("elamPoints");
+ 		if (
+ 			this.elam &&
+ 			!this.elamActive &&
+-			((g.get("elamOvertime") &&
++			((elamOvertime &&
+ 				this.team[0].stat.ptsQtrs.length > this.numPeriods) ||
+-				(!g.get("elamOvertime") &&
++				(!elamOvertime &&
+ 					this.team[0].stat.ptsQtrs.length >= this.numPeriods &&
+-					this.t <= g.get("elamMinutes") * 60))
++					this.t <= elamMinutes * 60))
+ 		) {
+ 			const maxPts = Math.max(
+ 				this.team[this.d].stat.pts,
+ 				this.team[this.o].stat.pts,
+ 			);
+-			this.elamTarget = maxPts + g.get("elamPoints");
++			this.elamTarget = maxPts + elamPoints;
+ 			this.elamActive = true;
+ 			this.t = Infinity; // This disables any late clock effects
+-			this.playByPlay.logEvent({
+-				type: "elamActive",
+-				target: this.elamTarget,
+-			});
++			if (this._pbpActive ?? this.playByPlay.active) {
++				this.playByPlay.logEvent({
++					type: "elamActive",
++					target: this.elamTarget,
++				});
++			}
+ 		}
+ 	}
+ 
+ 	logTimeouts() {
+-		this.playByPlay.logEvent({
+-			type: "timeouts",
+-			timeouts: [...this.timeouts],
+-		});
++		if (this._pbpActive ?? this.playByPlay.active) {
++			this.playByPlay.logEvent({
++				type: "timeouts",
++				timeouts: [...this.timeouts],
++			});
++		}
+ 	}
+ 
+ 	// Set the number of timeouts for each team to maxTimeouts, unless it's already lower than that in which case do nothing
+@@ -805,12 +926,14 @@ class GameSim extends GameSimBase {
+ 			this.foulsThisQuarter = [0, 0];
+ 			this.foulsLastTwoMinutes = [0, 0];
+ 			this.lastScoringPlay = [];
+-			this.t = g.get("quarterLength") * 60;
+-			this.playByPlay.logEvent({
+-				type: "period",
+-				period: this.team[0].stat.ptsQtrs.length,
+-				clock: this.t,
+-			});
++			this.t = (this._quarterLength ?? g.get("quarterLength")) * 60;
++			if (this._pbpActive ?? this.playByPlay.active) {
++				this.playByPlay.logEvent({
++					type: "period",
++					period: this.team[0].stat.ptsQtrs.length,
++					clock: this.t,
++				});
++			}
+ 		}
+ 	}
+ 
+@@ -827,11 +950,13 @@ class GameSim extends GameSimBase {
+ 		this.foulsThisQuarter = [0, 0];
+ 		this.foulsLastTwoMinutes = [0, 0];
+ 		this.lastScoringPlay = [];
+-		this.playByPlay.logEvent({
+-			type: "overtime",
+-			period: this.team[0].stat.ptsQtrs.length,
+-			clock: this.t,
+-		});
++		if (this._pbpActive ?? this.playByPlay.active) {
++			this.playByPlay.logEvent({
++				type: "overtime",
++				period: this.team[0].stat.ptsQtrs.length,
++				clock: this.t,
++			});
++		}
+ 
+ 		// Check for elamOvertime
+ 		this.checkElamEnding();
+@@ -1071,9 +1196,13 @@ class GameSim extends GameSimBase {
+ 	}
+ 
+ 	hasNeutralShotPriority() {
+-		return this.playersOnCourt[this.o].every((p) =>
+-			isNeutralUsageBias(p.usageBias ?? 1),
+-		);
++		const onCourt = this.playersOnCourt[this.o];
++		for (let i = 0; i < onCourt.length; i++) {
++			if (!isNeutralUsageBias(onCourt[i]!.usageBias ?? 1)) {
++				return false;
++			}
++		}
++		return true;
+ 	}
+ 
+ 	getTeamDisplacement() {
+@@ -1084,7 +1213,8 @@ class GameSim extends GameSimBase {
+ 	}
+ 
+ 	getFoulTroubleLimit() {
+-		const foulsNeededToFoulOut = g.get("foulsNeededToFoulOut");
++		const foulsNeededToFoulOut =
++			this._foulsNeededToFoulOut ?? g.get("foulsNeededToFoulOut");
+ 
+ 		// No foul trouble in overtime or late in 4th quarter
+ 		const quarter = this.team[0].stat.ptsQtrs.length;
+@@ -1096,7 +1226,7 @@ class GameSim extends GameSimBase {
+ 			return foulsNeededToFoulOut;
+ 		}
+ 
+-		const quarterLength = g.get("quarterLength");
++		const quarterLength = this._quarterLength ?? g.get("quarterLength");
+ 
+ 		const gameCompletionFraction =
+ 			(quarter - this.t / (quarterLength * 60)) / this.numPeriods;
+@@ -1145,7 +1275,11 @@ class GameSim extends GameSimBase {
+ 		let substitutions = false;
+ 		let blowout = false;
+ 		const lateGame = this.isLateGame();
+-		const foulsNeededToFoulOut = g.get("foulsNeededToFoulOut");
++		const foulsNeededToFoulOut =
++			this._foulsNeededToFoulOut ?? g.get("foulsNeededToFoulOut");
++		const quarterLength = this._quarterLength ?? g.get("quarterLength");
++		const pbpActive = this._pbpActive ?? this.playByPlay.active;
++		const lateFactor = lateGame ? (this.elamActive ? 2 : 6 - this.t / 60) : -1;
+ 
+ 		if (this.o !== undefined && this.d !== undefined) {
+ 			const diff = Math.abs(
+@@ -1169,55 +1303,63 @@ class GameSim extends GameSimBase {
+ 		}
+ 
+ 		const foulLimit = this.getFoulTroubleLimit();
+-		const regulationMinutes = g.get("quarterLength") * g.get("numPeriods");
++		const regulationMinutes = quarterLength * this.numPeriods;
+ 		const period = this.team[0].stat.ptsQtrs.length;
+ 		const elapsed =
+ 			period > this.numPeriods
+ 				? regulationMinutes
+ 				: helpers.bound(
+-						(period - 1) * g.get("quarterLength") +
+-							(g.get("quarterLength") * 60 - this.t) / 60,
++						(period - 1) * quarterLength +
++							(quarterLength * 60 - this.t) / 60,
+ 						0,
+ 						regulationMinutes,
+ 					);
+ 		const positionCutoff =
+ 			this.numPlayersOnCourt >= 5 ? 2 : this.numPlayersOnCourt >= 3 ? 1 : 0;
++		const nCourt = this.numPlayersOnCourt;
+ 
+ 		for (const t of teamNums) {
+ 			const state = this.dynamicMinutesState[t];
+ 			const onCourt = this.playersOnCourt[t];
+-			const before = new Set(onCourt.map((p) => p.id));
+-			if (blowout) {
+-				state.abandonedPlan = true;
+-			}
++			const roster = this.team[t].player;
++			const rosterLen = roster.length;
+ 			if (!recordStarters) {
+-				for (const pid of state.zeroTargetOpeningStarters) {
+-					if (!before.has(pid)) {
+-						state.zeroTargetLocked.add(pid);
++				const checkZeroStarters = state.zeroTargetOpeningStarters.size > 0;
++				for (let i = 0; i < rosterLen; i++) {
++					const rp = roster[i]!;
++					const on = rp._onCourt === true;
++					rp._wasOnCourt = on;
++					if (checkZeroStarters && !on && state.zeroTargetOpeningStarters.has(rp.id)) {
++						state.zeroTargetLocked.add(rp.id);
+ 					}
+ 				}
+ 			}
++			if (blowout) {
++				state.abandonedPlan = true;
++			}
+ 
+ 			const controllerActive = this.overtimes === 0 && !state.abandonedPlan;
+ 			const players =
+ 				controllerActive && !recordStarters
+ 					? this.getSubstitutionOrder(t)
+-					: this.team[t].player;
++					: roster;
++			const playersLen = players.length;
+ 
+ 			let availablePositive = 0;
+-			for (const p of players) {
++			for (let i = 0; i < playersLen; i++) {
++				const p = players[i]!;
+ 				if (
+ 					!p.injured &&
+ 					(foulsNeededToFoulOut <= 0 || p.stat.pf < foulsNeededToFoulOut) &&
+ 					p.plannedMinutes > 0
+ 				) {
+ 					availablePositive += 1;
+-					if (availablePositive >= this.numPlayersOnCourt) {
++					if (availablePositive >= nCourt) {
+ 						break;
+ 					}
+ 				}
+ 			}
+-			const emergency = availablePositive < this.numPlayersOnCourt;
++			const emergency = availablePositive < nCourt;
+ 
+ 			// A plan equal to the regulation length means that the player has no
+ 			// planned regulation rest. In normal regulation, protect that player
+@@ -1225,7 +1367,8 @@ class GameSim extends GameSimBase {
+ 			// eligibility gate closed. Injury, foul trouble/foul-out, emergency,
+ 			// blowout abandonment, and overtime remain eligible to override this.
+ 			if (controllerActive && !recordStarters && !emergency) {
+-				for (const p of this.playersOnCourt[t]) {
++				for (let i = 0; i < nCourt; i++) {
++					const p = onCourt[i]!;
+ 					if (
+ 						p.injured ||
+ 						Math.abs(p.plannedMinutes - regulationMinutes) > 1e-7
+@@ -1245,21 +1388,29 @@ class GameSim extends GameSimBase {
+ 			const runPass = (relaxPositions: boolean) => {
+ 				let passSubstitutions = false;
+ 				const getOvrs = (includeFouledOut: boolean) => {
+-					const ovrs: Record<number, number> = {};
+-					for (const [i, p] of players.entries()) {
++					let eligibleCount = 0;
++					for (let i = 0; i < playersLen; i++) {
++						const p = players[i]!;
+ 						if (
+ 							p.injured ||
+ 							(!includeFouledOut &&
+ 								foulsNeededToFoulOut > 0 &&
+ 								p.stat.pf >= foulsNeededToFoulOut)
+ 						) {
+-							ovrs[p.id] = -Infinity;
++							p._ovr = -Infinity;
+ 							continue;
+ 						}
+ 
++						let energy = p.stat.energy + 0.016;
++						if (energy > 1) {
++							energy = 1;
++						}
++						const fat =
++							lateFactor >= 0 ? (energy + lateFactor) / (1 + lateFactor) : energy;
++
+ 						let value =
+ 							p.valueNoPot *
+-							this.fatigue(p.stat.energy) *
++							fat *
+ 							(!lateGame ? random.uniform(0.9, 1.1) : 1);
+ 						if (controllerActive) {
+ 							if (
+@@ -1267,21 +1418,20 @@ class GameSim extends GameSimBase {
+ 								!emergency &&
+ 								state.zeroTargetLocked.has(p.id)
+ 							) {
+-								ovrs[p.id] = -Infinity;
++								p._ovr = -Infinity;
+ 								continue;
+ 							}
+-							let dynamicMinutesMultiplier = getDynamicMinutesMultiplier({
+-								targetMinutes: p.plannedMinutes,
++							const on = p._onCourt === true;
++							let dynamicMinutesMultiplier = getDynamicMinutesMultiplierFast(
++								p.plannedMinutes,
+ 								regulationMinutes,
+ 								elapsed,
+-								playedMinutes: p.stat.min ?? 0,
+-								energy: p.stat.energy,
+-								onCourt: this.playersOnCourt[t].includes(p),
+-								continuousStintMinutes: Math.max(0, p.stat.courtTime),
+-								completedPositiveStint: state.positiveTargetCompletedStint.has(
+-									p.id,
+-								),
+-							});
++								p.stat.min ?? 0,
++								p.stat.energy,
++								on,
++								Math.max(0, p.stat.courtTime),
++								state.positiveTargetCompletedStint.has(p.id),
++							);
+ 							if (lateGame && p.plannedMinutes > 0) {
+ 								if (
+ 									p.plannedMinutes < DYNAMIC_MINUTES_CONFIG.tinyTargetMaxMinutes
+@@ -1305,31 +1455,49 @@ class GameSim extends GameSimBase {
+ 						} else {
+ 							value *= this.getFoulTroubleFactor(p, foulLimit);
+ 						}
+-						ovrs[p.id] = value;
++						p._ovr = value;
++						if (value > -Infinity) {
++							eligibleCount += 1;
++						}
+ 					}
+-					return ovrs;
++					return eligibleCount;
+ 				};
+ 
+-				let ovrs = getOvrs(false);
+-				if (
+-					Object.values(ovrs).filter((ovr) => ovr > -Infinity).length <
+-					this.numPlayersOnCourt
+-				) {
+-					ovrs = getOvrs(true);
++				if (getOvrs(false) < nCourt) {
++					getOvrs(true);
+ 				}
+ 
+-				const ovrsOnCourt = this.playersOnCourt[t].map((p) => ovrs[p.id]!);
+-				const pids: number[] = [];
+-				const pidsOff: number[] = [];
+-				for (const pp of getSortedIndexes(ovrsOnCourt)) {
+-					const p = this.playersOnCourt[t][pp]!;
+-					const onCourtIsIneligible = ovrs[p.id] === -Infinity;
++				for (let i = 0; i < nCourt; i++) {
++					this._ovrBuf[i] = onCourt[i]!._ovr!;
++				}
++				if (nCourt <= 30) {
++					fillSortedIndexes(
++						this._ovrBuf,
++						nCourt,
++						this._sortedDescBuf,
++						this._sortedIdxBuf,
++					);
++				} else {
++					const sorted = getSortedIndexes(this._ovrBuf.slice(0, nCourt));
++					for (let i = 0; i < nCourt; i++) {
++						this._sortedIdxBuf[i] = sorted[i]!;
++					}
++				}
++
++				let pids: number[] | undefined;
++				let pidsOff: number[] | undefined;
++				for (let k = 0; k < nCourt; k++) {
++					const pp = this._sortedIdxBuf[k]!;
++					const p = onCourt[pp]!;
++					const pOvr = p._ovr!;
++					const onCourtIsIneligible = pOvr === -Infinity;
+ 					if (t === this.o && p === shooter) {
+ 						continue;
+ 					}
+ 
+-					for (const b of players) {
+-						if (this.playersOnCourt[t].includes(b)) {
++					for (let bi = 0; bi < playersLen; bi++) {
++						const b = players[bi]!;
++						if (b._onCourt) {
+ 							continue;
+ 						}
+ 						if (
+@@ -1340,11 +1508,12 @@ class GameSim extends GameSimBase {
+ 						) {
+ 							continue;
+ 						}
++						const bOvr = b._ovr!;
+ 						const benchIsValidAndBetter =
+ 							p.stat.courtTime > 2 &&
+ 							b.stat.benchTime > 2 &&
+-							ovrs[b.id]! > ovrs[p.id]!;
+-						const benchIsEligible = ovrs[b.id] !== -Infinity;
++							bOvr > pOvr;
++						const benchIsEligible = bOvr !== -Infinity;
+ 						if (
+ 							!benchIsValidAndBetter &&
+ 							!(onCourtIsIneligible && benchIsEligible)
+@@ -1382,7 +1551,9 @@ class GameSim extends GameSimBase {
+ 							}
+ 						}
+ 
+-						this.playersOnCourt[t][pp] = b;
++						onCourt[pp] = b;
++						p._onCourt = false;
++						b._onCourt = true;
+ 						if (
+ 							controllerActive &&
+ 							p.plannedMinutes <= 0 &&
+@@ -1395,20 +1566,25 @@ class GameSim extends GameSimBase {
+ 						b.stat.benchTime = random.uniform(-2, 2);
+ 						p.stat.courtTime = random.uniform(-2, 2);
+ 						p.stat.benchTime = random.uniform(-2, 2);
+-						if (!recordStarters) {
+-							pids.push(b.id);
+-							pidsOff.push(p.id);
++						if (!recordStarters && pbpActive) {
++							if (pids === undefined) {
++								pids = [b.id];
++								pidsOff = [p.id];
++							} else {
++								pids.push(b.id);
++								pidsOff!.push(p.id);
++							}
+ 						}
+ 						break;
+ 					}
+ 				}
+ 
+-				if (pids.length > 0) {
++				if (pids !== undefined) {
+ 					this.playByPlay.logEvent({
+ 						type: "sub",
+ 						t,
+ 						pids,
+-						pidsOff,
++						pidsOff: pidsOff!,
+ 						clock: this.t,
+ 					});
+ 				}
+@@ -1423,21 +1599,31 @@ class GameSim extends GameSimBase {
+ 				substitutions = true;
+ 			}
+ 
+-			const after = teamSubstitutions
+-				? new Set(onCourt.map((p) => p.id))
+-				: before;
+-			const courtTimerState = this.planAwareCourtTimerState[t];
+ 			if (recordStarters) {
+-				for (const p of this.team[t].player) {
++				const courtTimerState = this.planAwareCourtTimerState[t];
++				for (let i = 0; i < rosterLen; i++) {
++					const p = roster[i]!;
++					const isOnCourt = p._onCourt === true;
+ 					courtTimerState.set(p.id, {
+-						onCourt: after.has(p.id),
++						onCourt: isOnCourt,
+ 						lastElapsed: 0,
+ 					});
++					if (p.plannedMinutes > 0) {
++						if (isOnCourt) {
++							state.positiveTargetAppeared.add(p.id);
++						}
++					} else if (isOnCourt) {
++						state.zeroTargetOpeningStarters.add(p.id);
++					} else {
++						state.zeroTargetLocked.add(p.id);
++					}
+ 				}
+-			} else {
+-				for (const p of this.team[t].player) {
+-					const wasOnCourt = before.has(p.id);
+-					const isOnCourt = after.has(p.id);
++			} else if (teamSubstitutions) {
++				const courtTimerState = this.planAwareCourtTimerState[t];
++				for (let i = 0; i < rosterLen; i++) {
++					const p = roster[i]!;
++					const wasOnCourt = p._wasOnCourt === true;
++					const isOnCourt = p._onCourt === true;
+ 					const previous = courtTimerState.get(p.id) ?? {
+ 						onCourt: wasOnCourt,
+ 						lastElapsed: 0,
+@@ -1474,34 +1660,18 @@ class GameSim extends GameSimBase {
+ 					}
+ 					previous.onCourt = isOnCourt;
+ 					courtTimerState.set(p.id, previous);
+-				}
+-			}
+-			if (recordStarters) {
+-				for (const p of this.team[t].player) {
++
+ 					if (p.plannedMinutes > 0) {
+-						if (after.has(p.id)) {
++						if (isOnCourt) {
+ 							state.positiveTargetAppeared.add(p.id);
+ 						}
+-					} else if (after.has(p.id)) {
+-						state.zeroTargetOpeningStarters.add(p.id);
+-					} else {
+-						state.zeroTargetLocked.add(p.id);
+-					}
+-				}
+-			} else {
+-				for (const p of this.team[t].player) {
+-					if (p.plannedMinutes <= 0) {
+-						continue;
+-					}
+-					if (after.has(p.id)) {
+-						state.positiveTargetAppeared.add(p.id);
+-					}
+-					if (
+-						before.has(p.id) &&
+-						!after.has(p.id) &&
+-						state.positiveTargetAppeared.has(p.id)
+-					) {
+-						state.positiveTargetCompletedStint.add(p.id);
++						if (
++							wasOnCourt &&
++							!isOnCourt &&
++							state.positiveTargetAppeared.has(p.id)
++						) {
++							state.positiveTargetCompletedStint.add(p.id);
++						}
+ 					}
+ 				}
+ 			}
+@@ -1509,7 +1679,9 @@ class GameSim extends GameSimBase {
+ 
+ 		// Record starters if that hasn't been done yet. This should run the first time this function is called, and never again.
+ 		for (const t of teamNums) {
+-			for (const p of this.playersOnCourt[t]) {
++			const onCourt = this.playersOnCourt[t];
++			for (let i = 0; i < nCourt; i++) {
++				const p = onCourt[i]!;
+ 				if (recordStarters) {
+ 					this.recordStat(t, p, "gs");
+ 				}
+@@ -1526,106 +1698,70 @@ class GameSim extends GameSimBase {
+ 	 * This should be called after this.updatePlayersOnCourt as it only produces different output when the players on the court change.
+ 	 */
+ 	updateSynergy() {
++		const nCourt = this.numPlayersOnCourt;
+ 		for (const t of teamNums) {
+ 			// Count all the *fractional* skills of the active players on a team (including duplicates)
+-			const skillsCount = {
+-				"3": 0,
+-				A: 0,
+-				B: 0,
+-				Di: 0,
+-				Dp: 0,
+-				Po: 0,
+-				Ps: 0,
+-				R: 0,
+-			};
++			let count3 = 0;
++			let countA = 0;
++			let countB = 0;
++			let countDi = 0;
++			let countDp = 0;
++			let countPo = 0;
++			let countPs = 0;
++			let countR = 0;
++			const onCourt = this.playersOnCourt[t];
+ 
+-			for (let i = 0; i < this.numPlayersOnCourt; i++) {
+-				const p = this.playersOnCourt[t][i]!;
++			for (let i = 0; i < nCourt; i++) {
++				const comp = onCourt[i]!.compositeRating;
+ 
+ 				// 1 / (1 + e^-(15 * (x - 0.61))) from 0 to 1
+ 				// 0.61 is not always used - keep in sync with skills.js!
+-
+-				skillsCount["3"] += helpers.sigmoid(
+-					p.compositeRating.shootingThreePointer,
+-					15,
+-					0.59,
+-				);
+-				skillsCount.A += helpers.sigmoid(
+-					p.compositeRating.athleticism,
+-					15,
+-					0.63,
+-				);
+-				skillsCount.B += helpers.sigmoid(p.compositeRating.dribbling, 15, 0.68);
+-				skillsCount.Di += helpers.sigmoid(
+-					p.compositeRating.defenseInterior,
+-					15,
+-					0.57,
+-				);
+-				skillsCount.Dp += helpers.sigmoid(
+-					p.compositeRating.defensePerimeter,
+-					15,
+-					0.61,
+-				);
+-				skillsCount.Po += helpers.sigmoid(
+-					p.compositeRating.shootingLowPost,
+-					15,
+-					0.61,
+-				);
+-				skillsCount.Ps += helpers.sigmoid(p.compositeRating.passing, 15, 0.63);
+-				skillsCount.R += helpers.sigmoid(
+-					p.compositeRating.rebounding,
+-					15,
+-					0.61,
+-				);
++				count3 += helpers.sigmoid(comp.shootingThreePointer, 15, 0.59);
++				countA += helpers.sigmoid(comp.athleticism, 15, 0.63);
++				countB += helpers.sigmoid(comp.dribbling, 15, 0.68);
++				countDi += helpers.sigmoid(comp.defenseInterior, 15, 0.57);
++				countDp += helpers.sigmoid(comp.defensePerimeter, 15, 0.61);
++				countPo += helpers.sigmoid(comp.shootingLowPost, 15, 0.61);
++				countPs += helpers.sigmoid(comp.passing, 15, 0.63);
++				countR += helpers.sigmoid(comp.rebounding, 15, 0.61);
+ 			}
+ 
+-			// Base offensive synergy
+-			this.team[t].synergy.off = 0;
+-			this.team[t].synergy.off += 5 * helpers.sigmoid(skillsCount["3"], 3, 2); // 5 / (1 + e^-(3 * (x - 2))) from 0 to 5
+-
+-			this.team[t].synergy.off +=
+-				3 * helpers.sigmoid(skillsCount.B, 15, 0.75) +
+-				helpers.sigmoid(skillsCount.B, 5, 1.75); // 3 / (1 + e^-(15 * (x - 0.75))) + 1 / (1 + e^-(5 * (x - 1.75))) from 0 to 5
+-
+-			this.team[t].synergy.off +=
+-				3 * helpers.sigmoid(skillsCount.Ps, 15, 0.75) +
+-				helpers.sigmoid(skillsCount.Ps, 5, 1.75) +
+-				helpers.sigmoid(skillsCount.Ps, 5, 2.75); // 3 / (1 + e^-(15 * (x - 0.75))) + 1 / (1 + e^-(5 * (x - 1.75))) + 1 / (1 + e^-(5 * (x - 2.75))) from 0 to 5
+-
+-			this.team[t].synergy.off += helpers.sigmoid(skillsCount.Po, 15, 0.75); // 1 / (1 + e^-(15 * (x - 0.75))) from 0 to 5
++			const syn = this.team[t].synergy;
+ 
+-			this.team[t].synergy.off +=
+-				helpers.sigmoid(skillsCount.A, 15, 1.75) +
+-				helpers.sigmoid(skillsCount.A, 5, 2.75); // 1 / (1 + e^-(15 * (x - 1.75))) + 1 / (1 + e^-(5 * (x - 2.75))) from 0 to 5
+-
+-			this.team[t].synergy.off /= 17; // Punish teams for not having multiple perimeter skills
++			// Base offensive synergy
++			let off = 0;
++			off += 5 * helpers.sigmoid(count3, 3, 2); // 5 / (1 + e^-(3 * (x - 2))) from 0 to 5
++			off +=
++				3 * helpers.sigmoid(countB, 15, 0.75) +
++				helpers.sigmoid(countB, 5, 1.75);
++			off +=
++				3 * helpers.sigmoid(countPs, 15, 0.75) +
++				helpers.sigmoid(countPs, 5, 1.75) +
++				helpers.sigmoid(countPs, 5, 2.75);
++			off += helpers.sigmoid(countPo, 15, 0.75);
++			off +=
++				helpers.sigmoid(countA, 15, 1.75) +
++				helpers.sigmoid(countA, 5, 2.75);
++			off /= 17; // Punish teams for not having multiple perimeter skills
+ 
+ 			const perimFactor =
+-				helpers.bound(
+-					Math.sqrt(1 + skillsCount.B + skillsCount.Ps + skillsCount["3"]) - 1,
+-					0,
+-					2,
+-				) / 2; // Between 0 and 1, representing the perimeter skills
+-
+-			this.team[t].synergy.off *= 0.5 + 0.5 * perimFactor; // Defensive synergy
+-
+-			this.team[t].synergy.def = 0;
+-			this.team[t].synergy.def += helpers.sigmoid(skillsCount.Dp, 15, 0.75); // 1 / (1 + e^-(15 * (x - 0.75))) from 0 to 5
+-
+-			this.team[t].synergy.def += 2 * helpers.sigmoid(skillsCount.Di, 15, 0.75); // 2 / (1 + e^-(15 * (x - 0.75))) from 0 to 5
++				helpers.bound(Math.sqrt(1 + countB + countPs + count3) - 1, 0, 2) / 2; // Between 0 and 1, representing the perimeter skills
+ 
+-			this.team[t].synergy.def +=
+-				helpers.sigmoid(skillsCount.A, 5, 2) +
+-				helpers.sigmoid(skillsCount.A, 5, 3.25); // 1 / (1 + e^-(5 * (x - 2))) + 1 / (1 + e^-(5 * (x - 3.25))) from 0 to 5
++			syn.off = off * (0.5 + 0.5 * perimFactor);
+ 
+-			this.team[t].synergy.def /= 6; // Rebounding synergy
++			let def = 0;
++			def += helpers.sigmoid(countDp, 15, 0.75);
++			def += 2 * helpers.sigmoid(countDi, 15, 0.75);
++			def +=
++				helpers.sigmoid(countA, 5, 2) +
++				helpers.sigmoid(countA, 5, 3.25);
++			syn.def = def / 6;
+ 
+-			this.team[t].synergy.reb = 0;
+-			this.team[t].synergy.reb +=
+-				helpers.sigmoid(skillsCount.R, 15, 0.75) +
+-				helpers.sigmoid(skillsCount.R, 5, 1.75); // 1 / (1 + e^-(15 * (x - 0.75))) + 1 / (1 + e^-(5 * (x - 1.75))) from 0 to 5
+-
+-			this.team[t].synergy.reb /= 4;
++			let reb = 0;
++			reb +=
++				helpers.sigmoid(countR, 15, 0.75) +
++				helpers.sigmoid(countR, 5, 1.75);
++			syn.reb = reb / 4;
+ 		}
+ 	}
+ 
+@@ -1636,12 +1772,23 @@ class GameSim extends GameSimBase {
+ 	 */
+ 	updateTeamCompositeRatings() {
+ 		const foulLimit = this.getFoulTroubleLimit();
++		const nCourt = this.numPlayersOnCourt;
++		const lateFactor = this.isLateGame()
++			? this.elamActive
++				? 2
++				: 6 - this.t / 60
++			: -1;
+ 
+ 		for (const t of teamNums) {
+ 			const team = this.team[t];
+ 			const opponent = this.team[teamNums[1 - t]!];
+ 			const diff = team.stat.pts - opponent.stat.pts;
+-			const perfFactor = 1 - 0.2 * Math.tanh(diff / 60);
++			let perfFactor = this._lastPerfFactor[t];
++			if (diff !== this._lastDiff[t]) {
++				this._lastDiff[t] = diff;
++				perfFactor = 1 - 0.2 * Math.tanh(diff / 60);
++				this._lastPerfFactor[t] = perfFactor;
++			}
+ 			const onCourt = this.playersOnCourt[t];
+ 			let dribbling = 0;
+ 			let passing = 0;
+@@ -1653,19 +1800,26 @@ class GameSim extends GameSimBase {
+ 
+ 			// Accumulate each rating in the same player order. Apply fatigue
+ 			// before the score and foul factors to preserve rounding.
+-			for (let i = 0; i < this.numPlayersOnCourt; i++) {
++			for (let i = 0; i < nCourt; i++) {
+ 				const p = onCourt[i]!;
+ 				const rating = p.compositeRating;
+-				const fatigue = this.fatigue(p.stat.energy);
++				let energy = p.stat.energy + 0.016;
++				if (energy > 1) {
++					energy = 1;
++				}
++				const fatigue =
++					lateFactor >= 0 ? (energy + lateFactor) / (1 + lateFactor) : energy;
+ 				const fouls = p.stat.pf;
+-				const foulFactor = fouls === foulLimit ? 0.9 : fouls > foulLimit ? 0.75 : 1;
++				const foulFactor =
++					fouls === foulLimit ? 0.9 : fouls > foulLimit ? 0.75 : 1;
+ 
+ 				dribbling += rating.dribbling * fatigue * perfFactor;
+ 				passing += rating.passing * fatigue * perfFactor;
+ 				offensiveRebounding += rating.offensiveRebounding * fatigue * perfFactor;
+ 				defensiveRebounding += rating.defensiveRebounding * fatigue * perfFactor;
+ 				defense += rating.defense * fatigue * perfFactor * foulFactor;
+-				defensePerimeter += rating.defensePerimeter * fatigue * perfFactor * foulFactor;
++				defensePerimeter +=
++					rating.defensePerimeter * fatigue * perfFactor * foulFactor;
+ 				blocking += rating.blocking * fatigue * perfFactor * foulFactor;
+ 			}
+ 
+@@ -1690,15 +1844,20 @@ class GameSim extends GameSimBase {
+ 	 */
+ 	updatePlayingTime(possessionLength: number) {
+ 		const min = possessionLength / 60;
++		const pbpActive = this._pbpActive ?? this.playByPlay?.active;
+ 		for (const t of teamNums) {
+ 			const team = this.team[t];
+ 			const onCourt = this.playersOnCourt[t];
++			const roster = team.player;
+ 			// Update minutes (overall, court, and bench)
+-			for (const p of team.player) {
+-				if (onCourt.includes(p)) {
++			for (let i = 0; i < roster.length; i++) {
++				const p = roster[i]!;
++				if (p._onCourt ?? onCourt.includes(p)) {
+ 					p.stat.min += min;
+ 					team.stat.min += min;
+-					this.playByPlay?.logStat(t, p.id, "min", min);
++					if (pbpActive) {
++						this.playByPlay.logStat(t, p.id, "min", min);
++					}
+ 					p.stat.courtTime += min;
+ 
+ 					// This used to be 0.04. Increase more to lower PT
+@@ -1734,13 +1893,17 @@ class GameSim extends GameSimBase {
+ 		let baseRate = this.baseInjuryRate;
+ 
+ 		// Modulate by pace - since injuries are evaluated per possession, but really probably happen per minute played
+-		baseRate *= 100 / g.get("pace");
++		baseRate *= 100 / (this._pace ?? g.get("pace"));
++		const pbpActive = this._pbpActive ?? this.playByPlay.active;
+ 
+ 		for (const t of teamNums) {
+-			for (const p of this.team[t].player) {
++			const roster = this.team[t].player;
++			const onCourt = this.playersOnCourt[t];
++			for (let i = 0; i < roster.length; i++) {
++				const p = roster[i]!;
+ 				// Only players on the court can be injured
+ 				if (
+-					this.playersOnCourt[t].includes(p) &&
++					(p._onCourt ?? onCourt.includes(p)) &&
+ 					!p.injured &&
+ 					!p.pendingPostGameInjury
+ 				) {
+@@ -1757,12 +1920,14 @@ class GameSim extends GameSimBase {
+ 						p.newInjury = true;
+ 						p.newInjuryMode = "inGame";
+ 						newInjury = true;
+-						this.playByPlay.logEvent({
+-							type: "injury",
+-							t,
+-							pid: p.id,
+-							clock: this.t,
+-						});
++						if (pbpActive) {
++							this.playByPlay.logEvent({
++								type: "injury",
++								t,
++								pid: p.id,
++								clock: this.t,
++							});
++						}
+ 					} else if (rand < inGameInjuryRate + postGameInjuryRate) {
+ 						p.pendingPostGameInjury = true;
+ 						p.newInjuryMode = "postGame";
+@@ -1775,7 +1940,7 @@ class GameSim extends GameSimBase {
+ 	}
+ 
+ 	getNumFoulsUntilBonus() {
+-		const foulsUntilBonus = g.get("foulsUntilBonus");
++		const foulsUntilBonus = this._foulsUntilBonus ?? g.get("foulsUntilBonus");
+ 
+ 		// Different cutoff for OT/regulation
+ 		const normal =
+@@ -1824,25 +1989,30 @@ class GameSim extends GameSimBase {
+ 	doOutOfBounds(probOffenseRetainsBall: number) {
+ 		this.isClockRunning = false;
+ 		const offenseRetainsBall = Math.random() < probOffenseRetainsBall;
+-		this.playByPlay.logEvent({
+-			type: "outOfBounds",
+-			on: offenseRetainsBall ? "defense" : "offense",
+-			t: offenseRetainsBall ? this.d : this.o,
+-			clock: this.t,
+-		});
++		if (this._pbpActive ?? this.playByPlay.active) {
++			this.playByPlay.logEvent({
++				type: "outOfBounds",
++				on: offenseRetainsBall ? "defense" : "offense",
++				t: offenseRetainsBall ? this.d : this.o,
++				clock: this.t,
++			});
++		}
+ 		return offenseRetainsBall ? "outOfBoundsDefense" : "outOfBoundsOffense";
+ 	}
+ 
+ 	getPossessionOutcome(clockFactor: ClockFactor): PossessionOutcome {
++		const pbpActive = this._pbpActive ?? this.playByPlay.active;
+ 		// If winning at end of game, just run out the clock
+ 		if (clockFactor === "runOutClock") {
+ 			this.advanceClockSeconds(Infinity);
+-			this.playByPlay.logEvent({
+-				type: "endOfPeriod",
+-				t: this.o,
+-				clock: this.t,
+-				reason: "runOutClock",
+-			});
++			if (pbpActive) {
++				this.playByPlay.logEvent({
++					type: "endOfPeriod",
++					t: this.o,
++					clock: this.t,
++					reason: "runOutClock",
++				});
++			}
+ 			return "endOfPeriod";
+ 		}
+ 
+@@ -1862,17 +2032,19 @@ class GameSim extends GameSimBase {
+ 				const pointDifferential =
+ 					this.team[this.o].stat.pts - this.team[this.d].stat.pts;
+ 				this.advanceClockSeconds(Infinity);
+-				this.playByPlay.logEvent({
+-					type: "endOfPeriod",
+-					t: this.o,
+-					clock: this.t,
+-					reason:
+-						clockFactor === "intentionalFoul"
+-							? "intentionalFoul"
+-							: period >= this.numPeriods && pointDifferential > 0
+-								? "runOutClock"
+-								: "noShot",
+-				});
++				if (pbpActive) {
++					this.playByPlay.logEvent({
++						type: "endOfPeriod",
++						t: this.o,
++						clock: this.t,
++						reason:
++							clockFactor === "intentionalFoul"
++								? "intentionalFoul"
++								: period >= this.numPeriods && pointDifferential > 0
++									? "runOutClock"
++									: "noShot",
++					});
++				}
+ 				return "endOfPeriod";
+ 			}
+ 		}
+@@ -1934,14 +2106,16 @@ class GameSim extends GameSimBase {
+ 			if (takeTimeout) {
+ 				this.isClockRunning = false;
+ 				this.timeouts[this.o] -= 1;
+-				this.logTimeouts();
+-				this.playByPlay.logEvent({
+-					type: "timeout",
+-					clock: this.t,
+-					t: this.o,
+-					numLeft: this.timeouts[this.o],
+-					advancesBall: this.timeoutAdvancesBall(),
+-				});
++				if (this._pbpActive ?? this.playByPlay.active) {
++					this.logTimeouts();
++					this.playByPlay.logEvent({
++						type: "timeout",
++						clock: this.t,
++						t: this.o,
++						numLeft: this.timeouts[this.o],
++						advancesBall: this.timeoutAdvancesBall(),
++					});
++				}
+ 				return "timeout";
+ 			}
+ 		}
+@@ -1979,7 +2153,8 @@ class GameSim extends GameSimBase {
+ 
+ 		// Non-shooting foul?
+ 		if (
+-			Math.random() < 0.08 * g.get("foulRateFactor") ||
++			Math.random() <
++				0.08 * (this._foulRateFactor ?? g.get("foulRateFactor")) ||
+ 			clockFactor === "intentionalFoul"
+ 		) {
+ 			let dt;
+@@ -1988,12 +2163,14 @@ class GameSim extends GameSimBase {
+ 					if (this.t <= 0.2 || (this.t < 1 && Math.random() > this.t)) {
+ 						// Time ran out while trying to foul
+ 						this.advanceClockSeconds(Infinity);
+-						this.playByPlay.logEvent({
+-							type: "endOfPeriod",
+-							t: this.o,
+-							clock: this.t,
+-							reason: "intentionalFoul",
+-						});
++						if (this._pbpActive ?? this.playByPlay.active) {
++							this.playByPlay.logEvent({
++								type: "endOfPeriod",
++								t: this.o,
++								clock: this.t,
++								reason: "intentionalFoul",
++							});
++						}
+ 						return "endOfPeriod";
+ 					}
+ 					dt = random.uniform(0.1, Math.min(this.t - 0.2, 4));
+@@ -2064,7 +2241,7 @@ class GameSim extends GameSimBase {
+ 	 */
+ 	getBaseTurnoverProbability() {
+ 		return boundProb(
+-			(g.get("turnoverFactor") *
++			((this._turnoverFactor ?? g.get("turnoverFactor")) *
+ 				(TEAM_TOV_BASE_COEFFICIENT *
+ 					this.team[this.d].compositeRating.defense)) /
+ 				(0.5 *
+@@ -2110,13 +2287,15 @@ class GameSim extends GameSimBase {
+ 			this.isClockRunning = false;
+ 		}
+ 
+-		this.playByPlay.logEvent({
+-			type: "tov",
+-			t: this.o,
+-			pid: p.id,
+-			outOfBounds,
+-			clock: this.t,
+-		});
++		if (this._pbpActive ?? this.playByPlay.active) {
++			this.playByPlay.logEvent({
++				type: "tov",
++				t: this.o,
++				pid: p.id,
++				outOfBounds,
++				clock: this.t,
++			});
++		}
+ 		return outOfBounds ? "outOfBoundsOffense" : ("tov" as const);
+ 	}
+ 
+@@ -2171,7 +2350,20 @@ class GameSim extends GameSimBase {
+ 
+ 	pickDefensiveReboundPlayer() {
+ 		const playersOnCourt = this.playersOnCourt[this.d];
+-		const weights = playersOnCourt.map((p) => {
++		const n = playersOnCourt.length;
++		const weights = this._weightBuf ?? (this._weightBuf = []);
++		const fastInit = this._fastInit === true;
++		const lateFactor = fastInit
++			? this.isLateGame()
++				? this.elamActive
++					? 2
++					: 6 - this.t / 60
++				: -1
++			: -1;
++		let total = 0;
++
++		for (let i = 0; i < n; i++) {
++			const p = playersOnCourt[i]!;
+ 			const defensiveRebounding = p.compositeRating.defensiveRebounding ?? 0;
+ 			const passing = p.compositeRating.passing ?? 0;
+ 
+@@ -2179,15 +2371,21 @@ class GameSim extends GameSimBase {
+ 			// who can immediately start the break. Keep that effect small so this
+ 			// influences who gets credited with a DRB, not whether the team secures it.
+ 			const outletBias = 0.85 + 0.35 * passing;
++			let fat: number;
++			if (fastInit) {
++				let energy = p.stat.energy + 0.016;
++				if (energy > 1) {
++					energy = 1;
++				}
++				fat =
++					lateFactor >= 0 ? (energy + lateFactor) / (1 + lateFactor) : energy;
++			} else {
++				fat = this.fatigue(p.stat.energy);
++			}
+ 
+-			return (
+-				(defensiveRebounding * outletBias * this.fatigue(p.stat.energy)) ** 3
+-			);
+-		});
+-
+-		let total = 0;
+-		for (const weight of weights) {
+-			total += weight;
++			const w = (defensiveRebounding * outletBias * fat) ** 3;
++			weights[i] = w;
++			total += w;
+ 		}
+ 
+ 		if (total <= 0) {
+@@ -2195,21 +2393,20 @@ class GameSim extends GameSimBase {
+ 		}
+ 
+ 		const floor = 0.05 * total;
+-		for (let i = 0; i < weights.length; i++) {
+-			if (weights[i]! < floor) {
+-				weights[i] = floor;
+-			}
+-		}
+-
+ 		let adjustedTotal = 0;
+-		for (const weight of weights) {
+-			adjustedTotal += weight;
++		for (let i = 0; i < n; i++) {
++			let w = weights[i]!;
++			if (w < floor) {
++				w = floor;
++				weights[i] = w;
++			}
++			adjustedTotal += w;
+ 		}
+ 
+ 		let runningSum = 0;
+ 		const rand = Math.random() * adjustedTotal;
+-		for (const [i, weight] of weights.entries()) {
+-			runningSum += weight;
++		for (let i = 0; i < n; i++) {
++			runningSum += weights[i]!;
+ 			if (rand < runningSum) {
+ 				return playersOnCourt[i]!;
+ 			}
+@@ -2225,7 +2422,7 @@ class GameSim extends GameSimBase {
+ 	 */
+ 	probStl() {
+ 		return boundProb(
+-			g.get("stealFactor") *
++			(this._stealFactor ?? g.get("stealFactor")) *
+ 				((TEAM_STEAL_CONDITIONAL_COEFFICIENT *
+ 					this.team[this.d].compositeRating.defensePerimeter) /
+ 					(0.5 *
+@@ -2248,14 +2445,16 @@ class GameSim extends GameSimBase {
+ 
+ 		const p = this.pickPlayer("stealing", this.d, 4);
+ 		this.recordStat(this.d, p, "stl");
+-		this.playByPlay.logEvent({
+-			type: "stl",
+-			t: this.d,
+-			pid: p.id,
+-			pidTov: pStoleFrom.id,
+-			outOfBounds,
+-			clock: this.t,
+-		});
++		if (this._pbpActive ?? this.playByPlay.active) {
++			this.playByPlay.logEvent({
++				type: "stl",
++				t: this.d,
++				pid: p.id,
++				pidTov: pStoleFrom.id,
++				outOfBounds,
++				clock: this.t,
++			});
++		}
+ 		return outOfBounds ? "outOfBoundsOffense" : ("stl" as const);
+ 	}
+ 
+@@ -2352,11 +2551,14 @@ class GameSim extends GameSimBase {
+ 			forceThreePointer ||
+ 			Math.random() <
+ 				(p.basketballOffense?.three ?? 0.67 * shootingThreePointerScaled2) *
+-					g.get("threePointTendencyFactor")
++					(this._threePointTendencyFactor ?? g.get("threePointTendencyFactor"))
+ 		) {
+ 			// Three pointer
+ 			type = "threePointer";
+-			fgaLogType = g.get("threePointers") ? "fgaTp" : "fgaTpFake";
++			fgaLogType =
++				(this._threePointers ?? g.get("threePointers"))
++					? "fgaTp"
++					: "fgaTpFake";
+ 			probMissAndFoul = 0.02;
+ 			probMake = shootingThreePointerScaled * 0.3 + 0.36;
+ 			probAndOne = 0.01;
+@@ -2365,7 +2567,8 @@ class GameSim extends GameSimBase {
+ 			if (this.allStarGame) {
+ 				probMake += 0.02;
+ 			}
+-			probMake *= g.get("threePointAccuracyFactor");
++			probMake *=
++				this._threePointAccuracyFactor ?? g.get("threePointAccuracyFactor");
+ 		} else {
+ 			const r1 = 0.8 * Math.random() * p.compositeRating.shootingMidRange;
+ 			const r2 =
+@@ -2411,7 +2614,8 @@ class GameSim extends GameSimBase {
+ 
+ 			const finishing = type === "midRange" ? 0 : p.basketballFinishing?.[type] ?? 0;
+ 			probMake += (p.basketballOffense?.make?.[type] ?? 0) + finishing;
+-			probMake *= g.get("twoPointAccuracyFactor");
++			probMake *=
++				this._twoPointAccuracyFactor ?? g.get("twoPointAccuracyFactor");
+ 		}
+ 
+ 		if (
+@@ -2437,7 +2641,7 @@ class GameSim extends GameSimBase {
+ 			let foulFactor =
+ 				0.65 *
+ 				(p.compositeRating.drawingFouls / 0.5) ** 2 *
+-				g.get("foulRateFactor");
++				(this._foulRateFactor ?? g.get("foulRateFactor"));
+ 
+ 			if (this.allStarGame) {
+ 				foulFactor *= 0.4;
+@@ -2608,32 +2812,34 @@ class GameSim extends GameSimBase {
+ 			putBack,
+ 		});
+ 
+-		const baseLogInformation = {
+-			t: this.o,
+-			pid: p.id,
+-			clock: this.t,
+-		};
+-		if (
+-			fgaLogType === "fgaLowPost" ||
+-			fgaLogType === "fgaMidRange" ||
+-			fgaLogType === "fgaAtRim"
+-		) {
+-			this.playByPlay.logEvent({
+-				...baseLogInformation,
+-				type: fgaLogType,
+-			});
+-		} else if (fgaLogType === "fgaTp" || fgaLogType === "fgaTpFake") {
+-			this.playByPlay.logEvent({
+-				...baseLogInformation,
+-				type: fgaLogType,
+-				desperation,
+-			});
+-		} else if (fgaLogType === "fgaTipIn" && passer !== undefined) {
+-			this.playByPlay.logEvent({
+-				...baseLogInformation,
+-				type: fgaLogType,
+-				pidPass: passer.id,
+-			});
++		if (this._pbpActive ?? this.playByPlay.active) {
++			const baseLogInformation = {
++				t: this.o,
++				pid: p.id,
++				clock: this.t,
++			};
++			if (
++				fgaLogType === "fgaLowPost" ||
++				fgaLogType === "fgaMidRange" ||
++				fgaLogType === "fgaAtRim"
++			) {
++				this.playByPlay.logEvent({
++					...baseLogInformation,
++					type: fgaLogType,
++				});
++			} else if (fgaLogType === "fgaTp" || fgaLogType === "fgaTpFake") {
++				this.playByPlay.logEvent({
++					...baseLogInformation,
++					type: fgaLogType,
++					desperation,
++				});
++			} else if (fgaLogType === "fgaTipIn" && passer !== undefined) {
++				this.playByPlay.logEvent({
++					...baseLogInformation,
++					type: fgaLogType,
++					pidPass: passer.id,
++				});
++			}
+ 		}
+ 		if (blocked) {
+ 			return this.doBlk(p, type); // orb or drb
+@@ -2676,7 +2882,9 @@ class GameSim extends GameSimBase {
+ 		if (probMissAndFoul > Math.random()) {
+ 			this.isClockRunning = false;
+ 			advanceClock();
+-			const threePointer = type === "threePointer" && g.get("threePointers");
++			const threePointer =
++				type === "threePointer" &&
++				(this._threePointers ?? g.get("threePointers"));
+ 
+ 			this.doPf({
+ 				t: this.d,
+@@ -2717,12 +2925,14 @@ class GameSim extends GameSimBase {
+ 			throw new Error(`Should never happen ${fgMissLogType}`);
+ 		}
+ 
+-		this.playByPlay.logEvent({
+-			type: fgMissLogType,
+-			t: this.o,
+-			pid: p.id,
+-			clock: this.t,
+-		});
++		if (this._pbpActive ?? this.playByPlay.active) {
++			this.playByPlay.logEvent({
++				type: fgMissLogType,
++				t: this.o,
++				pid: p.id,
++				clock: this.t,
++			});
++		}
+ 
+ 		return this.doReb();
+ 	}
+@@ -2734,7 +2944,7 @@ class GameSim extends GameSimBase {
+ 	 */
+ 	probBlk() {
+ 		return (
+-			g.get("blockFactor") *
++			(this._blockFactor ?? g.get("blockFactor")) *
+ 			0.2 *
+ 			this.team[this.d].compositeRating.blocking ** 2
+ 		);
+@@ -2778,12 +2988,14 @@ class GameSim extends GameSimBase {
+ 		} else {
+ 			throw new Error(`Should never happen ${type}`);
+ 		}
+-		this.playByPlay.logEvent({
+-			type: blockLogType,
+-			t: this.d,
+-			pid: p2.id,
+-			clock: this.t,
+-		});
++		if (this._pbpActive ?? this.playByPlay.active) {
++			this.playByPlay.logEvent({
++				type: blockLogType,
++				t: this.d,
++				pid: p2.id,
++				clock: this.t,
++			});
++		}
+ 		return this.doReb();
+ 	}
+ 
+@@ -2835,7 +3047,7 @@ class GameSim extends GameSimBase {
+ 			this.recordStat(this.o, p, "fgMidRange");
+ 			fgMakeLogType = andOne ? "fgMidRangeAndOne" : "fgMidRange";
+ 		} else if (type === "threePointer") {
+-			if (g.get("threePointers")) {
++			if (this._threePointers ?? g.get("threePointers")) {
+ 				this.recordStat(this.o, p, "pts"); // Extra point for 3's
+ 			}
+ 			this.recordStat(this.o, p, "tpa");
+@@ -2848,20 +3060,8 @@ class GameSim extends GameSimBase {
+ 			this.recordStat(this.o, passer, "ast");
+ 		}
+ 
+-		const baseLogInformation = {
+-			t: this.o,
+-			pid,
+-			clock: this.t,
+-			pidFoul: fouler?.id,
+-		};
+-
+-		// assign correct log events
+-		if (fgMakeLogType === "fgPutBackAndOne" || fgMakeLogType === "fgPutBack") {
+-			this.playByPlay.logEvent({
+-				...baseLogInformation,
+-				type: fgMakeLogType,
+-			});
+-		} else if (
++		const pbpActive = this._pbpActive ?? this.playByPlay.active;
++		if (
+ 			fgMakeLogType === "fgAtRimAndOne" ||
+ 			fgMakeLogType === "fgAtRim"
+ 		) {
+@@ -2869,18 +3069,36 @@ class GameSim extends GameSimBase {
+ 			const pidDefense =
+ 				fouler?.id ?? this.pickPlayer("blocking", this.d, 5).id;
+ 
+-			this.playByPlay.logEvent({
+-				...baseLogInformation,
+-				type: fgMakeLogType,
+-				pidDefense,
+-				pidAst: passer?.id,
+-			});
+-		} else {
+-			this.playByPlay.logEvent({
+-				...baseLogInformation,
+-				type: fgMakeLogType,
+-				pidAst: passer?.id,
+-			});
++			if (pbpActive) {
++				this.playByPlay.logEvent({
++					t: this.o,
++					pid,
++					clock: this.t,
++					pidFoul: fouler?.id,
++					type: fgMakeLogType,
++					pidDefense,
++					pidAst: passer?.id,
++				});
++			}
++		} else if (pbpActive) {
++			const baseLogInformation = {
++				t: this.o,
++				pid,
++				clock: this.t,
++				pidFoul: fouler?.id,
++			};
++			if (fgMakeLogType === "fgPutBackAndOne" || fgMakeLogType === "fgPutBack") {
++				this.playByPlay.logEvent({
++					...baseLogInformation,
++					type: fgMakeLogType,
++				});
++			} else {
++				this.playByPlay.logEvent({
++					...baseLogInformation,
++					type: fgMakeLogType,
++					pidAst: passer?.id,
++				});
++			}
+ 		}
+ 		this.recordLastScore(this.o, p, type);
+ 
+@@ -2906,7 +3124,7 @@ class GameSim extends GameSimBase {
+ 		return (
+ 			((0.6 * (2 + this.team[this.o].compositeRating.passing)) /
+ 				(2 + this.team[this.d].compositeRating.defense)) *
+-			g.get("assistFactor")
++			(this._assistFactor ?? g.get("assistFactor"))
+ 		);
+ 	}
+ 
+@@ -3144,10 +3362,14 @@ class GameSim extends GameSimBase {
+ 	doFt(p: PlayerGameSim, amount: number) {
+ 		// 95% max, a 75 FT rating gets you 90%, and a 25 FT rating gets you 60%
+ 		const ftp = helpers.bound(
+-			g.get("ftAccuracyFactor") * p.compositeRating.shootingFT * 0.6 + 0.45,
++			(this._ftAccuracyFactor ?? g.get("ftAccuracyFactor")) *
++				p.compositeRating.shootingFT *
++				0.6 +
++				0.45,
+ 			0,
+ 			0.95,
+ 		);
++		const pbpActive = this._pbpActive ?? this.playByPlay.active;
+ 
+ 		let outcome: PossessionOutcome | undefined;
+ 
+@@ -3158,12 +3380,14 @@ class GameSim extends GameSimBase {
+ 				// Between 60% and 90%
+ 				this.recordStat(this.o, p, "ft");
+ 				this.recordStat(this.o, p, "pts");
+-				this.playByPlay.logEvent({
+-					type: "ft",
+-					t: this.o,
+-					pid: p.id,
+-					clock: this.t,
+-				});
++				if (pbpActive) {
++					this.playByPlay.logEvent({
++						type: "ft",
++						t: this.o,
++						pid: p.id,
++						clock: this.t,
++					});
++				}
+ 				outcome = "ft";
+ 				this.recordLastScore(this.o, p, "ft");
+ 
+@@ -3171,12 +3395,14 @@ class GameSim extends GameSimBase {
+ 					break;
+ 				}
+ 			} else {
+-				this.playByPlay.logEvent({
+-					type: "missFt",
+-					t: this.o,
+-					pid: p.id,
+-					clock: this.t,
+-				});
++				if (pbpActive) {
++					this.playByPlay.logEvent({
++						type: "missFt",
++						t: this.o,
++						pid: p.id,
++						clock: this.t,
++					});
++				}
+ 				outcome = undefined;
+ 			}
+ 		}
+@@ -3214,9 +3440,10 @@ class GameSim extends GameSimBase {
+ 		const t = info.t;
+ 		const p = info.fouler ?? this.pickPlayer("fouling", t, 1);
+ 		this.recordStat(t, p, "pf");
++		const pbpActive = this._pbpActive ?? this.playByPlay.active;
+ 
+ 		// pfAndOne is handled in the shot event
+-		if (info.type !== "pfAndOne") {
++		if (pbpActive && info.type !== "pfAndOne") {
+ 			const baseLogInformation = {
+ 				t,
+ 				pid: p.id,
+@@ -3237,14 +3464,17 @@ class GameSim extends GameSimBase {
+ 		}
+ 
+ 		// Foul out
+-		const foulsNeededToFoulOut = g.get("foulsNeededToFoulOut");
++		const foulsNeededToFoulOut =
++			this._foulsNeededToFoulOut ?? g.get("foulsNeededToFoulOut");
+ 		if (foulsNeededToFoulOut > 0 && p.stat.pf >= foulsNeededToFoulOut) {
+-			this.playByPlay.logEvent({
+-				type: "foulOut",
+-				t,
+-				pid: p.id,
+-				clock: this.t,
+-			});
++			if (pbpActive) {
++				this.playByPlay.logEvent({
++					type: "foulOut",
++					t,
++					pid: p.id,
++					clock: this.t,
++				});
++			}
+ 
+ 			// Force substitutions now
+ 			this.updatePlayersOnCourt({
+@@ -3277,32 +3507,37 @@ class GameSim extends GameSimBase {
+ 			return this.doOutOfBounds(0.1);
+ 		}
+ 
++		const pbpActive = this._pbpActive ?? this.playByPlay.active;
+ 		if (
+ 			(0.75 * (2 + this.team[this.d].compositeRating.defensiveRebounding)) /
+-				(g.get("orbFactor") *
++				((this._orbFactor ?? g.get("orbFactor")) *
+ 					(2 + this.team[this.o].compositeRating.offensiveRebounding)) >
+ 			Math.random()
+ 		) {
+ 			p = this.pickDefensiveReboundPlayer();
+ 			this.recordStat(this.d, p, "drb");
+-			this.playByPlay.logEvent({
+-				type: "drb",
+-				t: this.d,
+-				pid: p.id,
+-				clock: this.t,
+-			});
++			if (pbpActive) {
++				this.playByPlay.logEvent({
++					type: "drb",
++					t: this.d,
++					pid: p.id,
++					clock: this.t,
++				});
++			}
+ 			return "drb" as const;
+ 		}
+ 
+ 		this.lastOrbPlayer = this.pickPlayer("offensiveRebounding", this.o, 5);
+ 		p = this.lastOrbPlayer;
+ 		this.recordStat(this.o, p, "orb");
+-		this.playByPlay.logEvent({
+-			type: "orb",
+-			t: this.o,
+-			pid: p.id,
+-			clock: this.t,
+-		});
++		if (pbpActive) {
++			this.playByPlay.logEvent({
++				type: "orb",
++				t: this.o,
++				pid: p.id,
++				clock: this.t,
++			});
++		}
+ 		return "orb" as const;
+ 	}
+ 
+@@ -3314,29 +3549,56 @@ class GameSim extends GameSimBase {
+ 	 * @param {number=} power Power that the composite rating is raised to after the components are linearly combined by  the weights and scaled from 0 to 1. This can be used to introduce nonlinearities, like making a certain stat more uniform (power < 1) or more unevenly distributed (power > 1) or making a composite rating an inverse (power = -1). Default value is 1.
+ 	 * @return {Array.<number>} Array of composite ratings of the players on the court for the given rating and team.
+ 	 */
+-	ratingArray(rating: CompositeRating, t: TeamNum, power: number = 1) {
++	private fillRatingArray(
++		rating: CompositeRating,
++		t: TeamNum,
++		power: number,
++		out: number[],
++	) {
++		const playersOnCourt = this.playersOnCourt[t];
++		const n = playersOnCourt.length;
++		const fastInit = this._fastInit === true;
++		const lateFactor = fastInit
++			? this.isLateGame()
++				? this.elamActive
++					? 2
++					: 6 - this.t / 60
++				: -1
++			: -1;
++
+ 		if (rating === "usage" && power === 1.25) {
+-			return getUsageWeights(
+-				this.playersOnCourt[t].map((p) => ({
+-					usage: p.compositeRating.usage ?? 0,
+-					usageBias: p.usageBias ?? 1,
+-					fatigueFactor: this.fatigue(p.stat.energy),
+-				})),
+-			).weights;
++			const fatigueBuf = this._fatigueBuf ?? (this._fatigueBuf = []);
++			for (let i = 0; i < n; i++) {
++				const p = playersOnCourt[i]!;
++				if (fastInit) {
++					let energy = p.stat.energy + 0.016;
++					if (energy > 1) {
++						energy = 1;
++					}
++					fatigueBuf[i] =
++						lateFactor >= 0 ? (energy + lateFactor) / (1 + lateFactor) : energy;
++				} else {
++					fatigueBuf[i] = this.fatigue(p.stat.energy);
++				}
++			}
++			fillUsageWeightsInto(playersOnCourt, fatigueBuf, out);
++			return n;
+ 		}
+ 
+-		const foulLimit = rating === "fouling" ? this.getFoulTroubleLimit() : 0;
++		const isUsage = rating === "usage";
++		const isFouling = rating === "fouling";
++		const foulLimit = isFouling ? this.getFoulTroubleLimit() : 0;
+ 		let total = 0;
+ 
+-		// Scale composite ratings
+-		const array = this.playersOnCourt[t].map((p, i) => {
++		for (let i = 0; i < n; i++) {
++			const p = playersOnCourt[i]!;
+ 			let compositeRating = p.compositeRating[rating];
+ 
+-			if (rating === "usage") {
++			if (isUsage) {
+ 				compositeRating *= p.usageBias ?? 1;
+ 			}
+ 
+-			if (rating === "fouling") {
++			if (isFouling) {
+ 				const pf = p.stat.pf;
+ 				if (pf === foulLimit - 1) {
+ 					compositeRating *= 0.8;
+@@ -3347,22 +3609,37 @@ class GameSim extends GameSimBase {
+ 				}
+ 			}
+ 
+-			const value = (compositeRating * this.fatigue(p.stat.energy)) ** power;
++			let fat: number;
++			if (fastInit) {
++				let energy = p.stat.energy + 0.016;
++				if (energy > 1) {
++					energy = 1;
++				}
++				fat =
++					lateFactor >= 0 ? (energy + lateFactor) / (1 + lateFactor) : energy;
++			} else {
++				fat = this.fatigue(p.stat.energy);
++			}
+ 
++			const value = (compositeRating * fat) ** power;
++			out[i] = value;
+ 			total += value;
+-
+-			return value;
+-		});
++		}
+ 
+ 		// Set floor (5% of total)
+ 		const floor = 0.05 * total;
+-
+-		for (let i = 0; i < this.numPlayersOnCourt; i++) {
+-			if (array[i]! < floor) {
+-				array[i] = floor;
++		for (let i = 0; i < n; i++) {
++			if (out[i]! < floor) {
++				out[i] = floor;
+ 			}
+ 		}
+ 
++		return n;
++	}
++
++	ratingArray(rating: CompositeRating, t: TeamNum, power: number = 1) {
++		const array: number[] = [];
++		this.fillRatingArray(rating, t, power, array);
+ 		return array;
+ 	}
+ 
+@@ -3373,11 +3650,25 @@ class GameSim extends GameSimBase {
+ 		exempt?: PlayerGameSim,
+ 		ratiosOverride?: number[],
+ 	) {
+-		const ratios =
+-			ratiosOverride !== undefined
+-				? [...ratiosOverride]
+-				: this.ratingArray(rating, t, power);
+ 		const playersOnCourt = this.playersOnCourt[t];
++		const n = playersOnCourt.length;
++		let ratios: number[];
++		if (ratiosOverride !== undefined) {
++			if (exempt !== undefined) {
++				const buf = this._weightBuf ?? (this._weightBuf = []);
++				for (let i = 0; i < ratiosOverride.length; i++) {
++					buf[i] = ratiosOverride[i]!;
++				}
++				ratios = buf;
++			} else {
++				ratios = ratiosOverride;
++			}
++		} else {
++			ratios = this._weightBuf ?? (this._weightBuf = []);
++			this.fillRatingArray(rating, t, power, ratios);
++		}
++		const ratioCount =
++			ratiosOverride !== undefined ? ratiosOverride.length : n;
+ 
+ 		if (exempt !== undefined) {
+ 			const index = playersOnCourt.indexOf(exempt);
+@@ -3387,8 +3678,8 @@ class GameSim extends GameSimBase {
+ 		}
+ 
+ 		let sum = 0;
+-		for (const ratio of ratios) {
+-			sum += ratio;
++		for (let i = 0; i < ratioCount; i++) {
++			sum += ratios[i]!;
+ 		}
+ 
+ 		// Special case for all 0 rated players - randomly pick one
+@@ -3401,8 +3692,8 @@ class GameSim extends GameSimBase {
+ 
+ 		let runningSum = 0;
+ 
+-		for (const [i, ratio] of ratios.entries()) {
+-			runningSum += ratio;
++		for (let i = 0; i < ratioCount; i++) {
++			runningSum += ratios[i]!;
+ 			if (rand < runningSum) {
+ 				return playersOnCourt[i]!;
+ 			}
+@@ -3464,7 +3755,7 @@ class GameSim extends GameSimBase {
+ 				}
+ 			}
+ 
+-			if (this.playByPlay !== undefined) {
++			if (this._pbpActive ?? this.playByPlay?.active) {
+ 				this.playByPlay.logStat(t, p === undefined ? undefined : p.id, s, amt);
+ 			}
+ 		}
+diff --git a/src/worker/core/GameSim.basketball/shotPriority.ts b/src/worker/core/GameSim.basketball/shotPriority.ts
+index 67ce0516f..2e48c086b 100644
+--- a/src/worker/core/GameSim.basketball/shotPriority.ts
++++ b/src/worker/core/GameSim.basketball/shotPriority.ts
+@@ -24,6 +24,85 @@ export const SHOT_PRIORITY_SHARE_EPSILON = 1e-12;
+ export const isNeutralUsageBias = (usageBias: number) =>
+ 	usageBias === 1 || !Number.isFinite(usageBias) || usageBias <= 0;
+ 
++export const fillUsageWeightsInto = (
++	players: {
++		compositeRating: { usage?: number };
++		usageBias?: number;
++		stat: { energy: number };
++	}[],
++	fatigueFactorByIndex: number[],
++	outWeights: number[],
++): number => {
++	const n = players.length;
++	let totalBeforeFloor = 0;
++	let hasOverflow = false;
++
++	for (let i = 0; i < n; i++) {
++		const p = players[i]!;
++		const usage = p.compositeRating.usage ?? 0;
++		const usageBias = p.usageBias ?? 1;
++		const fatigueFactor = fatigueFactorByIndex[i]!;
++		const safeUsage = Number.isFinite(usage) ? Math.max(0, usage) : 0;
++		const safeUsageBias =
++			Number.isFinite(usageBias) && usageBias > 0 ? usageBias : 1;
++		const safeFatigue = Number.isFinite(fatigueFactor)
++			? Math.max(0, fatigueFactor)
++			: 0;
++		const raw = safeUsage * safeUsageBias * safeFatigue;
++		const value = Number.isFinite(raw) ? raw : 0;
++		outWeights[i] = value;
++		const weight = value ** 1.25;
++		if (!Number.isFinite(weight)) {
++			hasOverflow = true;
++		} else {
++			totalBeforeFloor += weight;
++		}
++	}
++
++	if (hasOverflow) {
++		let max = 0;
++		for (let i = 0; i < n; i++) {
++			if (outWeights[i]! > max) {
++				max = outWeights[i]!;
++			}
++		}
++		totalBeforeFloor = 0;
++		for (let i = 0; i < n; i++) {
++			const weight = max > 0 ? (outWeights[i]! / max) ** 1.25 : 0;
++			outWeights[i] = weight;
++			totalBeforeFloor += weight;
++		}
++	} else {
++		for (let i = 0; i < n; i++) {
++			outWeights[i] = outWeights[i]! ** 1.25;
++		}
++	}
++
++	if (!Number.isFinite(totalBeforeFloor) || totalBeforeFloor <= 0) {
++		for (let i = 0; i < n; i++) {
++			outWeights[i] = 0;
++		}
++		return 0;
++	}
++
++	const floor = 0.05 * totalBeforeFloor;
++	let totalAfterFloor = 0;
++	for (let i = 0; i < n; i++) {
++		const w = outWeights[i]! < floor ? floor : outWeights[i]!;
++		outWeights[i] = w;
++		totalAfterFloor += w;
++	}
++
++	if (!Number.isFinite(totalAfterFloor) || totalAfterFloor <= 0) {
++		for (let i = 0; i < n; i++) {
++			outWeights[i] = 0;
++		}
++		return 0;
++	}
++
++	return totalAfterFloor;
++};
++
+ export const getUsageWeights = (players: ShotPriorityInput[]) => {
+ 	const values = players.map(({ usage, usageBias, fatigueFactor }) => {
+ 		const safeUsage = Number.isFinite(usage) ? Math.max(0, usage) : 0;
+diff --git a/src/worker/core/freeAgents/autoSign.ts b/src/worker/core/freeAgents/autoSign.ts
+index 08a7b3fb3..d043adfbf 100644
+--- a/src/worker/core/freeAgents/autoSign.ts
++++ b/src/worker/core/freeAgents/autoSign.ts
+@@ -48,7 +48,9 @@ const autoSign = async () => {
+ 	// For midseason FA signings, pre-count remaining schedule games per team so that
+ 	// signing priority uses real remaining games rather than a league-wide daysLeft
+ 	// countdown (Defect A fix). We compute this once here and pass to signPriority.
+-	const scheduleGamesByTid = isSport("basketball")
++	const hasInjuredFA =
++		isSport("basketball") && players.some((p) => p.injury.gamesRemaining > 0);
++	const scheduleGamesByTid = hasInjuredFA
+ 		? await (async () => {
+ 				const schedule = await context.cache.schedule.getAll();
+ 				const byTid = new Map<number, number>();
+diff --git a/src/worker/core/freeAgents/decreaseDemands.ts b/src/worker/core/freeAgents/decreaseDemands.ts
+index 2f55985a1..2067fc28c 100644
+--- a/src/worker/core/freeAgents/decreaseDemands.ts
++++ b/src/worker/core/freeAgents/decreaseDemands.ts
+@@ -29,42 +29,51 @@ const decreaseDemands = async () => {
+ 		PLAYER.FREE_AGENT,
+ 	);
+ 
++	const minContractLength = g.get("minContractLength");
++	const season = g.get("season");
++	const phase = g.get("phase");
++	const maxContract = g.get("maxContract");
++	const numGames = g.get("numGames");
++	const basketball = isSport("basketball");
++
+ 	const minContractExp =
+-		g.get("season") +
+-		g.get("minContractLength") +
+-		(g.get("phase") <= PHASE.PLAYOFFS ? -1 : 0);
++		season +
++		minContractLength +
++		(phase <= PHASE.PLAYOFFS ? -1 : 0);
++	const baseAmount = 50 * Math.sqrt(maxContract / 20000);
++	const factor = phase !== PHASE.FREE_AGENCY ? 82 / numGames : 1;
++	const decayAmount = helpers.bound(
++		baseAmount * factor,
++		baseAmount,
++		Infinity,
++	);
++	const notFreeAgency = phase !== PHASE.FREE_AGENCY;
++	const healPhase = phase <= PHASE.PLAYOFFS;
+ 
+-	for (const p of players) {
++	for (let i = 0; i < players.length; i++) {
++		const p = players[i]!;
+ 		const playerMinimum = getMinContractForPlayer(p);
+-		const baseAmount = 50 * Math.sqrt(g.get("maxContract") / 20000);
+ 
+-		// 82 is purposely not defaultGameAttributes.numGames so it works across basketball and football
+-		const factor =
+-			g.get("phase") !== PHASE.FREE_AGENCY ? 82 / g.get("numGames") : 1;
+-		p.contract.amount -= helpers.bound(
+-			baseAmount * factor,
+-			baseAmount,
+-			Infinity,
+-		);
++		p.contract.amount -= decayAmount;
+ 		p.contract.amount -= lateAskCut(p);
+ 		p.contract.amount = helpers.roundContract(p.contract.amount);
+ 
+ 		if (p.contract.amount < playerMinimum) {
+ 			p.contract.amount = playerMinimum;
+ 		}
+-		if (g.get("phase") !== PHASE.FREE_AGENCY) {
++		if (notFreeAgency) {
+ 			// Since this is after the season has already started, ask for a short contract
+ 			if (p.contract.amount < 1.34 * playerMinimum) {
+-				p.contract.exp = g.get("season");
++				p.contract.exp = season;
+ 			} else {
+-				p.contract.exp = g.get("season") + 1;
++				p.contract.exp = season + 1;
+ 			}
+ 		}
+ 
+ 		if (p.contract.exp < minContractExp) {
+ 			p.contract.exp = minContractExp;
+ 		}
+-		p.contract.amount = isSport("basketball")
++		p.contract.amount = basketball
+ 			? clampContractAmountForPlayer(
+ 					p,
+ 					p.contract.amount,
+@@ -78,7 +87,7 @@ const decreaseDemands = async () => {
+ 		p.numDaysFreeAgent += 1;
+ 
+ 		// Also, heal.
+-		if (g.get("phase") <= PHASE.PLAYOFFS) {
++		if (healPhase) {
+ 			if (p.injury.gamesRemaining > 0) {
+ 				p.injury.gamesRemaining -= 1;
+ 			} else {
+@@ -90,8 +99,8 @@ const decreaseDemands = async () => {
+ 		}
+ 
+ 		p.contract = normalizeAIContractOption(p, p.contract);
+-		await idb.cache.players.put(p);
+ 	}
++	await idb.cache.players.putAll(players);
+ };
+ 
+ export default decreaseDemands;
+diff --git a/src/worker/core/game/loadTeams.ts b/src/worker/core/game/loadTeams.ts
+index a6a42b950..ec669d8b1 100644
+--- a/src/worker/core/game/loadTeams.ts
++++ b/src/worker/core/game/loadTeams.ts
+@@ -1,6 +1,7 @@
+ import { allStar, player, season, team } from "../index.ts";
+ import { idb } from "../../db/index.ts";
+-import { g, helpers, toUI } from "../../util/index.ts";
++import type Cache from "../../db/Cache.ts";
++import { g, helpers, local, toUI } from "../../util/index.ts";
+ import type {
+ 	BasketballRotation,
+ 	Player,
+@@ -163,8 +164,11 @@ export const processTeam = async (
+ 	}
+ 
+ 	if (isSport("basketball")) {
+-		for (const p of players) {
+-			await player.updateValues(p);
++		if (local.playerOvrMeanStdStale) {
++			await player.updateOvrMeanStd(idb.cache, local);
++		}
++		for (let i = 0; i < players.length; i++) {
++			player.updateValuesSync(players[i]!, local);
+ 		}
+ 	}
+ 
+@@ -519,19 +523,45 @@ export const processTeam = async (
+  * @param {IDBTransaction} ot An IndexedDB transaction on players and teams.
+  * @returns {Promise<Record<number, undefined | ReturnType<typeof processTeam>>>} Resolves to a record of team objects, ordered by tid.
+  */
++const leagueRotationPercentileCache = new WeakMap<
++	Cache,
++	{
++		version: number;
++		result: {
++			trueOvrPercentiles: Map<number, number>;
++			fuzzedOvrPercentiles: Map<number, number>;
++		};
++	}
++>();
++
+ const getLeagueRotationOvrPercentileMaps = async () => {
+-	const players = await idb.cache.players.indexGetAll("playersByTid", [
++	const cache = idb.cache;
++	const cached = leagueRotationPercentileCache.get(cache);
++	const version = cache._playerRosterVersion;
++	if (cached !== undefined && cached.version === version) {
++		return cached.result;
++	}
++	const players = await cache.players.indexGetAll("playersByTid", [
+ 		0,
+ 		Infinity,
+ 	]);
+-	return {
+-		trueOvrPercentiles: getBasketballOvrPercentiles(
+-			players
+-				.filter((p) => p.tid >= 0)
+-				.map((p) => ({ pid: p.pid, ovr: p.ratings.at(-1)!.ovr })),
+-		),
++	const versionAfterRead = cache._playerRosterVersion;
++	const activeForTrue: { pid: number; ovr: number }[] = [];
++	for (let i = 0; i < players.length; i++) {
++		const p = players[i]!;
++		if (p.tid >= 0) {
++			activeForTrue.push({ pid: p.pid, ovr: p.ratings.at(-1)!.ovr });
++		}
++	}
++	const result = {
++		trueOvrPercentiles: getBasketballOvrPercentiles(activeForTrue),
+ 		fuzzedOvrPercentiles: getLeagueRotationOvrPercentiles(players),
+ 	};
++	leagueRotationPercentileCache.set(cache, {
++		version: versionAfterRead,
++		result,
++	});
++	return result;
+ };
+ 
+ const loadTeams = async (tids: number[], conditions: Conditions) => {
+diff --git a/src/worker/core/game/play.ts b/src/worker/core/game/play.ts
+index 00a409a1f..aacbc2ff3 100644
+--- a/src/worker/core/game/play.ts
++++ b/src/worker/core/game/play.ts
+@@ -81,6 +81,9 @@ export const processDayOver = async (
+ 		Infinity,
+ 	]);
+ 
++	const toPut: typeof players = [];
++	const userTid = g.get("userTid");
++	const baseball = isSport("baseball");
+ 	for (const p of players) {
+ 		let changed = false;
+ 
+@@ -93,7 +96,7 @@ export const processDayOver = async (
+ 			changed = true;
+ 		}
+ 
+-		if (isSport("baseball") && p.pFatigue !== undefined && p.pFatigue > 0) {
++		if (baseball && p.pFatigue !== undefined && p.pFatigue > 0) {
+ 			p.pFatigue = helpers.bound(p.pFatigue - P_FATIGUE_DAILY_REDUCTION, 0, 80);
+ 			changed = true;
+ 		}
+@@ -112,7 +115,7 @@ export const processDayOver = async (
+ 				p.lastName
+ 			}</a>`;
+ 
+-			if (p.tid === g.get("userTid") && !pidsInjuredOneGameOrLess.has(p.pid)) {
++			if (p.tid === userTid && !pidsInjuredOneGameOrLess.has(p.pid)) {
+ 				healedTexts.push(healedText);
+ 			}
+ 
+@@ -143,9 +146,10 @@ export const processDayOver = async (
+ 		}
+ 
+ 		if (changed) {
+-			await idb.cache.players.put(p);
++			toPut.push(p);
+ 		}
+ 	}
++	await idb.cache.players.putAll(toPut);
+ 
+ 	if (healedTexts.length > 0) {
+ 		await logEvent(
+@@ -434,7 +438,15 @@ const play = async (
+ 				clearPendingScore();
+ 			} else {
+ 				// This loads next game and calls mergeGames internally
+-				await recomputeLocalUITeamOvrs();
++				if (
++					!viewUpdates ||
++					viewUpdates.days === 0 ||
++					numDays <= 1 ||
++					playoffsOver ||
++					lock.get("stopGameSim")
++				) {
++					await recomputeLocalUITeamOvrs();
++				}
+ 			}
+ 
+ 			let raw;
+@@ -461,7 +473,7 @@ const play = async (
+ 				viewUpdates.days += 1;
+ 				if (
+ 					viewUpdates.days === 1 ||
+-					viewUpdates.days % 4 === 0 ||
++					viewUpdates.days % 8 === 0 ||
+ 					numDays <= 1 ||
+ 					playoffsOver ||
+ 					lock.get("stopGameSim")
+@@ -834,7 +846,9 @@ const play = async (
+ 		const userTeamSizeError = await team.checkRosterSizes("user");
+ 
+ 		if (!userTeamSizeError) {
+-			await updatePlayMenu();
++			if (start) {
++				await updatePlayMenu();
++			}
+ 
+ 			if (numDays > 0) {
+ 				// If we didn't just stop games, let's play
+@@ -925,7 +939,7 @@ const play = async (
+ 
+ 		if (canStartGames) {
+ 			const cache = idb.cache;
+-			cache.playerDayJournalEnabled = isSport("basketball") && numDays > 1 && gidOneGame === undefined;
++			cache.playerDayJournalEnabled = isSport("basketball") && numDays >= 1 && gidOneGame === undefined;
+ 			try {
+ 				await cache._flushPromise;
+ 				await cbRunDay();
+diff --git a/src/worker/core/game/runDay.ts b/src/worker/core/game/runDay.ts
+index 0c7ca4123..7410ee704 100644
+--- a/src/worker/core/game/runDay.ts
++++ b/src/worker/core/game/runDay.ts
+@@ -24,7 +24,11 @@ const runDay = async <T>(
+ 		);
+ 		notifications = beginGameDayNotifications();
+ 		const result = await operation();
+-		await cache.flush(undefined, { checkpointToCommit: checkpoint });
++		cache._metaUpdatePending = true;
++		await cache.flush(undefined, {
++			checkpointToCommit: checkpoint,
++			updateLastPlayed: false,
++		});
+ 		checkpoint.commit();
+ 		checkpoint = undefined;
+ 		await notifications.commit();
+diff --git a/src/worker/core/game/writeGameStats.ts b/src/worker/core/game/writeGameStats.ts
+index 9583de319..ada1e9fbe 100644
+--- a/src/worker/core/game/writeGameStats.ts
++++ b/src/worker/core/game/writeGameStats.ts
+@@ -281,7 +281,7 @@ export const gameSimToBoxScore = async (results: GameResults, att: number) => {
+ 			p.name = p0.name;
+ 			p.pos = p0.pos;
+ 			p.pid = p0.id;
+-			p.skills = helpers.deepCopy(p0.skills);
++			p.skills = [...p0.skills];
+ 			p.injury = {
+ 				type: p0.injury.type,
+ 				gamesRemaining: p0.injury.gamesRemaining,
+@@ -362,20 +362,23 @@ export const gameSimToBoxScore = async (results: GameResults, att: number) => {
+ 			possOnByPlayerId,
+ 		);
+ 		if (bpm) {
+-			for (const [i, p] of players.entries()) {
+-				const team = gameStats.teams.find((t) => t.tid === p.tid)!;
+-				const boxScorePlayer = team.players.find((p2) => p2.pid === p.pid)!;
+-				const singleGameBpm = bpm.obpm[i]! + bpm.dbpm[i]!;
+-				const bpmImpact = calculateBPMImpact(
+-					singleGameBpm,
+-					p.stats.offPossOn ?? 0,
+-					p.stats.defPossOn ?? 0,
+-				);
+-				if (Number.isFinite(singleGameBpm)) {
+-					boxScorePlayer.singleGameBpm = singleGameBpm;
+-				}
+-				if (bpmImpact !== undefined) {
+-					boxScorePlayer.bpmImpact = bpmImpact;
++			let idx = 0;
++			for (const team of gameStats.teams) {
++				for (const boxScorePlayer of team.players) {
++					const p = players[idx]!;
++					idx += 1;
++					const singleGameBpm = bpm.obpm[idx - 1]! + bpm.dbpm[idx - 1]!;
++					const bpmImpact = calculateBPMImpact(
++						singleGameBpm,
++						p.stats.offPossOn ?? 0,
++						p.stats.defPossOn ?? 0,
++					);
++					if (Number.isFinite(singleGameBpm)) {
++						boxScorePlayer.singleGameBpm = singleGameBpm;
++					}
++					if (bpmImpact !== undefined) {
++						boxScorePlayer.bpmImpact = bpmImpact;
++					}
+ 				}
+ 			}
+ 		}
+diff --git a/src/worker/core/game/writePlayerStats.ts b/src/worker/core/game/writePlayerStats.ts
+index 5438b05c1..c12594645 100644
+--- a/src/worker/core/game/writePlayerStats.ts
++++ b/src/worker/core/game/writePlayerStats.ts
+@@ -328,7 +328,20 @@ const writePlayerStats = async (
+ 	const pidsInjuredOneGameOrLess = new Set<number>();
+ 	let stopPlay = false;
+ 
++	const basketball = isSport("basketball");
+ 	const playoffs = g.get("phase") === PHASE.PLAYOFFS;
++	const currentSeason = g.get("season");
++	const derivedMaxStats = bySport({
++		baseball: ["ab", "ip", "tb"],
++		basketball: ["2p", "2pa", "trb", "gmsc"],
++		hockey: ["g", "a", "pts"],
++		football: undefined,
++	});
++	const statsByPos = stats.byPos;
++	const statsMax = stats.max;
++	if (local.playerOvrMeanStdStale) {
++		await player.updateOvrMeanStd(idb.cache, local);
++	}
+ 
+ 	for (const result of results) {
+ 		const allStarGame = result.team[0].id === -1 && result.team[1].id === -2;
+@@ -369,6 +382,7 @@ const writePlayerStats = async (
+ 			}
+ 		}
+ 
++		const toPut: Player[] = [];
+ 		for (const i of [0, 1] as const) {
+ 			const t = result.team[i];
+ 			let goaliePID: number | undefined;
+@@ -416,9 +430,13 @@ const writePlayerStats = async (
+ 				}
+ 			}
+ 
+-			for (const p of t.player) {
+-				// For consistency across sports (since updatePlayer is always true in BBGM but not yet in other sports) we want to always call addStatsRow when necessary
+-				const p2 = await idb.cache.players.get(p.id);
++			const p2List = await Promise.all(
++				t.player.map((p) => idb.cache.players.get(p.id)),
++			);
++
++			for (let pi = 0; pi < t.player.length; pi++) {
++				const p = t.player[pi]!;
++				const p2 = p2List[pi];
+ 				if (!p2) {
+ 					throw new Error("Invalid pid");
+ 				}
+@@ -429,39 +447,40 @@ const writePlayerStats = async (
+ 				const addNewStatsRow =
+ 					!statsRowIsCurrent(ps, t.id, playoffs) && !allStarGame;
+ 				if (addNewStatsRow) {
+-					player.addStatsRow(p2, g.get("season"), playoffs);
++					player.addStatsRow(p2, currentSeason, playoffs);
+ 					ps = p2.stats.at(-1);
+ 				}
+ 
+ 				// Only need to write stats if player got minutes, except for minAvailable in BBGM
+-				const updatePlayer = bySport({
+-					baseball: p.stat.gp > 0,
+-					basketball: true,
+-					football: p.stat.min > 0,
+-					hockey: p.pos === "G" || p.stat.min > 0,
+-				});
++				const updatePlayer = basketball
++					? true
++					: bySport({
++							baseball: p.stat.gp > 0,
++							basketball: true,
++							football: p.stat.min > 0,
++							hockey: p.pos === "G" || p.stat.min > 0,
++						});
+ 				if (!updatePlayer) {
+ 					if (addNewStatsRow) {
+-						await idb.cache.players.put(p2);
++						toPut.push(p2);
+ 					}
+ 					continue;
+ 				}
+ 
+ 				// In theory this could be used by checkStatisticalFeat, but wouldn't really make sense because that scales the cutoff by game length
+-				if (isSport("basketball")) {
++				if (basketball) {
+ 					let numDoubles = 0;
+ 					let numFives = 0;
+-					const doubleStats = ["pts", "ast", "stl", "blk", "trb"];
+-					for (const stat of doubleStats) {
+-						const value =
+-							stat === "trb" ? p.stat.orb + p.stat.drb : p.stat[stat];
+-						if (value >= 5) {
+-							numFives += 1;
+-							if (value >= 10) {
+-								numDoubles += 1;
+-							}
+-						}
+-					}
++					const ptsVal = p.stat.pts;
++					const astVal = p.stat.ast;
++					const stlVal = p.stat.stl;
++					const blkVal = p.stat.blk;
++					const trbVal = p.stat.orb + p.stat.drb;
++					if (ptsVal >= 5) { numFives += 1; if (ptsVal >= 10) numDoubles += 1; }
++					if (astVal >= 5) { numFives += 1; if (astVal >= 10) numDoubles += 1; }
++					if (stlVal >= 5) { numFives += 1; if (stlVal >= 10) numDoubles += 1; }
++					if (blkVal >= 5) { numFives += 1; if (blkVal >= 10) numDoubles += 1; }
++					if (trbVal >= 5) { numFives += 1; if (trbVal >= 10) numDoubles += 1; }
+ 
+ 					if (numDoubles >= 2) {
+ 						p.stat.dd = 1;
+@@ -521,7 +540,7 @@ const writePlayerStats = async (
+ 							p.stat.min = 1;
+ 						}
+ 
+-						for (const key of Object.keys(p.stat)) {
++						for (const key in p.stat) {
+ 							if (ps[key] === undefined) {
+ 								ps[key] = 0;
+ 							}
+@@ -530,14 +549,14 @@ const writePlayerStats = async (
+ 								if (p.stat[key] > ps[key]) {
+ 									ps[key] = p.stat[key];
+ 								}
+-							} else if (stats.byPos && stats.byPos.includes(key)) {
+-								for (let i = 0; i < p.stat[key].length; i++) {
+-									const value = p.stat[key][i];
++							} else if (statsByPos && statsByPos.includes(key)) {
++								for (let k = 0; k < p.stat[key].length; k++) {
++									const value = p.stat[key][k];
+ 									if (value !== undefined) {
+-										if (ps[key][i] === undefined) {
+-											ps[key][i] = 0;
++										if (ps[key][k] === undefined) {
++											ps[key][k] = 0;
+ 										}
+-										ps[key][i] += value;
++										ps[key][k] += value;
+ 									}
+ 								}
+ 							} else {
+@@ -546,9 +565,9 @@ const writePlayerStats = async (
+ 						}
+ 
+ 						if (isSport("football") || isSport("hockey")) {
+-							const result = qbgResults.get(p.id);
+-							if (result) {
+-								const key = isSport("football") ? `qb${result}` : `g${result}`;
++							const qbgRes = qbgResults.get(p.id);
++							if (qbgRes) {
++								const key = isSport("football") ? `qb${qbgRes}` : `g${qbgRes}`;
+ 								if (ps[key] === undefined) {
+ 									ps[key] = 0;
+ 								}
+@@ -556,18 +575,13 @@ const writePlayerStats = async (
+ 							}
+ 						}
+ 
+-						const derivedMaxStats = bySport({
+-							baseball: ["ab", "ip", "tb"],
+-							basketball: ["2p", "2pa", "trb", "gmsc"],
+-							hockey: ["g", "a", "pts"],
+-							football: undefined,
+-						});
+ 						const derivedMaxValues: Record<string, number> | undefined =
+ 							derivedMaxStats
+ 								? processPlayerStats(p.stat, derivedMaxStats)
+ 								: undefined;
+ 
+-						for (const key of stats.max) {
++						for (let mk = 0; mk < statsMax.length; mk++) {
++							const key = statsMax[mk]!;
+ 							const stat = key.replace("Max", "");
+ 
+ 							const value = p.stat[stat] ?? derivedMaxValues?.[stat];
+@@ -630,16 +644,14 @@ const writePlayerStats = async (
+ 				}
+ 
+ 				// Player value depends on ratings and regular season stats, neither of which can change in the playoffs (except for severe injuries)
+-				if (
+-					p.stat.min > 0 &&
+-					(g.get("phase") !== PHASE.PLAYOFFS || ratingsLoss)
+-				) {
+-					await player.updateValues(p2);
++				if (p.stat.min > 0 && (!playoffs || ratingsLoss)) {
++					player.updateValuesSync(p2, local);
+ 				}
+ 
+-				await idb.cache.players.put(p2);
++				toPut.push(p2);
+ 			}
+ 		}
++		await idb.cache.players.putAll(toPut);
+ 	}
+ 
+ 	return {
+diff --git a/src/worker/core/player/index.ts b/src/worker/core/player/index.ts
+index 4df7856e2..5356abce9 100644
+--- a/src/worker/core/player/index.ts
++++ b/src/worker/core/player/index.ts
+@@ -42,7 +42,7 @@ import shouldRetire from "./shouldRetire.ts";
+ import skills from "./skills.ts";
+ import stats from "./stats.ts";
+ import updateOvrMeanStd from "./updateOvrMeanStd.ts";
+-import updateValues from "./updateValues.ts";
++import updateValues, { updateValuesSync } from "./updateValues.ts";
+ import value from "./value.ts";
+ import valueCombineOvrPot from "./valueCombineOvrPot.ts";
+ 
+@@ -92,6 +92,7 @@ export default {
+ 	stats,
+ 	updateOvrMeanStd,
+ 	updateValues,
++	updateValuesSync,
+ 	value,
+ 	valueCombineOvrPot,
+ };
+diff --git a/src/worker/core/player/updateValues.ts b/src/worker/core/player/updateValues.ts
+index 46032f0e4..b060025bb 100644
+--- a/src/worker/core/player/updateValues.ts
++++ b/src/worker/core/player/updateValues.ts
+@@ -1,4 +1,4 @@
+-import value from "./value.ts";
++import { computeAllValues } from "./value.ts";
+ import type {
+ 	GameAttributesLeague,
+ 	MinimalPlayerRatings,
+@@ -17,50 +17,154 @@ type UpdateValuesOptions = {
+ 	season?: number;
+ };
+ 
+-const updateValues = async (
++type CachedValueEntry = {
++	ovrMean: number;
++	ovrStd: number;
++	season: number | undefined;
++	skipPotential: boolean;
++	ratingsLen: number;
++	ratingObj: MinimalPlayerRatings;
++	ovr: number;
++	pot: number;
++	fuzz: number;
++	pos: string;
++	statsLen: number;
++	lastStat: Player["stats"][number] | undefined;
++	lastStatPlayoffs: boolean | undefined;
++	ps1: Player["stats"][number] | undefined;
++	ps1Min: number | undefined;
++	ps1Per: number | undefined;
++	ps1HasPer: boolean;
++	ps2: Player["stats"][number] | undefined;
++	ps2Min: number | undefined;
++	ps2Per: number | undefined;
++	ps2HasPer: boolean;
++	draftYear: number;
++	bornYear: number;
++	valueNoPot: number;
++	valueNoPotFuzz: number;
++	value: number;
++	valueFuzz: number;
++};
++
++const playerValuesCache = new WeakMap<object, CachedValueEntry>();
++
++export const updateValuesSync = (
+ 	p: Player<MinimalPlayerRatings> | PlayerWithoutKey<MinimalPlayerRatings>,
+-	cache: Cache = idb.cache,
+-	options?: UpdateValuesOptions,
++	ovrMeanStd: Parameters<typeof updateOvrMeanStd>[1] = local,
++	options?: {
++		repeatSeason?: GameAttributesLeague["repeatSeason"];
++		season?: number;
++		captured?: boolean;
++	},
+ ) => {
+-	const ovrMeanStd = options?.ovrMeanStd ?? local;
+-	await updateOvrMeanStd(cache, ovrMeanStd);
+ 	const repeatSeason = options?.captured
+ 		? options.repeatSeason
+ 		: Object.hasOwn(g, "repeatSeason")
+ 			? g.get("repeatSeason")
+ 			: undefined;
++	const skipPotential = repeatSeason?.type === "players";
++	const ovrMean = ovrMeanStd.playerOvrMean;
++	const ovrStd = ovrMeanStd.playerOvrStd;
++	const optSeason = options?.captured ? options.season : undefined;
++	const effectiveSeason = skipPotential ? optSeason : (optSeason ?? g.get("season"));
++
++	const cached = playerValuesCache.get(p);
++	if (cached !== undefined) {
++		const ratingsLen = p.ratings.length;
++		const statsLen = p.stats.length;
++		const lastStat = statsLen > 0 ? p.stats[statsLen - 1] : undefined;
++		const r = cached.ratingObj;
++		const ps1 = cached.ps1;
++		const ps2 = cached.ps2;
++		if (
++			cached.ovrMean === ovrMean &&
++			cached.ovrStd === ovrStd &&
++			cached.season === effectiveSeason &&
++			cached.skipPotential === skipPotential &&
++			cached.ratingsLen === ratingsLen &&
++			(ratingsLen === 0 || p.ratings[ratingsLen - 1] === r || p.ratings.includes(r)) &&
++			r.ovr === cached.ovr &&
++			r.pot === cached.pot &&
++			r.fuzz === cached.fuzz &&
++			r.pos === cached.pos &&
++			cached.statsLen === statsLen &&
++			lastStat === cached.lastStat &&
++			lastStat?.playoffs === cached.lastStatPlayoffs &&
++			(ps1 === undefined ||
++				(ps1.min === cached.ps1Min &&
++					ps1.per === cached.ps1Per &&
++					Object.hasOwn(ps1, "per") === cached.ps1HasPer &&
++					!ps1.playoffs)) &&
++			(ps2 === undefined ||
++				(ps2.min === cached.ps2Min &&
++					ps2.per === cached.ps2Per &&
++					Object.hasOwn(ps2, "per") === cached.ps2HasPer &&
++					!ps2.playoffs)) &&
++			p.draft.year === cached.draftYear &&
++			p.born.year === cached.bornYear
++		) {
++			p.valueNoPot = cached.valueNoPot;
++			p.valueNoPotFuzz = cached.valueNoPotFuzz;
++			p.value = cached.value;
++			p.valueFuzz = cached.valueFuzz;
++			return;
++		}
++	}
+ 
+-	p.valueNoPot = value(p, {
+-		ovrMean: ovrMeanStd.playerOvrMean,
+-		ovrStd: ovrMeanStd.playerOvrStd,
+-		noPot: true,
+-		season: options?.captured ? options.season : undefined,
++	const res = computeAllValues(p, {
++		ovrMean,
++		ovrStd,
++		season: effectiveSeason,
++		skipPotential,
+ 	});
+-	p.valueNoPotFuzz = value(p, {
+-		ovrMean: ovrMeanStd.playerOvrMean,
+-		ovrStd: ovrMeanStd.playerOvrStd,
+-		noPot: true,
+-		fuzz: true,
+-		season: options?.captured ? options.season : undefined,
++	p.valueNoPot = res.valueNoPot;
++	p.valueNoPotFuzz = res.valueNoPotFuzz;
++	p.value = res.value;
++	p.valueFuzz = res.valueFuzz;
++
++	const lastStat = p.stats.length > 0 ? p.stats[p.stats.length - 1] : undefined;
++	playerValuesCache.set(p, {
++		ovrMean,
++		ovrStd,
++		season: effectiveSeason,
++		skipPotential,
++		ratingsLen: p.ratings.length,
++		ratingObj: res.ratingObj,
++		ovr: res.ratingObj.ovr,
++		pot: res.ratingObj.pot,
++		fuzz: res.ratingObj.fuzz,
++		pos: res.ratingObj.pos,
++		statsLen: p.stats.length,
++		lastStat,
++		lastStatPlayoffs: lastStat?.playoffs,
++		ps1: res.ps1,
++		ps1Min: res.ps1?.min,
++		ps1Per: res.ps1?.per,
++		ps1HasPer: res.ps1 !== undefined && Object.hasOwn(res.ps1, "per"),
++		ps2: res.ps2,
++		ps2Min: res.ps2?.min,
++		ps2Per: res.ps2?.per,
++		ps2HasPer: res.ps2 !== undefined && Object.hasOwn(res.ps2, "per"),
++		draftYear: p.draft.year,
++		bornYear: p.born.year,
++		valueNoPot: res.valueNoPot,
++		valueNoPotFuzz: res.valueNoPotFuzz,
++		value: res.value,
++		valueFuzz: res.valueFuzz,
+ 	});
++};
+ 
+-	// If we're repeating the season, potential and age don't matter. But for the one that resets rosters every year, pretend they do, cause it's fun to consider what trades might be possible and then have them reset. Eventually this should be an option.
+-	if (repeatSeason?.type === "players") {
+-		p.value = p.valueNoPot;
+-		p.valueFuzz = p.valueNoPotFuzz;
+-	} else {
+-		p.value = value(p, {
+-			ovrMean: ovrMeanStd.playerOvrMean,
+-			ovrStd: ovrMeanStd.playerOvrStd,
+-			season: options?.captured ? options.season : undefined,
+-		});
+-		p.valueFuzz = value(p, {
+-			ovrMean: ovrMeanStd.playerOvrMean,
+-			ovrStd: ovrMeanStd.playerOvrStd,
+-			fuzz: true,
+-			season: options?.captured ? options.season : undefined,
+-		});
++const updateValues = async (
++	p: Player<MinimalPlayerRatings> | PlayerWithoutKey<MinimalPlayerRatings>,
++	cache: Cache = idb.cache,
++	options?: UpdateValuesOptions,
++) => {
++	const ovrMeanStd = options?.ovrMeanStd ?? local;
++	if (ovrMeanStd.playerOvrMeanStdStale) {
++		await updateOvrMeanStd(cache, ovrMeanStd);
+ 	}
++	updateValuesSync(p, ovrMeanStd, options);
+ };
+ 
+ export default updateValues;
+diff --git a/src/worker/core/player/value.ts b/src/worker/core/player/value.ts
+index 1a2831601..b75ca849a 100644
+--- a/src/worker/core/player/value.ts
++++ b/src/worker/core/player/value.ts
+@@ -8,6 +8,198 @@ import type {
+ import valueCombineOvrPot from "./valueCombineOvrPot.ts";
+ import { bySport, isSport } from "../../../common/index.ts";
+ 
++const DEFAULT_OVR_MEAN_BASKETBALL = 47;
++const DEFAULT_OVR_STD_BASKETBALL = 10;
++
++export const computeAllValues = (
++	p: Player<MinimalPlayerRatings> | PlayerWithoutKey<MinimalPlayerRatings>,
++	options: {
++		season?: number;
++		ovrMean: number;
++		ovrStd: number;
++		skipPotential?: boolean;
++	},
++): {
++	valueNoPot: number;
++	valueNoPotFuzz: number;
++	value: number;
++	valueFuzz: number;
++	ratingObj: MinimalPlayerRatings;
++	ps1: Player["stats"][number] | undefined;
++	ps2: Player["stats"][number] | undefined;
++} => {
++	// Latest season
++	const ratings =
++		(options.season === undefined
++			? undefined
++			: p.ratings.find((row) => row.season === options.season)) ??
++		p.ratings.at(-1)!;
++	const pos = ratings.pos;
++
++	const basketball = isSport("basketball");
++	const defaultOvrMean = basketball
++		? DEFAULT_OVR_MEAN_BASKETBALL
++		: bySport({
++				baseball: 47,
++				basketball: 47,
++				football: 48,
++				hockey: 50,
++			});
++	const defaultOvrStd = basketball
++		? DEFAULT_OVR_STD_BASKETBALL
++		: bySport({
++				baseball: 11,
++				basketball: 10,
++				football: 11,
++				hockey: 11,
++			});
++
++	const rawOvr = ratings.ovr;
++	const rawPot = ratings.pot;
++	const fuzz = ratings.fuzz;
++	const rawOvrFuzz = fuzzRating(rawOvr, fuzz);
++	const rawPotFuzz = fuzzRating(rawPot, fuzz);
++
++	let ovr: number;
++	let pot: number;
++	let ovrFuzz: number;
++	let potFuzz: number;
++	if (options.ovrStd > 0) {
++		ovr =
++			((rawOvr - options.ovrMean) / options.ovrStd) * defaultOvrStd +
++			defaultOvrMean;
++		pot =
++			((rawPot - options.ovrMean) / options.ovrStd) * defaultOvrStd +
++			defaultOvrMean;
++		ovrFuzz =
++			((rawOvrFuzz - options.ovrMean) / options.ovrStd) * defaultOvrStd +
++			defaultOvrMean;
++		potFuzz =
++			((rawPotFuzz - options.ovrMean) / options.ovrStd) * defaultOvrStd +
++			defaultOvrMean;
++	} else {
++		ovr = rawOvr - options.ovrMean + defaultOvrMean;
++		pot = rawPot - options.ovrMean + defaultOvrMean;
++		ovrFuzz = rawOvrFuzz - options.ovrMean + defaultOvrMean;
++		potFuzz = rawPotFuzz - options.ovrMean + defaultOvrMean;
++	}
++
++	// From linear regression OVR ~ PER
++	const slope = 1.531;
++	const intercept = 31.693;
++
++	let current = ovr;
++	let currentFuzz = ovrFuzz;
++	let ps1: Player["stats"][number] | undefined;
++	let ps2: Player["stats"][number] | undefined;
++
++	if (basketball) {
++		for (let i = p.stats.length - 1; i >= 0; i--) {
++			if (!(i in p.stats) || p.stats[i].playoffs) {
++				continue;
++			}
++			if (ps1 === undefined) {
++				ps1 = p.stats[i];
++				if (ps1.min >= 2000 || !Object.hasOwn(ps1, "per")) {
++					break;
++				}
++			} else {
++				ps2 = p.stats[i];
++				break;
++			}
++		}
++
++		if (ps1 !== undefined && Object.hasOwn(ps1, "per")) {
++			if (ps2 === undefined) {
++				const statCur = intercept + slope * ps1.per;
++				if (ps1.min < 2000) {
++					const wStat = (statCur * ps1.min) / 2000;
++					const oneMinusMin = 1 - ps1.min / 2000;
++					current = wStat + ovr * oneMinusMin;
++					currentFuzz = wStat + ovrFuzz * oneMinusMin;
++				} else {
++					current = statCur;
++					currentFuzz = statCur;
++				}
++			} else if (Object.hasOwn(ps2, "per")) {
++				const totMin = ps1.min + ps2.min;
++				if (totMin > 0) {
++					const statCur =
++						intercept +
++						(slope * (ps1.per * ps1.min + ps2.per * ps2.min)) / totMin;
++					if (totMin < 2000) {
++						const wStat = (statCur * totMin) / 2000;
++						const oneMinusMin = 1 - totMin / 2000;
++						current = wStat + ovr * oneMinusMin;
++						currentFuzz = wStat + ovrFuzz * oneMinusMin;
++					} else {
++						current = statCur;
++						currentFuzz = statCur;
++					}
++				}
++			}
++
++			current = 0.8 * ovr + 0.2 * current;
++			currentFuzz = 0.8 * ovrFuzz + 0.2 * currentFuzz;
++		}
++	}
++
++	let potential = pot;
++	let potentialFuzz = potFuzz;
++
++	if (isSport("football")) {
++		if (pos === "QB") {
++			current *= 1.1;
++			potential *= 1.1;
++			currentFuzz *= 1.1;
++			potentialFuzz *= 1.1;
++		} else if (pos === "K" || pos === "P") {
++			current *= 0.7;
++			potential *= 0.7;
++			currentFuzz *= 0.7;
++			potentialFuzz *= 0.7;
++		}
++	}
++
++	if (options.skipPotential) {
++		return {
++			valueNoPot: current,
++			valueNoPotFuzz: currentFuzz,
++			value: current,
++			valueFuzz: currentFuzz,
++			ratingObj: ratings,
++			ps1,
++			ps2,
++		};
++	}
++
++	if (current >= potential) {
++		potential = current;
++	}
++	if (currentFuzz >= potentialFuzz) {
++		potentialFuzz = currentFuzz;
++	}
++
++	const season = options.season ?? g.get("season");
++	const age =
++		p.draft.year > season
++			? p.draft.year - p.born.year
++			: season - p.born.year;
++
++	const combined = valueCombineOvrPot(current, potential, age);
++	const combinedFuzz = valueCombineOvrPot(currentFuzz, potentialFuzz, age);
++
++	return {
++		valueNoPot: current,
++		valueNoPotFuzz: currentFuzz,
++		value: combined < 0 ? Number.MIN_VALUE : combined,
++		valueFuzz: combinedFuzz < 0 ? Number.MIN_VALUE : combinedFuzz,
++		ratingObj: ratings,
++		ps1,
++		ps2,
++	};
++};
++
+ /**
+  * Returns a numeric value for a given player, representing is general worth to a typical team
+  * (i.e. ignoring how well he fits in with his teammates and the team's strategy/finances). It
+diff --git a/src/worker/core/team/basketballMinutes.ts b/src/worker/core/team/basketballMinutes.ts
+index bdedbf9d7..8799af0a4 100644
+--- a/src/worker/core/team/basketballMinutes.ts
++++ b/src/worker/core/team/basketballMinutes.ts
+@@ -81,42 +81,69 @@ export type BasketballMinutesPlayer = {
+  * is intentionally not a persisted player role model and is only used while
+  * covering a current injury vacancy.
+  */
++const scaleRating100 = (value: number | undefined) =>
++	typeof value === "number" && Number.isFinite(value)
++		? clamp(value / 100, 0, 1)
++		: undefined;
++
++const avg4 = (
++	a: number | undefined,
++	b: number | undefined,
++	c: number | undefined,
++	d: number | undefined,
++) => {
++	let sum = 0;
++	let count = 0;
++	if (a !== undefined) {
++		sum += a;
++		count += 1;
++	}
++	if (b !== undefined) {
++		sum += b;
++		count += 1;
++	}
++	if (c !== undefined) {
++		sum += c;
++		count += 1;
++	}
++	if (d !== undefined) {
++		sum += d;
++		count += 1;
++	}
++	return count > 0 ? sum / count : undefined;
++};
++
+ export const getBasketballRoleScores = (
+ 	ratings: Record<string, number | undefined>,
+ ) => {
+-	const rating = (key: string) => {
+-		const value = ratings[key];
+-		return typeof value === "number" && Number.isFinite(value)
+-			? clamp(value / 100, 0, 1)
+-			: undefined;
+-	};
+-	const keys = [
+-		"drb",
+-		"pss",
+-		"oiq",
+-		"hgt",
+-		"reb",
+-		"diq",
+-		"stre",
+-		"spd",
+-		"jmp",
+-		"tp",
+-	];
+-	if (!keys.some((key) => rating(key) !== undefined)) {
++	const drb = scaleRating100(ratings.drb);
++	const pss = scaleRating100(ratings.pss);
++	const oiq = scaleRating100(ratings.oiq);
++	const hgt = scaleRating100(ratings.hgt);
++	const reb = scaleRating100(ratings.reb);
++	const diq = scaleRating100(ratings.diq);
++	const stre = scaleRating100(ratings.stre);
++	const spd = scaleRating100(ratings.spd);
++	const jmp = scaleRating100(ratings.jmp);
++	const tp = scaleRating100(ratings.tp);
++	if (
++		drb === undefined &&
++		pss === undefined &&
++		oiq === undefined &&
++		hgt === undefined &&
++		reb === undefined &&
++		diq === undefined &&
++		stre === undefined &&
++		spd === undefined &&
++		jmp === undefined &&
++		tp === undefined
++	) {
+ 		return;
+ 	}
+-	const average = (names: string[]) => {
+-		const values = names
+-			.map((name) => rating(name))
+-			.filter((value): value is number => value !== undefined);
+-		return values.length > 0
+-			? values.reduce((total, value) => total + value, 0) / values.length
+-			: undefined;
+-	};
+ 	return {
+-		handler: average(["drb", "pss", "oiq", "spd"]),
+-		interior: average(["hgt", "reb", "diq", "stre"]),
+-		wing: average(["spd", "tp", "drb", "diq"]),
++		handler: avg4(drb, pss, oiq, spd),
++		interior: avg4(hgt, reb, diq, stre),
++		wing: avg4(spd, tp, drb, diq),
+ 	};
+ };
+ 
+@@ -155,29 +182,72 @@ export const getBasketballRotationPlayerInput = ({
+ 		typeof ratings.fuzz === "number" && Number.isFinite(ratings.fuzz)
+ 			? ratings.fuzz
+ 			: 0;
+-	const getRating = (key: string) => {
+-		const value = ratings[key];
+-		if (typeof value !== "number" || !Number.isFinite(value)) {
++	const readScaled = (key: string, fuzzKey: boolean) => {
++		const raw = ratings[key];
++		if (typeof raw !== "number" || !Number.isFinite(raw)) {
+ 			return undefined;
+ 		}
+-		return useFuzzedRatings && key !== "hgt" ? fuzzRating(value, fuzz) : value;
++		const v = useFuzzedRatings && fuzzKey ? fuzzRating(raw, fuzz) : raw;
++		return clamp(v / 100, 0, 1);
+ 	};
+-	const allowedRatings = Object.fromEntries(
+-		["drb", "pss", "oiq", "hgt", "reb", "diq", "stre", "spd", "jmp", "tp"].map(
+-			(key) => [key, getRating(key)],
+-		),
+-	) as Record<string, number | undefined>;
+-	const ovr = getRating("ovr");
+-	const endurance = getRating("endu");
+-	return {
++	const drb = readScaled("drb", true);
++	const pss = readScaled("pss", true);
++	const oiq = readScaled("oiq", true);
++	const hgt = readScaled("hgt", false);
++	const reb = readScaled("reb", true);
++	const diq = readScaled("diq", true);
++	const stre = readScaled("stre", true);
++	const spd = readScaled("spd", true);
++	const jmp = readScaled("jmp", true);
++	const tp = readScaled("tp", true);
++
++	const hasAnyRole =
++		drb !== undefined ||
++		pss !== undefined ||
++		oiq !== undefined ||
++		hgt !== undefined ||
++		reb !== undefined ||
++		diq !== undefined ||
++		stre !== undefined ||
++		spd !== undefined ||
++		jmp !== undefined ||
++		tp !== undefined;
++
++	const rawOvr = ratings.ovr;
++	const ovr =
++		typeof rawOvr === "number" && Number.isFinite(rawOvr)
++			? useFuzzedRatings
++				? fuzzRating(rawOvr, fuzz)
++				: rawOvr
++			: undefined;
++	const rawEndu = ratings.endu;
++	const endurance =
++		typeof rawEndu === "number" && Number.isFinite(rawEndu)
++			? useFuzzedRatings
++				? fuzzRating(rawEndu, fuzz)
++				: rawEndu
++			: undefined;
++
++	const out: BasketballMinutesPlayer = {
+ 		pid,
+ 		rosterOrder,
+ 		endurance: endurance === undefined ? 0.5 : clamp(endurance / 100, 0, 1),
+-		...(ovr === undefined ? {} : { ovr }),
+-		...(ovrPercentile === undefined ? {} : { ovrPercentile }),
+ 		position,
+-		roleScores: getBasketballRoleScores(allowedRatings),
++		roleScores: hasAnyRole
++			? {
++					handler: avg4(drb, pss, oiq, spd),
++					interior: avg4(hgt, reb, diq, stre),
++					wing: avg4(spd, tp, drb, diq),
++				}
++			: undefined,
+ 	};
++	if (ovr !== undefined) {
++		out.ovr = ovr;
++	}
++	if (ovrPercentile !== undefined) {
++		out.ovrPercentile = ovrPercentile;
++	}
++	return out;
+ };
+ 
+ type OrderedPlayer = BasketballMinutesPlayer & {
+diff --git a/src/worker/core/team/checkRosterSizes.ts b/src/worker/core/team/checkRosterSizes.ts
+index aedc12c44..131a02574 100644
+--- a/src/worker/core/team/checkRosterSizes.ts
++++ b/src/worker/core/team/checkRosterSizes.ts
+@@ -144,12 +144,39 @@ const checkRosterSizes = async (
+ ): Promise<string | undefined> => {
+ 	const context = captureSigningContext();
+ 	const teamInfoCache = g.get("teamInfoCache");
+-	const minFreeAgents: Player[] = [];
++	let minFreeAgents: Player[] | undefined;
+ 	let userTeamSizeError: string | undefined;
+ 
+ 	const releasedPIDs: number[] = [];
++	const releasedPIDSet = new Set<number>();
+ 
+-	const checkRosterSize = async (tid: number, userTeamAndActive: boolean) => {
++	const getMinFreeAgents = async () => {
++		if (minFreeAgents !== undefined) {
++			return minFreeAgents;
++		}
++		const players = await context.cache.players.indexGetAll(
++			"playersByTid",
++			PLAYER.FREE_AGENT,
++		);
++		minFreeAgents = [];
++		for (const p of players) {
++			if (
++				!releasedPIDSet.has(p.pid) &&
++				isStandardContract(p.contract) &&
++				isMinimumContractForPlayer(p, p.contract)
++			) {
++				minFreeAgents.push(p);
++			}
++		}
++		minFreeAgents.sort((a, b) => b.value - a.value); // Make sure teams are all within the roster limits
++		return minFreeAgents;
++	};
++
++	const checkRosterSize = async (
++		tid: number,
++		userTeamAndActive: boolean,
++		keepRosterSorted: boolean,
++	) => {
+ 		const players = await context.cache.players.indexGetAll(
+ 			"playersByTid",
+ 			tid,
+@@ -180,7 +207,10 @@ const checkRosterSizes = async (
+ 					numPlayersOnRoster - context.maxRosterSize,
+ 					context,
+ 				);
+-				releasedPIDs.push(...releasedPIDsTemp);
++				for (const pid of releasedPIDsTemp) {
++					releasedPIDs.push(pid);
++					releasedPIDSet.add(pid);
++				}
+ 			}
+ 		} else if (numPlayersOnRoster < context.minRosterSize) {
+ 			if (userTeamAndActive) {
+@@ -202,10 +232,11 @@ const checkRosterSizes = async (
+ 					2,
+ 				)}/yr contracts, even if you're over the cap!`;
+ 			} else {
++				const availMinFreeAgents = await getMinFreeAgents();
+ 				// Auto-add players
+ 				while (numPlayersOnRoster < context.minRosterSize) {
+ 					// See also core.phase
+-					let p = minFreeAgents.shift();
++					let p = availMinFreeAgents.shift();
+ 
+ 					if (!p) {
+ 						p = await player.genRandomFreeAgent(context);
+@@ -334,8 +365,7 @@ const checkRosterSizes = async (
+ 
+ 		// Auto sort rosters (except player's team)
+ 		// This will sort all AI rosters before every game. Excessive? It could change some times, but usually it won't
+-		const t = await context.cache.teams.get(tid);
+-		if (!userTeamAndActive || (t && t.keepRosterSorted)) {
++		if (!userTeamAndActive || keepRosterSorted) {
+ 			try {
+ 				await rosterAutoSort(tid, undefined, undefined, context);
+ 			} catch (error) {
+@@ -347,23 +377,6 @@ const checkRosterSizes = async (
+ 		}
+ 	};
+ 
+-	const players = await context.cache.players.indexGetAll(
+-		"playersByTid",
+-		PLAYER.FREE_AGENT,
+-	);
+-
+-	// List of free agents looking for minimum contracts, sorted by value. This is used to bump teams up to the minimum roster size.
+-	for (const p of players) {
+-		if (
+-			isStandardContract(p.contract) &&
+-			isMinimumContractForPlayer(p, p.contract)
+-		) {
+-			minFreeAgents.push(p);
+-		}
+-	}
+-
+-	minFreeAgents.sort((a, b) => b.value - a.value); // Make sure teams are all within the roster limits
+-
+ 	const teams = await context.cache.teams.getAll();
+ 	for (const t of teams) {
+ 		if (t.disabled) {
+@@ -379,7 +392,7 @@ const checkRosterSizes = async (
+ 			(userTeamAndActive && userOrOther === "user") ||
+ 			(!userTeamAndActive && userOrOther === "other")
+ 		) {
+-			await checkRosterSize(t.tid, userTeamAndActive);
++			await checkRosterSize(t.tid, userTeamAndActive, !!t.keepRosterSorted);
+ 		}
+ 
+ 		if (userTeamSizeError) {
+diff --git a/src/worker/core/team/planYoungRotation.basketball.ts b/src/worker/core/team/planYoungRotation.basketball.ts
+index 70fa7760a..6bbc1e622 100644
+--- a/src/worker/core/team/planYoungRotation.basketball.ts
++++ b/src/worker/core/team/planYoungRotation.basketball.ts
+@@ -41,7 +41,12 @@ const RULES = {
+ function rate(p: Player, season: number) {
+ 	let min = 0,
+ 		events = 0;
+-	for (const s of p.stats) {
++	const st = p.stats;
++	for (let i = st.length - 1; i >= 0; i--) {
++		const s = st[i]!;
++		if (s.season < season) {
++			break;
++		}
+ 		if (s.season !== season || s.playoffs) {
+ 			continue;
+ 		}
+@@ -60,31 +65,53 @@ function rate(p: Player, season: number) {
+ 	return { min, events };
+ }
+ 
+-const careerMinutes = (p: Player, season: number) =>
+-	p.stats.reduce(
+-		(sum, s) => sum + (!s.playoffs && s.season < season ? s.min : 0),
+-		0,
+-	);
++const careerMinutesCache = new WeakMap<
++	object,
++	{ season: number; len: number; value: number }
++>();
++
++const careerMinutes = (p: Player, season: number) => {
++	const st = p.stats;
++	const cached = careerMinutesCache.get(p);
++	if (cached && cached.season === season && cached.len === st.length) {
++		return cached.value;
++	}
++	let sum = 0;
++	for (let i = 0; i < st.length; i++) {
++		const s = st[i]!;
++		if (s.season >= season) {
++			break;
++		}
++		if (!s.playoffs) {
++			sum += s.min;
++		}
++	}
++	careerMinutesCache.set(p, { season, len: st.length, value: sum });
++	return sum;
++};
++
++const roleFamily = (p: string | undefined) =>
++	p === "C" || p === "FC"
++		? 0
++		: p === "PG" || p === "G"
++			? 1
++			: 2;
+ 
+ export function roleDistance(
+ 	a: BasketballMinutesPlayer,
+ 	b: BasketballMinutesPlayer,
+ ) {
+-	if (!a.roleScores || !b.roleScores) {
++	const ra = a.roleScores;
++	const rb = b.roleScores;
++	if (!ra || !rb) {
+ 		return Infinity;
+ 	}
+-	let distance = 0;
+-	for (const key of ["handler", "interior", "wing"] as const) {
+-		distance += Math.abs((a.roleScores[key] ?? 0) - (b.roleScores[key] ?? 0));
+-	}
++	const distance =
++		Math.abs((ra.handler ?? 0) - (rb.handler ?? 0)) +
++		Math.abs((ra.interior ?? 0) - (rb.interior ?? 0)) +
++		Math.abs((ra.wing ?? 0) - (rb.wing ?? 0));
+ 	// Do not replace the only other true big or lead handler to create minutes.
+-	const family = (p: string | undefined) =>
+-		p === "C" || p === "FC"
+-			? "big"
+-			: p === "PG" || p === "G"
+-				? "handler"
+-				: "wing";
+-	return distance + Number(family(a.position) !== family(b.position)) * 0.16;
++	return distance + (roleFamily(a.position) !== roleFamily(b.position) ? 0.16 : 0);
+ }
+ 
+ /** Mutates the already legal minutes plan. The total never changes. */
+@@ -108,6 +135,15 @@ export function planYoungRotation(
+ 	// Teams out of the race give young players another look after two thirds of the season.
+ 	const lateLook = kind === "rebuilding" && teamGames >= 55;
+ 	const options = [];
++	const rateCache = new Map<number, { min: number; events: number }>();
++	const getRate = (pl: Player) => {
++		let r = rateCache.get(pl.pid);
++		if (r === undefined) {
++			r = rate(pl, season);
++			rateCache.set(pl.pid, r);
++		}
++		return r;
++	};
+ 	for (const p of available) {
+ 		const experience = season - p.draft.year;
+ 		const age = season - p.born.year;
+@@ -136,7 +172,7 @@ export function planYoungRotation(
+ 		if (upside < 2 && !firstRound && r.ovr < 48) {
+ 			continue;
+ 		}
+-		const own = rate(p, season);
++		const own = getRate(p);
+ 		const auditioning = own.min < terms.audition;
+ 		for (const q of available) {
+ 			if (
+@@ -155,7 +191,7 @@ export function planYoungRotation(
+ 			if (distance > rule.distance) {
+ 				continue;
+ 			}
+-			const other = rate(q, season);
++			const other = getRate(q);
+ 			const difference =
+ 				own.min > 0 && other.min > 0
+ 					? (36 * (own.events / own.min - other.events / other.min) * own.min) /
+diff --git a/src/worker/core/team/rosterAutoSort.basketball.ts b/src/worker/core/team/rosterAutoSort.basketball.ts
+index f1ebd2724..532a9237d 100644
+--- a/src/worker/core/team/rosterAutoSort.basketball.ts
++++ b/src/worker/core/team/rosterAutoSort.basketball.ts
+@@ -1,6 +1,8 @@
+ import { idb } from "../../db/index.ts";
+-import { g } from "../../util/index.ts";
+-import updateValues from "../player/updateValues.ts";
++import { g, local } from "../../util/index.ts";
++import updateOvrMeanStd from "../player/updateOvrMeanStd.ts";
++import { updateValuesSync } from "../player/updateValues.ts";
++import type Cache from "../../db/Cache.ts";
+ import type { CapturedLeagueContext } from "../capturedContext.ts";
+ 
+ /**
+@@ -105,6 +107,17 @@ export const getRosterOrderByPid = (
+  * @param {number} tid Team ID.
+  * @return {Promise}
+  */
++type RosterSortCacheEntry = {
++	season: number;
++	isUserTeam: boolean;
++	pids: number[];
++	pos: string[];
++	val: number[];
++	rosterOrder: number[];
++};
++
++const rosterSortCache = new WeakMap<Cache, Map<number, RosterSortCacheEntry>>();
++
+ const rosterAutoSort = async (
+ 	tid: number,
+ 	onlyNewPlayers?: boolean,
+@@ -121,46 +134,92 @@ const rosterAutoSort = async (
+ 	// Get roster and sort by value (no potential included)
+ 	const cache = capturedContext?.cache ?? idb.cache;
+ 	const season = capturedContext?.season ?? g.get("season");
++	const ovrMeanStd = capturedContext?.ovrMeanStd ?? local;
++	if (ovrMeanStd.playerOvrMeanStdStale) {
++		await updateOvrMeanStd(cache, ovrMeanStd);
++	}
++	const repeatSeason = capturedContext
++		? capturedContext.repeatSeason
++		: Object.hasOwn(g, "repeatSeason")
++			? g.get("repeatSeason")
++			: undefined;
+ 	const playersFromCache = await cache.players.indexGetAll("playersByTid", tid);
+ 
+-	for (const p of playersFromCache) {
+-		await updateValues(
+-			p,
+-			cache,
+-			capturedContext
+-				? {
+-						captured: true,
+-						ovrMeanStd: capturedContext.ovrMeanStd,
+-						repeatSeason: capturedContext.repeatSeason,
+-						season: capturedContext.season,
+-					}
+-				: undefined,
+-		);
++	const valueOptions = capturedContext
++		? {
++				captured: true as const,
++				repeatSeason,
++				season,
++			}
++		: {
++				captured: true as const,
++				repeatSeason,
++				season: undefined,
++			};
++
++	for (let i = 0; i < playersFromCache.length; i++) {
++		updateValuesSync(playersFromCache[i]!, ovrMeanStd, valueOptions);
+ 	}
+ 
+-	// playersPlus merges through the global cache. Build the small projection
+-	// needed for sorting directly from the captured records so a league switch
+-	// cannot make this old task read or mutate the new cache.
+-	const players = playersFromCache.map((p) => {
++	const userTid = capturedContext?.userTid ?? g.get("userTid");
++	const isUserTeam = tid === userTid;
++	let byTid = rosterSortCache.get(cache);
++	const cached = byTid?.get(tid);
++	const n = playersFromCache.length;
++	const players = new Array<{
++		pid: number;
++		valueNoPot: number;
++		valueNoPotFuzz: number;
++		ratings: { pos: string };
++	}>(n);
++
++	let cacheHit =
++		cached !== undefined &&
++		cached.season === season &&
++		cached.isUserTeam === isUserTeam &&
++		cached.pids.length === n;
++
++	for (let i = 0; i < n; i++) {
++		const p = playersFromCache[i]!;
+ 		const ratings =
+ 			p.ratings.find((rating) => rating.season === season) ?? p.ratings.at(-1)!;
+-		return {
++		const pos = ratings.pos;
++		const val = isUserTeam ? p.valueNoPotFuzz : p.valueNoPot;
++		if (
++			cacheHit &&
++			(cached!.pids[i] !== p.pid ||
++				cached!.pos[i] !== pos ||
++				cached!.val[i] !== val ||
++				cached!.rosterOrder[i] !== p.rosterOrder)
++		) {
++			cacheHit = false;
++		}
++		players[i] = {
+ 			pid: p.pid,
+ 			valueNoPot: p.valueNoPot,
+ 			valueNoPotFuzz: p.valueNoPotFuzz,
+-			ratings: { pos: ratings.pos },
++			ratings: { pos },
+ 		};
+-	});
++	}
++
++	if (cacheHit) {
++		return;
++	}
+ 
+ 	const rosterOrders = getRosterOrderByPid(
+ 		players,
+ 		tid,
+ 		true,
+-		capturedContext?.userTid,
++		userTid,
+ 	);
+ 
+ 	// Update rosterOrder
+-	for (const p of playersFromCache) {
++	const nextPids = new Array<number>(n);
++	const nextPos = new Array<string>(n);
++	const nextVal = new Array<number>(n);
++	const nextOrder = new Array<number>(n);
++	for (let i = 0; i < n; i++) {
++		const p = playersFromCache[i]!;
+ 		const rosterOrder = rosterOrders.get(p.pid);
+ 
+ 		// Only write to DB if this actually changes
+@@ -168,7 +227,24 @@ const rosterAutoSort = async (
+ 			p.rosterOrder = rosterOrder;
+ 			await cache.players.put(p);
+ 		}
++		nextPids[i] = p.pid;
++		nextPos[i] = players[i]!.ratings.pos;
++		nextVal[i] = isUserTeam ? p.valueNoPotFuzz : p.valueNoPot;
++		nextOrder[i] = p.rosterOrder;
+ 	}
++
++	if (byTid === undefined) {
++		byTid = new Map();
++		rosterSortCache.set(cache, byTid);
++	}
++	byTid.set(tid, {
++		season,
++		isUserTeam,
++		pids: nextPids,
++		pos: nextPos,
++		val: nextVal,
++		rosterOrder: nextOrder,
++	});
+ };
+ 
+ export default rosterAutoSort;
+diff --git a/src/worker/db/Cache.ts b/src/worker/db/Cache.ts
+index 335775504..acaff830b 100644
+--- a/src/worker/db/Cache.ts
++++ b/src/worker/db/Cache.ts
+@@ -127,34 +127,128 @@ const prepareDayPlayerSnapshot = (player: Player, season: number) => {
+ 	};
+ };
+ 
+-const snapshotDayPlayer = (player: Player, season: number) => {
+-	const prepared = prepareDayPlayerSnapshot(player, season);
+-	const snapshot = cloneCheckpointRecord(prepared.player);
+-	if (prepared.history) {
+-		snapshot.stats = [...prepared.history, ...snapshot.stats];
++const cloneStatsRowFast = (row: any) => {
++	if (!row || typeof row !== "object") {
++		return row;
++	}
++	const copy: any = {};
++	for (const k in row) {
++		if (Object.hasOwn(row, k)) {
++			const v = row[k];
++			copy[k] = Array.isArray(v) ? [...v] : v;
++		}
+ 	}
+-	return snapshot;
++	return copy;
+ };
+ 
+-const snapshotDayPlayers = (players: Player[], season: number) => {
+-	const prepared = players.map((player) =>
+-		prepareDayPlayerSnapshot(player, season),
+-	);
+-	const records = prepared.map(({ player }) => player);
+-	let snapshots: Player[];
+-	try {
+-		snapshots = structuredClone(records);
+-	} catch {
+-		// A non-cloneable value must not change the clone path for its peers.
+-		snapshots = records.map(cloneCheckpointRecord);
++const cloneDayPlayerFast = (player: any, season: number): any => {
++	const { stats, ratings } = player;
++	if (
++		!Array.isArray(stats) ||
++		Object.keys(stats).length !== stats.length ||
++		!Array.isArray(ratings) ||
++		ratings.length === 0
++	) {
++		const prepared = prepareDayPlayerSnapshot(player, season);
++		const snapshot = cloneCheckpointRecord(prepared.player);
++		if (prepared.history) {
++			snapshot.stats = [...prepared.history, ...snapshot.stats];
++		}
++		return snapshot;
++	}
++
++	let split = 0;
++	while (split < stats.length - 1 && stats[split]?.season < season) {
++		split += 1;
++	}
++	const statsLen = stats.length;
++	const nextStats = new Array(statsLen);
++	for (let i = 0; i < split; i++) {
++		nextStats[i] = stats[i];
++	}
++	for (let i = split; i < statsLen; i++) {
++		nextStats[i] = cloneStatsRowFast(stats[i]);
+ 	}
+-	for (let i = 0; i < snapshots.length; i++) {
+-		const snapshot = snapshots[i]!;
+-		const { history } = prepared[i]!;
+-		if (history) {
+-			snapshot.stats = [...history, ...snapshot.stats];
++
++	const rLen = ratings.length;
++	const nextRatings = new Array(rLen);
++	let rSplit = 0;
++	while (rSplit < rLen - 1 && ratings[rSplit]?.season < season) {
++		rSplit += 1;
++	}
++	for (let i = 0; i < rSplit; i++) {
++		nextRatings[i] = ratings[i];
++	}
++	for (let i = rSplit; i < rLen; i++) {
++		const r = ratings[i];
++		if (r && typeof r === "object") {
++			const rCopy: any = { ...r };
++			if (Array.isArray(r.skills)) {
++				rCopy.skills = [...r.skills];
++			}
++			if (r.ovrs && typeof r.ovrs === "object") {
++				rCopy.ovrs = { ...r.ovrs };
++			}
++			if (r.pots && typeof r.pots === "object") {
++				rCopy.pots = { ...r.pots };
++			}
++			nextRatings[i] = rCopy;
++		} else {
++			nextRatings[i] = r;
+ 		}
+ 	}
++
++	const copy: any = { ...player };
++	copy.stats = nextStats;
++	copy.ratings = nextRatings;
++	if (player.contract && typeof player.contract === "object") {
++		copy.contract = { ...player.contract };
++	}
++	if (player.injury && typeof player.injury === "object") {
++		copy.injury = { ...player.injury };
++	}
++	if (Array.isArray(player.injuries)) {
++		copy.injuries =
++			player.injuries.length > 0
++				? player.injuries.map((x: any) => (x && typeof x === "object" ? { ...x } : x))
++				: [];
++	}
++	if (Array.isArray(player.salaries)) {
++		copy.salaries =
++			player.salaries.length > 0
++				? player.salaries.map((s: any) => (s && typeof s === "object" ? { ...s } : s))
++				: [];
++	}
++	if (Array.isArray(player.statsTids)) {
++		copy.statsTids = [...player.statsTids];
++	}
++	if (Array.isArray(player.transactions)) {
++		copy.transactions =
++			player.transactions.length > 0
++				? player.transactions.map((t: any) => (t && typeof t === "object" ? { ...t } : t))
++				: [];
++	}
++	if (Array.isArray(player.awards)) {
++		copy.awards = [...player.awards];
++	}
++	if (Array.isArray(player.moodTraits)) {
++		copy.moodTraits = [...player.moodTraits];
++	}
++	if (player.tradeReputationByTid && typeof player.tradeReputationByTid === "object") {
++		copy.tradeReputationByTid = { ...player.tradeReputationByTid };
++	}
++	return copy;
++};
++
++const snapshotDayPlayer = (player: Player, season: number) => {
++	return cloneDayPlayerFast(player, season);
++};
++
++const snapshotDayPlayers = (players: Player[], season: number) => {
++	const snapshots = new Array<Player>(players.length);
++	for (let i = 0; i < players.length; i++) {
++		snapshots[i] = cloneDayPlayerFast(players[i]!, season);
++	}
+ 	return snapshots;
+ };
+ 
+@@ -220,6 +314,13 @@ export const NUM_PRIOR_SEASONS_TEAM_SEASONS = 2;
+ 
+ // Hacks to support stringifying/parsing an array containing strings and numbers, including Infinity. Currently used for retiredYear.
+ const stringifyInfinity = (array: (number | string | boolean)[]) => {
++	if (array.length === 2) {
++		const a = array[0];
++		const b = array[1];
++		if (typeof a === "number" && typeof b === "number") {
++			return `[${Number.isFinite(a) ? a : "null"},${Number.isFinite(b) ? b : "null"}]`;
++		}
++	}
+ 	return JSON.stringify(array);
+ };
+ const parseInfinity = (string: string) => {
+@@ -234,6 +335,16 @@ const getIndexKey = (
+ 	if (index.key.length === 1) {
+ 		return row[index.key[0]];
+ 	}
++	if (index.key.length === 2) {
++		const k0 = index.key[0];
++		const k1 = index.key[1];
++		const a = k0 === "draft.year" ? row.draft.year : row[k0];
++		const b = k1 === "draft.year" ? row.draft.year : row[k1];
++		if (typeof a === "number" && typeof b === "number") {
++			return `[${Number.isFinite(a) ? a : "null"},${Number.isFinite(b) ? b : "null"}]`;
++		}
++		return JSON.stringify([a, b]);
++	}
+ 
+ 	// Array keys are special, because they need to be stored in a JS object and then recovered
+ 	return stringifyInfinity(
+@@ -288,6 +399,10 @@ class StoreAPI<Input, Output, ID extends string | number> {
+ 		return this.cache._put(this.store, obj) as any;
+ 	}
+ 
++	putAll(objs: Input[]): Promise<void> {
++		return this.cache._putAll(this.store, objs);
++	}
++
+ 	delete(id: ID): Promise<void> {
+ 		return this.cache._delete(this.store, id);
+ 	}
+@@ -352,6 +467,9 @@ class Cache {
+ 	/** True while processing a continuous Play request. */
+ 	playerDayJournalEnabled = false;
+ 
++	/** Bumped whenever active player tid/ovr/fuzz changes (for loadTeams rotation percentiles cache). */
++	_playerRosterVersion = 0;
++
+ 	storeInfos: Record<
+ 		Store,
+ 		{
+@@ -856,6 +974,9 @@ class Cache {
+ 				const key = row[storeInfo.pk];
+ 				this._data[store][key] = row;
+ 			}
++			if (store === "players") {
++				this._playerRosterVersion += 1;
++			}
+ 
+ 			this._refreshIndexes(store);
+ 		}
+@@ -960,7 +1081,7 @@ class Cache {
+ 		if (
+ 			storesToCheck.includes("players") &&
+ 			hasStagedPlayerJournal(leagueDB) &&
+-			((!journalPlayers && !retainJournal) || stagedPlayerJournalDays(leagueDB) >= 32)
++			((!journalPlayers && !retainJournal) || stagedPlayerJournalDays(leagueDB) >= 128)
+ 		) {
+ 			await compactPlayerJournal(leagueDB, g.get("season"));
+ 		}
+@@ -996,10 +1117,19 @@ class Cache {
+ 				: undefined;
+ 		const writeJournal = journalPlayers && stores.includes("players");
+ 		const journal: PlayerDayJournal = { changes: [] };
+-		const transaction = leagueDB.transaction(
+-			writeJournal ? [...stores, "playerDayJournal"] : stores,
+-			"readwrite",
+-		);
++		const txStores = writeJournal ? [...stores, "playerDayJournal"] : stores;
++		let transaction: any;
++		if (checkpointToCommit !== undefined) {
++			try {
++				transaction = (leagueDB.transaction as any)(txStores, "readwrite", {
++					durability: "relaxed",
++				});
++			} catch {
++				transaction = leagueDB.transaction(txStores, "readwrite");
++			}
++		} else {
++			transaction = leagueDB.transaction(txStores, "readwrite");
++		}
+ 		let journalToRemember: PlayerDayJournal | undefined;
+ 
+ 		const captured = new Map<
+@@ -1355,6 +1485,9 @@ class Cache {
+ 				// Stop journaling before restoring the journal itself.
+ 				finish();
+ 				for (const [store, records] of checkpoint.records) {
++					if (store === "players") {
++						this._playerRosterVersion += 1;
++					}
+ 					for (const [id, old] of records) {
+ 						if (
+ 							this._getDirtyTokenMap(store).get(id) !==
+@@ -1436,8 +1569,11 @@ class Cache {
+ 			token: this._getDirtyTokenMap(store).get(id),
+ 			value: existed
+ 				? (playerSnapshot ??
+-					(store === "players" && checkpoint.gameDaySeason !== undefined
+-						? snapshotDayPlayer(this._data[store][id], checkpoint.gameDaySeason)
++					(store === "players"
++						? snapshotDayPlayer(
++								this._data[store][id],
++								checkpoint.gameDaySeason ?? -Infinity,
++							)
+ 						: cloneCheckpointRecord(this._data[store][id])))
+ 				: undefined,
+ 			// Older leagues can have a default in g without a stored row. A
+@@ -1454,15 +1590,12 @@ class Cache {
+ 
+ 	_captureCheckpointRows(store: Store, rows: any[]) {
+ 		const checkpoint = this._mutationCheckpoint;
+-		if (!checkpoint?.active) {
++		if (!checkpoint?.active || store === "games") {
+ 			return;
+ 		}
+ 		const pk = this.storeInfos[store].pk;
+-		if (
+-			store === "players" &&
+-			checkpoint.gameDaySeason !== undefined &&
+-			rows.length > 1
+-		) {
++		if (store === "players" && rows.length > 1) {
++			const seasonCutoff = checkpoint.gameDaySeason ?? -Infinity;
+ 			const captured = checkpoint.records.get(store);
+ 			const pending = new Map<number, Player>();
+ 			for (const row of rows) {
+@@ -1479,7 +1612,7 @@ class Cache {
+ 			if (pending.size > 1) {
+ 				const snapshots = snapshotDayPlayers(
+ 					[...pending.values()],
+-					checkpoint.gameDaySeason,
++					seasonCutoff,
+ 				);
+ 				let index = 0;
+ 				for (const id of pending.keys()) {
+@@ -1518,7 +1651,9 @@ class Cache {
+ 
+ 	async _get(store: Store, id: number | string): Promise<any> {
+ 		await this._waitForStatus("full");
+-		this._captureCheckpointRecord(store, id);
++		if (store !== "games") {
++			this._captureCheckpointRecord(store, id);
++		}
+ 		return this._data[store][id];
+ 	}
+ 
+@@ -1655,6 +1790,75 @@ class Cache {
+ 				? Number.parseInt(obj[pk])
+ 				: obj[pk];
+ 		this._captureCheckpointRecord(store, idParsed);
++		if (store === "players") {
++			const prev = this._data.players[obj[pk]];
++			if (
++				prev === undefined ||
++				prev.tid !== obj.tid ||
++				((prev.tid >= 0 || obj.tid >= 0) &&
++					(prev.ratings?.at(-1)?.ovr !== obj.ratings?.at(-1)?.ovr ||
++						prev.ratings?.at(-1)?.fuzz !== obj.ratings?.at(-1)?.fuzz))
++			) {
++				this._playerRosterVersion += 1;
++			}
++		}
++		this._data[store][obj[pk]] = obj;
++
++		this._dirtyRecords[store].add(idParsed);
++		this._recordMutation(store, idParsed);
++
++		this._dirty = true;
++
++		this._markDirtyIndexes(store, obj);
++
++		return obj[pk];
++	}
++
++	_storeObjSync(type: "add" | "put", store: Store, obj: any): number | string {
++		const pk = this.storeInfos[store].pk;
++
++		if (Object.hasOwn(obj, pk)) {
++			if (type === "add" && this._data[store][obj[pk]]) {
++				throw new Error(
++					`Primary key "${obj[pk]}" already exists in "${store}"`,
++				);
++			}
++
++			if (Object.hasOwn(this._maxIds, store) && obj[pk] > this._maxIds[store]) {
++				this._maxIds[store] = obj[pk];
++			}
++		} else {
++			if (!this.storeInfos[store].autoIncrement) {
++				throw new Error(
++					`Primary key field "${pk}" is required for non-autoincrementing store "${store}"`,
++				);
++			}
++
++			if (store === "schedule" && this._maxIds.schedule < this._maxIds.games) {
++				this._maxIds.schedule = this._maxIds.games;
++			}
++
++			this._maxIds[store] += 1;
++			obj[pk] = this._maxIds[store];
++		}
++
++		const idParsed =
++			this.storeInfos[store].pkType === "number"
++				? Number.parseInt(obj[pk])
++				: obj[pk];
++		this._captureCheckpointRecord(store, idParsed);
++		if (store === "players") {
++			const prev = this._data.players[obj[pk]];
++			if (
++				prev === undefined ||
++				prev.tid !== obj.tid ||
++				((prev.tid >= 0 || obj.tid >= 0) &&
++					(prev.ratings?.at(-1)?.ovr !== obj.ratings?.at(-1)?.ovr ||
++						prev.ratings?.at(-1)?.fuzz !== obj.ratings?.at(-1)?.fuzz))
++			) {
++				this._playerRosterVersion += 1;
++			}
++		}
+ 		this._data[store][obj[pk]] = obj;
+ 
+ 		this._dirtyRecords[store].add(idParsed);
+@@ -1675,6 +1879,16 @@ class Cache {
+ 		return this._storeObj("put", store, obj);
+ 	}
+ 
++	async _putAll(store: Store, objs: any[]): Promise<void> {
++		if (objs.length === 0) {
++			return;
++		}
++		await this._waitForStatus("full");
++		for (let i = 0; i < objs.length; i++) {
++			this._storeObjSync("put", store, objs[i]);
++		}
++	}
++
+ 	async _delete(store: Store, id: number | string) {
+ 		await this._waitForStatus("full");
+ 
+@@ -1686,6 +1900,9 @@ class Cache {
+ 		this._captureCheckpointRecord(store, idParsed);
+ 
+ 		if (Object.hasOwn(this._data[store], id)) {
++			if (store === "players" && this._data.players[id]?.tid >= 0) {
++				this._playerRosterVersion += 1;
++			}
+ 			delete this._data[store][id];
+ 		}
+ 
+@@ -1699,6 +1916,9 @@ class Cache {
+ 
+ 	async _clear(store: Store) {
+ 		await this._waitForStatus("full");
++		if (store === "players") {
++			this._playerRosterVersion += 1;
++		}
+ 
+ 		for (const id of Object.keys(this._data[store])) {
+ 			// Need to have the correct type here for IndexedDB
+diff --git a/src/worker/db/playerDayJournal.ts b/src/worker/db/playerDayJournal.ts
+index cd787f1d3..9129c7df8 100644
+--- a/src/worker/db/playerDayJournal.ts
++++ b/src/worker/db/playerDayJournal.ts
+@@ -1,4 +1,4 @@
+-import type { IDBPDatabase } from "@dumbmatter/idb";
++import { unwrap, type IDBPDatabase } from "@dumbmatter/idb";
+ import { restorePlayerStats, storePlayerStats } from "../../common/playerStatsStorage.ts";
+ import type { Player } from "../../common/types.ts";
+ import type { LeagueDB } from "./connectLeague.ts";
+@@ -90,12 +90,26 @@ export const diffPlayerForJournal = (before: Player, after: Player): PlayerChang
+ 	}
+ 	const oldKeys = Object.keys(previous);
+ 	const newKeys = Object.keys(current);
+-	const remove = oldKeys.filter(key => !Object.hasOwn(current, key));
+-	const expected = oldKeys.filter(key => Object.hasOwn(current, key)).concat(
+-		newKeys.filter(key => !Object.hasOwn(previous, key)),
+-	);
+-	if (expected.some((key, index) => key !== newKeys[index])) {
+-		return {pid: after.pid, reset: true};
++	let sameKeyOrder = oldKeys.length === newKeys.length;
++	if (sameKeyOrder) {
++		for (let i = 0; i < newKeys.length; i++) {
++			if (oldKeys[i] !== newKeys[i]) {
++				sameKeyOrder = false;
++				break;
++			}
++		}
++	}
++	let remove: string[];
++	if (sameKeyOrder) {
++		remove = [];
++	} else {
++		remove = oldKeys.filter(key => !Object.hasOwn(current, key));
++		const expected = oldKeys.filter(key => Object.hasOwn(current, key)).concat(
++			newKeys.filter(key => !Object.hasOwn(previous, key)),
++		);
++		if (expected.some((key, index) => key !== newKeys[index])) {
++			return {pid: after.pid, reset: true};
++		}
+ 	}
+ 	const set: FieldChanges["set"] = [];
+ 	let stats: StatsChanges | undefined;
+@@ -126,7 +140,7 @@ export const diffPlayerForJournal = (before: Player, after: Player): PlayerChang
+ 					fields: fields.length > 0 ? fields : undefined,
+ 				};
+ 			}
+-		} else if (!Object.hasOwn(previous, key) || !sameValue(previous[key], current[key])) {
++		} else if ((!sameKeyOrder && !Object.hasOwn(previous, key)) || !sameValue(previous[key], current[key])) {
+ 			set.push([key, current[key]]);
+ 		}
+ 	}
+@@ -231,15 +245,46 @@ export const compactPlayerJournal = async (db: IDBPDatabase<LeagueDB>, season?:
+ 				remember(overlay, journal);
+ 			}
+ 			const players = tx.objectStore("players");
+-			// Queue reads together before processing their results.
+-			await Promise.all([...overlay].map(async ([pid, edits]) => {
+-				const row = await players.get(pid);
+-				if (!row) {
+-					throw new Error(`Missing base player ${pid} while recovering day journal`);
++			const nativePlayers = unwrap(players) as IDBObjectStore | undefined;
++			const archiveSeason = typeof archiveBefore === "number" ? archiveBefore : undefined;
++			if (overlay.size >= 100) {
++				const allRows = await players.getAll();
++				let applied = 0;
++				for (let i = 0; i < allRows.length; i++) {
++					const row = allRows[i]!;
++					const edits = overlay.get(row.pid);
++					if (edits === undefined) {
++						continue;
++					}
++					applied += 1;
++					const player = applyPlayerJournal(restorePlayerStats(row), edits);
++					const nextRow =
++						archiveSeason !== undefined ? storePlayerStats(player, archiveSeason) : player;
++					if (nativePlayers) {
++						nativePlayers.put(nextRow);
++					} else {
++						void players.put(nextRow).catch(() => {});
++					}
++				}
++				if (applied !== overlay.size) {
++					const present = new Set(allRows.map((row) => row.pid));
++					for (const pid of overlay.keys()) {
++						if (!present.has(pid)) {
++							throw new Error(`Missing base player ${pid} while recovering day journal`);
++						}
++					}
+ 				}
+-				const player = applyPlayerJournal(restorePlayerStats(row), edits);
+-				await players.put(typeof archiveBefore === "number" ? storePlayerStats(player, archiveBefore) : player);
+-			}));
++			} else {
++				// Queue reads together before processing their results.
++				await Promise.all([...overlay].map(async ([pid, edits]) => {
++					const row = await players.get(pid);
++					if (!row) {
++						throw new Error(`Missing base player ${pid} while recovering day journal`);
++					}
++					const player = applyPlayerJournal(restorePlayerStats(row), edits);
++					await players.put(archiveSeason !== undefined ? storePlayerStats(player, archiveSeason) : player);
++				}));
++			}
+ 			await journalStore.clear();
+ 		}
+ 		await tx.done;
+diff --git a/src/worker/util/advStats.basketball.ts b/src/worker/util/advStats.basketball.ts
+index d72142892..4d024809b 100644
+--- a/src/worker/util/advStats.basketball.ts
++++ b/src/worker/util/advStats.basketball.ts
+@@ -383,6 +383,8 @@ const calculateBPM = (
+ 
+ 	const BPM: number[] = [];
+ 	const OBPM: number[] = [];
++	const coeffsBPM = new Float64Array(12);
++	const coeffsORBPM = new Float64Array(12);
+ 
+ 	for (const [i, p] of players.entries()) {
+ 		const ps = p.stats;
+@@ -405,9 +407,6 @@ const calculateBPM = (
+ 		const trb100 = (ps.trb / poss) * 100;
+ 		const minp = playerMin[i]!;
+ 
+-		const coeffsBPM: number[] = [];
+-		const coeffsORBPM: number[] = [];
+-
+ 		const interBPM =
+ 			pos < 3
+ 				? ((3 - pos) / 2) * -0.818
+@@ -417,7 +416,7 @@ const calculateBPM = (
+ 				? ((3 - pos) / 2) * -1.698
+ 				: ((pos - 3) / 2) * 0 + ((5 - pos) / 2) * 0 + 0.43 * (role - 3);
+ 
+-		for (let j = 0; j < coeffsBPM1.length; j++) {
++		for (let j = 0; j < 12; j++) {
+ 			const posB = j === 1 || j === 2 ? role : pos;
+ 
+ 			coeffsBPM[j] =
+@@ -602,6 +601,86 @@ const calculateRatings = (
+ 	const ows: number[] = [];
+ 
+ 	const numPlayersOnCourt = g.get("numPlayersOnCourt");
++	const leaguePtsPerPoss = league.pts / league.poss;
++	const leaguePtsPerGp = league.pts / league.gp;
++
++	const teamConsts = new Map<
++		number,
++		{
++			t: Team;
++			dorPct: number;
++			fmwt: number;
++			stop2PerMin: number;
++			stop2FtaTerm: number;
++			dPtsPerscPoss: number;
++			marginalPtsPerWin: number;
++			teamDivMinNc: number;
++			teamAstPerMin: number;
++			teamFgPerMin: number;
++			teamScoringPoss: number;
++			teamOrbPct: number;
++			teamPlayPct: number;
++			teamOrbWeight: number;
++			teamOrbTerm: number;
++			pProdOrbFactor: number;
++		}
++	>();
++
++	const getTeamConsts = (tid: number, t: Team) => {
++		let c = teamConsts.get(tid);
++		if (c !== undefined) {
++			return c;
++		}
++		const ts = t.stats;
++		const dorPct = ts.oppOrb / (ts.oppOrb + ts.drb);
++		const dfgPct = ts.oppFg / ts.oppFga;
++		const fmwt =
++			(dfgPct * (1 - dorPct)) /
++			(dfgPct * (1 - dorPct) + (1 - dfgPct) * dorPct);
++		const stop2PerMin =
++			((ts.oppFga - ts.oppFg - ts.blk) / ts.min) *
++				fmwt *
++				(1 - 1.07 * dorPct) +
++			(ts.oppTov - ts.stl) / ts.min;
++		const oneMinusOppFtPct = 1 - ts.oppFt / ts.oppFta;
++		const stop2FtaTerm = 0.4 * ts.oppFta * oneMinusOppFtPct ** 2;
++		const dPtsPerscPoss =
++			ts.oppPts / (ts.oppFg + (1 - oneMinusOppFtPct ** 2) * ts.oppFta * 0.4);
++		const marginalPtsPerWin = 0.32 * leaguePtsPerGp * (ts.pace / league.pace);
++		const teamScoringPoss =
++			ts.fg + (1 - (1 - ts.ft / ts.fta) ** 2) * ts.fta * 0.4;
++		const teamOrbPct = ts.orb / (ts.orb + ts.oppDrb);
++		const teamPlayPct =
++			teamScoringPoss / (ts.fga + ts.fta * 0.4 + ts.tov);
++		const teamOrbWeight =
++			((1 - teamOrbPct) * teamPlayPct) /
++			((1 - teamOrbPct) * teamPlayPct + teamOrbPct * (1 - teamPlayPct));
++		const teamOrbTerm = (ts.orb / teamScoringPoss) * teamOrbWeight * teamPlayPct;
++		const pProdOrbFactor =
++			teamOrbWeight *
++			teamPlayPct *
++			(ts.pts / (ts.fg + (1 - (1 - ts.ft / ts.fta) ** 2) * 0.4 * ts.fta));
++		c = {
++			t,
++			dorPct,
++			fmwt,
++			stop2PerMin,
++			stop2FtaTerm,
++			dPtsPerscPoss,
++			marginalPtsPerWin,
++			teamDivMinNc: ts.min / numPlayersOnCourt,
++			teamAstPerMin: ts.ast / ts.min,
++			teamFgPerMin: ts.fg / ts.min,
++			teamScoringPoss,
++			teamOrbPct,
++			teamPlayPct,
++			teamOrbWeight,
++			teamOrbTerm,
++			pProdOrbFactor,
++		};
++		teamConsts.set(tid, c);
++		return c;
++	};
+ 
+ 	for (let i = 0; i < players.length; i++) {
+ 		const p = players[i];
+@@ -611,116 +690,73 @@ const calculateRatings = (
+ 			drtg[i] = 0;
+ 			ortg[i] = 0;
+ 		} else {
++			const c = getTeamConsts(p.tid, t);
++			const ps = p.stats;
++			const ts = t.stats;
++
+ 			// Defensive rating
+-			const dorPct = t.stats.oppOrb / (t.stats.oppOrb + t.stats.drb);
+-			const dfgPct = t.stats.oppFg / t.stats.oppFga;
+-			const fmwt =
+-				(dfgPct * (1 - dorPct)) /
+-				(dfgPct * (1 - dorPct) + (1 - dfgPct) * dorPct);
+ 			const stops1 =
+-				p.stats.stl +
+-				p.stats.blk * fmwt * (1 - 1.07 * dorPct) +
+-				p.stats.drb * (1 - fmwt);
++				ps.stl +
++				ps.blk * c.fmwt * (1 - 1.07 * c.dorPct) +
++				ps.drb * (1 - c.fmwt);
+ 			const stops2 =
+-				(((t.stats.oppFga - t.stats.oppFg - t.stats.blk) / t.stats.min) *
+-					fmwt *
+-					(1 - 1.07 * dorPct) +
+-					(t.stats.oppTov - t.stats.stl) / t.stats.min) *
+-					p.stats.min +
+-				(p.stats.pf / t.stats.pf) *
+-					0.4 *
+-					t.stats.oppFta *
+-					(1 - t.stats.oppFt / t.stats.oppFta) ** 2;
++				c.stop2PerMin * ps.min + (ps.pf / ts.pf) * c.stop2FtaTerm;
+ 			const stops = stops1 + stops2;
+-			const stopPct = (stops * t.stats.min) / (t.stats.poss * p.stats.min);
+-			const dPtsPerscPoss =
+-				t.stats.oppPts /
+-				(t.stats.oppFg +
+-					(1 - (1 - t.stats.oppFt / t.stats.oppFta) ** 2) *
+-						t.stats.oppFta *
+-						0.4);
++			const stopPct = (stops * ts.min) / (ts.poss * ps.min);
+ 			drtg[i] =
+-				t.stats.drtg +
+-				0.2 * (100 * dPtsPerscPoss * (1 - stopPct) - t.stats.drtg);
++				ts.drtg + 0.2 * (100 * c.dPtsPerscPoss * (1 - stopPct) - ts.drtg);
+ 
+ 			// Defensive win shares
+ 			const marginalDefense =
+-				(p.stats.min / t.stats.min) *
+-				t.stats.poss *
+-				(1.08 * (league.pts / league.poss) - drtg[i]! / 100);
+-			const marginalPtsPerWin =
+-				0.32 * (league.pts / league.gp) * (t.stats.pace / league.pace);
+-			dws[i] = marginalDefense / marginalPtsPerWin;
++				(ps.min / ts.min) *
++				ts.poss *
++				(1.08 * leaguePtsPerPoss - drtg[i]! / 100);
++			dws[i] = marginalDefense / c.marginalPtsPerWin;
+ 
+ 			// Offensive rating
+-			const ftRatio = p.stats.fta > 0 ? p.stats.ft / p.stats.fta : 0;
++			const ftRatio = ps.fta > 0 ? ps.ft / ps.fta : 0;
++			const minShare = ps.min / c.teamDivMinNc;
+ 			const qAst =
+-				(p.stats.min / (t.stats.min / numPlayersOnCourt)) *
+-					(1.14 * ((t.stats.ast - p.stats.ast) / t.stats.fg)) +
+-				(((t.stats.ast / t.stats.min) * p.stats.min * 5 - p.stats.ast) /
+-					((t.stats.fg / t.stats.min) * p.stats.min * 5 - p.stats.fg)) *
+-					(1 - p.stats.min / (t.stats.min / numPlayersOnCourt));
+-			const fgPart =
+-				p.stats.fg *
+-				(1 - 0.5 * ((p.stats.pts - p.stats.ft) / (2 * p.stats.fga)) * qAst);
+-			const astPart =
++				minShare * (1.14 * ((ts.ast - ps.ast) / ts.fg)) +
++				((c.teamAstPerMin * ps.min * 5 - ps.ast) /
++					(c.teamFgPerMin * ps.min * 5 - ps.fg)) *
++					(1 - minShare);
++			const twoPtTerm = (ps.pts - ps.ft) / (2 * ps.fga);
++			const fgPart = ps.fg * (1 - 0.5 * twoPtTerm * qAst);
++			const astMultiplier =
+ 				0.5 *
+-				((t.stats.pts - t.stats.ft - (p.stats.pts - p.stats.ft)) /
+-					(2 * (t.stats.fga - p.stats.fga))) *
+-				p.stats.ast;
+-			const ftPart = (1 - (1 - ftRatio) ** 2) * 0.4 * p.stats.fta;
+-			const teamScoringPoss =
+-				t.stats.fg +
+-				(1 - (1 - t.stats.ft / t.stats.fta) ** 2) * t.stats.fta * 0.4;
+-			const teamOrbPct = t.stats.orb / (t.stats.orb + t.stats.oppDrb);
+-			const teamPlayPct =
+-				teamScoringPoss / (t.stats.fga + t.stats.fta * 0.4 + t.stats.tov);
+-			const teamOrbWeight =
+-				((1 - teamOrbPct) * teamPlayPct) /
+-				((1 - teamOrbPct) * teamPlayPct + teamOrbPct * (1 - teamPlayPct));
+-			const orbPart = p.stats.orb * teamOrbWeight * teamPlayPct;
++				((ts.pts - ts.ft - (ps.pts - ps.ft)) / (2 * (ts.fga - ps.fga)));
++			const astPart = astMultiplier * ps.ast;
++			const oneMinusFtRatioSq = (1 - ftRatio) ** 2;
++			const ftPart = (1 - oneMinusFtRatioSq) * 0.4 * ps.fta;
++			const orbPart = ps.orb * c.teamOrbWeight * c.teamPlayPct;
+ 			const scPoss =
+-				(fgPart + astPart + ftPart) *
+-					(1 - (t.stats.orb / teamScoringPoss) * teamOrbWeight * teamPlayPct) +
+-				orbPart;
+-			const fgxPoss = (p.stats.fga - p.stats.fg) * (1 - 1.07 * teamOrbPct);
+-			const ftxPoss = (1 - ftRatio) ** 2 * 0.4 * p.stats.fta;
+-			const totPoss = scPoss + fgxPoss + ftxPoss + p.stats.tov;
++				(fgPart + astPart + ftPart) * (1 - c.teamOrbTerm) + orbPart;
++			const fgxPoss = (ps.fga - ps.fg) * (1 - 1.07 * c.teamOrbPct);
++			const ftxPoss = oneMinusFtRatioSq * 0.4 * ps.fta;
++			const totPoss = scPoss + fgxPoss + ftxPoss + ps.tov;
+ 			const pProdFgPart =
+-				2 *
+-				(p.stats.fg + 0.5 * p.stats.tp) *
+-				(1 - 0.5 * ((p.stats.pts - p.stats.ft) / (2 * p.stats.fga)) * qAst);
++				2 * (ps.fg + 0.5 * ps.tp) * (1 - 0.5 * twoPtTerm * qAst);
+ 			const pProdAstPart =
+ 				2 *
+-				((t.stats.fg - p.stats.fg + 0.5 * (t.stats.tp - p.stats.tp)) /
+-					(t.stats.fg - p.stats.fg)) *
+-				0.5 *
+-				((t.stats.pts - t.stats.ft - (p.stats.pts - p.stats.ft)) /
+-					(2 * (t.stats.fga - p.stats.fga))) *
+-				p.stats.ast;
+-			const pProdOrbPart =
+-				p.stats.orb *
+-				teamOrbWeight *
+-				teamPlayPct *
+-				(t.stats.pts /
+-					(t.stats.fg +
+-						(1 - (1 - t.stats.ft / t.stats.fta) ** 2) * 0.4 * t.stats.fta));
++				((ts.fg - ps.fg + 0.5 * (ts.tp - ps.tp)) / (ts.fg - ps.fg)) *
++				astMultiplier *
++				ps.ast;
++			const pProdOrbPart = ps.orb * c.pProdOrbFactor;
+ 			const pProd =
+-				(pProdFgPart + pProdAstPart + p.stats.ft) *
+-					(1 - (t.stats.orb / teamScoringPoss) * teamOrbWeight * teamPlayPct) +
++				(pProdFgPart + pProdAstPart + ps.ft) * (1 - c.teamOrbTerm) +
+ 				pProdOrbPart;
+ 			ortg[i] = 100 * (pProd / totPoss);
+ 
+ 			// Offensive win shares
+-			const marginalOffense =
+-				pProd - 0.92 * (league.pts / league.poss) * totPoss;
+-			ows[i] = marginalOffense / marginalPtsPerWin;
++			const marginalOffense = pProd - 0.92 * leaguePtsPerPoss * totPoss;
++			ows[i] = marginalOffense / c.marginalPtsPerWin;
+ 
+ 			if (Number.isNaN(drtg[i]) || drtg[i] === Infinity) {
+ 				drtg[i] = 0;
+ 			}
+ 
+-			if (Number.isNaN(dws[i]) || dws[i] === Infinity || p.stats.min < 10) {
++			if (Number.isNaN(dws[i]) || dws[i] === Infinity || ps.min < 10) {
+ 				dws[i] = 0;
+ 			}
+ 
+@@ -728,7 +764,7 @@ const calculateRatings = (
+ 				ortg[i] = 0;
+ 			}
+ 
+-			if (Number.isNaN(ows[i]) || ows[i] === Infinity || p.stats.min < 10) {
++			if (Number.isNaN(ows[i]) || ows[i] === Infinity || ps.min < 10) {
+ 				ows[i] = 0;
+ 			}
+ 		}
+@@ -882,46 +918,122 @@ const advStats = async () => {
+ 	// For USG%: min, fga, fta, tov
+ 	// For DRtg: min, pf, blk, stl, drb
+ 	// For Ortg: min, tp, ast, fg, pts, ft, fga, fta, orb
++	const currentSeason = g.get("season");
+ 	const playersRaw = await idb.cache.players.indexGetAll("playersByTid", [
+ 		0, // Active players have tid >= 0
+ 		Infinity,
+ 	]);
+-	const players = (
+-		await idb.getCopies.playersPlus(playersRaw, {
+-			attrs: ["pid", "tid"],
+-			stats: [
+-				"min",
+-				"tp",
+-				"ast",
+-				"fg",
+-				"ft",
+-				"tov",
+-				"fga",
+-				"fta",
+-				"trb",
+-				"orb",
+-				"stl",
+-				"blk",
+-				"pf",
+-				"drb",
+-				"pts",
+-				"pm",
+-
+-				// For statsRowIsCurrenet
+-				"tid",
+-				"season",
+-				"playoffs",
+-			],
+-			ratings: ["pos"],
+-			season: g.get("season"),
+-			playoffs,
+-			regularSeason: !playoffs,
+-			statType: "totals",
+-		})
+-	).filter((p) => {
+-		// Ignore players with no stats row, such as players signed/traded who haven't played a game yet, since we don't call addStatsRow when joining the roster now
+-		return statsRowIsCurrent(p.stats, p.tid, playoffs);
+-	});
++	const players: any[] = [];
++	const fallbackRaw: typeof playersRaw = [];
++	for (let i = 0; i < playersRaw.length; i++) {
++		const p = playersRaw[i]!;
++		const st = p.stats;
++		let matchRow: (typeof st)[number] | undefined;
++		let matchCount = 0;
++		for (let j = st.length - 1; j >= 0; j--) {
++			const row = st[j];
++			if (!row) {
++				continue;
++			}
++			if (row.season < currentSeason) {
++				break;
++			}
++			if (row.season === currentSeason && row.playoffs === playoffs) {
++				matchCount += 1;
++				matchRow = row;
++				if (matchCount > 1) {
++					break;
++				}
++			}
++		}
++		if (matchCount > 1) {
++			fallbackRaw.push(p);
++			continue;
++		}
++		if (matchCount === 0 || !matchRow) {
++			continue;
++		}
++		if (!statsRowIsCurrent(matchRow, p.tid, playoffs)) {
++			continue;
++		}
++		const rLast = p.ratings.at(-1);
++		if (
++			!rLast ||
++			rLast.season !== currentSeason ||
++			matchRow.min === undefined ||
++			matchRow.orb === undefined ||
++			matchRow.drb === undefined
++		) {
++			fallbackRaw.push(p);
++			continue;
++		}
++		players.push({
++			pid: p.pid,
++			tid: p.tid,
++			ratings: { pos: rLast.pos },
++			stats: {
++				min: matchRow.min,
++				tp: matchRow.tp ?? 0,
++				ast: matchRow.ast ?? 0,
++				fg: matchRow.fg ?? 0,
++				ft: matchRow.ft ?? 0,
++				tov: matchRow.tov ?? 0,
++				fga: matchRow.fga ?? 0,
++				fta: matchRow.fta ?? 0,
++				trb: matchRow.orb + matchRow.drb,
++				orb: matchRow.orb,
++				stl: matchRow.stl ?? 0,
++				blk: matchRow.blk ?? 0,
++				pf: matchRow.pf ?? 0,
++				drb: matchRow.drb,
++				pts: matchRow.pts ?? 0,
++				pm: matchRow.pm ?? 0,
++				tid: matchRow.tid,
++				season: matchRow.season,
++				playoffs: matchRow.playoffs,
++			},
++		});
++	}
++	if (fallbackRaw.length > 0) {
++		const fallbackPlayers = (
++			await idb.getCopies.playersPlus(fallbackRaw, {
++				attrs: ["pid", "tid"],
++				stats: [
++					"min",
++					"tp",
++					"ast",
++					"fg",
++					"ft",
++					"tov",
++					"fga",
++					"fta",
++					"trb",
++					"orb",
++					"stl",
++					"blk",
++					"pf",
++					"drb",
++					"pts",
++					"pm",
++
++					// For statsRowIsCurrenet
++					"tid",
++					"season",
++					"playoffs",
++				],
++				ratings: ["pos"],
++				season: currentSeason,
++				playoffs,
++				regularSeason: !playoffs,
++				statType: "totals",
++			})
++		).filter((p) => {
++			return statsRowIsCurrent(p.stats, p.tid, playoffs);
++		});
++		for (const fp of fallbackPlayers) {
++			players.push(fp);
++		}
++	}
+ 
+ 	// Total team stats (not per game averages)	// For PER: gp, ft, pf, ast, fg, pts, fga, orb, tov, fta, trb, oppPts, pace
+ 	// For AST%: min, fg
+diff --git a/src/worker/util/advStatsSave.ts b/src/worker/util/advStatsSave.ts
+index 642295a35..3efb4bfb5 100644
+--- a/src/worker/util/advStatsSave.ts
++++ b/src/worker/util/advStatsSave.ts
+@@ -7,26 +7,29 @@ const advStatsSave = async (
+ 	updatedStats: Record<string, number[] | number[][]>,
+ ) => {
+ 	const keys = Object.keys(updatedStats);
+-	const rawByPid = new Map(playersRaw.map((player) => [player.pid, player]));
+-	await Promise.all(
+-		players.map(async ({ pid }, i) => {
+-			const p = rawByPid.get(pid);
+-
+-			if (p) {
+-				const ps = p.stats.at(-1);
+-
+-				if (ps) {
+-					for (const key of keys) {
+-						if (!Number.isNaN(updatedStats[key]![i])) {
+-							ps[key] = updatedStats[key]![i];
+-						}
++	const rawByPid = new Map<number, Player<MinimalPlayerRatings>>();
++	for (let i = 0; i < playersRaw.length; i++) {
++		const raw = playersRaw[i]!;
++		rawByPid.set(raw.pid, raw);
++	}
++	const toPut: Player<MinimalPlayerRatings>[] = [];
++	for (let i = 0; i < players.length; i++) {
++		const p = rawByPid.get(players[i].pid);
++		if (p) {
++			const ps = p.stats.at(-1);
++			if (ps) {
++				for (let k = 0; k < keys.length; k++) {
++					const key = keys[k]!;
++					const val = updatedStats[key]![i];
++					if (!Number.isNaN(val)) {
++						ps[key] = val;
+ 					}
+-
+-					await idb.cache.players.put(p);
+ 				}
++				toPut.push(p);
+ 			}
+-		}),
+-	);
++		}
++	}
++	await idb.cache.players.putAll(toPut);
+ };
+ 
+ export default advStatsSave;
