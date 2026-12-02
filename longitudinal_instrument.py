@@ -117,7 +117,18 @@ export async function perfPhase<T>(phase: number, run: () => Promise<T>): Promis
 
 menu_source = menu.read_text()
 phase_busy = 'lock.get("newPhase")' if "\n\tlock," in menu_source else "false"
-menu.write_text('import { league, team } from "../core/index.ts";\n'
+auto_play_source = (worker / "core/league/autoPlay.ts").read_text()
+native_start = "export const startAutoPlay =" in auto_play_source
+start_auto_import = ('import { startAutoPlay as perfStartNativeAutoPlay } from "../core/league/autoPlay.ts";\n'
+                     if native_start else "")
+start_auto_code = '''void perfStartNativeAutoPlay(season, phase, conditions).catch(error => {
+            perfAutoError = String(error);
+        });''' if native_start else '''local.autoPlayUntil = {season, phase, start: Date.now()};
+        void league.autoPlay(conditions).catch(error => {
+            perfAutoError = String(error);
+            local.autoPlayUntil = undefined;
+        });'''
+menu.write_text(start_auto_import + 'import { league, team } from "../core/index.ts";\n'
                 'import { perfSettings } from "../util/performanceAuditTap.ts";\n' + menu_source)
 replace(menu, 'const playMenu = {', '''let perfAutoError: string | undefined;
 const playMenu = {
@@ -144,11 +155,7 @@ const playMenu = {
     perfAuto: async ({season, phase}: {season: number; phase: typeof PHASE.PRESEASON}, conditions: Conditions) => {
         if (local.autoPlayUntil) throw new Error("autoplay is already active");
         perfAutoError = undefined;
-        local.autoPlayUntil = {season, phase, start: Date.now()};
-        void league.autoPlay(conditions).catch(error => {
-            perfAutoError = String(error);
-            local.autoPlayUntil = undefined;
-        });
+        PERF_START_AUTOPLAY
     },
     perfPrepareOpening: async () => {
         if (g.get("phase") !== PHASE.REGULAR_SEASON) throw new Error("Opening preparation requires the regular season");
@@ -166,7 +173,8 @@ const playMenu = {
         if (remaining) throw new Error("Opening roster is still outside native limits");
         return {rosterRepaired: true, reason: issue.includes("maximum") ? "above-max" : "below-min-or-invalid"};
     },
-    perfFlush: async () => idb.cache.flush(),'''.replace("PERF_PHASE_BUSY", phase_busy))
+    perfFlush: async () => idb.cache.flush(),'''.replace("PERF_PHASE_BUSY", phase_busy)
+                                                .replace("PERF_START_AUTOPLAY", start_auto_code))
 replace(menu, 'await playAmount("week", conditions);', 'await perfDay(() => playAmount("week", conditions));')
 if (worker / "core/contracts/contractOptionDecisions.ts").exists():
     menu.write_text('import { decideUserTeamOption, getPendingUserTeamOptions } '

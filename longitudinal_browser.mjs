@@ -20,7 +20,7 @@ const fourWayModes = (process.env.BBGM_LONG_MODES ?? "season,day,week,month").sp
 const parityRecovery = process.env.BBGM_LONG_PARITY_RECOVERY === "1";
 const parityProfile = process.env.BBGM_LONG_PARITY_PROFILE === "1";
 const nextSeasonReplay = process.env.BBGM_LONG_NEXT_SEASON === "1";
-const retainedJournal = variant => ["parity-retained", "growth-k-parity"].includes(variant);
+const retainedJournal = variant => ["parity-retained", "growth-k-parity", "parity-hotspots"].includes(variant);
 const verifyHistory = process.env.BBGM_LONG_VERIFY_HISTORY === "1";
 const pilot = process.env.BBGM_LONG_PILOT === "1";
 const holdout = process.env.BBGM_LONG_HOLDOUT;
@@ -322,7 +322,7 @@ async function operate(session, {checkpoint, variant, mode, repetition, seed, st
 	}, name);
 	const playButton = page.locator("#play-button:visible").first();
 	const item = page.locator(".play-button-wrapper .dropdown-item:visible").filter({hasText: new RegExp(`^${name}(?! \\()`)}).first();
-	const stopTrace = profile ? await startProfile(browser) : undefined;
+	const stopTrace = profile ? await startProfile(browser, join(root, variant, "build")) : undefined;
 	let trace;
 	try {
 		await playButton.click();
@@ -489,7 +489,7 @@ async function nextPreseason(session, season) {
 			if (idlePolls >= 12) break;
 		}
 	}
-	assert(current?.season === season && current.phase === 0 && !current.phaseBusy && current.cacheStatus === "full",
+	assert(current?.season === season && current.phase === 0 && !current.auto && !current.phaseBusy && current.cacheStatus === "full",
 		`expected ready preseason ${season}, got ${JSON.stringify(current)}`);
 	await call(session.page, "perfFlush");
 	result.transitions.push({name: "natural-autoplay", from: original, to: current,
@@ -713,16 +713,22 @@ async function measureFourWay(openingPath) {
 							simulationDays: regular.dayCalls + playoff.dayCalls,
 							frameMs: regular.timing.frameMs + playoff.timing.frameMs});
 						if (nextSeasonReplay && workload.label === "real") {
-							const begin = performance.now();
-							await nextPreseason(session, playoff.after.season + 1);
-							await waitForTransactionReady(session.page);
-							await reachRegular(session);
-							const offseasonMs = performance.now() - begin;
-							const next = await operate(session, {checkpoint, variant, mode: "next-season-week",
-								repetition: 0, seed: seed + 2, action: "One week", detail: true});
-							assert.equal(next.dayCalls, 7, "next-season continuation must cover seven days");
-							result.seasonContinuations.push({variant, offseasonMs, nextSeason: next.after.season,
-								games: next.games, frameMs: next.timing.frameMs, combinedMs: offseasonMs + next.timing.frameMs});
+							try {
+								const begin = performance.now();
+								await nextPreseason(session, playoff.after.season + 1);
+								await waitForTransactionReady(session.page);
+								await reachRegular(session);
+								const offseasonMs = performance.now() - begin;
+								const next = await operate(session, {checkpoint, variant, mode: "next-season-week",
+									repetition: 0, seed: seed + 2, action: "One week", detail: true});
+								assert.equal(next.dayCalls, 7, "next-season continuation must cover seven days");
+								result.seasonContinuations.push({variant, offseasonMs, nextSeason: next.after.season,
+									games: next.games, frameMs: next.timing.frameMs, combinedMs: offseasonMs + next.timing.frameMs});
+							} catch (error) {
+								const failure = {checkpoint, variant, mode: "next-season-week", error: String(error).split("\n")[0]};
+								result.errors.push(failure);
+								console.error(JSON.stringify(failure));
+							}
 						}
 					} else {
 						const row = await operate(session, {checkpoint, variant, mode, repetition: 0, seed,
@@ -857,7 +863,8 @@ async function measureParityRecovery(path) {
 		}
 	}
 	for (const action of ["worker-loss", "stop"]) {
-		const reference = result.recoveryChecks.find(row => row.variant === "playground-optimized" && row.action === action);
+		const referenceVariant = recoveryVariants.includes("playground-optimized") ? "playground-optimized" : "parity-retained";
+		const reference = result.recoveryChecks.find(row => row.variant === referenceVariant && row.action === action);
 		if (!reference) continue;
 		for (const entry of result.recoveryChecks.filter(row => row.action === action && row.kept === reference.kept)) {
 			entry.differentLogicalStores = Object.keys(reference.after.stores).filter(
