@@ -17,13 +17,13 @@ jobs:
       BASE: 363bcbc6ded48db7d60e764ab69db10b272201e9
       # chain-name:stage... ; stage "x1" applies the shared field/packed/batch patches,
       # the first stage is the chain baseline, other stages apply bisect/<stage>.patch.
-      P_STAGES: pd0 pd1 e5
-      K_STAGES: k0 k1 ke5
-      RERUNS: e5:e5r ke5:ke5r
+      P_STAGES: pd0 pd1 e6
+      K_STAGES: k0 k1 ke6
+      RERUNS: e6:e6r ke6:ke6r
       BBGM_LONG_FOUR_WAY: 1
       BBGM_LONG_GENERATOR: k0
       BBGM_LONG_PLAYWRIGHT_ROOT: pd0
-      BBGM_LONG_VARIANTS: pd0,e5,e5r,k0,ke5,ke5r
+      BBGM_LONG_VARIANTS: pd0,e6,e6r,k0,ke6,ke6r
       BBGM_LONG_MODES: day,week,month,season
       BBGM_LONG_SIZES: real
       BBGM_LONG_DETAIL_ALL: 1
@@ -109,9 +109,9 @@ jobs:
           fi
           status=0
           python3 equivalence_compare.py receipts/longitudinal.json "$RUNNER_TEMP/dumps" receipts/equivalence-p.json \
-            pd0 pd0 e5 e5r >> "$GITHUB_STEP_SUMMARY" || status=1
+            pd0 pd0 e6 e6r >> "$GITHUB_STEP_SUMMARY" || status=1
           python3 equivalence_compare.py receipts/longitudinal.json "$RUNNER_TEMP/dumps" receipts/equivalence-k.json \
-            k0 k0 ke5 ke5r >> "$GITHUB_STEP_SUMMARY" || status=1
+            k0 k0 ke6 ke6r >> "$GITHUB_STEP_SUMMARY" || status=1
           exit $status
       - uses: actions/upload-artifact@v4
         if: always()
