@@ -1,0 +1,23 @@
+diff --git a/src/worker/util/checkNaNs.ts b/src/worker/util/checkNaNs.ts
+index 7520b733a..a4d52f484 100644
+--- a/src/worker/util/checkNaNs.ts
++++ b/src/worker/util/checkNaNs.ts
+@@ -12,10 +12,15 @@ const checkObject = (
+ 	}
+ 
+ 	for (const prop of Object.keys(obj)) {
+-		if (typeof obj[prop] === "object" && obj[prop] !== null) {
+-			foundNaN = checkObject(obj[prop], foundNaN, replace);
++		const value = obj[prop];
++		if (typeof value === "object" && value !== null) {
++			// Packed historical stats are already validated by their encoder.
++			// IndexedDB clones the archive bytes, which cannot represent NaN.
++			if (prop !== "playerStatsHistoryV1" || !(value instanceof Uint8Array)) {
++				foundNaN = checkObject(value, foundNaN, replace);
++			}
+ 			// eslint-disable-next-line no-self-compare
+-		} else if (obj[prop] !== obj[prop]) {
++		} else if (value !== value) {
+ 			// NaN check from https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/isNaN
+ 			foundNaN = true;
+ 

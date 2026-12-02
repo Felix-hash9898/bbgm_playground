@@ -87,7 +87,9 @@ for size in sizes:
             print(f"| {size} | {variant} | {mode} | {game_mu:g} | {median(row['days']):g} | {score} | {frame} | {cpu} | {commit} | {median(tx):g} |")
         comparison_candidates = [("playground", "playground-optimized"),
                                  ("growth-k-integrated", "growth-k-parity"),
-                                 ("parity-retained", "parity-hotspots")]
+                                 ("parity-retained", "parity-hotspots"),
+                                 ("parity-hotspots", "parity-fields"),
+                                 ("parity-hotspots", "parity-packed")]
         comparison_candidates.extend(("playground-optimized", target)
                                      for target in ("combined-save", "daily-journal", "parity-candidate", "parity-retained"))
         comparisons = [(baseline, candidate) for baseline, candidate in comparison_candidates

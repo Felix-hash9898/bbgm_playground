@@ -1,0 +1,139 @@
+diff --git a/src/test/playerDayJournal.test.browser.ts b/src/test/playerDayJournal.test.browser.ts
+index c4e1edc3a..3bbc4be66 100644
+--- a/src/test/playerDayJournal.test.browser.ts
++++ b/src/test/playerDayJournal.test.browser.ts
+@@ -47,20 +47,34 @@ test("an appended game day survives reopen and a later aborted day rolls back",
+ 		rememberCommittedPlayerJournal(db, journal);
+ 		expect(await getAll(db.transaction("players").store, 3)).toStrictEqual([first]);
+ 
+-		const later = structuredClone(first);
++		const second = structuredClone(first);
++		second.stats[2].updated = -0;
++		const sparse = diffPlayerForJournal(first, second);
++		expect(sparse && "stats" in sparse && sparse.stats).toStrictEqual({
++			length: 3,
++			rows: [],
++			fields: [[2, [["updated", -0]]]],
++		});
++		const nextDay = db.transaction(["playerDayJournal", "games"], "readwrite");
++		await nextDay.objectStore("playerDayJournal").add({changes: [sparse!]});
++		await nextDay.objectStore("games").put({gid: 2, season: 2020} as any);
++		await nextDay.done;
++
++		const later = structuredClone(second);
+ 		later.stats[2].gp++;
+ 		const failed = db.transaction(["playerDayJournal", "games"], "readwrite");
+ 		const failedDone = failed.done.catch(() => undefined);
+-		await failed.objectStore("playerDayJournal").add({changes: [diffPlayerForJournal(first, later)!]});
+-		await failed.objectStore("games").put({gid: 2, season: 2020} as any);
++		await failed.objectStore("playerDayJournal").add({changes: [diffPlayerForJournal(second, later)!]});
++		await failed.objectStore("games").put({gid: 3, season: 2020} as any);
+ 		failed.abort();
+ 		await failedDone;
+ 
+ 		db.close();
+ 		db = await connectLeague(lid);
+-		expect(await db.get("players", 3)).toStrictEqual(first);
++		expect(await db.get("players", 3)).toStrictEqual(second);
+ 		expect(await db.get("games", 1)).toMatchObject({gid: 1});
+-		expect(await db.get("games", 2)).toBeUndefined();
++		expect(await db.get("games", 2)).toMatchObject({gid: 2});
++		expect(await db.get("games", 3)).toBeUndefined();
+ 		expect(await db.count("playerDayJournal")).toBe(0);
+ 	} finally {
+ 		db.close();
+diff --git a/src/worker/db/playerDayJournal.ts b/src/worker/db/playerDayJournal.ts
+index 6e9579ac8..cd787f1d3 100644
+--- a/src/worker/db/playerDayJournal.ts
++++ b/src/worker/db/playerDayJournal.ts
+@@ -11,6 +11,7 @@ type FieldChanges = {
+ type StatsChanges = {
+ 	length: number;
+ 	rows: [number, unknown][];
++	fields?: [number, FieldChanges["set"]][];
+ };
+ type PlayerChange =
+ 	| { pid: number; reset: true }
+@@ -49,6 +50,38 @@ const sameValue = (a: unknown, b: unknown, depth = 0): boolean => {
+ 	);
+ };
+ 
++// An unchanged row needs no write. Sparse updates retain the original property
++// order and can replay on top of older journals that use complete rows.
++const diffStatsFields = (before: unknown, after: unknown) => {
++	if (
++		!before ||
++		!after ||
++		typeof before !== "object" ||
++		typeof after !== "object" ||
++		Object.getPrototypeOf(before) !== Object.prototype ||
++		Object.getPrototypeOf(after) !== Object.prototype
++	) {
++		return sameValue(before, after) ? [] : undefined;
++	}
++	const previous = before as Fields;
++	const current = after as Fields;
++	const oldKeys = Object.keys(previous);
++	const newKeys = Object.keys(current);
++	if (oldKeys.length !== newKeys.length) {
++		return undefined;
++	}
++	const changes: FieldChanges["set"] = [];
++	for (const [index, key] of newKeys.entries()) {
++		if (key !== oldKeys[index]) {
++			return undefined;
++		}
++		if (!sameValue(previous[key], current[key])) {
++			changes.push([key, current[key]]);
++		}
++	}
++	return changes.length * 3 <= newKeys.length ? changes : undefined;
++};
++
+ export const diffPlayerForJournal = (before: Player, after: Player): PlayerChange | undefined => {
+ 	const previous = before as unknown as Fields;
+ 	const current = after as unknown as Fields;
+@@ -71,13 +104,27 @@ export const diffPlayerForJournal = (before: Player, after: Player): PlayerChang
+ 			Object.keys(before.stats).length === before.stats.length &&
+ 			Object.keys(after.stats).length === after.stats.length) {
+ 			const rows: StatsChanges["rows"] = [];
++			const fields: NonNullable<StatsChanges["fields"]> = [];
+ 			for (let i = 0; i < after.stats.length; i++) {
+-				if (i >= before.stats.length || !sameValue(before.stats[i], after.stats[i])) {
++				if (i < before.stats.length && Object.is(before.stats[i], after.stats[i])) {
++					continue;
++				}
++				const changes =
++					i < before.stats.length
++						? diffStatsFields(before.stats[i], after.stats[i])
++						: undefined;
++				if (changes === undefined) {
+ 					rows.push([i, after.stats[i]]);
++				} else if (changes.length > 0) {
++					fields.push([i, changes]);
+ 				}
+ 			}
+-			if (rows.length > 0 || after.stats.length !== before.stats.length) {
+-				stats = {length: after.stats.length, rows};
++			if (rows.length > 0 || fields.length > 0 || after.stats.length !== before.stats.length) {
++				stats = {
++					length: after.stats.length,
++					rows,
++					fields: fields.length > 0 ? fields : undefined,
++				};
+ 			}
+ 		} else if (!Object.hasOwn(previous, key) || !sameValue(previous[key], current[key])) {
+ 			set.push([key, current[key]]);
+@@ -124,6 +171,12 @@ export const applyPlayerJournal = (player: Player, edits: PlayerEdit[]) => {
+ 			for (const [index, value] of stats.rows) {
+ 				player.stats[index] = value;
+ 			}
++			for (const [index, changes] of stats.fields ?? []) {
++				const row = player.stats[index];
++				for (const [key, value] of changes) {
++					row[key] = value;
++				}
++			}
+ 		}
+ 	}
+ 	return player;

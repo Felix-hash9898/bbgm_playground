@@ -20,7 +20,9 @@ const fourWayModes = (process.env.BBGM_LONG_MODES ?? "season,day,week,month").sp
 const parityRecovery = process.env.BBGM_LONG_PARITY_RECOVERY === "1";
 const parityProfile = process.env.BBGM_LONG_PARITY_PROFILE === "1";
 const nextSeasonReplay = process.env.BBGM_LONG_NEXT_SEASON === "1";
-const retainedJournal = variant => ["parity-retained", "growth-k-parity", "parity-hotspots"].includes(variant);
+const retainedJournal = variant => [
+	"parity-retained", "growth-k-parity", "parity-hotspots", "parity-fields", "parity-packed",
+].includes(variant);
 const verifyHistory = process.env.BBGM_LONG_VERIFY_HISTORY === "1";
 const pilot = process.env.BBGM_LONG_PILOT === "1";
 const holdout = process.env.BBGM_LONG_HOLDOUT;
@@ -863,7 +865,8 @@ async function measureParityRecovery(path) {
 		}
 	}
 	for (const action of ["worker-loss", "stop"]) {
-		const referenceVariant = recoveryVariants.includes("playground-optimized") ? "playground-optimized" : "parity-retained";
+		const referenceVariant = ["playground-optimized", "parity-retained", "parity-hotspots"]
+			.find(variant => recoveryVariants.includes(variant));
 		const reference = result.recoveryChecks.find(row => row.variant === referenceVariant && row.action === action);
 		if (!reference) continue;
 		for (const entry of result.recoveryChecks.filter(row => row.action === action && row.kept === reference.kept)) {
