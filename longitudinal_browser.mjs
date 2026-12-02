@@ -24,7 +24,7 @@ const nextSeasonReplay = process.env.BBGM_LONG_NEXT_SEASON === "1";
 const retainedJournal = variant => [
 	"parity-retained", "growth-k-parity", "parity-hotspots", "parity-fields", "parity-packed", "parity-batch-copy",
 	"playground-deep", "growth-k-deep",
-].includes(variant) || /^(pd|kd)\d/.test(variant);
+].includes(variant) || /^(pd|kd|e|ke|k)\d/.test(variant);
 // Equivalence bisect options. All default off so earlier workflows replay unchanged.
 const sizeFilter = process.env.BBGM_LONG_SIZES?.split(",");
 const detailAll = process.env.BBGM_LONG_DETAIL_ALL === "1";
@@ -741,7 +741,7 @@ async function measureFourWay(openingPath) {
 					assert.deepEqual(await call(session.page, "perfTournamentPolicy"), {spectator: true, stopOnInjury: false});
 					const state = await call(session.page, "perfState");
 					assert.equal(state.phase, 1, "sample must start in the regular season");
-					if (variant.startsWith("growth-k-")) assert(state.calibratedPlayers > 500, "Growth K profiles are inactive");
+					if (variant.startsWith("growth-k-") || /^k(e|d)?\d/.test(variant)) assert(state.calibratedPlayers > 500, "Growth K profiles are inactive");
 					const input = await snapshot(session, mode === "day" || mode === "season");
 					result.workloads.push({label: workload.label, variant, mode, state, input});
 					const regularGames = input.scheduledGames;

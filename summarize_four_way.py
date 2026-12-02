@@ -18,6 +18,10 @@ stage_names = ("GameSim", "idbCommitWait", "idbQueue", "nativeLeagueWrite",
                "checkpointClone.players", "playerJournalCompact", "playerJournalDiff", "youngRotation",
                "loadTeams", "advancedStats", "processDayOver", "checkOtherRosters")
 errors = list(data["errors"])
+# Latest user target: every workload <= 0.50x Official. 1.0x/1.2x are milestones only.
+TARGET = float(os.environ.get("BBGM_TARGET_RATIO", "0.50"))
+semantic_errors = []
+recovery_errors = []
 rows_by_key = defaultdict(list)
 for s in data["samples"]:
     rows_by_key[s["checkpoint"], s["mode"], s["variant"]].append(s)
@@ -98,9 +102,14 @@ for size in sizes:
         comparisons = [(baseline, candidate) for baseline, candidate in comparison_candidates
                        if baseline in variants and candidate in variants]
         for baseline, candidate in comparisons:
-            before = rows_by_key[size, mode, baseline]
-            after = rows_by_key[size, mode, candidate]
-            for left, right in zip(before, after):
+            # Pair by exact (repetition, seed); never let zip drop an unmatched sample.
+            before = {(s["repetition"], s["worker"].get("seed")): s for s in rows_by_key[size, mode, baseline]}
+            after = {(s["repetition"], s["worker"].get("seed")): s for s in rows_by_key[size, mode, candidate]}
+            if set(before) != set(after) or not before:
+                semantic_errors.append({"unpairedSamples": [size, mode, baseline, candidate],
+                                        "baseline": sorted(map(str, before)), "candidate": sorted(map(str, after))})
+            for pair_key in sorted(set(before) & set(after), key=str):
+                left, right = before[pair_key], after[pair_key]
                 test = {
                     "size": size, "mode": mode, "repetition": left["repetition"], "candidate": candidate,
                     "workloadMatch": (
@@ -115,6 +124,8 @@ for size in sizes:
                         if value["hash"] != right["after"]["stores"].get(k, {}).get("hash")
                     ]
                 paired.append(test)
+                if not (test["workloadMatch"] and test["rngMatch"] and not test.get("differentLogicalStores")):
+                    semantic_errors.append({"nonEquivalent": test})
 
 parity_ratios = []
 for size, size_groups in groups.items():
@@ -129,7 +140,9 @@ for size, size_groups in groups.items():
             official = reference["timing"]["frameMs"]["p50"]
             ratio = frame / official
             receipt = {"history": size, "mode": mode, "variant": variant,
-                       "frameVsOfficial": round(ratio, 3), "withinTarget": ratio <= 1.2}
+                       "frameVsOfficial": round(ratio, 3), "withinTarget": ratio <= TARGET,
+                       "milestone1_2": ratio <= 1.2, "games": [round(sum(row["games"]) / len(row["games"]), 1),
+                       round(sum(reference["games"]) / len(reference["games"]), 1)]}
             if mode == "day":
                 receipt["coldFrameVsOfficial"] = round(row["coldFrameMs"] / reference["coldFrameMs"], 3)
                 receipt["warmFrameVsOfficial"] = round(row["warmFrameMs"]["p50"] / reference["warmFrameMs"]["p50"], 3)
@@ -146,10 +159,34 @@ for size, size_groups in groups.items():
             if row["checkpoint"] != size or row["variant"] == "official":
                 continue
             ratio = row["frameMs"] / official_season["frameMs"]
+            games = row["regularGames"] + row["playoffGames"]
+            official_games = official_season["regularGames"] + official_season["playoffGames"]
+            # Different gameplay can produce different playoff lengths. Report the
+            # per-game ratio beside the raw one; never present a shorter season as a win.
+            per_game = (row["frameMs"] / games) / (official_season["frameMs"] / official_games)
             parity_ratios.append({"history": size, "mode": "full-season", "variant": row["variant"],
-                                  "frameVsOfficial": round(ratio, 3), "withinTarget": ratio <= 1.2})
+                                  "frameVsOfficial": round(ratio, 3), "perGameFrameVsOfficial": round(per_game, 3),
+                                  "games": [games, official_games], "workloadMatchesOfficial": games == official_games,
+                                  "withinTarget": ratio <= TARGET and per_game <= TARGET, "milestone1_2": ratio <= 1.2})
+
+for check in data.get("recoveryChecks", []):
+    if check.get("differentLogicalStores") or check.get("kept") != check.get("gate", {}).get("cachedGames"):
+        recovery_errors.append({k: check.get(k) for k in ("variant", "action", "kept", "differentLogicalStores")})
+performance_misses = [r for r in parity_ratios if not r["withinTarget"]]
+verdict = {
+    "target": TARGET,
+    "coverage": "pass" if not errors else "fail",
+    "semantic": "pass" if not semantic_errors else "fail",
+    "recovery": "pass" if not recovery_errors else "fail",
+    "performance": "pass" if not performance_misses else "fail",
+}
+verdict["go"] = all(v == "pass" for k, v in verdict.items() if k != "target")
 
 summary = {
+    "verdict": verdict,
+    "semanticErrors": semantic_errors,
+    "recoveryErrors": recovery_errors,
+    "performanceMisses": performance_misses,
     "environment": data["environment"],
     "sharedOpening": data["checkpoints"],
     "workloads": data["workloads"],
@@ -161,7 +198,10 @@ summary = {
     "errors": errors,
 }
 destination.write_text(json.dumps(summary, indent=2) + "\n")
+print(f"\n**Verdict** {json.dumps(verdict)}")
 if errors:
     raise SystemExit(f"Coverage errors: {json.dumps(errors)}")
+if semantic_errors or recovery_errors:
+    raise SystemExit(f"Equivalence/recovery failures: {len(semantic_errors)} semantic, {len(recovery_errors)} recovery")
 if "season" in requests and len(data["seasonRuns"]) != len(sizes) * len(variants):
     raise SystemExit(f"Incomplete season coverage: {len(data['seasonRuns'])}")
