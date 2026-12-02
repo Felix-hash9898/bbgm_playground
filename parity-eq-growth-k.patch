@@ -4385,7 +4385,7 @@ index 4df7856e2..5356abce9 100644
  	valueCombineOvrPot,
  };
 diff --git a/src/worker/core/player/updateValues.ts b/src/worker/core/player/updateValues.ts
-index 46032f0e4..a8ada23c0 100644
+index 46032f0e4..f2662e230 100644
 --- a/src/worker/core/player/updateValues.ts
 +++ b/src/worker/core/player/updateValues.ts
 @@ -1,4 +1,4 @@
@@ -4394,7 +4394,7 @@ index 46032f0e4..a8ada23c0 100644
  import type {
  	GameAttributesLeague,
  	MinimalPlayerRatings,
-@@ -17,50 +17,157 @@ type UpdateValuesOptions = {
+@@ -17,50 +17,160 @@ type UpdateValuesOptions = {
  	season?: number;
  };
  
@@ -4403,6 +4403,7 @@ index 46032f0e4..a8ada23c0 100644
 +	ovrMean: number;
 +	ovrStd: number;
 +	season: number | undefined;
++	ratingsSeason: number | undefined;
 +	skipPotential: boolean;
 +	ratingsLen: number;
 +	ratingObj: MinimalPlayerRatings;
@@ -4467,6 +4468,7 @@ index 46032f0e4..a8ada23c0 100644
 +			cached.ovrMean === ovrMean &&
 +			cached.ovrStd === ovrStd &&
 +			cached.season === effectiveSeason &&
++			cached.ratingsSeason === optSeason &&
 +			cached.skipPotential === skipPotential &&
 +			cached.ratingsLen === ratingsLen &&
 +			(ratingsLen === 0 || p.ratings[ratingsLen - 1] === r || p.ratings.includes(r)) &&
@@ -4528,6 +4530,7 @@ index 46032f0e4..a8ada23c0 100644
 +		ovrMean,
 +		ovrStd,
 +		season: effectiveSeason,
++		ratingsSeason: optSeason,
 +		skipPotential,
 +		ratingsLen: p.ratings.length,
 +		ratingObj: res.ratingObj,
@@ -4980,10 +4983,10 @@ index bdedbf9d7..8799af0a4 100644
  
  type OrderedPlayer = BasketballMinutesPlayer & {
 diff --git a/src/worker/core/team/checkRosterSizes.ts b/src/worker/core/team/checkRosterSizes.ts
-index aedc12c44..ce4978c48 100644
+index aedc12c44..2907a07ed 100644
 --- a/src/worker/core/team/checkRosterSizes.ts
 +++ b/src/worker/core/team/checkRosterSizes.ts
-@@ -9,13 +9,12 @@ import rosterAutoSort from "./rosterAutoSort.ts";
+@@ -9,12 +9,10 @@ import rosterAutoSort from "./rosterAutoSort.ts";
  import { g, helpers, local } from "../../util/index.ts";
  import type { MinimalPlayerRatings, Player } from "../../../common/types.ts";
  import { KEY_POSITIONS_NEEDED } from "../freeAgents/getBest.ts";
@@ -4995,11 +4998,9 @@ index aedc12c44..ce4978c48 100644
  	canTeamAddTwoWay,
 +	isStandardContract,
  } from "../contracts/contractTwoWay.ts";
-+import { hasCleanRosterSort } from "./rosterAutoSort.basketball.ts";
  import { getBasketballContractForMechanism } from "../contracts/contractTerm.ts";
  import { applySigningTransaction } from "../signingTransaction.ts";
- import { captureSigningContext } from "../capturedContext.ts";
-@@ -144,12 +143,65 @@ const checkRosterSizes = async (
+@@ -144,12 +142,39 @@ const checkRosterSizes = async (
  ): Promise<string | undefined> => {
  	const context = captureSigningContext();
  	const teamInfoCache = g.get("teamInfoCache");
@@ -5009,7 +5010,8 @@ index aedc12c44..ce4978c48 100644
  
  	const releasedPIDs: number[] = [];
 +	const releasedPIDSet = new Set<number>();
-+
+ 
+-	const checkRosterSize = async (tid: number, userTeamAndActive: boolean) => {
 +	const getMinFreeAgents = async () => {
 +		if (minFreeAgents !== undefined) {
 +			return minFreeAgents;
@@ -5032,42 +5034,15 @@ index aedc12c44..ce4978c48 100644
 +		return minFreeAgents;
 +	};
 +
-+	const canUseTrackedFastPath =
-+		isSport("basketball") &&
-+		typeof (context.cache as any)._teamStdCount?.get === "function" &&
-+		context.cache._status === "full" &&
-+		context.cache.players.indexGetAll ===
-+			Object.getPrototypeOf(context.cache.players).indexGetAll;
-+
 +	const checkRosterSize = async (
 +		tid: number,
 +		userTeamAndActive: boolean,
 +		keepRosterSorted: boolean,
 +	) => {
-+		if (
-+			canUseTrackedFastPath &&
-+			!userTeamAndActive &&
-+			hasCleanRosterSort(
-+				tid,
-+				context.cache,
-+				context.season,
-+				context.ovrMeanStd,
-+			)
-+		) {
-+			const trackedStd = (context.cache as any)._teamStdCount.get(tid) ?? 0;
-+			if (
-+				trackedStd >= context.minRosterSize &&
-+				trackedStd <= context.maxRosterSize
-+			) {
-+				return;
-+			}
-+		}
- 
--	const checkRosterSize = async (tid: number, userTeamAndActive: boolean) => {
  		const players = await context.cache.players.indexGetAll(
  			"playersByTid",
  			tid,
-@@ -180,7 +232,10 @@ const checkRosterSizes = async (
+@@ -180,7 +205,10 @@ const checkRosterSizes = async (
  					numPlayersOnRoster - context.maxRosterSize,
  					context,
  				);
@@ -5079,7 +5054,7 @@ index aedc12c44..ce4978c48 100644
  			}
  		} else if (numPlayersOnRoster < context.minRosterSize) {
  			if (userTeamAndActive) {
-@@ -202,10 +257,11 @@ const checkRosterSizes = async (
+@@ -202,10 +230,11 @@ const checkRosterSizes = async (
  					2,
  				)}/yr contracts, even if you're over the cap!`;
  			} else {
@@ -5092,7 +5067,7 @@ index aedc12c44..ce4978c48 100644
  
  					if (!p) {
  						p = await player.genRandomFreeAgent(context);
-@@ -334,8 +390,7 @@ const checkRosterSizes = async (
+@@ -334,8 +363,7 @@ const checkRosterSizes = async (
  
  		// Auto sort rosters (except player's team)
  		// This will sort all AI rosters before every game. Excessive? It could change some times, but usually it won't
@@ -5102,7 +5077,7 @@ index aedc12c44..ce4978c48 100644
  			try {
  				await rosterAutoSort(tid, undefined, undefined, context);
  			} catch (error) {
-@@ -347,23 +402,6 @@ const checkRosterSizes = async (
+@@ -347,23 +375,6 @@ const checkRosterSizes = async (
  		}
  	};
  
@@ -5126,7 +5101,7 @@ index aedc12c44..ce4978c48 100644
  	const teams = await context.cache.teams.getAll();
  	for (const t of teams) {
  		if (t.disabled) {
-@@ -379,7 +417,7 @@ const checkRosterSizes = async (
+@@ -379,7 +390,7 @@ const checkRosterSizes = async (
  			(userTeamAndActive && userOrOther === "user") ||
  			(!userTeamAndActive && userOrOther === "other")
  		) {
@@ -5259,7 +5234,7 @@ index 70fa7760a..6bbc1e622 100644
  				own.min > 0 && other.min > 0
  					? (36 * (own.events / own.min - other.events / other.min) * own.min) /
 diff --git a/src/worker/core/team/rosterAutoSort.basketball.ts b/src/worker/core/team/rosterAutoSort.basketball.ts
-index f1ebd2724..d4074d7a4 100644
+index f1ebd2724..683a23b6f 100644
 --- a/src/worker/core/team/rosterAutoSort.basketball.ts
 +++ b/src/worker/core/team/rosterAutoSort.basketball.ts
 @@ -1,6 +1,9 @@
@@ -5295,7 +5270,7 @@ index f1ebd2724..d4074d7a4 100644
  const rosterAutoSort = async (
  	tid: number,
  	onlyNewPlayers?: boolean,
-@@ -121,46 +138,115 @@ const rosterAutoSort = async (
+@@ -121,46 +138,106 @@ const rosterAutoSort = async (
  	// Get roster and sort by value (no potential included)
  	const cache = capturedContext?.cache ?? idb.cache;
  	const season = capturedContext?.season ?? g.get("season");
@@ -5310,18 +5285,9 @@ index f1ebd2724..d4074d7a4 100644
 +			? ((cache as any)._teamRosterVersion.get(tid) ?? 0)
 +			: -1;
 +	let byTid = rosterSortCache.get(cache);
++	// Never return before refreshing values: the original updates every
++	// player's value fields in place on each call, and later writes persist them.
 +	const cached = byTid?.get(tid);
-+	if (
-+		cached !== undefined &&
-+		teamVersion !== -1 &&
-+		cached.teamVersion === teamVersion &&
-+		cached.ovrMean === ovrMeanStd.playerOvrMean &&
-+		cached.ovrStd === ovrMeanStd.playerOvrStd &&
-+		cached.season === season &&
-+		cached.isUserTeam === isUserTeam
-+	) {
-+		return;
-+	}
 +	const repeatSeason = capturedContext
 +		? capturedContext.repeatSeason
 +		: Object.hasOwn(g, "repeatSeason")
@@ -5436,7 +5402,7 @@ index f1ebd2724..d4074d7a4 100644
  		const rosterOrder = rosterOrders.get(p.pid);
  
  		// Only write to DB if this actually changes
-@@ -168,7 +254,116 @@ const rosterAutoSort = async (
+@@ -168,7 +245,116 @@ const rosterAutoSort = async (
  			p.rosterOrder = rosterOrder;
  			await cache.players.put(p);
  		}

@@ -21,7 +21,7 @@ jobs:
       BBGM_LONG_NEXT_SEASON: 1
       BBGM_LONG_PARITY_RECOVERY: 1
       BBGM_LONG_PLAYWRIGHT_ROOT: parity-retained
-      BBGM_LONG_RECOVERY_VARIANTS: parity-retained,playground-eq,growth-k-eq
+      BBGM_LONG_RECOVERY_VARIANTS: parity-retained,playground-eq,growth-k-parity,growth-k-eq
       BBGM_LONG_VARIANTS: official,parity-retained,growth-k-parity,playground-eq,growth-k-eq
       HUSKY: 0
       PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: 1
@@ -112,7 +112,7 @@ jobs:
             python3 "$GITHUB_WORKSPACE/instrument.py" "$PWD" > "$GITHUB_WORKSPACE/receipts/$variant-instrumentation.json"
             python3 "$GITHUB_WORKSPACE/longitudinal_instrument.py" "$PWD" > "$GITHUB_WORKSPACE/receipts/$variant-longitudinal.json"
             python3 "$GITHUB_WORKSPACE/four_way_instrument.py" "$PWD"
-            if [[ "$variant" == parity-retained || "$variant" == playground-eq || "$variant" == growth-k-eq ]]; then
+            if [[ "$variant" == parity-retained || "$variant" == playground-eq || "$variant" == growth-k-parity || "$variant" == growth-k-eq ]]; then
               python3 "$GITHUB_WORKSPACE/parity_recovery_probe.py" "$PWD"
             fi
             node --run build

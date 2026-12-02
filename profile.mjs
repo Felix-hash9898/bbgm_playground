@@ -55,11 +55,11 @@ export async function startProfile(browser, buildRoot) {
 			const eventsByName = new Map();
 			for (const e of traces) {
 				const key = `${e.pid}/${e.tid}`;
-				const t = threads.get(key) ?? { pid: e.pid, tid: e.tid, nodes: new Map(), samples: [], timeDeltas: [], gcMs: 0 };
+				const t = threads.get(key) ?? { pid: e.pid, tid: e.tid, nodes: new Map(), parents: new Map(), samples: [], timeDeltas: [], gcMs: 0 };
 				if (e.name === "thread_name") t.name = e.args.name;
 				if (e.name === "ProfileChunk") {
 					const { cpuProfile, timeDeltas } = e.args.data;
-					for (const node of cpuProfile.nodes ?? []) t.nodes.set(node.id, node.callFrame);
+					for (const node of cpuProfile.nodes ?? []) { t.nodes.set(node.id, node.callFrame); if (node.parent !== undefined) t.parents.set(node.id, node.parent); }
 					t.samples.push(...(cpuProfile.samples ?? []));
 					t.timeDeltas.push(...(timeDeltas ?? []));
 				}
@@ -72,7 +72,21 @@ export async function startProfile(browser, buildRoot) {
 			for (const t of threads.values()) {
 				if (!t.samples.length && t.gcMs === 0) continue;
 				const counts = new Map();
+				const inclusive = new Map();
+				const frameKey = frame => JSON.stringify([frame.functionName, frame.url?.replace(/^https?:\/\/127\.0\.0\.1:\d+/, ""), frame.lineNumber, frame.columnNumber]);
 				for (let i = 0; i < t.samples.length; i++) {
+					const seen = new Set();
+					for (let id = t.samples[i], depth = 0; id !== undefined && depth < 400; id = t.parents.get(id), depth++) {
+						const f = t.nodes.get(id);
+						if (!f) continue;
+						const k = frameKey(f);
+						if (seen.has(k)) continue;
+						seen.add(k);
+						const acc = inclusive.get(k) ?? { samples: 0, sampledMs: 0 };
+						acc.samples++;
+						acc.sampledMs += (t.timeDeltas[i] ?? 0) / 1000;
+						inclusive.set(k, acc);
+					}
 					const frame = t.nodes.get(t.samples[i]);
 					if (!frame) continue;
 					const script = frame.url?.replace(/^https?:\/\/127\.0\.0\.1:\d+/, "");
@@ -82,9 +96,13 @@ export async function startProfile(browser, buildRoot) {
 					acc.sampledMs += (t.timeDeltas[i] ?? 0) / 1000;
 					counts.set(key, acc);
 				}
-				const top = [...counts].sort((a, b) => b[1].sampledMs - a[1].sampledMs).slice(0, 35)
+				const top = [...counts].sort((a, b) => b[1].sampledMs - a[1].sampledMs).slice(0, Number(process.env.BBGM_PROFILE_TOP ?? 35))
+					.map(([callFrame, counts]) => ({ callFrame: JSON.parse(callFrame), ...counts }));
+				const topInclusive = [...inclusive].sort((a, b) => b[1].sampledMs - a[1].sampledMs)
+					.slice(0, Number(process.env.BBGM_PROFILE_TOP ?? 35))
 					.map(([callFrame, counts]) => ({ callFrame: JSON.parse(callFrame), ...counts }));
 				profiles.push({
+					topInclusive: t.parents.size ? await originalFrames(topInclusive, buildRoot, maps) : undefined,
 					name: t.name,
 					tid: t.tid,
 					sampled: t.samples.length,

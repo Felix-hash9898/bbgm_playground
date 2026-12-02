@@ -29,6 +29,9 @@ const retainedJournal = variant => [
 const sizeFilter = process.env.BBGM_LONG_SIZES?.split(",");
 const detailAll = process.env.BBGM_LONG_DETAIL_ALL === "1";
 const dumpRoot = process.env.BBGM_LONG_DUMP_DIR;
+const profileModes = process.env.BBGM_LONG_PROFILE_MODES?.split(",");
+const profileVariants = process.env.BBGM_LONG_PROFILE_VARIANTS?.split(",");
+const profiled = (mode, variant) => !!profileModes?.includes(mode) && (profileVariants?.includes(variant) ?? true);
 const verifyHistory = process.env.BBGM_LONG_VERIFY_HISTORY === "1";
 const pilot = process.env.BBGM_LONG_PILOT === "1";
 const holdout = process.env.BBGM_LONG_HOLDOUT;
@@ -758,7 +761,7 @@ async function measureFourWay(openingPath) {
 						}
 					} else if (mode === "season") {
 						const regular = await operate(session, {checkpoint, variant, mode: "regular-season",
-							repetition: 0, seed, action: "Until playoffs", detail: true});
+							repetition: 0, seed, action: "Until playoffs", detail: true, profile: profiled("regular-season", variant)});
 						assert.equal(regular.games, regularGames + input.scheduledAllStarGames,
 							"the regular-season command must exhaust the common schedule, including the All-Star game");
 						assert.equal(regular.after.phase, 3, "regular season must finish at the playoffs");
@@ -788,7 +791,8 @@ async function measureFourWay(openingPath) {
 						}
 					} else {
 						const row = await operate(session, {checkpoint, variant, mode, repetition: 0, seed,
-							action: mode === "week" ? "One week" : "One month", detail: parityRecovery || detailAll});
+							action: mode === "week" ? "One week" : "One month", detail: parityRecovery || detailAll,
+							profile: profiled(mode, variant)});
 						assert.equal(row.dayCalls, mode === "week" ? 7 : 30, "native command was interrupted");
 						if (parityProfile && mode === "week" && workload.label === "extended") {
 							await operate(session, {
@@ -922,12 +926,16 @@ async function measureParityRecovery(path) {
 			}
 		}
 	}
-	for (const action of ["worker-loss", "stop"]) {
-		const referenceVariant = ["playground-optimized", "parity-retained", "parity-hotspots", "playground-deep"]
-			.find(variant => recoveryVariants.includes(variant));
+	// Compare recovery only within one gameplay family: Growth K and Playground
+	// legitimately produce different leagues from the same seed.
+	const family = variant => variant.startsWith("growth-k") || /^k(e|d)?\d/.test(variant) ? "k" : "p";
+	for (const action of ["worker-loss", "stop"]) for (const fam of ["p", "k"]) {
+		const referenceVariant = (fam === "p"
+			? ["playground-optimized", "parity-retained", "parity-hotspots", "playground-deep"]
+			: ["growth-k-parity"]).find(variant => recoveryVariants.includes(variant));
 		const reference = result.recoveryChecks.find(row => row.variant === referenceVariant && row.action === action);
 		if (!reference) continue;
-		for (const entry of result.recoveryChecks.filter(row => row.action === action && row.kept === reference.kept)) {
+		for (const entry of result.recoveryChecks.filter(row => row.action === action && row.kept === reference.kept && family(row.variant) === fam)) {
 			entry.differentLogicalStores = Object.keys(reference.after.stores).filter(
 				name => reference.after.stores[name].hash !== entry.after.stores[name]?.hash);
 		}
