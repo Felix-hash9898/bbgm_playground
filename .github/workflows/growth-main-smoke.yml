@@ -1,0 +1,67 @@
+name: Growth main browser smoke
+
+on:
+  push:
+    branches: [growth-k-main-verify]
+
+permissions:
+  contents: read
+
+env:
+  HUSKY: "0"
+  PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+  # Remote main plus the route-name repair (no Growth), and the same plus Growth K.
+  BASE_COMMIT: 62d600bcad5d8506a08a82d28d584d21bb8beae0
+  NEW_COMMIT: b52851f74aebefaf08d279a34ec44a41c59a4277
+  EXPECTED_SRC_TREE: b203178ad295b74f5f904ca139500b1f2f1f245b
+
+jobs:
+  smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: The commits under test are what we intend to push
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse "$NEW_COMMIT^")" = "$BASE_COMMIT"
+          test "$(git rev-parse "$NEW_COMMIT:src")" = "$EXPECTED_SRC_TREE"
+          git log --format='%h %an <%ae> %s' -3 "$NEW_COMMIT"
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.33.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24.14.0"
+      - name: Install and fetch Chromium
+        run: |
+          git checkout --detach "$BASE_COMMIT"
+          pnpm install --frozen-lockfile
+          pnpm exec playwright install --with-deps chromium
+      - name: Build without Growth
+        run: |
+          git checkout --detach "$BASE_COMMIT"
+          node --run build
+          mv build "$RUNNER_TEMP/build-base"
+      - name: Build with Growth
+        run: |
+          git checkout --detach "$NEW_COMMIT"
+          node --run build
+          mv build "$RUNNER_TEMP/build-new"
+      - name: Real Chromium smoke
+        shell: bash
+        run: |
+          git checkout "$GITHUB_SHA" -- analysis/growth-integration-verify
+          mkdir -p "$RUNNER_TEMP/smoke-out"
+          SMOKE_BASE_DIR="$RUNNER_TEMP/build-base" SMOKE_NEW_DIR="$RUNNER_TEMP/build-new" \
+            SMOKE_PROFILE="$RUNNER_TEMP/smoke-profile" SMOKE_OUT="$RUNNER_TEMP/smoke-out" \
+            node analysis/growth-integration-verify/browser-smoke.mjs 2>&1 | tee "$RUNNER_TEMP/smoke-out/smoke.log"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: browser-smoke
+          path: ${{ runner.temp }}/smoke-out
+          retention-days: 7
