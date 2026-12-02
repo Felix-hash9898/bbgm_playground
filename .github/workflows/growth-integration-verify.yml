@@ -1,0 +1,116 @@
+name: Growth K integration verify
+
+on:
+  push:
+    branches: [growth-k-integration-verify]
+
+permissions:
+  contents: read
+
+env:
+  HUSKY: "0"
+  PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+  # Playground workspace before Growth, and the accepted Growth K candidate source tree.
+  BASE_COMMIT: c370b7dd9b0cd678bc8ef267836e7c758c829522
+  INTEGRATED_COMMIT: 5fe5a3d8485cd430ae1116fad1e6f117bfdaace3
+  EXPECTED_SRC_TREE: b203178ad295b74f5f904ca139500b1f2f1f245b
+
+jobs:
+  integrity:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Integrated source is exactly the accepted Growth K source
+        run: |
+          set -euo pipefail
+          actual="$(git rev-parse "$INTEGRATED_COMMIT:src")"
+          test "$actual" = "$EXPECTED_SRC_TREE"
+          test "$(git rev-parse HEAD:src)" = "$EXPECTED_SRC_TREE"
+          echo "src tree $actual matches the accepted candidate"
+      - name: Integration only adds the Growth delta on top of the workspace base
+        run: |
+          set -euo pipefail
+          git diff --name-status "$BASE_COMMIT" "$INTEGRATED_COMMIT" | tee delta.txt
+          test "$(wc -l < delta.txt)" = "29"
+          # Nothing outside src was touched by the integration commit.
+          test -z "$(git diff --name-only "$BASE_COMMIT" "$INTEGRATED_COMMIT" | grep -v '^src/' || true)"
+      - name: Nothing from the base was deleted
+        run: |
+          set -euo pipefail
+          test -z "$(git diff --diff-filter=D --name-only "$BASE_COMMIT" "$INTEGRATED_COMMIT")"
+
+  export-legacy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Use the pre-Growth code and the verification harness
+        run: |
+          set -euo pipefail
+          git checkout --detach "$BASE_COMMIT"
+          git checkout "$GITHUB_SHA" -- analysis/growth-integration-verify
+          test "$(git rev-parse HEAD)" = "$BASE_COMMIT"
+          if test -e src/worker/core/game/basketballOffense.ts; then
+            echo "base unexpectedly contains Growth code"
+            exit 1
+          fi
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.33.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24.14.0"
+      - run: |
+          pnpm install --frozen-lockfile
+          node --run pre-test
+      - name: Save old-format leagues
+        run: |
+          mkdir -p legacy
+          LEGACY_MODE=export LEGACY_OUT="$PWD/legacy" node --expose-gc node_modules/vitest/vitest.mjs run --project basketball --maxWorkers=1 --no-file-parallelism \
+            analysis/growth-integration-verify/legacy-save.test.ts 2>&1 | tee legacy/vitest-export.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: legacy-leagues
+          path: legacy
+          retention-days: 7
+
+  import-legacy:
+    needs: [integrity, export-legacy]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: legacy-leagues
+          path: legacy-in
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.33.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24.14.0"
+      - run: |
+          pnpm install --frozen-lockfile
+          node --run pre-test
+      - name: Load old-format leagues and advance a season
+        run: |
+          mkdir -p legacy-out
+          LEGACY_MODE=import LEGACY_IN="$PWD/legacy-in" LEGACY_OUT="$PWD/legacy-out" node --expose-gc node_modules/vitest/vitest.mjs run --project basketball --maxWorkers=1 --no-file-parallelism \
+            analysis/growth-integration-verify/legacy-save.test.ts 2>&1 | tee legacy-out/vitest-import.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: legacy-import-result
+          path: legacy-out
+          retention-days: 7
