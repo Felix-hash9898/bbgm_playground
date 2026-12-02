@@ -2980,17 +2980,29 @@ index 488691683..fce4a1529 100644
  				rollbackErrors.push(rollbackError);
  			}
 diff --git a/src/worker/core/freeAgents/play.ts b/src/worker/core/freeAgents/play.ts
-index 9cbc949a0..a5afe10f0 100644
+index 9cbc949a0..2195daa49 100644
 --- a/src/worker/core/freeAgents/play.ts
 +++ b/src/worker/core/freeAgents/play.ts
-@@ -1,5 +1,5 @@
+@@ -1,7 +1,8 @@
  import initUILocalGames from "../../util/initUILocalGames.ts";
 -import { PHASE } from "../../../common/index.ts";
 +import { isSport, PHASE } from "../../../common/index.ts";
  import { league, phase, trade } from "../index.ts";
  import autoSign from "./autoSign.ts";
++import { drainDayCommit } from "../game/dayCommitPipeline.ts";
  import decreaseDemands from "./decreaseDemands.ts";
-@@ -38,7 +38,9 @@ const createPlayRequestContext = async (
+ import {
+ 	g,
+@@ -30,6 +31,8 @@ type PlayRequestContext = {
+ const createPlayRequestContext = async (
+ 	batchUiRefresh = false,
+ ): Promise<PlayRequestContext> => {
++	// A pipelined game day must be durable (or rolled back) first.
++	await drainDayCommit();
+ 	const cache = idb.cache;
+ 	const releaseAutoFlush = cache.pauseAutoFlush();
+ 	try {
+@@ -38,7 +41,9 @@ const createPlayRequestContext = async (
  			cache,
  			leagueDB: idb.league,
  			releaseAutoFlush,
@@ -3001,7 +3013,7 @@ index 9cbc949a0..a5afe10f0 100644
  			finalFlushAttempted: false,
  			releasedSimulation: false,
  			batchUiRefresh,
-@@ -55,6 +57,7 @@ const flushPlayRequest = async (context: PlayRequestContext) => {
+@@ -55,6 +60,7 @@ const flushPlayRequest = async (context: PlayRequestContext) => {
  	await context.cache.flush(undefined, {
  		league: context.leagueDB,
  		updateLastPlayed: false,
@@ -3009,7 +3021,7 @@ index 9cbc949a0..a5afe10f0 100644
  	});
  };
  
-@@ -114,9 +117,11 @@ async function play(
+@@ -114,9 +120,11 @@ async function play(
  			if (g.get("daysLeft") > 0 && numDays > 0) {
  				if (!currentContext.batchUiRefresh) {
  					await toUI("realtimeUpdate", [["playerMovement"]]);
@@ -3581,7 +3593,7 @@ index 448a9ebdc..a5b8d732a 100644
  	prepareDay();
  	vi.spyOn(trade, "betweenAiTeams")
 diff --git a/src/worker/core/game/play.ts b/src/worker/core/game/play.ts
-index 00a409a1f..080efea57 100644
+index 00a409a1f..5779993df 100644
 --- a/src/worker/core/game/play.ts
 +++ b/src/worker/core/game/play.ts
 @@ -1,5 +1,5 @@
@@ -3885,7 +3897,17 @@ index 00a409a1f..080efea57 100644
  	// Simulates a day of games. If there are no games left, it calls cbNoGames.
  	// Promise is resolved after games are run
  	const cbPlayGames = async () => {
-@@ -814,14 +955,85 @@ const play = async (
+@@ -747,6 +888,9 @@ const play = async (
+ 		}
+ 
+ 		if (schedule[0]?.homeTid === -3 && schedule[0].awayTid === -3) {
++			// The previous day must be durable before the phase change opens its
++			// own checkpoint.
++			await drainDayCommit();
+ 			// The phase journal owns the marker removal too, so a failed phase
+ 			// change remains retryable at the same schedule position.
+ 			await phase.newPhase(PHASE.AFTER_TRADE_DEADLINE, conditions, {
+@@ -814,14 +958,85 @@ const play = async (
  				tids.add(matchup.awayTid);
  			}
  
@@ -3978,7 +4000,7 @@ index 00a409a1f..080efea57 100644
  				await publishResults();
  			} finally {
  				clearPendingScore();
-@@ -834,7 +1046,9 @@ const play = async (
+@@ -834,7 +1049,9 @@ const play = async (
  		const userTeamSizeError = await team.checkRosterSizes("user");
  
  		if (!userTeamSizeError) {
@@ -3989,7 +4011,7 @@ index 00a409a1f..080efea57 100644
  
  			if (numDays > 0) {
  				// If we didn't just stop games, let's play
-@@ -862,6 +1076,7 @@ const play = async (
+@@ -862,6 +1079,7 @@ const play = async (
  				await cbNoGames(playoffsOver);
  			}
  		} else {
@@ -3997,7 +4019,7 @@ index 00a409a1f..080efea57 100644
  			await lock.set("gameSim", false); // Counteract auto-start in lock.canStartGames
  			await updatePlayMenu();
  			await updateStatus("Idle");
-@@ -925,11 +1140,17 @@ const play = async (
+@@ -925,11 +1143,17 @@ const play = async (
  
  		if (canStartGames) {
  			const cache = idb.cache;
@@ -4697,10 +4719,10 @@ index 344f3ee17..901e7f5b5 100644
  	if (phase === PHASE.PRESEASON) {
  		await idb.cache.fill();
 diff --git a/src/worker/core/phase/newPhase.ts b/src/worker/core/phase/newPhase.ts
-index 6c4e9a811..b82dbb290 100644
+index 6c4e9a811..74aba3acd 100644
 --- a/src/worker/core/phase/newPhase.ts
 +++ b/src/worker/core/phase/newPhase.ts
-@@ -1,5 +1,10 @@
+@@ -1,6 +1,12 @@
  import { league } from "../index.ts";
 -import { PHASE, WEBSITE_ROOT } from "../../../common/index.ts";
 +import { isSport, PHASE, WEBSITE_ROOT } from "../../../common/index.ts";
@@ -4710,10 +4732,16 @@ index 6c4e9a811..b82dbb290 100644
 +	stagedPlayerJournalDays,
 +} from "../../db/playerDayJournal.ts";
  import finalize from "./finalize.ts";
++import { drainDayCommit } from "../game/dayCommitPipeline.ts";
  import newPhasePreseason from "./newPhasePreseason.ts";
  import newPhaseRegularSeason from "./newPhaseRegularSeason.ts";
-@@ -92,7 +97,23 @@ const newPhase = async (phase: Phase, conditions: Conditions, extra?: any) => {
+ import newPhaseAfterTradeDeadline from "./newPhaseAfterTradeDeadline.ts";
+@@ -90,9 +96,27 @@ const newPhase = async (phase: Phase, conditions: Conditions, extra?: any) => {
+ 			conditions,
+ 		);
  	} else {
++		// A pipelined game day must be durable (or rolled back) first.
++		await drainDayCommit();
  		const cache = idb.cache;
  		const releaseAutoFlush = cache.pauseAutoFlush();
 -		const checkpoint = cache.beginMutationCheckpoint();
@@ -4737,7 +4765,7 @@ index 6c4e9a811..b82dbb290 100644
  		let continueAutoPlay = false;
  		try {
  			await lock.set("newPhase", true);
-@@ -136,7 +157,7 @@ const newPhase = async (phase: Phase, conditions: Conditions, extra?: any) => {
+@@ -136,7 +160,7 @@ const newPhase = async (phase: Phase, conditions: Conditions, extra?: any) => {
  						await toUI("realtimeUpdate", [result.updateEvents ?? []]);
  					}
  				} else {
@@ -4746,7 +4774,7 @@ index 6c4e9a811..b82dbb290 100644
  				}
  				checkpoint.commit();
  				continueAutoPlay = !result.abort && !!local.autoPlayUntil;
-@@ -158,6 +179,7 @@ const newPhase = async (phase: Phase, conditions: Conditions, extra?: any) => {
+@@ -158,6 +182,7 @@ const newPhase = async (phase: Phase, conditions: Conditions, extra?: any) => {
  			);
  			throw error;
  		} finally {
