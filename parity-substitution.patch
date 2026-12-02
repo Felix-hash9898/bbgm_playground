@@ -1,0 +1,104 @@
+diff --git a/src/worker/core/GameSim.basketball/index.ts b/src/worker/core/GameSim.basketball/index.ts
+index 304e602cb..99d5dade1 100644
+--- a/src/worker/core/GameSim.basketball/index.ts
++++ b/src/worker/core/GameSim.basketball/index.ts
+@@ -1175,34 +1175,43 @@ class GameSim extends GameSimBase {
+ 						0,
+ 						regulationMinutes,
+ 					);
++		const positionCutoff =
++			this.numPlayersOnCourt >= 5 ? 2 : this.numPlayersOnCourt >= 3 ? 1 : 0;
+ 
+ 		for (const t of teamNums) {
+ 			const state = this.dynamicMinutesState[t];
++			const onCourt = this.playersOnCourt[t];
++			const before = new Set(onCourt.map((p) => p.id));
+ 			if (blowout) {
+ 				state.abandonedPlan = true;
+ 			}
+ 			if (!recordStarters) {
+-				const onCourt = new Set(this.playersOnCourt[t].map((p) => p.id));
+ 				for (const pid of state.zeroTargetOpeningStarters) {
+-					if (!onCourt.has(pid)) {
++					if (!before.has(pid)) {
+ 						state.zeroTargetLocked.add(pid);
+ 					}
+ 				}
+ 			}
+ 
+-			const before = new Set(this.playersOnCourt[t].map((p) => p.id));
+ 			const controllerActive = this.overtimes === 0 && !state.abandonedPlan;
+ 			const players =
+ 				controllerActive && !recordStarters
+ 					? this.getSubstitutionOrder(t)
+ 					: this.team[t].player;
+ 
+-			const availablePositive = players.filter(
+-				(p) =>
++			let availablePositive = 0;
++			for (const p of players) {
++				if (
+ 					!p.injured &&
+ 					(foulsNeededToFoulOut <= 0 || p.stat.pf < foulsNeededToFoulOut) &&
+-					p.plannedMinutes > 0,
+-			).length;
++					p.plannedMinutes > 0
++				) {
++					availablePositive += 1;
++					if (availablePositive >= this.numPlayersOnCourt) {
++						break;
++					}
++				}
++			}
+ 			const emergency = availablePositive < this.numPlayersOnCourt;
+ 
+ 			// A plan equal to the regulation length means that the player has no
+@@ -1338,16 +1347,13 @@ class GameSim extends GameSimBase {
+ 							continue;
+ 						}
+ 
+-						if (!relaxPositions) {
+-							const pos = this.playersOnCourt[t]
+-								.filter((_, j) => j !== pp)
+-								.map((p2) => p2.pos);
+-							pos.push(b.pos);
++						if (!relaxPositions && positionCutoff > 0) {
+ 							let numG = 0;
+ 							let numPG = 0;
+ 							let numF = 0;
+ 							let numC = 0;
+-							for (const pos2 of pos) {
++							for (let i = 0; i < onCourt.length; i++) {
++								const pos2 = i === pp ? b.pos : onCourt[i]!.pos;
+ 								if (pos2.includes("G")) {
+ 									numG += 1;
+ 								}
+@@ -1361,15 +1367,9 @@ class GameSim extends GameSimBase {
+ 									numC += 1;
+ 								}
+ 							}
+-							const cutoff =
+-								this.numPlayersOnCourt >= 5
+-									? 2
+-									: this.numPlayersOnCourt >= 3
+-										? 1
+-										: 0;
+ 							if (
+-								((numG < cutoff && numPG === 0) ||
+-									(numF < cutoff && numC === 0)) &&
++								((numG < positionCutoff && numPG === 0) ||
++									(numF < positionCutoff && numC === 0)) &&
+ 								this.fatigue(p.stat.energy) > 0.728 &&
+ 								!onCourtIsIneligible
+ 							) {
+@@ -1418,7 +1418,9 @@ class GameSim extends GameSimBase {
+ 				substitutions = true;
+ 			}
+ 
+-			const after = new Set(this.playersOnCourt[t].map((p) => p.id));
++			const after = teamSubstitutions
++				? new Set(onCourt.map((p) => p.id))
++				: before;
+ 			const courtTimerState = this.planAwareCourtTimerState[t];
+ 			if (recordStarters) {
+ 				for (const p of this.team[t].player) {

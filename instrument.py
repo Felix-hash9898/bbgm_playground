@@ -123,6 +123,7 @@ for call, label in [
     ('await team.updateClinchedPlayoffs(false, conditions)', 'playoffClinches'),
     ('await processDayOver(conditions, pidsInjuredOneGameOrLess, updateEvents)', 'processDayOver'),
     ('await toUI("realtimeUpdate", [updateEvents])', 'uiRealtimeRoundTrip'),
+    ('await toUI("realtimeUpdate", [events])', 'uiCoalescedRoundTrip'),
 ]:
     coverage[label] = timed_call(play, call, label, label in {"loadTeams", "advancedStats"})
 cache = worker / "db/Cache.ts"

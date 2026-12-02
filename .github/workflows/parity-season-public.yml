@@ -64,7 +64,7 @@ jobs:
             git -C "$root/$variant" apply "$GITHUB_WORKSPACE/player-history-candidate.patch"
           done
           for variant in parity-retained growth-k-parity; do
-            for patch in daily-player-journal parity-day-cpu parity-game-cpu parity-durable-paths parity-retained; do
+            for patch in daily-player-journal parity-day-cpu parity-game-cpu parity-durable-paths parity-retained parity-view-refresh parity-substitution; do
               git -C "$root/$variant" apply "$GITHUB_WORKSPACE/$patch.patch"
             done
           done

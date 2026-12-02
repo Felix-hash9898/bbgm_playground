@@ -1,0 +1,185 @@
+diff --git a/src/worker/core/game/play.ts b/src/worker/core/game/play.ts
+index 077a6ec79..00a409a1f 100644
+--- a/src/worker/core/game/play.ts
++++ b/src/worker/core/game/play.ts
+@@ -234,6 +234,11 @@ export const processDaysOffBeforeGame = async (
+ 	return numDaysOffToProcess;
+ };
+ 
++type GameDayViewUpdates = {
++	days: number;
++	pending: Set<UpdateEvents[number]>;
++};
++
+ /**
+  * Play one or more days of games.
+  *
+@@ -251,7 +256,18 @@ const play = async (
+ 	start: boolean = true,
+ 	gidOneGame?: number,
+ 	playByPlay?: boolean,
++	viewUpdates?: GameDayViewUpdates,
+ ) => {
++	if (start && isSport("basketball") && numDays > 1 && gidOneGame === undefined) {
++		viewUpdates = { days: 0, pending: new Set() };
++	}
++	const publishViewUpdates = async () => {
++		if (viewUpdates && viewUpdates.pending.size > 0) {
++			const events = [...viewUpdates.pending];
++			await toUI("realtimeUpdate", [events]);
++			viewUpdates.pending.clear();
++		}
++	};
+ 	let showingPendingScore = false;
+ 	const clearPendingScore = () => {
+ 		if (showingPendingScore) {
+@@ -268,6 +284,7 @@ const play = async (
+ 		await idb.cache.flush(undefined, {
+ 			retainCommittedPlayerJournal: idb.cache.playerDayJournalEnabled,
+ 		});
++		await publishViewUpdates();
+ 		await updateStatus("Idle");
+ 
+ 		let handedOff = false;
+@@ -437,6 +454,20 @@ const play = async (
+ 
+ 				// This is not ideal... it means no event will be sent to other open tabs. But I don't have a way of saying "send this update to all tabs except X" currently
+ 				await toUI("realtimeUpdate", [updateEvents, url, raw], conditions);
++			} else if (viewUpdates) {
++				for (const event of updateEvents) {
++					viewUpdates.pending.add(event);
++				}
++				viewUpdates.days += 1;
++				if (
++					viewUpdates.days === 1 ||
++					viewUpdates.days % 4 === 0 ||
++					numDays <= 1 ||
++					playoffsOver ||
++					lock.get("stopGameSim")
++				) {
++					await publishViewUpdates();
++				}
+ 			} else {
+ 				url = undefined;
+ 				await toUI("realtimeUpdate", [updateEvents]);
+@@ -445,7 +476,14 @@ const play = async (
+ 			if (numDays - 1 <= 0 || playoffsOver) {
+ 				await cbNoGames(playoffsOver);
+ 			} else {
+-				await play(numDays - 1, conditions, false);
++				await play(
++					numDays - 1,
++					conditions,
++					false,
++					undefined,
++					undefined,
++					viewUpdates,
++				);
+ 			}
+ 		};
+ 	};
+@@ -515,7 +553,32 @@ const play = async (
+ 		teams: Record<number, any>,
+ 		dayOver: boolean,
+ 	) => {
+-		const results: any[] = [];
++		const results: GameResults[] = [];
++		const scoringTid =
++			isSport("basketball") && !playByPlay ? g.get("userTid") : undefined;
++		const acceptResult = (result: GameResults) => {
++			results.push(result);
++			if (
++				scoringTid === undefined ||
++				showingPendingScore ||
++				(result.team[0].id !== scoringTid && result.team[1].id !== scoringTid)
++			) {
++				return;
++			}
++			showingPendingScore = true;
++			void toUI("updateLocal", [
++				{
++					pendingGameScore: {
++						lid: g.get("lid"),
++						gid: result.gid,
++						teams: [
++							{ tid: result.team[0].id, pts: result.team[0].stat.pts },
++							{ tid: result.team[1].id, pts: result.team[1].stat.pts },
++						],
++					},
++				},
++			]).catch(console.error);
++		};
+ 
+ 		for (const game of schedule) {
+ 			const doPlayByPlay = gidOneGame === game.gid && playByPlay;
+@@ -598,7 +661,7 @@ const play = async (
+ 					) {
+ 						found = true;
+ 						(result as any).forceWin = i + 1;
+-						results.push(result);
++						acceptResult(result);
+ 						break;
+ 					}
+ 				}
+@@ -652,29 +715,7 @@ const play = async (
+ 					doPlayByPlay,
+ 					neutralSite,
+ 				});
+-				results.push(result);
+-			}
+-		}
+-
+-		if (isSport("basketball") && !playByPlay) {
+-			const userTid = g.get("userTid");
+-			const result = results.find(
+-				(row) => row.team[0].id === userTid || row.team[1].id === userTid,
+-			);
+-			if (result) {
+-				showingPendingScore = true;
+-				void toUI("updateLocal", [
+-					{
+-						pendingGameScore: {
+-							lid: g.get("lid"),
+-							gid: result.gid,
+-							teams: [
+-								{ tid: result.team[0].id, pts: result.team[0].stat.pts },
+-								{ tid: result.team[1].id, pts: result.team[1].stat.pts },
+-							],
+-						},
+-					},
+-				]).catch(console.error);
++				acceptResult(result);
+ 			}
+ 		}
+ 
+@@ -712,7 +753,14 @@ const play = async (
+ 				tradeDeadlineGid: schedule[0].gid,
+ 			});
+ 			await toUI("deleteGames", [[schedule[0].gid]]);
+-			await play(numDays - 1, conditions, false);
++			await play(
++				numDays - 1,
++				conditions,
++				false,
++				undefined,
++				undefined,
++				viewUpdates,
++			);
+ 		} else {
+ 			// This should also call cbNoGames after the playoffs end, because g.get("phase") will have been incremented by season.newSchedulePlayoffsDay after the previous day's games
+ 			if (schedule.length === 0 && g.get("phase") !== PHASE.PLAYOFFS) {
+@@ -839,7 +887,13 @@ const play = async (
+ 		try {
+ 			await toUI("updateLocal", [{ liveGameInProgress: false }]);
+ 			await initUILocalGames();
+-			await toUI("realtimeUpdate", [["gameSim", "playerMovement"]]);
++			if (viewUpdates) {
++				viewUpdates.pending.add("gameSim");
++				viewUpdates.pending.add("playerMovement");
++				await publishViewUpdates();
++			} else {
++				await toUI("realtimeUpdate", [["gameSim", "playerMovement"]]);
++			}
+ 		} catch (cleanupError) {
+ 			cleanupErrors.push(cleanupError);
+ 		}
