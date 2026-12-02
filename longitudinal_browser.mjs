@@ -130,7 +130,7 @@ async function openContext(app, storageState) {
 	const page = await context.newPage();
 	page.setDefaultTimeout(25_000);
 	const pageErrors = [];
-	page.on("pageerror", error => pageErrors.push(error.name));
+	page.on("pageerror", error => pageErrors.push(`${error.name}: ${error.message}`.slice(0, 300)));
 	return {context, page, pageErrors};
 }
 
@@ -882,7 +882,12 @@ async function measureParityRecovery(path) {
 						if (!(await call(tab, "perfGameLock"))) break;
 						await wait(200);
 					}
-					assert.equal(await call(tab, "perfGameLock"), false, "Stop did not release the simulation lock");
+					if (await call(tab, "perfGameLock")) {
+						const state = await call(tab, "perfPipelineState").catch(error => String(error));
+						const progress = await call(tab, "perfProgress").catch(error => String(error));
+						const result = await tab.evaluate(() => globalThis.__bbgmProbeResult ?? null).catch(() => null);
+						throw new Error(`Stop did not release the simulation lock: ${JSON.stringify({state, progress, result, tabErrors: session.pageErrors})}`.slice(0, 1500));
+					}
 				} else {
 					await call(session.page, "perfCloseWorker");
 					await wait(250);
