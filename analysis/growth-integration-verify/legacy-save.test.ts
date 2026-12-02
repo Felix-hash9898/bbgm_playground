@@ -376,7 +376,9 @@ test.runIf(MODE === "import" && Boolean(OUT))(
 				// 4. Invariants after the season.
 				expect(g.get("season")).toBe(START + 1);
 				expect(g.get("phase")).toBe(PHASE.PRESEASON);
-				const games = await idb.cache.games.getAll();
+				// The cache keeps only the current season's games, so read the finished season from the database.
+				await idb.cache.flush();
+				const games = await idb.league.getAll("games");
 				const regular = games.filter((x) => x.season === START && !x.playoffs);
 				const expectedRegular =
 					(g.get("numGames") * g.get("numActiveTeams")) / 2;
