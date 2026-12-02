@@ -148,12 +148,15 @@ if capture in cache.read_text():
     only(cache, capture, 'value: existed ? perfSync("checkpointClone", () => cloneCheckpointRecord(this._data[store][id])) : undefined,')
     coverage["checkpointClone"] = True
 else:
-    restricted = ('? snapshotDayPlayer(this._data[store][id], checkpoint.gameDaySeason)\n'
-                  '\t\t\t\t\t: cloneCheckpointRecord(this._data[store][id])')
-    if restricted in cache.read_text():
-        only(cache, restricted,
+    restricted = re.search(
+        r'\? snapshotDayPlayer\(this\._data\[store\]\[id\], checkpoint\.gameDaySeason\)\n'
+        r'(\t+): cloneCheckpointRecord\(this\._data\[store\]\[id\]\)',
+        cache.read_text(),
+    )
+    if restricted:
+        only(cache, restricted.group(0),
              '? perfSync("checkpointClone.players", () => snapshotDayPlayer(this._data[store][id], checkpoint.gameDaySeason!))\n'
-             '\t\t\t\t\t: perfSync("checkpointClone." + store, () => cloneCheckpointRecord(this._data[store][id]))')
+             + restricted.group(1) + ': perfSync("checkpointClone." + store, () => cloneCheckpointRecord(this._data[store][id]))')
         coverage["checkpointClone"] = True
 batch_snapshot = re.search(r"const snapshots = (snapshotDayPlayers\([\s\S]*?\));", cache.read_text())
 if batch_snapshot:
