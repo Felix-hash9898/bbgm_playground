@@ -14,7 +14,7 @@ sizes = ("real", "extended")
 requests = os.environ.get("BBGM_LONG_MODES", "day,week,month,season").split(",")
 modes = tuple(m for m in requests if m != "season") + (("regular-season", "playoffs") if "season" in requests else ())
 stage_names = ("GameSim", "idbCommitWait", "idbQueue", "nativeLeagueWrite",
-               "historyEncoding", "uiRealtimeRoundTrip", "toUI.realtimeUpdate",
+               "historyEncoding", "uiRealtimeRoundTrip", "uiCoalescedRoundTrip", "toUI.realtimeUpdate",
                "checkpointClone.players", "playerJournalCompact", "playerJournalDiff", "youngRotation",
                "loadTeams", "advancedStats", "processDayOver", "checkOtherRosters")
 errors = list(data["errors"])
@@ -86,7 +86,8 @@ for size in sizes:
             commit = stages["idbCommitWait"]["p50"] if stages["idbCommitWait"] else "—"
             print(f"| {size} | {variant} | {mode} | {game_mu:g} | {median(row['days']):g} | {score} | {frame} | {cpu} | {commit} | {median(tx):g} |")
         comparison_candidates = [("playground", "playground-optimized"),
-                                 ("growth-k-integrated", "growth-k-parity")]
+                                 ("growth-k-integrated", "growth-k-parity"),
+                                 ("parity-retained", "parity-hotspots")]
         comparison_candidates.extend(("playground-optimized", target)
                                      for target in ("combined-save", "daily-journal", "parity-candidate", "parity-retained"))
         comparisons = [(baseline, candidate) for baseline, candidate in comparison_candidates
@@ -110,6 +111,39 @@ for size in sizes:
                     ]
                 paired.append(test)
 
+parity_ratios = []
+for size, size_groups in groups.items():
+    for mode, mode_groups in size_groups.items():
+        reference = mode_groups.get("official")
+        if not reference:
+            continue
+        for variant, row in mode_groups.items():
+            if variant == "official":
+                continue
+            frame = row["timing"]["frameMs"]["p50"]
+            official = reference["timing"]["frameMs"]["p50"]
+            ratio = frame / official
+            receipt = {"history": size, "mode": mode, "variant": variant,
+                       "frameVsOfficial": round(ratio, 3), "withinTarget": ratio <= 1.2}
+            if mode == "day":
+                receipt["coldFrameVsOfficial"] = round(row["coldFrameMs"] / reference["coldFrameMs"], 3)
+                receipt["warmFrameVsOfficial"] = round(row["warmFrameMs"]["p50"] / reference["warmFrameMs"]["p50"], 3)
+            official_score = reference["timing"]["committedScoreMs"]
+            if official_score and official_score["p50"] > 0:
+                for key in ("committedScoreMs", "pendingScoreMs"):
+                    if row["timing"][key]:
+                        receipt[key + "VsOfficialCommitted"] = round(row["timing"][key]["p50"] / official_score["p50"], 3)
+            parity_ratios.append(receipt)
+    official_season = next((row for row in data["seasonRuns"]
+                            if row["checkpoint"] == size and row["variant"] == "official"), None)
+    if official_season:
+        for row in data["seasonRuns"]:
+            if row["checkpoint"] != size or row["variant"] == "official":
+                continue
+            ratio = row["frameMs"] / official_season["frameMs"]
+            parity_ratios.append({"history": size, "mode": "full-season", "variant": row["variant"],
+                                  "frameVsOfficial": round(ratio, 3), "withinTarget": ratio <= 1.2})
+
 summary = {
     "environment": data["environment"],
     "sharedOpening": data["checkpoints"],
@@ -118,6 +152,7 @@ summary = {
     "seasons": data["seasonRuns"],
     "seasonContinuations": data.get("seasonContinuations", []),
     "playgroundEquivalence": paired,
+    "parityRatios": parity_ratios,
     "errors": errors,
 }
 destination.write_text(json.dumps(summary, indent=2) + "\n")
