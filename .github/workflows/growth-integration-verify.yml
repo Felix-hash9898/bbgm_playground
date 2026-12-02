@@ -71,6 +71,7 @@ jobs:
           pnpm install --frozen-lockfile
           node --run pre-test
       - name: Save old-format leagues
+        shell: bash
         run: |
           mkdir -p legacy
           LEGACY_MODE=export LEGACY_OUT="$PWD/legacy" node --expose-gc node_modules/vitest/vitest.mjs run --project basketball --maxWorkers=1 --no-file-parallelism \
@@ -104,6 +105,7 @@ jobs:
           pnpm install --frozen-lockfile
           node --run pre-test
       - name: Load old-format leagues and advance a season
+        shell: bash
         run: |
           mkdir -p legacy-out
           LEGACY_MODE=import LEGACY_IN="$PWD/legacy-in" LEGACY_OUT="$PWD/legacy-out" node --expose-gc node_modules/vitest/vitest.mjs run --project basketball --maxWorkers=1 --no-file-parallelism \

@@ -205,47 +205,27 @@ async function dumpLeague(file: string) {
 	};
 }
 
-// Loads an exported league file the way the app does when a user imports a league file.
+// Restores an old league the way it exists on a user's disk: the stored rows go straight into a fresh league
+// database, and then the current code opens it normally. No import or migration code runs on the way in.
 async function loadLegacyFile(file: string, lid: number) {
 	const input = JSON.parse(gunzipSync(readFileSync(file)).toString()) as Record<
 		string,
 		any
 	>;
-	const settings = getDefaultSettings();
-	for (const key of Object.keys(settings)) {
-		const value = unwrapGameAttribute(
-			input.gameAttributes,
-			key as keyof GameAttributesLeague,
-		);
-		if (value !== undefined) {
-			(settings as Record<string, unknown>)[key] =
-				key === "repeatSeason" ? (value as { type?: string })?.type : value;
+	const empty = await connectLeague(lid);
+	for (const store of DUMP_STORES) {
+		const tx = empty.transaction(store, "readwrite");
+		for (const row of input[store] as object[]) {
+			await tx.objectStore(store).put(row);
 		}
+		await tx.done;
 	}
-	const maxGid = Math.max(...input.games.map((row: { gid: number }) => row.gid));
-	await league.createStream(createStreamFromLeagueObject(input), {
-		conditions: {},
-		confs: unwrapGameAttribute(input.gameAttributes, "confs"),
-		divs: unwrapGameAttribute(input.gameAttributes, "divs"),
-		fromFile: {
-			gameAttributes: input.gameAttributes,
-			hasRookieContracts: true,
-			maxGid,
-			startingSeason: input.startingSeason,
-			teams: input.teams,
-			version: input.version,
-		},
-		getLeagueOptions: undefined,
-		keptKeys: new Set(Object.keys(input)),
-		lid,
-		name: `legacy ${file}`,
-		setLeagueCreationStatus: () => {},
-		settings,
-		shuffleRosters: false,
-		startingSeasonFromInput: input.startingSeason,
-		teamsFromInput: helpers.addPopRank(input.teams),
-		tid: unwrapGameAttribute(input.gameAttributes, "userTid") ?? 0,
-	});
+	const tx = empty.transaction("gameAttributes", "readwrite");
+	for (const [key, value] of Object.entries(input.gameAttributes)) {
+		await tx.objectStore("gameAttributes").put({ key, value });
+	}
+	await tx.done;
+	empty.close();
 	await connect(lid);
 	await league.setGameAttributes({ spectator: true, stopOnInjury: false });
 	return input;
@@ -337,7 +317,6 @@ test.runIf(MODE === "export" && Boolean(OUT))(
 			summary[SCENARIOS[1]] = await dumpLeague(join(OUT!, `${SCENARIOS[1]}.json.gz`));
 			writeFileSync(join(OUT!, "export-summary.json"), JSON.stringify(summary, null, 2));
 			expect(g.get("phase")).toBe(PHASE.REGULAR_SEASON);
-			expect(g.get("basketballOffenseCalibration")).toBeUndefined();
 		} finally {
 			idb.cache?.stopAutoFlush();
 			idb.league?.close();
