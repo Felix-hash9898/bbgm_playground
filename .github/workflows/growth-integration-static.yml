@@ -1,0 +1,151 @@
+name: Growth K integration static and unit
+
+on:
+  push:
+    branches: [growth-k-integration-static]
+
+permissions:
+  contents: read
+
+env:
+  HUSKY: "0"
+  PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+  BASE_COMMIT: c370b7dd9b0cd678bc8ef267836e7c758c829522
+  INTEGRATED_COMMIT: 5fe5a3d8485cd430ae1116fad1e6f117bfdaace3
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [base, integrated]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Select the exact commit under test
+        run: |
+          set -euo pipefail
+          if [ "${{ matrix.variant }}" = "base" ]; then ref="$BASE_COMMIT"; else ref="$INTEGRATED_COMMIT"; fi
+          git checkout --detach "$ref"
+          test "$(git rev-parse HEAD)" = "$ref"
+          git rev-parse HEAD:src
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.33.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24.14.0"
+      - run: |
+          pnpm install --frozen-lockfile
+          node --run pre-test
+      - name: TypeScript
+        run: |
+          mkdir -p out
+          pnpm exec tsc --noEmit --pretty false > out/tsc.log 2>&1 || true
+          grep -c "error TS" out/tsc.log || true
+      - name: ESLint
+        run: |
+          pnpm exec eslint --format json --output-file out/eslint.json src || true
+      - name: Basketball unit tests
+        run: |
+          node --expose-gc node_modules/vitest/vitest.mjs run --project basketball --maxWorkers=1 --no-file-parallelism \
+            --reporter=json --outputFile=out/vitest.json 2>&1 | tail -40 || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: static-${{ matrix.variant }}
+          path: out
+          retention-days: 7
+
+  compare:
+    needs: check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: results
+      - name: Integrated must introduce no new TypeScript, ESLint or unit-test failures
+        run: |
+          python3 - <<'PY'
+          import json, re, sys
+          from collections import Counter
+
+          def tsc(path):
+              rows = Counter()
+              for line in open(path, errors="replace"):
+                  m = re.match(r"^(.*?)\(\d+,\d+\): error (TS\d+): (.*)$", line.rstrip())
+                  if m:
+                      rows[(m.group(1), m.group(2), m.group(3))] += 1
+              return rows
+
+          def eslint(path):
+              rows = Counter()
+              for f in json.load(open(path)):
+                  for msg in f["messages"]:
+                      if msg.get("severity") == 2:
+                          rows[(f["filePath"].split("/src/")[-1], msg.get("ruleId"), msg.get("message"))] += 1
+              return rows
+
+          def tests(path):
+              data = json.load(open(path))
+              failed, passed = set(), 0
+              for suite in data["testResults"]:
+                  for t in suite["assertionResults"]:
+                      name = (suite["name"].split("/src/")[-1], t["fullName"])
+                      if t["status"] == "failed":
+                          failed.add(name)
+                      elif t["status"] == "passed":
+                          passed += 1
+              return failed, passed, data.get("numTotalTests")
+
+          b, i = "results/static-base/", "results/static-integrated/"
+          report = {}
+          bad = False
+
+          tb, ti = tsc(b + "tsc.log"), tsc(i + "tsc.log")
+          new_tsc = ti - tb
+          report["tsc"] = {"base": sum(tb.values()), "integrated": sum(ti.values()), "new": sum(new_tsc.values())}
+          if new_tsc:
+              bad = True
+              print("NEW TSC ERRORS:")
+              for k, v in list(new_tsc.items())[:40]:
+                  print(" ", v, k)
+
+          eb, ei = eslint(b + "eslint.json"), eslint(i + "eslint.json")
+          new_es = ei - eb
+          report["eslint"] = {"base": sum(eb.values()), "integrated": sum(ei.values()), "new": sum(new_es.values())}
+          if new_es:
+              bad = True
+              print("NEW ESLINT ERRORS:")
+              for k, v in list(new_es.items())[:40]:
+                  print(" ", v, k)
+
+          fb, pb, nb = tests(b + "vitest.json")
+          fi, pi, ni = tests(i + "vitest.json")
+          new_fail = fi - fb
+          report["vitest"] = {
+              "base": {"total": nb, "passed": pb, "failed": len(fb)},
+              "integrated": {"total": ni, "passed": pi, "failed": len(fi)},
+              "new_failures": len(new_fail),
+          }
+          if new_fail:
+              bad = True
+              print("NEW TEST FAILURES:")
+              for k in sorted(new_fail):
+                  print(" ", k)
+
+          print(json.dumps(report, indent=2))
+          open("compare.json", "w").write(json.dumps(report, indent=2))
+          sys.exit(1 if bad else 0)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: static-compare
+          path: compare.json
+          retention-days: 7
