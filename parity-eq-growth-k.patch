@@ -3488,6 +3488,97 @@ index a6a42b950..c7f882c1f 100644
  };
  
  const loadTeams = async (tids: number[], conditions: Conditions) => {
+diff --git a/src/worker/core/game/play.transaction.test.ts b/src/worker/core/game/play.transaction.test.ts
+index 448a9ebdc..a5b8d732a 100644
+--- a/src/worker/core/game/play.transaction.test.ts
++++ b/src/worker/core/game/play.transaction.test.ts
+@@ -159,7 +159,7 @@ test(
+ 	},
+ );
+ 
+-test("play(3) durably commits each day before continuing", async () => {
++test("play(3) durably commits every day, in order, before publishing it", async () => {
+ 	vi.spyOn(team, "checkRosterSizes").mockResolvedValue(undefined);
+ 	const originalAutoSign = freeAgents.autoSign;
+ 	vi.spyOn(freeAgents, "autoSign").mockImplementation(async (...args) => {
+@@ -176,8 +176,12 @@ test("play(3) durably commits each day before continuing", async () => {
+ 
+ 	await play(3, {} as any);
+ 
+-	assert.strictEqual(checkpointSpy.mock.calls.length, 3);
++	// Three day checkpoints plus one between-day checkpoint after each of the
++	// two pipelined days (their commits overlap the next day's simulation).
++	assert.strictEqual(checkpointSpy.mock.calls.length, 5);
+ 	assert.strictEqual(flushSpy.mock.calls.length, 4);
++	assert.strictEqual((await idb.league.getAll("games")).length, 3);
++	assert.strictEqual(idb.cache._pipelineBarrier, undefined);
+ 	assert.strictEqual((await idb.cache.schedule.getAll()).length, 1);
+ 	assert.strictEqual((await idb.cache.games.getAll()).length, 3);
+ 	assert.strictEqual(lock.get("gameSim"), false);
+@@ -402,6 +406,63 @@ test("Stop retains the active request lock until settlement completes and blocks
+ 	expect(await idb.league.getAll("games")).toHaveLength(1);
+ });
+ 
++test("a failed pipelined commit rolls back the queued day and the day simulated after it", async () => {
++	prepareDay();
++	for (let day = 5; day <= 7; day++) {
++		await idb.cache.schedule.add({
++			homeTid: day % 2,
++			awayTid: (day + 1) % 2,
++			day,
++		});
++	}
++	await play(1, {});
++	expect(await idb.league.getAll("games")).toHaveLength(1);
++	const database = idb.league;
++	let gameCommits = 0;
++	idb.league = new Proxy(database, {
++		get(target, key) {
++			if (key === "transaction") {
++				return (...args: any[]) => {
++					const tx = (database.transaction as any)(...args);
++					if (
++						args[1] === "readwrite" &&
++						Array.isArray(args[0]) &&
++						args[0].includes("games")
++					) {
++						gameCommits += 1;
++						// Day 2 is published (and so settled) at once; day 3 is
++						// queued while day 4 is simulated.
++						if (gameCommits === 2) {
++							queueMicrotask(() =>
++								(unwrap(tx) as unknown as IDBTransaction).abort(),
++							);
++						}
++					}
++					return tx;
++				};
++			}
++			const value = Reflect.get(target, key);
++			return typeof value === "function" ? value.bind(target) : value;
++		},
++	});
++	await expect(play(5, {})).rejects.toThrow();
++	idb.league = database;
++	expect(gameCommits).toBe(2);
++	expect(lock.get("gameSim")).toBe(false);
++	expect(idb.cache._pipelineBarrier).toBeUndefined();
++	expect(idb.cache._mutationCheckpoint).toBeUndefined();
++	expect(idb.cache._dirty).toBe(false);
++	expect(await idb.cache.games.getAll()).toHaveLength(2);
++	expect(await idb.cache.schedule.getAll()).toHaveLength(5);
++	expect(await idb.league.getAll("games")).toHaveLength(2);
++	await reopenCache();
++	expect(await idb.cache.games.getAll()).toHaveLength(2);
++	expect(await idb.cache.schedule.getAll()).toHaveLength(5);
++	await play(2, {});
++	expect(await idb.league.getAll("games")).toHaveLength(4);
++	expect(await idb.cache.schedule.getAll()).toHaveLength(3);
++});
++
+ test("a later failed day preserves earlier committed days without double countdown on retry", async () => {
+ 	prepareDay();
+ 	vi.spyOn(trade, "betweenAiTeams")
 diff --git a/src/worker/core/game/play.ts b/src/worker/core/game/play.ts
 index 00a409a1f..080efea57 100644
 --- a/src/worker/core/game/play.ts
@@ -6123,7 +6214,7 @@ index 92c11d742..41772cf61 100644
  				const gamesLeft = getGamesLeft(t2.tid);
  
 diff --git a/src/worker/db/Cache.ts b/src/worker/db/Cache.ts
-index 335775504..c05829996 100644
+index 335775504..6829105b8 100644
 --- a/src/worker/db/Cache.ts
 +++ b/src/worker/db/Cache.ts
 @@ -4,6 +4,7 @@ import {
@@ -6312,8 +6403,8 @@ index 335775504..c05829996 100644
 +		if (Object.hasOwn(src, k)) {
 +			const v = src[k];
 +			copy[k] = !v || typeof v !== "object" ? v : cloneJournalValue(v, depth + 1);
- 		}
- 	}
++		}
++	}
 +	return copy;
 +};
 +
@@ -6369,8 +6460,8 @@ index 335775504..c05829996 100644
 +				next.stats = nextStats;
 +			}
 +			outChanges[i] = next;
-+		}
-+	}
+ 		}
+ 	}
 +	return { changes: outChanges };
 +};
 +
@@ -6746,7 +6837,7 @@ index 335775504..c05829996 100644
  		});
  		if (stores.length === 0) {
  			this._recomputeDirty();
-@@ -996,10 +1394,35 @@ class Cache {
+@@ -996,10 +1394,54 @@ class Cache {
  				: undefined;
  		const writeJournal = journalPlayers && stores.includes("players");
  		const journal: PlayerDayJournal = { changes: [] };
@@ -6783,10 +6874,29 @@ index 335775504..c05829996 100644
 +				},
 +			};
 +		}
++		// With deferDurable, done resolves once every write is queued; the real
++		// completion is awaited afterwards (see complete below).
++		let deferredDone: Promise<unknown> | undefined;
++		if (deferDurable) {
++			const inner = transaction;
++			let aborted = false;
++			transaction = {
++				objectStore: (name: Store | "playerDayJournal") =>
++					inner.objectStore(name),
++				abort: () => {
++					aborted = true;
++					inner.abort();
++				},
++				get done() {
++					deferredDone ??= inner.done;
++					return aborted ? inner.done : Promise.resolve();
++				},
++			};
++		}
  		let journalToRemember: PlayerDayJournal | undefined;
  
  		const captured = new Map<
-@@ -1013,19 +1436,32 @@ class Cache {
+@@ -1013,19 +1455,32 @@ class Cache {
  		try {
  			for (const store of stores) {
  				const allowed = allowedKeys(store);
@@ -6831,7 +6941,7 @@ index 335775504..c05829996 100644
  				}
  				captured.set(store, { deletes, records, tokens });
  				const objectStore = transaction.objectStore(store);
-@@ -1077,10 +1513,12 @@ class Cache {
+@@ -1077,7 +1532,7 @@ class Cache {
  			}
  
  			if (journal.changes.length > 0) {
@@ -6839,14 +6949,8 @@ index 335775504..c05829996 100644
 +				journalToRemember = clonePlayerDayJournalQuick(journal);
  				void transaction.objectStore("playerDayJournal").add(journalToRemember).catch(() => {});
  			}
--			await transaction.done;
-+			if (!deferDurable) {
-+				await transaction.done;
-+			}
- 		} catch (error) {
- 			// IDB put/delete may throw synchronously (for example DataCloneError).
- 			// Abort earlier queued writes too, and observe done on that path.
-@@ -1095,34 +1533,66 @@ class Cache {
+ 			await transaction.done;
+@@ -1095,34 +1550,66 @@ class Cache {
  			throw error;
  		}
  
@@ -6874,9 +6978,9 @@ index 335775504..c05829996 100644
 +		// mutating records (put() cloned them) while the commit completes.
 +		// Cleanup then only clears dirty state whose token did not change.
 +		const complete = async () => {
-+			if (deferDurable) {
++			if (deferredDone) {
 +				try {
-+					await transaction.done;
++					await deferredDone;
 +				} catch (error) {
 +					try {
 +						transaction.abort();
@@ -6885,13 +6989,9 @@ index 335775504..c05829996 100644
 +					}
 +					this._recomputeDirty();
 +					throw error;
- 				}
- 			}
--		}
--		this._recomputeDirty();
- 
--		if (!this._dirty && updateLastPlayed) {
--			await this._updateLastPlayed();
++				}
++			}
++
 +			// Final day saves finish their journal at the durable boundary. Do this
 +			// before dirty cleanup, avoiding snapshots that would be discarded right
 +			// afterward. Ordinary/scoped saves still rebase active phase journals.
@@ -6917,10 +7017,14 @@ index 335775504..c05829996 100644
 +						dirtyTokens.delete(id);
 +						this._rebaseCheckpointRecord(store, id, deferDurable);
 +					}
-+				}
-+			}
+ 				}
+ 			}
+-		}
+-		this._recomputeDirty();
 +			this._recomputeDirty();
-+
+ 
+-		if (!this._dirty && updateLastPlayed) {
+-			await this._updateLastPlayed();
 +			if (!this._dirty && updateLastPlayed) {
 +				await this._updateLastPlayed();
 +			}
@@ -6937,7 +7041,7 @@ index 335775504..c05829996 100644
  	}
  
  	async flush(
-@@ -1134,8 +1604,13 @@ class Cache {
+@@ -1134,8 +1621,13 @@ class Cache {
  			autoFlushGeneration?: number;
  			checkpointToCommit?: CacheMutationCheckpoint;
  			retainCommittedPlayerJournal?: boolean;
@@ -6952,7 +7056,7 @@ index 335775504..c05829996 100644
  		// A flush scoped to a captured league database must never use the global
  		// league metadata context. Callers that pass `league` must explicitly opt
  		// out of metadata updates; otherwise a later league switch could update the
-@@ -1168,19 +1643,28 @@ class Cache {
+@@ -1168,19 +1660,28 @@ class Cache {
  				await this._flushPromise;
  				continue;
  			}
@@ -6984,7 +7088,7 @@ index 335775504..c05829996 100644
  			} finally {
  				if (this._flushPromise === promise) {
  					this._flushPromise = undefined;
-@@ -1301,13 +1785,27 @@ class Cache {
+@@ -1301,13 +1802,27 @@ class Cache {
  		);
  	}
  
@@ -7013,7 +7117,7 @@ index 335775504..c05829996 100644
  
  		const existed = Object.hasOwn(this._data[store], id);
  		checkpointRecord.deleted = this._deletes[store].has(id);
-@@ -1327,6 +1825,7 @@ class Cache {
+@@ -1327,6 +1842,7 @@ class Cache {
  
  		const checkpoint: MutationCheckpointState = {
  			active: true,
@@ -7021,7 +7125,7 @@ index 335775504..c05829996 100644
  			lid: (g as any).lid,
  			gameDaySeason,
  			records: new Map(),
-@@ -1348,6 +1847,13 @@ class Cache {
+@@ -1348,6 +1864,13 @@ class Cache {
  					finish();
  				}
  			},
@@ -7035,7 +7139,7 @@ index 335775504..c05829996 100644
  			rollback: () => {
  				if (completed) {
  					return;
-@@ -1355,6 +1861,9 @@ class Cache {
+@@ -1355,6 +1878,9 @@ class Cache {
  				// Stop journaling before restoring the journal itself.
  				finish();
  				for (const [store, records] of checkpoint.records) {
@@ -7045,7 +7149,7 @@ index 335775504..c05829996 100644
  					for (const [id, old] of records) {
  						if (
  							this._getDirtyTokenMap(store).get(id) !==
-@@ -1365,9 +1874,16 @@ class Cache {
+@@ -1365,9 +1891,16 @@ class Cache {
  						}
  
  						if (old.existed) {
@@ -7063,7 +7167,7 @@ index 335775504..c05829996 100644
  						}
  						if (old.deleted) {
  							this._deletes[store].add(id);
-@@ -1436,8 +1952,11 @@ class Cache {
+@@ -1436,8 +1969,11 @@ class Cache {
  			token: this._getDirtyTokenMap(store).get(id),
  			value: existed
  				? (playerSnapshot ??
@@ -7077,7 +7181,7 @@ index 335775504..c05829996 100644
  						: cloneCheckpointRecord(this._data[store][id])))
  				: undefined,
  			// Older leagues can have a default in g without a stored row. A
-@@ -1454,15 +1973,12 @@ class Cache {
+@@ -1454,15 +1990,12 @@ class Cache {
  
  	_captureCheckpointRows(store: Store, rows: any[]) {
  		const checkpoint = this._mutationCheckpoint;
@@ -7096,7 +7200,7 @@ index 335775504..c05829996 100644
  			const captured = checkpoint.records.get(store);
  			const pending = new Map<number, Player>();
  			for (const row of rows) {
-@@ -1479,7 +1995,7 @@ class Cache {
+@@ -1479,7 +2012,7 @@ class Cache {
  			if (pending.size > 1) {
  				const snapshots = snapshotDayPlayers(
  					[...pending.values()],
@@ -7105,7 +7209,7 @@ index 335775504..c05829996 100644
  				);
  				let index = 0;
  				for (const id of pending.keys()) {
-@@ -1505,6 +2021,9 @@ class Cache {
+@@ -1505,6 +2038,9 @@ class Cache {
  	}
  
  	_recordMutation(store: Store, id: number | string) {
@@ -7115,7 +7219,7 @@ index 335775504..c05829996 100644
  		const nextToken = (this._mutationCounters[store] ?? 0) + 1;
  		this._mutationCounters[store] = nextToken;
  		this._getDirtyTokenMap(store).set(id, nextToken);
-@@ -1518,7 +2037,9 @@ class Cache {
+@@ -1518,7 +2054,9 @@ class Cache {
  
  	async _get(store: Store, id: number | string): Promise<any> {
  		await this._waitForStatus("full");
@@ -7126,7 +7230,7 @@ index 335775504..c05829996 100644
  		return this._data[store][id];
  	}
  
-@@ -1586,28 +2107,49 @@ class Cache {
+@@ -1586,28 +2124,49 @@ class Cache {
  		}
  
  		const [min, max] = key;
@@ -7195,7 +7299,7 @@ index 335775504..c05829996 100644
  			}
  		}
  		this._captureCheckpointRows(this._index2store[index], output);
-@@ -1655,6 +2197,57 @@ class Cache {
+@@ -1655,6 +2214,57 @@ class Cache {
  				? Number.parseInt(obj[pk])
  				: obj[pk];
  		this._captureCheckpointRecord(store, idParsed);
@@ -7253,7 +7357,7 @@ index 335775504..c05829996 100644
  		this._data[store][obj[pk]] = obj;
  
  		this._dirtyRecords[store].add(idParsed);
-@@ -1675,6 +2268,16 @@ class Cache {
+@@ -1675,6 +2285,16 @@ class Cache {
  		return this._storeObj("put", store, obj);
  	}
  
@@ -7270,7 +7374,7 @@ index 335775504..c05829996 100644
  	async _delete(store: Store, id: number | string) {
  		await this._waitForStatus("full");
  
-@@ -1686,6 +2289,9 @@ class Cache {
+@@ -1686,6 +2306,9 @@ class Cache {
  		this._captureCheckpointRecord(store, idParsed);
  
  		if (Object.hasOwn(this._data[store], id)) {
@@ -7280,7 +7384,7 @@ index 335775504..c05829996 100644
  			delete this._data[store][id];
  		}
  
-@@ -1699,6 +2305,12 @@ class Cache {
+@@ -1699,6 +2322,12 @@ class Cache {
  
  	async _clear(store: Store) {
  		await this._waitForStatus("full");
