@@ -1,0 +1,121 @@
+name: BBGM equivalence gate e7
+
+on:
+  push:
+    branches:
+      - research/bbgm-equivalence-e7-20261202
+
+permissions:
+  contents: read
+
+jobs:
+  bisect:
+    if: ${{ github.event.repository.private == false }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      BASE: 363bcbc6ded48db7d60e764ab69db10b272201e9
+      # chain-name:stage... ; stage "x1" applies the shared field/packed/batch patches,
+      # the first stage is the chain baseline, other stages apply bisect/<stage>.patch.
+      P_STAGES: pd0 pd1 e7
+      K_STAGES: k0 k1 ke7
+      RERUNS: e7:e7r ke7:ke7r
+      BBGM_LONG_FOUR_WAY: 1
+      BBGM_LONG_GENERATOR: k0
+      BBGM_LONG_PLAYWRIGHT_ROOT: pd0
+      BBGM_LONG_VARIANTS: pd0,e7,e7r,k0,ke7,ke7r
+      BBGM_LONG_MODES: day,week,month,season
+      BBGM_LONG_SIZES: real
+      BBGM_LONG_DETAIL_ALL: 1
+      HUSKY: 0
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: 1
+      SPORT: basketball
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24.x"
+      - name: Prepare and build both cumulative stage chains
+        run: |
+          set -euo pipefail
+          sha256sum --check fixtures/sha256.txt
+          sha256sum --check bisect/sha256.txt
+          mkdir -p receipts
+          root="$RUNNER_TEMP/bisect"
+          mkdir -p "$root" "$RUNNER_TEMP/base"
+          git -C "$RUNNER_TEMP/base" init --quiet
+          git -C "$RUNNER_TEMP/base" fetch --quiet --depth=1 "https://github.com/$GITHUB_REPOSITORY.git" "$BASE"
+          git -C "$RUNNER_TEMP/base" checkout --quiet --detach FETCH_HEAD
+          {
+            git -C "$RUNNER_TEMP/base" rev-parse HEAD
+            sha256sum ./*.patch bisect/*.patch
+            node -v
+          } > receipts/sources.txt
+          build_chain() {
+            local chain="$RUNNER_TEMP/chain-$1"; shift
+            local flavor="$1"; shift
+            mkdir -p "$chain"
+            git -C "$RUNNER_TEMP/base" archive HEAD .browserslistrc LICENSE.md package.json pnpm-lock.yaml \
+              tsconfig.json vitest.config.ts eslint.config.js tools/pre-test.ts tools/build tools/lib \
+              tools/watch tools/babel-plugin-sport-functions public data src | tar -x -C "$chain"
+            git -C "$chain" init --quiet
+            if [[ "$flavor" == p ]]; then
+              git -C "$chain" apply "$GITHUB_WORKSPACE/public-boot-routes.patch"
+              git -C "$chain" apply "$GITHUB_WORKSPACE/game-cpu-playground.patch"
+            else
+              git -C "$chain" apply "$GITHUB_WORKSPACE/four-way-growth-k.patch"
+            fi
+            for patch in idb-native-candidate player-history-candidate daily-player-journal parity-day-cpu \
+              parity-game-cpu parity-durable-paths parity-retained parity-view-refresh parity-substitution; do
+              git -C "$chain" apply "$GITHUB_WORKSPACE/$patch.patch"
+            done
+            local first=1
+            for stage in "$@"; do
+              if [[ $first == 1 ]]; then
+                first=0
+              elif [[ "$stage" == pd1 || "$stage" == k1 ]]; then
+                for patch in parity-stat-fields parity-packed-history-validation parity-batch-copy; do
+                  git -C "$chain" apply "$GITHUB_WORKSPACE/$patch.patch"
+                done
+              else
+                git -C "$chain" apply "$GITHUB_WORKSPACE/bisect/$stage.patch"
+              fi
+              cp -a "$chain" "$root/$stage"
+              cd "$root/$stage"
+              npm exec --yes --package=pnpm@10 -- pnpm install --frozen-lockfile --ignore-scripts --prefer-offline
+              if [[ "$stage" == pd0 ]]; then node_modules/.bin/playwright install --with-deps chromium; fi
+              python3 "$GITHUB_WORKSPACE/instrument.py" "$PWD" > "$GITHUB_WORKSPACE/receipts/$stage-instrumentation.json"
+              python3 "$GITHUB_WORKSPACE/longitudinal_instrument.py" "$PWD" > "$GITHUB_WORKSPACE/receipts/$stage-longitudinal.json"
+              python3 "$GITHUB_WORKSPACE/four_way_instrument.py" "$PWD"
+              python3 "$GITHUB_WORKSPACE/rng_trace_instrument.py" "$PWD"
+              node --run build
+              cd "$GITHUB_WORKSPACE"
+            done
+          }
+          build_chain p p $P_STAGES
+          build_chain k k $K_STAGES
+          for pair in $RERUNS; do ln -s "$root/${pair%%:*}" "$root/${pair##*:}"; done
+      - name: Replay the real opening on every stage
+        run: |
+          BBGM_LONG_DUMP_DIR="$RUNNER_TEMP/dumps" node longitudinal_browser.mjs "$RUNNER_TEMP/bisect" fixtures/league11-2021.json.gz receipts
+      - name: Compare draws and logical stores
+        if: always()
+        run: |
+          if [[ ! -s receipts/longitudinal.json ]]; then
+            echo "The replay did not start." >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          status=0
+          python3 equivalence_compare.py receipts/longitudinal.json "$RUNNER_TEMP/dumps" receipts/equivalence-p.json \
+            pd0 pd0 e7 e7r >> "$GITHUB_STEP_SUMMARY" || status=1
+          python3 equivalence_compare.py receipts/longitudinal.json "$RUNNER_TEMP/dumps" receipts/equivalence-k.json \
+            k0 k0 ke7 ke7r >> "$GITHUB_STEP_SUMMARY" || status=1
+          exit $status
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bbgm-equivalence-bisect
+          path: receipts/
+          retention-days: 3
