@@ -116,7 +116,6 @@ export async function perfPhase<T>(phase: number, run: () => Promise<T>): Promis
 ''')
 
 menu_source = menu.read_text()
-phase_busy = 'lock.get("newPhase")' if "\n\tlock," in menu_source else "false"
 auto_play_source = (worker / "core/league/autoPlay.ts").read_text()
 native_start = "export const startAutoPlay =" in auto_play_source
 start_auto_import = ('import { startAutoPlay as perfStartNativeAutoPlay } from "../core/league/autoPlay.ts";\n'
@@ -129,12 +128,13 @@ start_auto_code = '''void perfStartNativeAutoPlay(season, phase, conditions).cat
             local.autoPlayUntil = undefined;
         });'''
 menu.write_text(start_auto_import + 'import { league, team } from "../core/index.ts";\n'
+                'import { lock as perfPhaseLock } from "../util/index.ts";\n'
                 'import { perfSettings } from "../util/performanceAuditTap.ts";\n' + menu_source)
 replace(menu, 'const playMenu = {', '''let perfAutoError: string | undefined;
 const playMenu = {
     perfProgress: async () => ({season: g.get("season"), phase: g.get("phase"),
         auto: !!local.autoPlayUntil, autoError: perfAutoError, cacheStatus: idb.cache._status,
-        phaseBusy: PERF_PHASE_BUSY, gameOver: g.get("gameOver")}),
+        phaseBusy: perfPhaseLock.get("newPhase"), gameOver: g.get("gameOver")}),
     perfState: async () => {
         const season = g.get("season");
         const phase = g.get("phase");
@@ -173,8 +173,7 @@ const playMenu = {
         if (remaining) throw new Error("Opening roster is still outside native limits");
         return {rosterRepaired: true, reason: issue.includes("maximum") ? "above-max" : "below-min-or-invalid"};
     },
-    perfFlush: async () => idb.cache.flush(),'''.replace("PERF_PHASE_BUSY", phase_busy)
-                                                .replace("PERF_START_AUTOPLAY", start_auto_code))
+    perfFlush: async () => idb.cache.flush(),'''.replace("PERF_START_AUTOPLAY", start_auto_code))
 replace(menu, 'await playAmount("week", conditions);', 'await perfDay(() => playAmount("week", conditions));')
 if (worker / "core/contracts/contractOptionDecisions.ts").exists():
     menu.write_text('import { decideUserTeamOption, getPendingUserTeamOptions } '
