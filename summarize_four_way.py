@@ -14,7 +14,7 @@ sizes = ("real", "extended")
 requests = os.environ.get("BBGM_LONG_MODES", "day,week,month,season").split(",")
 modes = tuple(m for m in requests if m != "season") + (("regular-season", "playoffs") if "season" in requests else ())
 stage_names = ("GameSim", "idbCommitWait", "idbQueue", "nativeLeagueWrite",
-               "historyEncoding", "uiRealtimeRoundTrip", "toUI.realtimeUpdate",
+               "historyEncoding", "uiRealtimeRoundTrip", "uiCoalescedRoundTrip", "toUI.realtimeUpdate",
                "checkpointClone.players", "playerJournalCompact", "playerJournalDiff", "youngRotation",
                "loadTeams", "advancedStats", "processDayOver", "checkOtherRosters")
 errors = list(data["errors"])
@@ -86,7 +86,8 @@ for size in sizes:
             commit = stages["idbCommitWait"]["p50"] if stages["idbCommitWait"] else "—"
             print(f"| {size} | {variant} | {mode} | {game_mu:g} | {median(row['days']):g} | {score} | {frame} | {cpu} | {commit} | {median(tx):g} |")
         comparison_candidates = [("playground", "playground-optimized"),
-                                 ("growth-k-integrated", "growth-k-parity")]
+                                 ("growth-k-integrated", "growth-k-parity"),
+                                 ("parity-retained", "parity-hotspots")]
         comparison_candidates.extend(("playground-optimized", target)
                                      for target in ("combined-save", "daily-journal", "parity-candidate", "parity-retained"))
         comparisons = [(baseline, candidate) for baseline, candidate in comparison_candidates

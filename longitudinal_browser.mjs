@@ -20,7 +20,7 @@ const fourWayModes = (process.env.BBGM_LONG_MODES ?? "season,day,week,month").sp
 const parityRecovery = process.env.BBGM_LONG_PARITY_RECOVERY === "1";
 const parityProfile = process.env.BBGM_LONG_PARITY_PROFILE === "1";
 const nextSeasonReplay = process.env.BBGM_LONG_NEXT_SEASON === "1";
-const retainedJournal = variant => ["parity-retained", "growth-k-parity"].includes(variant);
+const retainedJournal = variant => ["parity-retained", "growth-k-parity", "parity-hotspots"].includes(variant);
 const verifyHistory = process.env.BBGM_LONG_VERIFY_HISTORY === "1";
 const pilot = process.env.BBGM_LONG_PILOT === "1";
 const holdout = process.env.BBGM_LONG_HOLDOUT;
@@ -322,7 +322,7 @@ async function operate(session, {checkpoint, variant, mode, repetition, seed, st
 	}, name);
 	const playButton = page.locator("#play-button:visible").first();
 	const item = page.locator(".play-button-wrapper .dropdown-item:visible").filter({hasText: new RegExp(`^${name}(?! \\()`)}).first();
-	const stopTrace = profile ? await startProfile(browser) : undefined;
+	const stopTrace = profile ? await startProfile(browser, join(root, variant, "build")) : undefined;
 	let trace;
 	try {
 		await playButton.click();
@@ -857,7 +857,8 @@ async function measureParityRecovery(path) {
 		}
 	}
 	for (const action of ["worker-loss", "stop"]) {
-		const reference = result.recoveryChecks.find(row => row.variant === "playground-optimized" && row.action === action);
+		const referenceVariant = recoveryVariants.includes("playground-optimized") ? "playground-optimized" : "parity-retained";
+		const reference = result.recoveryChecks.find(row => row.variant === referenceVariant && row.action === action);
 		if (!reference) continue;
 		for (const entry of result.recoveryChecks.filter(row => row.action === action && row.kept === reference.kept)) {
 			entry.differentLogicalStores = Object.keys(reference.after.stores).filter(

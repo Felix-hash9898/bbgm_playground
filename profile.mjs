@@ -1,5 +1,35 @@
+import { readFile } from "node:fs/promises";
+import { SourceMap } from "node:module";
+import { join } from "node:path";
+
+async function originalFrames(frames, buildRoot, maps) {
+	if (!buildRoot) return frames;
+	for (const frame of frames) {
+		const [, script, line, column] = frame.callFrame;
+		if (typeof script !== "string" || !/^\/gen\/[\w.-]+\.js$/.test(script) || line < 0 || column < 0) continue;
+		if (!maps.has(script)) {
+			const path = join(buildRoot, script + ".map");
+			const map = await readFile(path, "utf8")
+				.then(text => new SourceMap(JSON.parse(text))).catch(() => undefined);
+			maps.set(script, map);
+		}
+		const source = maps.get(script)?.findEntry(line, column);
+		if (source?.originalSource) {
+			const file = source.originalSource.replaceAll("\\", "/");
+			const marker = file.lastIndexOf("/src/");
+			frame.source = {
+				file: marker >= 0 ? file.slice(marker + 1) : file.split("/").at(-1),
+				line: source.originalLine + 1,
+				column: source.originalColumn + 1,
+				name: source.name,
+			};
+		}
+	}
+	return frames;
+}
+
 // Browser-wide CPU trace, including actual renderer and worker threads.
-export async function startProfile(browser) {
+export async function startProfile(browser, buildRoot) {
 	const session = await browser.newBrowserCDPSession();
 	await session.send("Tracing.start", {
 		transferMode: "ReturnAsStream",
@@ -38,6 +68,7 @@ export async function startProfile(browser) {
 				eventsByName.set(e.name, (eventsByName.get(e.name) ?? 0) + 1);
 			}
 			const profiles = [];
+			const maps = new Map();
 			for (const t of threads.values()) {
 				if (!t.samples.length && t.gcMs === 0) continue;
 				const counts = new Map();
@@ -53,7 +84,13 @@ export async function startProfile(browser) {
 				}
 				const top = [...counts].sort((a, b) => b[1].sampledMs - a[1].sampledMs).slice(0, 35)
 					.map(([callFrame, counts]) => ({ callFrame: JSON.parse(callFrame), ...counts }));
-				profiles.push({ name: t.name, tid: t.tid, sampled: t.samples.length, gcMs: t.gcMs, top });
+				profiles.push({
+					name: t.name,
+					tid: t.tid,
+					sampled: t.samples.length,
+					gcMs: t.gcMs,
+					top: await originalFrames(top, buildRoot, maps),
+				});
 			}
 			return { dataLossOccurred, profiles, note: "CPU trace samples include idle; async IndexedDB waiting is independently timed." };
 		} finally {
