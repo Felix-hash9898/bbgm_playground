@@ -21,7 +21,7 @@ const parityRecovery = process.env.BBGM_LONG_PARITY_RECOVERY === "1";
 const parityProfile = process.env.BBGM_LONG_PARITY_PROFILE === "1";
 const nextSeasonReplay = process.env.BBGM_LONG_NEXT_SEASON === "1";
 const retainedJournal = variant => [
-	"parity-retained", "growth-k-parity", "parity-hotspots", "parity-fields", "parity-packed",
+	"parity-retained", "growth-k-parity", "parity-hotspots", "parity-fields", "parity-packed", "parity-batch-copy",
 ].includes(variant);
 const verifyHistory = process.env.BBGM_LONG_VERIFY_HISTORY === "1";
 const pilot = process.env.BBGM_LONG_PILOT === "1";

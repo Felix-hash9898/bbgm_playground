@@ -1,0 +1,181 @@
+diff --git a/src/worker/db/Cache.test.ts b/src/worker/db/Cache.test.ts
+index 870377710..83c7c84e6 100644
+--- a/src/worker/db/Cache.test.ts
++++ b/src/worker/db/Cache.test.ts
+@@ -295,6 +295,33 @@ describe("mutation checkpoint", () => {
+ 		);
+ 	});
+ 
++	test("restores current stats and existing dirty state after batch day snapshots", async () => {
++		for (const pid of [1, 2]) {
++			const row = player.generate(-1, 30, 2017, true, DEFAULT_LEVEL);
++			row.pid = pid;
++			row.stats = [
++				{ season: 2016, gp: 82 },
++				{ season: 2017, gp: 12 },
++			];
++			await harness.cache.players.put(row);
++		}
++		await harness.cache.flush(["players"]);
++		const second = (await harness.cache.players.get(2))!;
++		second.contract.amount += 100;
++		await harness.cache.players.put(second);
++		const expected = structuredClone(await harness.cache.players.getAll());
++
++		const checkpoint = harness.cache.beginMutationCheckpoint(2017);
++		const players = await harness.cache.players.indexGetAll("playersByTid", -1);
++		players[0]!.stats.at(-1).gp++;
++		players[1]!.contract.amount += 100;
++		await harness.cache.players.put(players[1]!);
++		checkpoint.rollback();
++
++		expect(await harness.cache.players.getAll()).toStrictEqual(expected);
++		expect([...harness.cache._dirtyRecords.players]).toEqual([2]);
++	});
++
+ 	test("rollback is idempotent and the same Cache can retry successfully", async () => {
+ 		await harness.cache.players.put(testPlayer(1, "old"));
+ 		await harness.cache.flush(["players"]);
+diff --git a/src/worker/db/Cache.ts b/src/worker/db/Cache.ts
+index 9363f73ed..335775504 100644
+--- a/src/worker/db/Cache.ts
++++ b/src/worker/db/Cache.ts
+@@ -105,10 +105,10 @@ const cloneCheckpointRecord = <T>(value: T): T => {
+ 	}
+ };
+ 
+-const snapshotDayPlayer = (player: Player, season: number) => {
++const prepareDayPlayerSnapshot = (player: Player, season: number) => {
+ 	const { stats } = player;
+ 	if (!Array.isArray(stats) || Object.keys(stats).length !== stats.length) {
+-		return cloneCheckpointRecord(player);
++		return { player, history: undefined };
+ 	}
+ 
+ 	// Game-day stat writers only update or append the final row. Keep that
+@@ -118,17 +118,46 @@ const snapshotDayPlayer = (player: Player, season: number) => {
+ 		split += 1;
+ 	}
+ 	if (split === 0) {
+-		return cloneCheckpointRecord(player);
++		return { player, history: undefined };
+ 	}
+ 
+-	const snapshot = cloneCheckpointRecord({
+-		...player,
+-		stats: stats.slice(split),
+-	});
+-	snapshot.stats = [...stats.slice(0, split), ...snapshot.stats];
++	return {
++		player: { ...player, stats: stats.slice(split) },
++		history: stats.slice(0, split),
++	};
++};
++
++const snapshotDayPlayer = (player: Player, season: number) => {
++	const prepared = prepareDayPlayerSnapshot(player, season);
++	const snapshot = cloneCheckpointRecord(prepared.player);
++	if (prepared.history) {
++		snapshot.stats = [...prepared.history, ...snapshot.stats];
++	}
+ 	return snapshot;
+ };
+ 
++const snapshotDayPlayers = (players: Player[], season: number) => {
++	const prepared = players.map((player) =>
++		prepareDayPlayerSnapshot(player, season),
++	);
++	const records = prepared.map(({ player }) => player);
++	let snapshots: Player[];
++	try {
++		snapshots = structuredClone(records);
++	} catch {
++		// A non-cloneable value must not change the clone path for its peers.
++		snapshots = records.map(cloneCheckpointRecord);
++	}
++	for (let i = 0; i < snapshots.length; i++) {
++		const snapshot = snapshots[i]!;
++		const { history } = prepared[i]!;
++		if (history) {
++			snapshot.stats = [...history, ...snapshot.stats];
++		}
++	}
++	return snapshots;
++};
++
+ type MutationCheckpointRecord = {
+ 	deleted: boolean;
+ 	dirty: boolean;
+@@ -1382,7 +1411,11 @@ class Cache {
+ 		};
+ 	}
+ 
+-	_captureCheckpointRecord(store: Store, id: number | string) {
++	_captureCheckpointRecord(
++		store: Store,
++		id: number | string,
++		playerSnapshot?: Player,
++	) {
+ 		const checkpoint = this._mutationCheckpoint;
+ 		if (!checkpoint?.active) {
+ 			return;
+@@ -1402,9 +1435,10 @@ class Cache {
+ 			existed,
+ 			token: this._getDirtyTokenMap(store).get(id),
+ 			value: existed
+-				? store === "players" && checkpoint.gameDaySeason !== undefined
+-					? snapshotDayPlayer(this._data[store][id], checkpoint.gameDaySeason)
+-					: cloneCheckpointRecord(this._data[store][id])
++				? (playerSnapshot ??
++					(store === "players" && checkpoint.gameDaySeason !== undefined
++						? snapshotDayPlayer(this._data[store][id], checkpoint.gameDaySeason)
++						: cloneCheckpointRecord(this._data[store][id])))
+ 				: undefined,
+ 			// Older leagues can have a default in g without a stored row. A
+ 			// failed first write must preserve that default (including undefined).
+@@ -1419,7 +1453,45 @@ class Cache {
+ 	}
+ 
+ 	_captureCheckpointRows(store: Store, rows: any[]) {
++		const checkpoint = this._mutationCheckpoint;
++		if (!checkpoint?.active) {
++			return;
++		}
+ 		const pk = this.storeInfos[store].pk;
++		if (
++			store === "players" &&
++			checkpoint.gameDaySeason !== undefined &&
++			rows.length > 1
++		) {
++			const captured = checkpoint.records.get(store);
++			const pending = new Map<number, Player>();
++			for (const row of rows) {
++				const id = row.pid;
++				if (!captured?.has(id) && !pending.has(id)) {
++					const player = this._data.players[id];
++					if (player === undefined) {
++						this._captureCheckpointRecord(store, id);
++					} else {
++						pending.set(id, player);
++					}
++				}
++			}
++			if (pending.size > 1) {
++				const snapshots = snapshotDayPlayers(
++					[...pending.values()],
++					checkpoint.gameDaySeason,
++				);
++				let index = 0;
++				for (const id of pending.keys()) {
++					this._captureCheckpointRecord(store, id, snapshots[index++]);
++				}
++			} else {
++				for (const id of pending.keys()) {
++					this._captureCheckpointRecord(store, id);
++				}
++			}
++			return;
++		}
+ 		for (const row of rows) {
+ 			this._captureCheckpointRecord(store, row[pk]);
+ 		}

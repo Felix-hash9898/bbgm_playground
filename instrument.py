@@ -155,6 +155,12 @@ else:
              '? perfSync("checkpointClone.players", () => snapshotDayPlayer(this._data[store][id], checkpoint.gameDaySeason!))\n'
              '\t\t\t\t\t: perfSync("checkpointClone." + store, () => cloneCheckpointRecord(this._data[store][id]))')
         coverage["checkpointClone"] = True
+batch_snapshot = re.search(r"const snapshots = (snapshotDayPlayers\([\s\S]*?\));", cache.read_text())
+if batch_snapshot:
+    expression = batch_snapshot.group(1).replace("checkpoint.gameDaySeason,", "checkpoint.gameDaySeason!,")
+    only(cache, batch_snapshot.group(0),
+         f'const snapshots = perfSync("checkpointClone.players", () => {expression});')
+    coverage["checkpointCloneBatch"] = True
 consolidation = 'await compactPlayerJournal(leagueDB, g.get("season"))'
 if consolidation in cache.read_text():
     coverage["playerJournalCompact"] = timed_call(cache, consolidation, "playerJournalCompact")

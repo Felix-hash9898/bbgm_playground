@@ -89,7 +89,8 @@ for size in sizes:
                                  ("growth-k-integrated", "growth-k-parity"),
                                  ("parity-retained", "parity-hotspots"),
                                  ("parity-hotspots", "parity-fields"),
-                                 ("parity-hotspots", "parity-packed")]
+                                 ("parity-hotspots", "parity-packed"),
+                                 ("parity-hotspots", "parity-batch-copy")]
         comparison_candidates.extend(("playground-optimized", target)
                                      for target in ("combined-save", "daily-journal", "parity-candidate", "parity-retained"))
         comparisons = [(baseline, candidate) for baseline, candidate in comparison_candidates

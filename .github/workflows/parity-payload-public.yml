@@ -22,7 +22,7 @@ jobs:
       BBGM_LONG_PARITY_RECOVERY: 1
       BBGM_LONG_PARITY_PROFILE: 1
       BBGM_LONG_PLAYWRIGHT_ROOT: parity-hotspots
-      BBGM_LONG_VARIANTS: official,parity-hotspots,parity-fields,parity-packed
+      BBGM_LONG_VARIANTS: official,parity-hotspots,parity-fields,parity-packed,parity-batch-copy
       HUSKY: 0
       PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: 1
       SPORT: basketball
@@ -46,7 +46,7 @@ jobs:
           git -C "$root/playground" init --quiet
           git -C "$root/playground" fetch --quiet --depth=1 "https://github.com/$GITHUB_REPOSITORY.git" "$BASE"
           git -C "$root/playground" checkout --quiet --detach FETCH_HEAD
-          for variant in parity-hotspots parity-fields parity-packed; do
+          for variant in parity-hotspots parity-fields parity-packed parity-batch-copy; do
             mkdir "$root/$variant"
             git -C "$root/playground" archive HEAD .browserslistrc LICENSE.md package.json pnpm-lock.yaml \
               tsconfig.json vitest.config.ts eslint.config.js tools/pre-test.ts tools/build tools/lib \
@@ -54,32 +54,33 @@ jobs:
             git -C "$root/$variant" init --quiet
           done
           git -C "$root/playground" apply "$GITHUB_WORKSPACE/public-boot-routes.patch"
-          for variant in parity-hotspots parity-fields parity-packed; do
+          for variant in parity-hotspots parity-fields parity-packed parity-batch-copy; do
             git -C "$root/$variant" apply "$GITHUB_WORKSPACE/public-boot-routes.patch"
             git -C "$root/$variant" apply "$GITHUB_WORKSPACE/game-cpu-playground.patch"
             git -C "$root/$variant" apply "$GITHUB_WORKSPACE/idb-native-candidate.patch"
             git -C "$root/$variant" apply "$GITHUB_WORKSPACE/player-history-candidate.patch"
           done
-          for variant in parity-hotspots parity-fields parity-packed; do
+          for variant in parity-hotspots parity-fields parity-packed parity-batch-copy; do
             git -C "$root/$variant" apply "$GITHUB_WORKSPACE/daily-player-journal.patch"
             git -C "$root/$variant" apply "$GITHUB_WORKSPACE/parity-day-cpu.patch"
             git -C "$root/$variant" apply "$GITHUB_WORKSPACE/parity-game-cpu.patch"
             git -C "$root/$variant" apply "$GITHUB_WORKSPACE/parity-durable-paths.patch"
             git -C "$root/$variant" apply "$GITHUB_WORKSPACE/parity-retained.patch"
           done
-          for variant in parity-hotspots parity-fields parity-packed; do
+          for variant in parity-hotspots parity-fields parity-packed parity-batch-copy; do
             git -C "$root/$variant" apply "$GITHUB_WORKSPACE/parity-view-refresh.patch"
             git -C "$root/$variant" apply "$GITHUB_WORKSPACE/parity-substitution.patch"
           done
           git -C "$root/parity-fields" apply "$GITHUB_WORKSPACE/parity-stat-fields.patch"
           git -C "$root/parity-packed" apply "$GITHUB_WORKSPACE/parity-packed-history-validation.patch"
+          git -C "$root/parity-batch-copy" apply "$GITHUB_WORKSPACE/parity-batch-copy.patch"
           {
             git -C "$root/official" rev-parse HEAD
             git -C "$root/playground" rev-parse HEAD
             sha256sum ./*.patch
             node -v
           } > receipts/sources.txt
-          for variant in official parity-hotspots parity-fields parity-packed; do
+          for variant in official parity-hotspots parity-fields parity-packed parity-batch-copy; do
             cd "$root/$variant"
             pnpm_version=10
             if [[ "$variant" == official ]]; then pnpm_version=12; fi
@@ -87,7 +88,7 @@ jobs:
             if [[ "$variant" == parity-hotspots ]]; then
               node_modules/.bin/playwright install --with-deps chromium
             fi
-            if [[ "$variant" == parity-fields || "$variant" == parity-packed ]]; then
+            if [[ "$variant" == parity-fields || "$variant" == parity-packed || "$variant" == parity-batch-copy ]]; then
               node --run pre-test
               node_modules/.bin/vitest run --project basketball --maxWorkers=1 --no-file-parallelism \
                 src/worker/db/Cache.test.ts src/worker/core/game/play.transaction.test.ts \
