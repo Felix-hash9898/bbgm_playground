@@ -1,0 +1,53 @@
+name: Growth K integration legacy import only
+
+on:
+  push:
+    branches: [growth-k-integration-import]
+
+permissions:
+  contents: read
+  actions: read
+
+env:
+  HUSKY: "0"
+  PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+  # Old-format leagues saved by the pre-Growth code in an earlier run.
+  LEGACY_RUN_ID: "46934707251"
+
+jobs:
+  import-legacy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          test "$(git rev-parse HEAD:src)" = b203178ad295b74f5f904ca139500b1f2f1f245b
+      - uses: actions/download-artifact@v4
+        with:
+          name: legacy-leagues
+          run-id: ${{ env.LEGACY_RUN_ID }}
+          github-token: ${{ github.token }}
+          path: legacy-in
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.33.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24.14.0"
+      - run: |
+          pnpm install --frozen-lockfile
+          node --run pre-test
+      - name: Load old-format leagues and advance a season
+        shell: bash
+        run: |
+          mkdir -p legacy-out
+          LEGACY_MODE=import LEGACY_IN="$PWD/legacy-in" LEGACY_OUT="$PWD/legacy-out" node --expose-gc node_modules/vitest/vitest.mjs run --project basketball --maxWorkers=1 --no-file-parallelism \
+            analysis/growth-integration-verify/legacy-save.test.ts 2>&1 | tee legacy-out/vitest-import.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: legacy-import-result
+          path: legacy-out
+          retention-days: 7
