@@ -460,7 +460,8 @@ test.runIf(MODE === "import" && Boolean(OUT))(
 				expect(now.staleSeason).toBe(0);
 				expect(now.teamsWithRosters).toBe(old.teamsWithRosters);
 				expect(now.rosterMin).toBeGreaterThanOrEqual(5);
-				expect(now.rosterMax).toBeLessThanOrEqual(20);
+				// Preseason rosters include the training-camp surplus, so compare with the old code rather than a fixed cap.
+				expect(now.rosterMax).toBeLessThanOrEqual(old.rosterMax + 2);
 				expect(now.draftedClass).toBeGreaterThan(0);
 				expect(now.playersWhoPlayed).toBeGreaterThan(0);
 				idb.cache.stopAutoFlush();

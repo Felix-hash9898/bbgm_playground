@@ -12,7 +12,7 @@ env:
   HUSKY: "0"
   PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
   # Old-format leagues saved by the pre-Growth code in an earlier run.
-  LEGACY_RUN_ID: "46934707251"
+  LEGACY_RUN_ID: "46947780813"
 
 jobs:
   import-legacy:
