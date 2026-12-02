@@ -940,7 +940,7 @@ async function measureParityRecovery(path) {
 	for (const action of ["worker-loss", "stop"]) for (const fam of ["p", "k"]) {
 		const referenceVariant = (fam === "p"
 			? ["playground-optimized", "parity-retained", "parity-hotspots", "playground-deep"]
-			: ["growth-k-parity"]).find(variant => recoveryVariants.includes(variant));
+			: ["growth-k-parity", "mke6"]).find(variant => recoveryVariants.includes(variant));
 		const reference = result.recoveryChecks.find(row => row.variant === referenceVariant && row.action === action);
 		if (!reference) continue;
 		for (const entry of result.recoveryChecks.filter(row => row.action === action && row.kept === reference.kept && family(row.variant) === fam)) {

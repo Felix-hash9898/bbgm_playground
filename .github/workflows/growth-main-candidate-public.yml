@@ -1,0 +1,109 @@
+name: BBGM Growth-main candidate (equivalence, tests, recovery, timing)
+
+on:
+  push:
+    branches:
+      - research/bbgm-growth-main-candidate-20261203
+
+permissions:
+  contents: read
+
+env:
+  MAIN: b52851f74aebefaf08d279a34ec44a41c59a4277
+  OFFICIAL: c7fceef5437f273cf9ee2c4f95ff60397f0b3fd2
+  HUSKY: 0
+  PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: 1
+  SPORT: basketball
+
+jobs:
+  gate:
+    if: ${{ github.event.repository.private == false }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    env:
+      BBGM_LONG_FOUR_WAY: 1
+      BBGM_LONG_GENERATOR: m0
+      BBGM_LONG_PLAYWRIGHT_ROOT: m0
+      BBGM_LONG_VARIANTS: m0,mke6,mkc,mkcr
+      BBGM_LONG_MODES: day,week,month,season
+      BBGM_LONG_SIZES: real
+      BBGM_LONG_DETAIL_ALL: 1
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24.x"
+      - name: Build main, the ke6 baseline and the candidate
+        run: |
+          set -euo pipefail
+          sha256sum --check fixtures/sha256.txt
+          sha256sum --check bisect/sha256.txt
+          mkdir -p receipts
+          sha256sum ./*.patch bisect/*.patch > receipts/sources.txt
+          bash build_main_chain.sh "$RUNNER_TEMP/gate" m0:r mke6:r mkc:r
+          ln -s "$RUNNER_TEMP/gate/mkc" "$RUNNER_TEMP/gate/mkcr"
+      - name: Replay the real opening on every build
+        run: |
+          BBGM_LONG_DUMP_DIR="$RUNNER_TEMP/dumps" node longitudinal_browser.mjs "$RUNNER_TEMP/gate" fixtures/league11-2021.json.gz receipts
+      - name: Compare draws and logical stores with main
+        if: always()
+        run: |
+          python3 equivalence_compare.py receipts/longitudinal.json "$RUNNER_TEMP/dumps" receipts/equivalence-main.json \
+            m0 m0 mke6 mkc mkcr >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bbgm-growth-main-gate
+          path: receipts/
+          retention-days: 3
+
+  perf:
+    if: ${{ github.event.repository.private == false }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    env:
+      BBGM_LONG_FOUR_WAY: 1
+      BBGM_LONG_GENERATOR: mke6
+      BBGM_LONG_NEXT_SEASON: 1
+      BBGM_LONG_PARITY_RECOVERY: 1
+      BBGM_LONG_RECOVERY_FULL: 1
+      BBGM_LONG_PLAYWRIGHT_ROOT: mke6
+      BBGM_LONG_RECOVERY_VARIANTS: mke6,mkc
+      BBGM_LONG_VARIANTS: official,mke6,mkc
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24.x"
+      - name: Build Official, the ke6 baseline and the tested candidate
+        run: |
+          set -euo pipefail
+          sha256sum --check fixtures/sha256.txt
+          sha256sum --check bisect/sha256.txt
+          mkdir -p receipts
+          sha256sum ./*.patch bisect/*.patch > receipts/sources.txt
+          root="$RUNNER_TEMP/four-way"
+          bash build_main_chain.sh "$root" mke6:p mkc:tp
+          mkdir -p "$root/official"
+          git -C "$root/official" init --quiet
+          git -C "$root/official" fetch --quiet --depth=1 https://github.com/zengm-games/zengm.git "$OFFICIAL"
+          git -C "$root/official" checkout --quiet --detach FETCH_HEAD
+          cd "$root/official"
+          npm exec --yes --package=pnpm@12 -- pnpm install --frozen-lockfile --ignore-scripts
+          python3 "$GITHUB_WORKSPACE/instrument.py" "$PWD" > "$GITHUB_WORKSPACE/receipts/official-instrumentation.json"
+          python3 "$GITHUB_WORKSPACE/longitudinal_instrument.py" "$PWD" > "$GITHUB_WORKSPACE/receipts/official-longitudinal.json"
+          python3 "$GITHUB_WORKSPACE/four_way_instrument.py" "$PWD"
+          node --run build
+      - name: Replay both history sizes, full seasons, next season and recovery probes
+        run: |
+          node longitudinal_browser.mjs "$RUNNER_TEMP/four-way" fixtures/league11-2021.json.gz receipts
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bbgm-growth-main-perf
+          path: receipts/
+          retention-days: 3
