@@ -19,6 +19,7 @@ const fourWay = process.env.BBGM_LONG_FOUR_WAY === "1";
 const fourWayModes = (process.env.BBGM_LONG_MODES ?? "season,day,week,month").split(",");
 const parityRecovery = process.env.BBGM_LONG_PARITY_RECOVERY === "1";
 const parityProfile = process.env.BBGM_LONG_PARITY_PROFILE === "1";
+const protectHistoricalStats = process.env.BBGM_LONG_PROTECT_HISTORY === "1";
 const nextSeasonReplay = process.env.BBGM_LONG_NEXT_SEASON === "1";
 const retainedJournal = variant => [
 	"parity-retained", "growth-k-parity", "parity-hotspots", "parity-fields", "parity-packed", "parity-batch-copy",
@@ -775,6 +776,10 @@ async function measureParityRecovery(path) {
 				session = await importLeague(localApp, path);
 				await call(session.page, "perfTournamentPolicy");
 				await call(session.page, "perfSettings", {seed: 23133, storage: false});
+				const protectedHistoryRows = protectHistoricalStats && retainedJournal(variant)
+					? await call(session.page, "perfProtectHistoricalStats")
+					: undefined;
+				assert(protectedHistoryRows === undefined || protectedHistoryRows > 0, "no prior-season rows were protected");
 				const before = await snapshot(session, false);
 				await call(session.page, "perfSetDayGate", 3);
 				await session.page.evaluate(() => {
@@ -832,7 +837,7 @@ async function measureParityRecovery(path) {
 				if (variant === "combined-save" && action === "worker-loss") assert.equal(kept, 0);
 				else assert(kept > 0 && kept === gate.cachedGames - before.seasonGames,
 					"durable opening snapshot did not retain exactly the three simulated days");
-				const recovery = {variant, action, gate, before, paused, after, kept};
+				const recovery = {variant, action, gate, before, paused, after, kept, protectedHistoryRows};
 				if ((parityProfile || nextSeasonReplay) &&
 					(variant === "parity-candidate" || retainedJournal(variant)) && action === "stop") {
 					const archive = await exportCheckpoint(session, `parity-portable-recovery-${variant}`, variant);

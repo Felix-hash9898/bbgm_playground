@@ -21,6 +21,7 @@ jobs:
       BBGM_LONG_MODES: day,week,month
       BBGM_LONG_PARITY_RECOVERY: 1
       BBGM_LONG_PARITY_PROFILE: 1
+      BBGM_LONG_PROTECT_HISTORY: 1
       BBGM_LONG_PLAYWRIGHT_ROOT: parity-hotspots
       BBGM_LONG_VARIANTS: official,parity-hotspots,parity-fields,parity-packed,parity-batch-copy
       HUSKY: 0

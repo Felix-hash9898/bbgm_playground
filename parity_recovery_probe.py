@@ -48,6 +48,24 @@ s = s.replace(advance, """        await perfDay(async () => {
 menu.write_text('import { setDayGate, getDayGate, releaseDayGate } from "../util/performanceAuditTap.ts";\n' +
     s.replace(anchor, anchor + """
     perfSetDayGate: async (day: number) => setDayGate(day),
+    perfProtectHistoricalStats: async () => {
+        const season = g.get("season");
+        const visited = new WeakSet<object>();
+        const freeze = (value: unknown) => {
+            if (!value || typeof value !== "object" || ArrayBuffer.isView(value) || visited.has(value)) return;
+            visited.add(value);
+            for (const child of Object.values(value)) freeze(child);
+            Object.freeze(value);
+        };
+        let protectedRows = 0;
+        for (const { stats } of await idb.cache.players.getAll()) {
+            for (let i = 0; i < stats.length - 1 && stats[i]?.season < season; i++) {
+                freeze(stats[i]);
+                protectedRows++;
+            }
+        }
+        return protectedRows;
+    },
     perfReadDayGate: async () => ({...getDayGate(),
         cachedGames: (await idb.cache.games.getAll()).filter(game => game.season === g.get("season")).length}),
     perfReleaseDayGate: async () => releaseDayGate(),
