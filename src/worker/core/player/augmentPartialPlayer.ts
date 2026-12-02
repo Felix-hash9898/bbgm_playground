@@ -22,6 +22,7 @@ const augmentPartialPlayer = async (
 	p: any,
 	scoutingLevel: number,
 	version: number | undefined,
+	useOpeningGrowth = false,
 ): Promise<Player<MinimalPlayerRatings>> => {
 	let age;
 
@@ -209,7 +210,7 @@ const augmentPartialPlayer = async (
 		(!r2.ovrs || !r2.pots || !r2.pos)
 	) {
 		// Kind of hacky... impose ovrs/pots, but only for latest season. This will also overwrite ovr, pot, and skills - but they may again be overwritten below if fuzz was not present
-		await develop(p, 0);
+		await develop(p, 0, false, undefined, false, undefined, useOpeningGrowth);
 	}
 
 	// Rating rescaling
@@ -277,6 +278,7 @@ const augmentPartialPlayer = async (
 					ratings: r,
 					age: r.season - p.born.year,
 					srID: p.srID,
+					useOpeningGrowth,
 				});
 
 				if (p.draft.year === r.season) {
@@ -321,6 +323,7 @@ const augmentPartialPlayer = async (
 				ratings: r,
 				age: r.season - p.born.year,
 				srID: p.srID,
+				useOpeningGrowth,
 
 				// Just do a rough estimate for old pot, doesn't matter much
 				usePotEstimator: r.season < currentSeason,

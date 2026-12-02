@@ -12,6 +12,7 @@ import type {
 	TeamNum,
 } from "../../../common/types.ts";
 import GameSimBase from "../GameSim/GameSimBase.ts";
+import type { BasketballOffense } from "../../../common/types.basketball.ts";
 import { maxBy } from "../../../common/utils.ts";
 import {
 	type BlockType,
@@ -125,6 +126,8 @@ type PlayerGameSim = {
 	targetMinutes?: number;
 	plannedMinutes: number;
 	usageBias: number;
+	basketballOffense?: BasketballOffense;
+	basketballFinishing?: { atRim: number; lowPost: number };
 	pendingPostGameInjury?: boolean;
 	newInjuryMode?: "inGame" | "postGame";
 };
@@ -548,6 +551,8 @@ class GameSim extends GameSimBase {
 				// @ts-expect-error
 				delete p.valueNoPot;
 				delete p.compositeRating;
+				delete p.basketballOffense;
+				delete p.basketballFinishing;
 
 				// @ts-expect-error
 				delete p.ptModifier;
@@ -2362,7 +2367,8 @@ class GameSim extends GameSimBase {
 		} else if (
 			forceThreePointer ||
 			Math.random() <
-				0.67 * shootingThreePointerScaled2 * g.get("threePointTendencyFactor")
+				(p.basketballOffense?.three ?? 0.67 * shootingThreePointerScaled2) *
+					g.get("threePointTendencyFactor")
 		) {
 			// Three pointer
 			type = "threePointer";
@@ -2390,14 +2396,16 @@ class GameSim extends GameSimBase {
 					this.synergyFactor *
 						(this.team[this.o].synergy.off - this.team[this.d].synergy.def)); // Synergy makes easy shots either more likely or less likely
 
-			if (r1 > r2 && r1 > r3) {
+			const mix = p.basketballOffense?.mix;
+			const choice = mix ? Math.random() : undefined;
+			if (choice !== undefined && mix ? choice >= mix[0] + mix[1] : r1 > r2 && r1 > r3) {
 				// Two point jumper
 				type = "midRange";
 				fgaLogType = "fgaMidRange";
 				probMissAndFoul = 0.07;
 				probMake = p.compositeRating.shootingMidRange * 0.32 + 0.42;
 				probAndOne = 0.05;
-			} else if (r2 > r3) {
+			} else if (choice !== undefined && mix ? choice < mix[0] : r2 > r3) {
 				// Dunk, fast break or half court
 				type = "atRim";
 				fgaLogType = "fgaAtRim";
@@ -2417,7 +2425,23 @@ class GameSim extends GameSimBase {
 				probMake += 0.1;
 			}
 
+			const finishing = type === "midRange" ? 0 : p.basketballFinishing?.[type] ?? 0;
+			probMake += (p.basketballOffense?.make?.[type] ?? 0) + finishing;
 			probMake *= g.get("twoPointAccuracyFactor");
+		}
+
+		if (
+			p.basketballOffense &&
+			!tipInFromOutOfBounds &&
+			!putBack &&
+			!forceThreePointer &&
+			!this.allStarGame
+		) {
+			const phase = g.get("phase");
+			if (phase === PHASE.REGULAR_SEASON || phase === PHASE.AFTER_TRADE_DEADLINE) {
+				p.stat.chN = (p.stat.chN ?? 0) + 1;
+				p.stat.ch3 = (p.stat.ch3 ?? 0) + Number(type === "threePointer");
+			}
 		}
 
 		let blocked;
@@ -2435,8 +2459,14 @@ class GameSim extends GameSimBase {
 				foulFactor *= 0.4;
 			}
 
-			probMissAndFoul *= foulFactor;
-			probAndOne *= foulFactor;
+			const calibratedFoul = p.basketballOffense?.shootingFoul;
+			const isTwoPointZone = type === "atRim" || type === "lowPost" || type === "midRange";
+			const shotFoulFactor =
+				calibratedFoul === undefined
+					? 1
+					: (isTwoPointZone ? 0.886 : 1) * calibratedFoul;
+			probMissAndFoul *= foulFactor * shotFoulFactor;
+			probAndOne *= foulFactor * shotFoulFactor;
 			probMake =
 				(probMake -
 					0.25 * this.team[this.d].compositeRating.defense +

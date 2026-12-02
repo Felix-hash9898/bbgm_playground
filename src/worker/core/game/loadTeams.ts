@@ -24,6 +24,8 @@ import {
 	getLeagueRotationOvrPercentiles,
 } from "../team/basketballMinutes.ts";
 import reconcileBasketballRotation from "../team/reconcileBasketballRotation.ts";
+import { planYoungRotation } from "../team/planYoungRotation.basketball.ts";
+import { getCarriedFinishing } from "./basketballOffense.ts";
 
 const MAX_NUM_PLAYERS_PACE = 7;
 
@@ -253,6 +255,13 @@ export const processTeam = async (
 			ptModifier: p.ptModifier,
 			targetMinutes: p.targetMinutes,
 			usageBias: p.usageBias ?? 1,
+			basketballOffense:
+				!exhibitionGame && p.basketballOffense?.season === g.get("season")
+					? p.basketballOffense
+					: undefined,
+			basketballFinishing: exhibitionGame
+				? undefined
+				: getCarriedFinishing(p.basketballFinishing, g.get("season")),
 			ovrs: rating.ovrs,
 		};
 
@@ -449,6 +458,17 @@ export const processTeam = async (
 				? teamInput.basketballRotation?.currentMinutesOverrideContext
 				: undefined,
 		});
+		if (!userControlled && !playoffs && !allStarGame && !exhibitionGame) {
+			planYoungRotation(
+				teamInput,
+				players,
+				minutesPlayers,
+				available,
+				effective,
+				teamSeason,
+				{ season: g.get("season") },
+			);
+		}
 		for (const p of t.player) {
 			p.plannedMinutes = effective[p.id] ?? 0;
 		}
