@@ -1,0 +1,136 @@
+name: BBGM equivalent 0.50x candidates and full-season comparison
+
+on:
+  push:
+    branches:
+      - research/bbgm-eq-050x-20261202
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    if: ${{ github.event.repository.private == false }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    env:
+      OFFICIAL: c7fceef5437f273cf9ee2c4f95ff60397f0b3fd2
+      BASE: 363bcbc6ded48db7d60e764ab69db10b272201e9
+      BBGM_LONG_FOUR_WAY: 1
+      BBGM_LONG_GENERATOR: growth-k-parity
+      BBGM_LONG_NEXT_SEASON: 1
+      BBGM_LONG_PARITY_RECOVERY: 1
+      BBGM_LONG_PLAYWRIGHT_ROOT: parity-retained
+      BBGM_LONG_RECOVERY_VARIANTS: parity-retained,playground-eq,growth-k-eq
+      BBGM_LONG_VARIANTS: official,parity-retained,growth-k-parity,playground-eq,growth-k-eq
+      HUSKY: 0
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: 1
+      SPORT: basketball
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24.x"
+      - name: Prepare, test, and build all five fixed sources on the same runner
+        run: |
+          set -euo pipefail
+          sha256sum --check fixtures/sha256.txt
+          mkdir -p receipts
+          root="$RUNNER_TEMP/four-way"
+          mkdir -p "$root/official" "$root/playground-base"
+          git -C "$root/official" init --quiet
+          git -C "$root/official" fetch --quiet --depth=1 https://github.com/zengm-games/zengm.git "$OFFICIAL"
+          git -C "$root/official" checkout --quiet --detach FETCH_HEAD
+          git -C "$root/playground-base" init --quiet
+          git -C "$root/playground-base" fetch --quiet --depth=1 "https://github.com/$GITHUB_REPOSITORY.git" "$BASE"
+          git -C "$root/playground-base" checkout --quiet --detach FETCH_HEAD
+          for variant in parity-retained growth-k-parity playground-eq growth-k-eq; do
+            mkdir "$root/$variant"
+            git -C "$root/playground-base" archive HEAD .browserslistrc LICENSE.md package.json pnpm-lock.yaml \
+              tsconfig.json vitest.config.ts eslint.config.js tools/pre-test.ts tools/build tools/lib \
+              tools/watch tools/babel-plugin-sport-functions public data src | tar -x -C "$root/$variant"
+            git -C "$root/$variant" init --quiet
+          done
+          for variant in parity-retained playground-eq; do
+            git -C "$root/$variant" apply "$GITHUB_WORKSPACE/public-boot-routes.patch"
+            git -C "$root/$variant" apply "$GITHUB_WORKSPACE/game-cpu-playground.patch"
+          done
+          for variant in growth-k-parity growth-k-eq; do
+            git -C "$root/$variant" apply "$GITHUB_WORKSPACE/four-way-growth-k.patch"
+          done
+          for variant in parity-retained growth-k-parity playground-eq growth-k-eq; do
+            git -C "$root/$variant" apply "$GITHUB_WORKSPACE/idb-native-candidate.patch"
+            git -C "$root/$variant" apply "$GITHUB_WORKSPACE/player-history-candidate.patch"
+            for patch in daily-player-journal parity-day-cpu parity-game-cpu parity-durable-paths parity-retained parity-view-refresh parity-substitution; do
+              git -C "$root/$variant" apply "$GITHUB_WORKSPACE/$patch.patch"
+            done
+          done
+          for variant in playground-eq growth-k-eq; do
+            for patch in parity-stat-fields parity-packed-history-validation parity-batch-copy; do
+              git -C "$root/$variant" apply "$GITHUB_WORKSPACE/$patch.patch"
+            done
+          done
+          git -C "$root/playground-eq" apply "$GITHUB_WORKSPACE/parity-eq-playground.patch"
+          git -C "$root/growth-k-eq" apply "$GITHUB_WORKSPACE/parity-eq-growth-k.patch"
+          {
+            git -C "$root/official" rev-parse HEAD
+            git -C "$root/playground-base" rev-parse HEAD
+            sha256sum ./*.patch
+            node -v
+          } > receipts/sources.txt
+          for variant in official parity-retained growth-k-parity playground-eq growth-k-eq; do
+            cd "$root/$variant"
+            pnpm_version=10
+            if [[ "$variant" == official ]]; then pnpm_version=12; fi
+            npm exec --yes --package="pnpm@$pnpm_version" -- pnpm install --frozen-lockfile --ignore-scripts
+            if [[ "$variant" == parity-retained ]]; then
+              node_modules/.bin/playwright install --with-deps chromium
+            fi
+            if [[ "$variant" == playground-eq || "$variant" == growth-k-eq ]]; then
+              node --run pre-test
+              node_modules/.bin/vitest run --project basketball --maxWorkers=1 --no-file-parallelism \
+                src/worker/db/Cache.test.ts src/worker/core/game/play.transaction.test.ts \
+                src/worker/core/game/play.orchestration.test.ts \
+                src/worker/core/game/loadTeams.basketball.test.ts \
+                src/worker/core/GameSim.basketball/performanceReuse.test.ts \
+                src/worker/core/GameSim.basketball/dynamicMinutesGameSim.test.ts \
+                src/worker/core/GameSim.basketball/usageOverloadIntegration.test.ts \
+                src/worker/core/GameSim.basketball/injuryRotationRealRoster.test.ts \
+                src/worker/core/GameSim.basketball/turnoverAttribution.test.ts \
+                src/worker/core/GameSim.basketball/usageMarginalShotQuality.test.ts \
+                src/worker/core/contracts/contractLimits.test.ts \
+                src/worker/core/contracts/supermaxFreeAgencyLifecycle.test.ts \
+                | tee "$GITHUB_WORKSPACE/receipts/$variant-node.log"
+              cp "$GITHUB_WORKSPACE/chromium.config.ts" perf.chromium.config.ts
+              node_modules/.bin/vitest run --config perf.chromium.config.ts --project browser \
+                --maxWorkers=1 --no-file-parallelism \
+                src/test/playerDayJournal.test.browser.ts src/test/gameAdvanceRecovery.test.browser.ts \
+                | tee "$GITHUB_WORKSPACE/receipts/$variant-native.log"
+            fi
+            python3 "$GITHUB_WORKSPACE/instrument.py" "$PWD" > "$GITHUB_WORKSPACE/receipts/$variant-instrumentation.json"
+            python3 "$GITHUB_WORKSPACE/longitudinal_instrument.py" "$PWD" > "$GITHUB_WORKSPACE/receipts/$variant-longitudinal.json"
+            python3 "$GITHUB_WORKSPACE/four_way_instrument.py" "$PWD"
+            if [[ "$variant" == parity-retained || "$variant" == playground-eq || "$variant" == growth-k-eq ]]; then
+              python3 "$GITHUB_WORKSPACE/parity_recovery_probe.py" "$PWD"
+            fi
+            node --run build
+          done
+      - name: Replay both history sizes and complete full seasons and next season
+        run: |
+          node longitudinal_browser.mjs "$RUNNER_TEMP/four-way" fixtures/league11-2021.json.gz receipts
+      - name: Check coverage and attach the numeric receipt
+        if: always()
+        run: |
+          if [[ ! -s receipts/longitudinal.json ]]; then
+            echo "The replay did not start." >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          python3 summarize_four_way.py receipts/longitudinal.json receipts/four-way-summary.json >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bbgm-eq-050x
+          path: receipts/
+          retention-days: 2

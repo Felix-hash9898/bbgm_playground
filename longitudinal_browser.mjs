@@ -24,7 +24,7 @@ const nextSeasonReplay = process.env.BBGM_LONG_NEXT_SEASON === "1";
 const retainedJournal = variant => [
 	"parity-retained", "growth-k-parity", "parity-hotspots", "parity-fields", "parity-packed", "parity-batch-copy",
 	"playground-deep", "growth-k-deep",
-].includes(variant) || /^(pd|kd|e|ke|k)\d/.test(variant);
+].includes(variant) || /^(pd|kd|e|ke|k)\d/.test(variant) || variant.endsWith("-eq");
 // Equivalence bisect options. All default off so earlier workflows replay unchanged.
 const sizeFilter = process.env.BBGM_LONG_SIZES?.split(",");
 const detailAll = process.env.BBGM_LONG_DETAIL_ALL === "1";
