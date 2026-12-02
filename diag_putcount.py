@@ -41,17 +41,10 @@ for path in sorted(worker.rglob("*.ts")):
 
 cache = worker / "db/Cache.ts"
 text = cache.read_text()
-old = """								const change = diffPlayerForJournal(before.value, record);
-								if (!change) {
-									continue;
-								}"""
-if text.count(old) != 1:
+pattern = re.compile(r"(const change = [^\n]*diffPlayerForJournal\(before\.value, record\)[^\n]*\n)(\s*)(if \(!change\) \{)")
+text, n = pattern.subn(lambda m: m.group(1) + m.group(2) + '(globalThis as any).__perfCount(!change ? "journal.unchanged" : "reset" in change ? "journal.reset" : "journal.sparse", 0);\n' + m.group(2) + m.group(3), text)
+if n != 1:
     raise ValueError("journal diff anchor missing")
-text = text.replace(old, """								const change = diffPlayerForJournal(before.value, record);
-								(globalThis as any).__perfCount(!change ? "journal.unchanged" : "reset" in change ? "journal.reset" : "journal.sparse", 0);
-								if (!change) {
-									continue;
-								}""")
 old = """							} else {
 								journal.changes.push({pid: id as number, reset: true});
 							}"""

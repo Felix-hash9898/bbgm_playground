@@ -67,8 +67,7 @@ s = s.replace(advance, """        await perfDay(async () => {
             await idb.cache.flush();
         });""")
 has_pipeline = (root / "core/game/dayCommitPipeline.ts").exists()
-s = s.replace("PERF_PENDING_DAY", "hasPendingDayCommit()" if has_pipeline else "false")
-menu.write_text('import { setDayGate, getDayGate, releaseDayGate } from "../util/performanceAuditTap.ts";\n' +
+menu_text = ('import { setDayGate, getDayGate, releaseDayGate } from "../util/performanceAuditTap.ts";\n' +
     ('import { hasPendingDayCommit } from "../core/game/dayCommitPipeline.ts";\n' if has_pipeline else "") +
     s.replace(anchor, anchor + """
     perfSetDayGate: async (day: number) => setDayGate(day),
@@ -120,3 +119,4 @@ menu.write_text('import { setDayGate, getDayGate, releaseDayGate } from "../util
         };
     },
 """))
+menu.write_text(menu_text.replace("PERF_PENDING_DAY", "hasPendingDayCommit()" if has_pipeline else "false"))

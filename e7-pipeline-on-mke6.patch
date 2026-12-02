@@ -1,0 +1,952 @@
+diff --git a/src/worker/core/freeAgents/play.ts b/src/worker/core/freeAgents/play.ts
+index a5afe10f0..2195daa49 100644
+--- a/src/worker/core/freeAgents/play.ts
++++ b/src/worker/core/freeAgents/play.ts
+@@ -2,6 +2,7 @@ import initUILocalGames from "../../util/initUILocalGames.ts";
+ import { isSport, PHASE } from "../../../common/index.ts";
+ import { league, phase, trade } from "../index.ts";
+ import autoSign from "./autoSign.ts";
++import { drainDayCommit } from "../game/dayCommitPipeline.ts";
+ import decreaseDemands from "./decreaseDemands.ts";
+ import {
+ 	g,
+@@ -30,6 +31,8 @@ type PlayRequestContext = {
+ const createPlayRequestContext = async (
+ 	batchUiRefresh = false,
+ ): Promise<PlayRequestContext> => {
++	// A pipelined game day must be durable (or rolled back) first.
++	await drainDayCommit();
+ 	const cache = idb.cache;
+ 	const releaseAutoFlush = cache.pauseAutoFlush();
+ 	try {
+diff --git a/src/worker/core/game/dayCommitPipeline.ts b/src/worker/core/game/dayCommitPipeline.ts
+new file mode 100644
+index 000000000..19854ea9d
+--- /dev/null
++++ b/src/worker/core/game/dayCommitPipeline.ts
+@@ -0,0 +1,171 @@
++import type { CacheMutationCheckpoint } from "../../db/Cache.ts";
++import { idb } from "../../db/index.ts";
++import { beginGameDayNotifications } from "../../util/logEvent.ts";
++
++// In-order pipelining of game-day commits.
++//
++// A day's writes are queued in one transaction; the next day may then run
++// while that transaction commits. Nothing about the queued day reaches the UI
++// (results, notifications, status) until it is durable, so everything shown is
++// still durable. The day after it is simulated exactly as it would be
++// sequentially: same order, same random draws. If the queued commit fails,
++// every later in-memory change is rolled back with it and the error is thrown,
++// as a sequential failure of that day would.
++//
++// Between two days, records are captured by a "gap" checkpoint. If nothing is
++// written in the gap, the next day adopts it as its own checkpoint. Otherwise
++// the queued day is settled first, matching the sequential order in which the
++// gap's writes land on durable state.
++
++type Notifications = ReturnType<typeof beginGameDayNotifications>;
++
++type PendingDay = {
++	durable: Promise<void>;
++	checkpoint: CacheMutationCheckpoint;
++	notifications: Notifications;
++	gap: CacheMutationCheckpoint;
++	gapNotifications: Notifications;
++	restoreAfterFailure: () => Promise<void>;
++	releaseAutoFlush: () => void;
++	resolveBarrier: () => void;
++};
++
++let pending: PendingDay | undefined;
++
++export const hasPendingDayCommit = () => pending !== undefined;
++
++export const queuePendingDay = ({
++	durable,
++	checkpoint,
++	notifications,
++	restoreAfterFailure,
++	releaseAutoFlush,
++	gameDaySeason,
++}: {
++	durable: Promise<void>;
++	checkpoint: CacheMutationCheckpoint;
++	notifications: Notifications;
++	restoreAfterFailure: () => Promise<void>;
++	releaseAutoFlush: () => void;
++	gameDaySeason: number | undefined;
++}) => {
++	if (pending) {
++		throw new Error("Only one game day commit can be pending");
++	}
++	const cache = idb.cache;
++	checkpoint.seal();
++	notifications.seal();
++	let resolveBarrier!: () => void;
++	cache._pipelineBarrier = new Promise<void>((resolve) => {
++		resolveBarrier = resolve;
++	});
++	const barrier = cache._pipelineBarrier;
++	pending = {
++		durable,
++		checkpoint,
++		notifications,
++		gap: cache.beginMutationCheckpoint(gameDaySeason),
++		gapNotifications: beginGameDayNotifications(),
++		restoreAfterFailure,
++		releaseAutoFlush,
++		resolveBarrier: () => {
++			if (cache._pipelineBarrier === barrier) {
++				cache._pipelineBarrier = undefined;
++			}
++			resolveBarrier();
++		},
++	};
++};
++
++const failPending = async (p: PendingDay) => {
++	p.checkpoint.rollback();
++	p.notifications.rollback();
++	idb.cache._restoreFailedInFlight();
++	try {
++		await p.restoreAfterFailure();
++	} finally {
++		p.releaseAutoFlush();
++		p.resolveBarrier();
++	}
++};
++
++const succeedPending = async (p: PendingDay) => {
++	p.releaseAutoFlush();
++	p.resolveBarrier();
++	await p.notifications.commit();
++};
++
++const waitDurable = async (p: PendingDay) => {
++	try {
++		await p.durable;
++		return { ok: true as const };
++	} catch (error) {
++		return { ok: false as const, error };
++	}
++};
++
++// Settle the queued day, including the gap after it. Throws the commit error
++// after rolling everything back to the last durable state.
++export const drainDayCommit = async () => {
++	const p = pending;
++	if (!p) {
++		return;
++	}
++	pending = undefined;
++	const outcome = await waitDurable(p);
++	if (!outcome.ok) {
++		p.gap.rollback();
++		p.gapNotifications.rollback();
++		await failPending(p);
++		throw outcome.error;
++	}
++	p.gap.commit();
++	await succeedPending(p);
++	await p.gapNotifications.commit();
++};
++
++export type AdoptedGap = {
++	checkpoint: CacheMutationCheckpoint;
++	notifications: Notifications;
++	// Wait for the previous day. On success its notifications are shown. On
++	// failure the caller must first roll back its own checkpoint, then call
++	// rollbackPrevious.
++	settlePrevious: () => Promise<
++		{ ok: true } | { ok: false; error: unknown; rollbackPrevious: () => Promise<void> }
++	>;
++};
++
++// For the next pipelined day: take over the gap checkpoint when nothing was
++// written in the gap; otherwise settle the queued day first.
++export const adoptPendingGap = async (): Promise<AdoptedGap | undefined> => {
++	const p = pending;
++	if (!p) {
++		return undefined;
++	}
++	if (p.gap.mutated()) {
++		await drainDayCommit();
++		return undefined;
++	}
++	pending = undefined;
++	let settled = false;
++	return {
++		checkpoint: p.gap,
++		notifications: p.gapNotifications,
++		settlePrevious: async () => {
++			if (settled) {
++				return { ok: true };
++			}
++			settled = true;
++			const outcome = await waitDurable(p);
++			if (!outcome.ok) {
++				return {
++					ok: false,
++					error: outcome.error,
++					rollbackPrevious: () => failPending(p),
++				};
++			}
++			await succeedPending(p);
++			return { ok: true };
++		},
++	};
++};
+diff --git a/src/worker/core/game/play.transaction.test.ts b/src/worker/core/game/play.transaction.test.ts
+index 448a9ebdc..a5b8d732a 100644
+--- a/src/worker/core/game/play.transaction.test.ts
++++ b/src/worker/core/game/play.transaction.test.ts
+@@ -159,7 +159,7 @@ test(
+ 	},
+ );
+ 
+-test("play(3) durably commits each day before continuing", async () => {
++test("play(3) durably commits every day, in order, before publishing it", async () => {
+ 	vi.spyOn(team, "checkRosterSizes").mockResolvedValue(undefined);
+ 	const originalAutoSign = freeAgents.autoSign;
+ 	vi.spyOn(freeAgents, "autoSign").mockImplementation(async (...args) => {
+@@ -176,8 +176,12 @@ test("play(3) durably commits each day before continuing", async () => {
+ 
+ 	await play(3, {} as any);
+ 
+-	assert.strictEqual(checkpointSpy.mock.calls.length, 3);
++	// Three day checkpoints plus one between-day checkpoint after each of the
++	// two pipelined days (their commits overlap the next day's simulation).
++	assert.strictEqual(checkpointSpy.mock.calls.length, 5);
+ 	assert.strictEqual(flushSpy.mock.calls.length, 4);
++	assert.strictEqual((await idb.league.getAll("games")).length, 3);
++	assert.strictEqual(idb.cache._pipelineBarrier, undefined);
+ 	assert.strictEqual((await idb.cache.schedule.getAll()).length, 1);
+ 	assert.strictEqual((await idb.cache.games.getAll()).length, 3);
+ 	assert.strictEqual(lock.get("gameSim"), false);
+@@ -402,6 +406,63 @@ test("Stop retains the active request lock until settlement completes and blocks
+ 	expect(await idb.league.getAll("games")).toHaveLength(1);
+ });
+ 
++test("a failed pipelined commit rolls back the queued day and the day simulated after it", async () => {
++	prepareDay();
++	for (let day = 5; day <= 7; day++) {
++		await idb.cache.schedule.add({
++			homeTid: day % 2,
++			awayTid: (day + 1) % 2,
++			day,
++		});
++	}
++	await play(1, {});
++	expect(await idb.league.getAll("games")).toHaveLength(1);
++	const database = idb.league;
++	let gameCommits = 0;
++	idb.league = new Proxy(database, {
++		get(target, key) {
++			if (key === "transaction") {
++				return (...args: any[]) => {
++					const tx = (database.transaction as any)(...args);
++					if (
++						args[1] === "readwrite" &&
++						Array.isArray(args[0]) &&
++						args[0].includes("games")
++					) {
++						gameCommits += 1;
++						// Day 2 is published (and so settled) at once; day 3 is
++						// queued while day 4 is simulated.
++						if (gameCommits === 2) {
++							queueMicrotask(() =>
++								(unwrap(tx) as unknown as IDBTransaction).abort(),
++							);
++						}
++					}
++					return tx;
++				};
++			}
++			const value = Reflect.get(target, key);
++			return typeof value === "function" ? value.bind(target) : value;
++		},
++	});
++	await expect(play(5, {})).rejects.toThrow();
++	idb.league = database;
++	expect(gameCommits).toBe(2);
++	expect(lock.get("gameSim")).toBe(false);
++	expect(idb.cache._pipelineBarrier).toBeUndefined();
++	expect(idb.cache._mutationCheckpoint).toBeUndefined();
++	expect(idb.cache._dirty).toBe(false);
++	expect(await idb.cache.games.getAll()).toHaveLength(2);
++	expect(await idb.cache.schedule.getAll()).toHaveLength(5);
++	expect(await idb.league.getAll("games")).toHaveLength(2);
++	await reopenCache();
++	expect(await idb.cache.games.getAll()).toHaveLength(2);
++	expect(await idb.cache.schedule.getAll()).toHaveLength(5);
++	await play(2, {});
++	expect(await idb.league.getAll("games")).toHaveLength(4);
++	expect(await idb.cache.schedule.getAll()).toHaveLength(3);
++});
++
+ test("a later failed day preserves earlier committed days without double countdown on retry", async () => {
+ 	prepareDay();
+ 	vi.spyOn(trade, "betweenAiTeams")
+diff --git a/src/worker/core/game/play.ts b/src/worker/core/game/play.ts
+index 0d989512c..5779993df 100644
+--- a/src/worker/core/game/play.ts
++++ b/src/worker/core/game/play.ts
+@@ -1,5 +1,5 @@
+ import initUILocalGames from "../../util/initUILocalGames.ts";
+-import runDay from "./runDay.ts";
++import runDay, { drainDayCommit } from "./runDay.ts";
+ import { ALL_STAR_GAME_ONLY, isSport, PHASE } from "../../../common/index.ts";
+ import {
+ 	GameSim,
+@@ -302,6 +302,8 @@ const play = async (
+ 	}
+ 	const publishViewUpdates = async () => {
+ 		if (viewUpdates && viewUpdates.pending.size > 0) {
++			// Only durable days are published.
++			await drainDayCommit();
+ 			const events = [...viewUpdates.pending];
+ 			await toUI("realtimeUpdate", [events]);
+ 			viewUpdates.pending.clear();
+@@ -319,6 +321,7 @@ const play = async (
+ 
+ 	// This is called when there are no more games to play, either due to the user's request (e.g. 1 week) elapsing or at the end of the regular season
+ 	const cbNoGames = async (playoffsOver: boolean = false) => {
++		await drainDayCommit();
+ 		await updateStatus("Saving...");
+ 		await idb.cache.flush(undefined, {
+ 			retainCommittedPlayerJournal: idb.cache.playerDayJournalEnabled,
+@@ -469,6 +472,7 @@ const play = async (
+ 					playoffsOver ||
+ 					lock.get("stopGameSim")
+ 				) {
++					await drainDayCommit();
+ 					const gamesToUi = [gameToUi];
+ 
+ 					// Also show next game
+@@ -489,6 +493,7 @@ const play = async (
+ 					playoffsOver ||
+ 					lock.get("stopGameSim")
+ 				) {
++					await drainDayCommit();
+ 					await recomputeLocalUITeamOvrs();
+ 				}
+ 			}
+@@ -526,6 +531,7 @@ const play = async (
+ 				}
+ 			} else {
+ 				url = undefined;
++				await drainDayCommit();
+ 				await toUI("realtimeUpdate", [updateEvents]);
+ 			}
+ 
+@@ -882,6 +888,9 @@ const play = async (
+ 		}
+ 
+ 		if (schedule[0]?.homeTid === -3 && schedule[0].awayTid === -3) {
++			// The previous day must be durable before the phase change opens its
++			// own checkpoint.
++			await drainDayCommit();
+ 			// The phase journal owns the marker removal too, so a failed phase
+ 			// change remains retryable at the same schedule position.
+ 			await phase.newPhase(PHASE.AFTER_TRADE_DEADLINE, conditions, {
+@@ -995,6 +1004,10 @@ const play = async (
+ 				: undefined;
+ 
+ 			try {
++				// Pipeline the commit only when another day follows in this
++				// request and nothing is shown game by game.
++				const pipelineCommit =
++					numDays > 1 && gidOneGame === undefined && !playByPlay;
+ 				const publishResults = await runDay(
+ 					async () => {
+ 						const prefetched = pipelineHolder?.current;
+@@ -1022,6 +1035,7 @@ const play = async (
+ 					},
+ 					true,
+ 					overlapCommit,
++					pipelineCommit,
+ 				);
+ 				await publishResults();
+ 			} finally {
+@@ -1065,6 +1079,7 @@ const play = async (
+ 				await cbNoGames(playoffsOver);
+ 			}
+ 		} else {
++			await drainDayCommit();
+ 			await lock.set("gameSim", false); // Counteract auto-start in lock.canStartGames
+ 			await updatePlayMenu();
+ 			await updateStatus("Idle");
+@@ -1132,7 +1147,13 @@ const play = async (
+ 			try {
+ 				await cache._flushPromise;
+ 				await cbRunDay();
++				await drainDayCommit();
+ 			} catch (error) {
++				try {
++					await drainDayCommit();
++				} catch (drainError) {
++					console.error("Failed to settle the last game day", drainError);
++				}
+ 				await cleanupAfterError(error);
+ 			} finally {
+ 				cache.playerDayJournalEnabled = false;
+diff --git a/src/worker/core/game/runDay.ts b/src/worker/core/game/runDay.ts
+index fb0dc3843..6efca4aa6 100644
+--- a/src/worker/core/game/runDay.ts
++++ b/src/worker/core/game/runDay.ts
+@@ -2,35 +2,105 @@ import { isSport } from "../../../common/index.ts";
+ import { idb } from "../../db/index.ts";
+ import { g, local, lock } from "../../util/index.ts";
+ import { beginGameDayNotifications } from "../../util/logEvent.ts";
++import {
++	adoptPendingGap,
++	type AdoptedGap,
++	drainDayCommit,
++	queuePendingDay,
++} from "./dayCommitPipeline.ts";
+ 
+ // Reuse the Cache journal already used by phase changes. Each completed day is
+ // durable before it is published to the UI; a failed day can be retried in place.
++//
++// With pipeline, the day's writes are queued and runDay returns before they are
++// durable; see dayCommitPipeline.ts. The caller must then call drainDayCommit
++// before publishing the day or ending the simulation.
+ const runDay = async <T>(
+ 	operation: () => Promise<T>,
+ 	statsDay = false,
+ 	overlapCommit?: (baseDone: Promise<unknown>) => Promise<void>,
++	pipeline = false,
+ ): Promise<T> => {
+ 	const cache = idb.cache;
++	const pipelined = pipeline && statsDay && isSport("basketball");
++	let adopted: AdoptedGap | undefined;
++	if (pipelined) {
++		adopted = await adoptPendingGap();
++	} else {
++		await drainDayCommit();
++	}
+ 	const releaseAutoFlush = cache.pauseAutoFlush();
++	let releaseOnExit = true;
+ 	let checkpoint: ReturnType<typeof cache.beginMutationCheckpoint> | undefined;
+ 	let notifications: ReturnType<typeof beginGameDayNotifications> | undefined;
+ 	const stopGameSim = lock.get("stopGameSim");
+ 	const playingUntilEndOfRound = local.playingUntilEndOfRound;
++	const restoreLocal = async () => {
++		local.playingUntilEndOfRound = playingUntilEndOfRound;
++		local.seasonLeaders = undefined;
++		local.minFractionDiffs = undefined;
++		local.liveSimRatingsStatsPopoverPlayers = undefined;
++		try {
++			await lock.set("stopGameSim", stopGameSim);
++		} catch (cleanupError) {
++			console.error("Failed to restore simulation stop flag", cleanupError);
++		}
++	};
+ 	try {
+-		// A timer may already have entered flush before the pause. Drain that
+-		// transaction before taking snapshots or mutating its referenced records.
+-		await cache._flushPromise;
+-		checkpoint = cache.beginMutationCheckpoint(
+-			statsDay && isSport("basketball") ? g.get("season") : undefined,
+-		);
+-		notifications = beginGameDayNotifications();
++		if (adopted) {
++			checkpoint = adopted.checkpoint;
++			notifications = adopted.notifications;
++		} else {
++			// A timer may already have entered flush before the pause. Drain that
++			// transaction before taking snapshots or mutating its referenced records.
++			await cache._flushPromise;
++			checkpoint = cache.beginMutationCheckpoint(
++				statsDay && isSport("basketball") ? g.get("season") : undefined,
++			);
++			notifications = beginGameDayNotifications();
++		}
+ 		const result = await operation();
++		if (adopted) {
++			// The previous day must be durable before this day's writes are queued.
++			const outcome = await adopted.settlePrevious();
++			adopted = undefined;
++			if (!outcome.ok) {
++				checkpoint.rollback();
++				notifications.rollback();
++				checkpoint = undefined;
++				await restoreLocal();
++				await outcome.rollbackPrevious();
++				throw outcome.error;
++			}
++		}
+ 		cache._metaUpdatePending = true;
+-		await cache.flush(undefined, {
+-			checkpointToCommit: checkpoint,
+-			updateLastPlayed: false,
+-			overlapCommit,
+-		});
++		if (pipelined) {
++			const queued = await cache.flush(undefined, {
++				checkpointToCommit: checkpoint,
++				updateLastPlayed: false,
++				overlapCommit,
++				deferDurable: true,
++			});
++			if (queued) {
++				queuePendingDay({
++					durable: queued.durable,
++					checkpoint,
++					notifications,
++					restoreAfterFailure: restoreLocal,
++					releaseAutoFlush,
++					gameDaySeason: g.get("season"),
++				});
++				releaseOnExit = false;
++				checkpoint = undefined;
++				return result;
++			}
++		} else {
++			await cache.flush(undefined, {
++				checkpointToCommit: checkpoint,
++				updateLastPlayed: false,
++				overlapCommit,
++			});
++		}
+ 		checkpoint.commit();
+ 		checkpoint = undefined;
+ 		await notifications.commit();
+@@ -39,20 +109,27 @@ const runDay = async <T>(
+ 		if (checkpoint) {
+ 			checkpoint.rollback();
+ 			notifications?.rollback();
+-			local.playingUntilEndOfRound = playingUntilEndOfRound;
+-			local.seasonLeaders = undefined;
+-			local.minFractionDiffs = undefined;
+-			local.liveSimRatingsStatsPopoverPlayers = undefined;
+-			try {
+-				await lock.set("stopGameSim", stopGameSim);
+-			} catch (cleanupError) {
+-				console.error("Failed to restore simulation stop flag", cleanupError);
++			await restoreLocal();
++		}
++		if (adopted) {
++			// This day failed while the previous one was still committing.
++			const outcome = await adopted.settlePrevious();
++			if (!outcome.ok) {
++				try {
++					await outcome.rollbackPrevious();
++				} catch (cleanupError) {
++					console.error("Failed to roll back the previous game day", cleanupError);
++				}
+ 			}
+ 		}
+ 		throw error;
+ 	} finally {
+-		releaseAutoFlush();
++		if (releaseOnExit) {
++			releaseAutoFlush();
++		}
+ 	}
+ };
+ 
++export { drainDayCommit };
++
+ export default runDay;
+diff --git a/src/worker/core/phase/newPhase.ts b/src/worker/core/phase/newPhase.ts
+index b82dbb290..74aba3acd 100644
+--- a/src/worker/core/phase/newPhase.ts
++++ b/src/worker/core/phase/newPhase.ts
+@@ -6,6 +6,7 @@ import {
+ 	stagedPlayerJournalDays,
+ } from "../../db/playerDayJournal.ts";
+ import finalize from "./finalize.ts";
++import { drainDayCommit } from "../game/dayCommitPipeline.ts";
+ import newPhasePreseason from "./newPhasePreseason.ts";
+ import newPhaseRegularSeason from "./newPhaseRegularSeason.ts";
+ import newPhaseAfterTradeDeadline from "./newPhaseAfterTradeDeadline.ts";
+@@ -95,6 +96,8 @@ const newPhase = async (phase: Phase, conditions: Conditions, extra?: any) => {
+ 			conditions,
+ 		);
+ 	} else {
++		// A pipelined game day must be durable (or rolled back) first.
++		await drainDayCommit();
+ 		const cache = idb.cache;
+ 		const releaseAutoFlush = cache.pauseAutoFlush();
+ 		const prevJournalEnabled = cache.playerDayJournalEnabled;
+diff --git a/src/worker/db/Cache.ts b/src/worker/db/Cache.ts
+index 517b029ca..b82e77800 100644
+--- a/src/worker/db/Cache.ts
++++ b/src/worker/db/Cache.ts
+@@ -361,6 +361,7 @@ type MutationCheckpointRecord = {
+ };
+ type MutationCheckpointState = {
+ 	active: boolean;
++	mutations: number;
+ 	lid: number | undefined;
+ 	gameDaySeason?: number;
+ 	records: Map<Store, Map<number | string, MutationCheckpointRecord>>;
+@@ -369,6 +370,11 @@ type MutationCheckpointState = {
+ export type CacheMutationCheckpoint = {
+ 	commit: () => void;
+ 	rollback: () => void;
++	// Stop capturing new records while keeping the rollback data. Used when a
++	// day's writes are queued but not yet durable and the next day begins.
++	seal: () => void;
++	// Whether any record was written or deleted while this checkpoint captured.
++	mutated: () => boolean;
+ };
+ type Index =
+ 	| "draftPicksBySeason"
+@@ -567,6 +573,18 @@ class Cache {
+ 
+ 	_flushPromise: Promise<void> | undefined;
+ 
++	// Set while a game day's commit is queued but not yet settled by the day
++	// pipeline. Resolves (never rejects) once settled.
++	_pipelineBarrier: Promise<void> | undefined;
++
++	// Dirty tokens of records whose write is queued in a deferred (pipelined)
++	// transaction that has not completed yet.
++	_inFlightTokens: Map<Store, Map<number | string, number>> | undefined;
++
++	// In-flight tokens of the last deferred write that failed; see
++	// _restoreFailedInFlight.
++	_failedInFlightTokens: Map<Store, Map<number | string, number>> | undefined;
++
+ 	_metaUpdatePending: boolean;
+ 
+ 	_mutationCheckpoint: MutationCheckpointState | undefined;
+@@ -686,6 +704,9 @@ class Cache {
+ 		this._autoFlushPauseCount = 0;
+ 		this._autoFlushGeneration = 0;
+ 		this._flushPromise = undefined;
++		this._pipelineBarrier = undefined;
++		this._inFlightTokens = undefined;
++		this._failedInFlightTokens = undefined;
+ 		this._metaUpdatePending = false;
+ 		this._mutationCheckpoint = undefined;
+ 		this._playerRosterMeta = new Map();
+@@ -1313,7 +1334,8 @@ class Cache {
+ 		retainCommittedPlayerJournal = false,
+ 		overlapCommit?: (baseDone: Promise<unknown>) => Promise<void>,
+ 		relaxedDurability = false,
+-	) {
++		deferDurable = false,
++	): Promise<{ durable: Promise<void> } | undefined> {
+ 		if (!local.autoSave) {
+ 			return;
+ 		}
+@@ -1411,6 +1433,25 @@ class Cache {
+ 				},
+ 			};
+ 		}
++		// With deferDurable, done resolves once every write is queued; the real
++		// completion is awaited afterwards (see complete below).
++		let deferredDone: Promise<unknown> | undefined;
++		if (deferDurable) {
++			const inner = transaction;
++			let aborted = false;
++			transaction = {
++				objectStore: (name: Store | "playerDayJournal") =>
++					inner.objectStore(name),
++				abort: () => {
++					aborted = true;
++					inner.abort();
++				},
++				get done() {
++					deferredDone ??= inner.done;
++					return aborted ? inner.done : Promise.resolve();
++				},
++			};
++		}
+ 		let journalToRemember: PlayerDayJournal | undefined;
+ 
+ 		const captured = new Map<
+@@ -1519,38 +1560,86 @@ class Cache {
+ 			throw error;
+ 		}
+ 
+-		// Final day saves finish their journal at the durable boundary. Do this
+-		// before dirty cleanup, avoiding snapshots that would be discarded right
+-		// afterward. Ordinary/scoped saves still rebase active phase journals.
+-		if (journalToRemember) {
+-			rememberCommittedPlayerJournal(leagueDB, journalToRemember);
++		// With deferDurable every write is already queued: the caller may go on
++		// mutating records (put() cloned them) while the commit completes.
++		// Cleanup then only clears dirty state whose token did not change.
++		let inFlight: Map<Store, Map<number | string, number>> | undefined;
++		if (deferDurable) {
++			inFlight = new Map();
++			for (const [store, state] of captured) {
++				inFlight.set(store, state.tokens);
++			}
++			this._inFlightTokens = inFlight;
+ 		}
+-		checkpointToCommit?.commit();
+-		for (const store of stores) {
+-			const state = captured.get(store)!;
+-			const dirtyTokens = this._getDirtyTokenMap(store);
+-			for (const id of state.deletes) {
+-				if ((dirtyTokens.get(id) ?? 0) === state.tokens.get(id)) {
+-					this._deletes[store].delete(id);
+-					this._dirtyRecords[store].delete(id);
+-					dirtyTokens.delete(id);
+-					this._rebaseCheckpointRecord(store, id);
++		const complete = async () => {
++			try {
++				await completeWrite();
++			} catch (error) {
++				this._failedInFlightTokens = inFlight;
++				throw error;
++			} finally {
++				if (inFlight && this._inFlightTokens === inFlight) {
++					this._inFlightTokens = undefined;
+ 				}
+ 			}
+-			for (const id of state.records) {
+-				if ((dirtyTokens.get(id) ?? 0) === state.tokens.get(id)) {
+-					this._deletes[store].delete(id);
+-					this._dirtyRecords[store].delete(id);
+-					dirtyTokens.delete(id);
+-					this._rebaseCheckpointRecord(store, id);
++		};
++		const completeWrite = async () => {
++			if (deferredDone) {
++				try {
++					await deferredDone;
++				} catch (error) {
++					try {
++						transaction.abort();
++					} catch {
++						// Already completed/aborted.
++					}
++					this._recomputeDirty();
++					throw error;
+ 				}
+ 			}
+-		}
+-		this._recomputeDirty();
+ 
+-		if (!this._dirty && updateLastPlayed) {
+-			await this._updateLastPlayed();
++			// Final day saves finish their journal at the durable boundary. Do this
++			// before dirty cleanup, avoiding snapshots that would be discarded right
++			// afterward. Ordinary/scoped saves still rebase active phase journals.
++			if (journalToRemember) {
++				rememberCommittedPlayerJournal(leagueDB, journalToRemember);
++			}
++			checkpointToCommit?.commit();
++			for (const store of stores) {
++				const state = captured.get(store)!;
++				const dirtyTokens = this._getDirtyTokenMap(store);
++				for (const id of state.deletes) {
++					if ((dirtyTokens.get(id) ?? 0) === state.tokens.get(id)) {
++						this._deletes[store].delete(id);
++						this._dirtyRecords[store].delete(id);
++						dirtyTokens.delete(id);
++						this._rebaseCheckpointRecord(store, id, deferDurable);
++					}
++				}
++				for (const id of state.records) {
++					if ((dirtyTokens.get(id) ?? 0) === state.tokens.get(id)) {
++						this._deletes[store].delete(id);
++						this._dirtyRecords[store].delete(id);
++						dirtyTokens.delete(id);
++						this._rebaseCheckpointRecord(store, id, deferDurable);
++					}
++				}
++			}
++			this._recomputeDirty();
++
++			if (!this._dirty && updateLastPlayed) {
++				await this._updateLastPlayed();
++			}
++		};
++		if (deferDurable) {
++			const durable = complete();
++			// Observed by the day pipeline; mark handled to avoid a spurious
++			// unhandled rejection before it is awaited.
++			durable.catch(() => {});
++			return { durable };
+ 		}
++		await complete();
++		return undefined;
+ 	}
+ 
+ 	async flush(
+@@ -1564,8 +1653,11 @@ class Cache {
+ 			retainCommittedPlayerJournal?: boolean;
+ 			overlapCommit?: (baseDone: Promise<unknown>) => Promise<void>;
+ 			relaxedDurability?: boolean;
++			// Resolve once every write is queued; the result's durable promise
++			// settles when the transaction commits. Only for the day pipeline.
++			deferDurable?: boolean;
+ 		},
+-	) {
++	): Promise<{ durable: Promise<void> } | undefined> {
+ 		// A flush scoped to a captured league database must never use the global
+ 		// league metadata context. Callers that pass `league` must explicitly opt
+ 		// out of metadata updates; otherwise a later league switch could update the
+@@ -1598,8 +1690,14 @@ class Cache {
+ 				await this._flushPromise;
+ 				continue;
+ 			}
++			if (this._pipelineBarrier && !options?.deferDurable) {
++				// A queued game day is not durable yet; its owner settles it
++				// (rolling it back on failure) before anything else is written.
++				await this._pipelineBarrier;
++				continue;
++			}
+ 
+-			const promise = this._flushOnce(
++			const queued = this._flushOnce(
+ 				storesToCheck,
+ 				leagueDB,
+ 				updateLastPlayed,
+@@ -1608,11 +1706,15 @@ class Cache {
+ 				options?.retainCommittedPlayerJournal,
+ 				options?.overlapCommit,
+ 				options?.relaxedDurability,
++				options?.deferDurable,
+ 			);
++			const promise = queued.then(() => {});
++			// Concurrent waiters still see the rejection; this caller observes
++			// it through queued.
++			promise.catch(() => {});
+ 			this._flushPromise = promise;
+ 			try {
+-				await promise;
+-				return;
++				return await queued;
+ 			} finally {
+ 				if (this._flushPromise === promise) {
+ 					this._flushPromise = undefined;
+@@ -1733,13 +1835,52 @@ class Cache {
+ 		);
+ 	}
+ 
+-	_rebaseCheckpointRecord(store: Store, id: number | string) {
++	// After a failed deferred write and the rollback of everything after it,
++	// a record still carrying the token it was queued with was never written:
++	// keep it dirty (a later checkpoint may have captured it as clean).
++	_restoreFailedInFlight() {
++		const failed = this._failedInFlightTokens;
++		this._failedInFlightTokens = undefined;
++		if (!failed) {
++			return;
++		}
++		for (const [store, tokens] of failed) {
++			const dirtyTokens = this._getDirtyTokenMap(store);
++			for (const [id, token] of tokens) {
++				if ((dirtyTokens.get(id) ?? 0) !== token) {
++					continue;
++				}
++				if (Object.hasOwn(this._data[store], id)) {
++					this._dirtyRecords[store].add(id);
++				} else {
++					this._deletes[store].add(id);
++				}
++			}
++		}
++		this._recomputeDirty();
++	}
++
++	_rebaseCheckpointRecord(
++		store: Store,
++		id: number | string,
++		flagsOnly = false,
++	) {
+ 		const checkpointRecord = this._mutationCheckpoint?.records
+ 			.get(store)
+ 			?.get(id);
+ 		if (!checkpointRecord) {
+ 			return;
+ 		}
++		if (flagsOnly) {
++			// The write of an earlier day became durable while a later checkpoint
++			// is open. The caller verified the dirty token did not change since
++			// that earlier write was queued, so the value captured by this
++			// checkpoint is still the durable value; only its flags are stale.
++			checkpointRecord.deleted = this._deletes[store].has(id);
++			checkpointRecord.dirty = this._dirtyRecords[store].has(id);
++			checkpointRecord.token = this._getDirtyTokenMap(store).get(id);
++			return;
++		}
+ 
+ 		const existed = Object.hasOwn(this._data[store], id);
+ 		checkpointRecord.deleted = this._deletes[store].has(id);
+@@ -1759,6 +1900,7 @@ class Cache {
+ 
+ 		const checkpoint: MutationCheckpointState = {
+ 			active: true,
++			mutations: 0,
+ 			lid: (g as any).lid,
+ 			gameDaySeason,
+ 			records: new Map(),
+@@ -1780,6 +1922,13 @@ class Cache {
+ 					finish();
+ 				}
+ 			},
++			seal: () => {
++				if (this._mutationCheckpoint === checkpoint) {
++					this._mutationCheckpoint = undefined;
++				}
++				checkpoint.active = false;
++			},
++			mutated: () => checkpoint.mutations > 0,
+ 			rollback: () => {
+ 				if (completed) {
+ 					return;
+@@ -1871,9 +2020,15 @@ class Cache {
+ 			return;
+ 		}
+ 		const existed = Object.hasOwn(this._data[store], id);
++		// Unchanged since a queued day write: relative to that write it is
++		// clean, so the next day can journal a diff instead of a full record.
++		const inFlightToken = this._inFlightTokens?.get(store)?.get(id);
++		const pendingWrite =
++			inFlightToken !== undefined &&
++			inFlightToken === (this._getDirtyTokenMap(store).get(id) ?? 0);
+ 		records.set(id, {
+-			deleted: this._deletes[store].has(id),
+-			dirty: this._dirtyRecords[store].has(id),
++			deleted: this._deletes[store].has(id) && !pendingWrite,
++			dirty: this._dirtyRecords[store].has(id) && !pendingWrite,
+ 			existed,
+ 			token: this._getDirtyTokenMap(store).get(id),
+ 			value: existed
+@@ -1947,6 +2102,9 @@ class Cache {
+ 	}
+ 
+ 	_recordMutation(store: Store, id: number | string) {
++		if (this._mutationCheckpoint?.active) {
++			this._mutationCheckpoint.mutations += 1;
++		}
+ 		const nextToken = (this._mutationCounters[store] ?? 0) + 1;
+ 		this._mutationCounters[store] = nextToken;
+ 		this._getDirtyTokenMap(store).set(id, nextToken);
+diff --git a/src/worker/util/logEvent.ts b/src/worker/util/logEvent.ts
+index 2670b9a14..09f4058ba 100644
+--- a/src/worker/util/logEvent.ts
++++ b/src/worker/util/logEvent.ts
+@@ -22,14 +22,17 @@ export const beginGameDayNotifications = () => {
+ 	}
+ 	const notifications: Notification[] = [];
+ 	gameDayNotifications = notifications;
++	const detach = () => {
++		if (gameDayNotifications === notifications) {
++			gameDayNotifications = undefined;
++		}
++	};
+ 	return {
+-		rollback: () => {
+-			if (gameDayNotifications === notifications) {
+-				gameDayNotifications = undefined;
+-			}
+-		},
++		rollback: detach,
++		// Stop collecting but keep what was collected for a later commit.
++		seal: detach,
+ 		commit: async () => {
+-			gameDayNotifications = undefined;
++			detach();
+ 			for (const { options, conditions } of notifications) {
+ 				await toUI("showEvent", [options], conditions);
+ 			}

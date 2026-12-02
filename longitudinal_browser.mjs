@@ -824,7 +824,7 @@ async function measureParityRecovery(path) {
 	const recoveryVariants = process.env.BBGM_LONG_RECOVERY_VARIANTS?.split(",")
 		?? variants.filter(variant => variant !== "official");
 	for (const variant of new Set([...recoveryVariants, ...extra])) {
-		const actions = (parityProfile || nextSeasonReplay) && (variant === "parity-candidate" || retainedJournal(variant))
+		const actions = (parityProfile || nextSeasonReplay || process.env.BBGM_LONG_RECOVERY_FULL === "1") && (variant === "parity-candidate" || retainedJournal(variant))
 			? ["worker-loss", "stop", "refresh-with-second-tab", "transaction-abort"]
 			: ["worker-loss", "stop"];
 		for (const action of actions) {
@@ -898,7 +898,9 @@ async function measureParityRecovery(path) {
 				const after = await snapshot(session, true);
 				const kept = after.seasonGames - before.seasonGames;
 				if (variant === "combined-save" && action === "worker-loss") assert.equal(kept, 0);
-				else assert(kept > 0 && kept === gate.cachedGames - before.seasonGames,
+				// Stop lets the day in progress finish; with pipelined commits that is the
+				// day already in memory at the pause. Losses keep only the durable days.
+				else assert(kept > 0 && kept === (action === "stop" ? gate.inMemoryGames ?? gate.cachedGames : gate.cachedGames) - before.seasonGames,
 					"durable opening snapshot did not retain exactly the three simulated days");
 				const recovery = {variant, action, gate, before, paused, after, kept, protectedHistoryRows};
 				if ((parityProfile || nextSeasonReplay) &&
