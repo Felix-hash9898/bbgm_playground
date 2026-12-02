@@ -130,7 +130,7 @@ index fc774055d..cc9edc11f 100644
 +
  export default getDynamicMinutesMultiplier;
 diff --git a/src/worker/core/GameSim.basketball/index.ts b/src/worker/core/GameSim.basketball/index.ts
-index 701cdfecf..2f0a56ccd 100644
+index 701cdfecf..c55fafee8 100644
 --- a/src/worker/core/GameSim.basketball/index.ts
 +++ b/src/worker/core/GameSim.basketball/index.ts
 @@ -4,6 +4,7 @@ import jumpBallWinnerStartsThisPeriodWithPossession from "./jumpBallWinnerStarts
@@ -712,9 +712,9 @@ index 701cdfecf..2f0a56ccd 100644
 -								state.zeroTargetLocked.has(p.id)
 -							) {
 -								ovrs[p.id] = -Infinity;
-+							const locked = fastInit
-+								? p._zeroTargetLocked === true
-+								: state.zeroTargetLocked.has(p.id);
++							const locked =
++								state.zeroTargetLocked.size > 0 &&
++								(p._zeroTargetLocked === true || state.zeroTargetLocked.has(p.id));
 +							if (p.plannedMinutes <= 0 && !emergency && locked) {
 +								p._ovr = -Infinity;
  								continue;
@@ -767,9 +767,9 @@ index 701cdfecf..2f0a56ccd 100644
 -									p.plannedMinutes < DYNAMIC_MINUTES_CONFIG.tinyTargetMaxMinutes
 +									!on &&
 +									targetMin < DYN_TINY_MAX &&
-+									(fastInit
-+										? p._positiveTargetCompletedStint === true
-+										: state.positiveTargetCompletedStint.has(p.id)) &&
++									state.positiveTargetCompletedStint.size > 0 &&
++									(p._positiveTargetCompletedStint === true ||
++										state.positiveTargetCompletedStint.has(p.id)) &&
 +									playedMin >= (targetMin > DYN_TINY_TOL ? targetMin - DYN_TINY_TOL : 0)
  								) {
 -									dynamicMinutesMultiplier = Math.min(
@@ -799,7 +799,7 @@ index 701cdfecf..2f0a56ccd 100644
  								}
  							}
  							value *= dynamicMinutesMultiplier;
-@@ -1303,48 +1527,86 @@ class GameSim extends GameSimBase {
+@@ -1303,48 +1527,85 @@ class GameSim extends GameSimBase {
  						if (blowout) {
  							value *= (i + 1) / 10;
  						} else {
@@ -889,9 +889,8 @@ index 701cdfecf..2f0a56ccd 100644
  							!emergency &&
  							b.plannedMinutes <= 0 &&
 -							state.zeroTargetLocked.has(b.id)
-+							(fastInit
-+								? b._zeroTargetLocked === true
-+								: state.zeroTargetLocked.has(b.id))
++							state.zeroTargetLocked.size > 0 &&
++							(b._zeroTargetLocked === true || state.zeroTargetLocked.has(b.id))
  						) {
  							continue;
  						}
@@ -906,7 +905,7 @@ index 701cdfecf..2f0a56ccd 100644
  						if (
  							!benchIsValidAndBetter &&
  							!(onCourtIsIneligible && benchIsEligible)
-@@ -1382,33 +1644,41 @@ class GameSim extends GameSimBase {
+@@ -1382,33 +1643,41 @@ class GameSim extends GameSimBase {
  							}
  						}
  
@@ -954,7 +953,7 @@ index 701cdfecf..2f0a56ccd 100644
  						clock: this.t,
  					});
  				}
-@@ -1423,21 +1693,33 @@ class GameSim extends GameSimBase {
+@@ -1423,21 +1692,33 @@ class GameSim extends GameSimBase {
  				substitutions = true;
  			}
  
@@ -998,7 +997,7 @@ index 701cdfecf..2f0a56ccd 100644
  					const previous = courtTimerState.get(p.id) ?? {
  						onCourt: wasOnCourt,
  						lastElapsed: 0,
-@@ -1474,34 +1756,22 @@ class GameSim extends GameSimBase {
+@@ -1474,34 +1755,21 @@ class GameSim extends GameSimBase {
  					}
  					previous.onCourt = isOnCourt;
  					courtTimerState.set(p.id, previous);
@@ -1016,9 +1015,8 @@ index 701cdfecf..2f0a56ccd 100644
 +						if (
 +							wasOnCourt &&
 +							!isOnCourt &&
-+							(fastInit
-+								? p._positiveTargetAppeared === true
-+								: state.positiveTargetAppeared.has(p.id))
++							state.positiveTargetAppeared.size > 0 &&
++							(p._positiveTargetAppeared === true || state.positiveTargetAppeared.has(p.id))
 +						) {
 +							state.positiveTargetCompletedStint.add(p.id);
 +							p._positiveTargetCompletedStint = true;
@@ -1046,7 +1044,7 @@ index 701cdfecf..2f0a56ccd 100644
  					}
  				}
  			}
-@@ -1509,7 +1779,9 @@ class GameSim extends GameSimBase {
+@@ -1509,7 +1777,9 @@ class GameSim extends GameSimBase {
  
  		// Record starters if that hasn't been done yet. This should run the first time this function is called, and never again.
  		for (const t of teamNums) {
@@ -1057,7 +1055,7 @@ index 701cdfecf..2f0a56ccd 100644
  				if (recordStarters) {
  					this.recordStat(t, p, "gs");
  				}
-@@ -1526,106 +1798,70 @@ class GameSim extends GameSimBase {
+@@ -1526,106 +1796,70 @@ class GameSim extends GameSimBase {
  	 * This should be called after this.updatePlayersOnCourt as it only produces different output when the players on the court change.
  	 */
  	updateSynergy() {
@@ -1214,7 +1212,7 @@ index 701cdfecf..2f0a56ccd 100644
  		}
  	}
  
-@@ -1636,12 +1872,23 @@ class GameSim extends GameSimBase {
+@@ -1636,12 +1870,23 @@ class GameSim extends GameSimBase {
  	 */
  	updateTeamCompositeRatings() {
  		const foulLimit = this.getFoulTroubleLimit();
@@ -1239,7 +1237,7 @@ index 701cdfecf..2f0a56ccd 100644
  			const onCourt = this.playersOnCourt[t];
  			let dribbling = 0;
  			let passing = 0;
-@@ -1653,19 +1900,26 @@ class GameSim extends GameSimBase {
+@@ -1653,19 +1898,26 @@ class GameSim extends GameSimBase {
  
  			// Accumulate each rating in the same player order. Apply fatigue
  			// before the score and foul factors to preserve rounding.
@@ -1270,7 +1268,7 @@ index 701cdfecf..2f0a56ccd 100644
  				blocking += rating.blocking * fatigue * perfFactor * foulFactor;
  			}
  
-@@ -1690,15 +1944,20 @@ class GameSim extends GameSimBase {
+@@ -1690,15 +1942,20 @@ class GameSim extends GameSimBase {
  	 */
  	updatePlayingTime(possessionLength: number) {
  		const min = possessionLength / 60;
@@ -1294,7 +1292,7 @@ index 701cdfecf..2f0a56ccd 100644
  					p.stat.courtTime += min;
  
  					// This used to be 0.04. Increase more to lower PT
-@@ -1734,13 +1993,17 @@ class GameSim extends GameSimBase {
+@@ -1734,13 +1991,17 @@ class GameSim extends GameSimBase {
  		let baseRate = this.baseInjuryRate;
  
  		// Modulate by pace - since injuries are evaluated per possession, but really probably happen per minute played
@@ -1315,7 +1313,7 @@ index 701cdfecf..2f0a56ccd 100644
  					!p.injured &&
  					!p.pendingPostGameInjury
  				) {
-@@ -1757,12 +2020,14 @@ class GameSim extends GameSimBase {
+@@ -1757,12 +2018,14 @@ class GameSim extends GameSimBase {
  						p.newInjury = true;
  						p.newInjuryMode = "inGame";
  						newInjury = true;
@@ -1336,7 +1334,7 @@ index 701cdfecf..2f0a56ccd 100644
  					} else if (rand < inGameInjuryRate + postGameInjuryRate) {
  						p.pendingPostGameInjury = true;
  						p.newInjuryMode = "postGame";
-@@ -1775,7 +2040,7 @@ class GameSim extends GameSimBase {
+@@ -1775,7 +2038,7 @@ class GameSim extends GameSimBase {
  	}
  
  	getNumFoulsUntilBonus() {
@@ -1345,7 +1343,7 @@ index 701cdfecf..2f0a56ccd 100644
  
  		// Different cutoff for OT/regulation
  		const normal =
-@@ -1824,25 +2089,30 @@ class GameSim extends GameSimBase {
+@@ -1824,25 +2087,30 @@ class GameSim extends GameSimBase {
  	doOutOfBounds(probOffenseRetainsBall: number) {
  		this.isClockRunning = false;
  		const offenseRetainsBall = Math.random() < probOffenseRetainsBall;
@@ -1388,7 +1386,7 @@ index 701cdfecf..2f0a56ccd 100644
  			return "endOfPeriod";
  		}
  
-@@ -1862,17 +2132,19 @@ class GameSim extends GameSimBase {
+@@ -1862,17 +2130,19 @@ class GameSim extends GameSimBase {
  				const pointDifferential =
  					this.team[this.o].stat.pts - this.team[this.d].stat.pts;
  				this.advanceClockSeconds(Infinity);
@@ -1419,7 +1417,7 @@ index 701cdfecf..2f0a56ccd 100644
  				return "endOfPeriod";
  			}
  		}
-@@ -1934,14 +2206,16 @@ class GameSim extends GameSimBase {
+@@ -1934,14 +2204,16 @@ class GameSim extends GameSimBase {
  			if (takeTimeout) {
  				this.isClockRunning = false;
  				this.timeouts[this.o] -= 1;
@@ -1444,7 +1442,7 @@ index 701cdfecf..2f0a56ccd 100644
  				return "timeout";
  			}
  		}
-@@ -1979,7 +2253,8 @@ class GameSim extends GameSimBase {
+@@ -1979,7 +2251,8 @@ class GameSim extends GameSimBase {
  
  		// Non-shooting foul?
  		if (
@@ -1454,7 +1452,7 @@ index 701cdfecf..2f0a56ccd 100644
  			clockFactor === "intentionalFoul"
  		) {
  			let dt;
-@@ -1988,12 +2263,14 @@ class GameSim extends GameSimBase {
+@@ -1988,12 +2261,14 @@ class GameSim extends GameSimBase {
  					if (this.t <= 0.2 || (this.t < 1 && Math.random() > this.t)) {
  						// Time ran out while trying to foul
  						this.advanceClockSeconds(Infinity);
@@ -1475,7 +1473,7 @@ index 701cdfecf..2f0a56ccd 100644
  						return "endOfPeriod";
  					}
  					dt = random.uniform(0.1, Math.min(this.t - 0.2, 4));
-@@ -2064,7 +2341,7 @@ class GameSim extends GameSimBase {
+@@ -2064,7 +2339,7 @@ class GameSim extends GameSimBase {
  	 */
  	getBaseTurnoverProbability() {
  		return boundProb(
@@ -1484,7 +1482,7 @@ index 701cdfecf..2f0a56ccd 100644
  				(TEAM_TOV_BASE_COEFFICIENT *
  					this.team[this.d].compositeRating.defense)) /
  				(0.5 *
-@@ -2110,13 +2387,15 @@ class GameSim extends GameSimBase {
+@@ -2110,13 +2385,15 @@ class GameSim extends GameSimBase {
  			this.isClockRunning = false;
  		}
  
@@ -1507,7 +1505,7 @@ index 701cdfecf..2f0a56ccd 100644
  		return outOfBounds ? "outOfBoundsOffense" : ("tov" as const);
  	}
  
-@@ -2171,7 +2450,20 @@ class GameSim extends GameSimBase {
+@@ -2171,7 +2448,20 @@ class GameSim extends GameSimBase {
  
  	pickDefensiveReboundPlayer() {
  		const playersOnCourt = this.playersOnCourt[this.d];
@@ -1529,7 +1527,7 @@ index 701cdfecf..2f0a56ccd 100644
  			const defensiveRebounding = p.compositeRating.defensiveRebounding ?? 0;
  			const passing = p.compositeRating.passing ?? 0;
  
-@@ -2179,15 +2471,21 @@ class GameSim extends GameSimBase {
+@@ -2179,15 +2469,21 @@ class GameSim extends GameSimBase {
  			// who can immediately start the break. Keep that effect small so this
  			// influences who gets credited with a DRB, not whether the team secures it.
  			const outletBias = 0.85 + 0.35 * passing;
@@ -1559,7 +1557,7 @@ index 701cdfecf..2f0a56ccd 100644
  		}
  
  		if (total <= 0) {
-@@ -2195,21 +2493,20 @@ class GameSim extends GameSimBase {
+@@ -2195,21 +2491,20 @@ class GameSim extends GameSimBase {
  		}
  
  		const floor = 0.05 * total;
@@ -1590,7 +1588,7 @@ index 701cdfecf..2f0a56ccd 100644
  			if (rand < runningSum) {
  				return playersOnCourt[i]!;
  			}
-@@ -2225,7 +2522,7 @@ class GameSim extends GameSimBase {
+@@ -2225,7 +2520,7 @@ class GameSim extends GameSimBase {
  	 */
  	probStl() {
  		return boundProb(
@@ -1599,7 +1597,7 @@ index 701cdfecf..2f0a56ccd 100644
  				((TEAM_STEAL_CONDITIONAL_COEFFICIENT *
  					this.team[this.d].compositeRating.defensePerimeter) /
  					(0.5 *
-@@ -2248,14 +2545,16 @@ class GameSim extends GameSimBase {
+@@ -2248,14 +2543,16 @@ class GameSim extends GameSimBase {
  
  		const p = this.pickPlayer("stealing", this.d, 4);
  		this.recordStat(this.d, p, "stl");
@@ -1624,7 +1622,7 @@ index 701cdfecf..2f0a56ccd 100644
  		return outOfBounds ? "outOfBoundsOffense" : ("stl" as const);
  	}
  
-@@ -2352,11 +2651,14 @@ class GameSim extends GameSimBase {
+@@ -2352,11 +2649,14 @@ class GameSim extends GameSimBase {
  			forceThreePointer ||
  			Math.random() <
  				(p.basketballOffense?.three ?? 0.67 * shootingThreePointerScaled2) *
@@ -1641,7 +1639,7 @@ index 701cdfecf..2f0a56ccd 100644
  			probMissAndFoul = 0.02;
  			probMake = shootingThreePointerScaled * 0.3 + 0.36;
  			probAndOne = 0.01;
-@@ -2365,7 +2667,8 @@ class GameSim extends GameSimBase {
+@@ -2365,7 +2665,8 @@ class GameSim extends GameSimBase {
  			if (this.allStarGame) {
  				probMake += 0.02;
  			}
@@ -1651,7 +1649,7 @@ index 701cdfecf..2f0a56ccd 100644
  		} else {
  			const r1 = 0.8 * Math.random() * p.compositeRating.shootingMidRange;
  			const r2 =
-@@ -2411,7 +2714,8 @@ class GameSim extends GameSimBase {
+@@ -2411,7 +2712,8 @@ class GameSim extends GameSimBase {
  
  			const finishing = type === "midRange" ? 0 : p.basketballFinishing?.[type] ?? 0;
  			probMake += (p.basketballOffense?.make?.[type] ?? 0) + finishing;
@@ -1661,7 +1659,7 @@ index 701cdfecf..2f0a56ccd 100644
  		}
  
  		if (
-@@ -2437,7 +2741,7 @@ class GameSim extends GameSimBase {
+@@ -2437,7 +2739,7 @@ class GameSim extends GameSimBase {
  			let foulFactor =
  				0.65 *
  				(p.compositeRating.drawingFouls / 0.5) ** 2 *
@@ -1670,7 +1668,7 @@ index 701cdfecf..2f0a56ccd 100644
  
  			if (this.allStarGame) {
  				foulFactor *= 0.4;
-@@ -2608,32 +2912,34 @@ class GameSim extends GameSimBase {
+@@ -2608,32 +2910,34 @@ class GameSim extends GameSimBase {
  			putBack,
  		});
  
@@ -1731,7 +1729,7 @@ index 701cdfecf..2f0a56ccd 100644
  		}
  		if (blocked) {
  			return this.doBlk(p, type); // orb or drb
-@@ -2676,7 +2982,9 @@ class GameSim extends GameSimBase {
+@@ -2676,7 +2980,9 @@ class GameSim extends GameSimBase {
  		if (probMissAndFoul > Math.random()) {
  			this.isClockRunning = false;
  			advanceClock();
@@ -1742,7 +1740,7 @@ index 701cdfecf..2f0a56ccd 100644
  
  			this.doPf({
  				t: this.d,
-@@ -2717,12 +3025,14 @@ class GameSim extends GameSimBase {
+@@ -2717,12 +3023,14 @@ class GameSim extends GameSimBase {
  			throw new Error(`Should never happen ${fgMissLogType}`);
  		}
  
@@ -1763,7 +1761,7 @@ index 701cdfecf..2f0a56ccd 100644
  
  		return this.doReb();
  	}
-@@ -2734,7 +3044,7 @@ class GameSim extends GameSimBase {
+@@ -2734,7 +3042,7 @@ class GameSim extends GameSimBase {
  	 */
  	probBlk() {
  		return (
@@ -1772,7 +1770,7 @@ index 701cdfecf..2f0a56ccd 100644
  			0.2 *
  			this.team[this.d].compositeRating.blocking ** 2
  		);
-@@ -2778,12 +3088,14 @@ class GameSim extends GameSimBase {
+@@ -2778,12 +3086,14 @@ class GameSim extends GameSimBase {
  		} else {
  			throw new Error(`Should never happen ${type}`);
  		}
@@ -1793,7 +1791,7 @@ index 701cdfecf..2f0a56ccd 100644
  		return this.doReb();
  	}
  
-@@ -2835,7 +3147,7 @@ class GameSim extends GameSimBase {
+@@ -2835,7 +3145,7 @@ class GameSim extends GameSimBase {
  			this.recordStat(this.o, p, "fgMidRange");
  			fgMakeLogType = andOne ? "fgMidRangeAndOne" : "fgMidRange";
  		} else if (type === "threePointer") {
@@ -1802,7 +1800,7 @@ index 701cdfecf..2f0a56ccd 100644
  				this.recordStat(this.o, p, "pts"); // Extra point for 3's
  			}
  			this.recordStat(this.o, p, "tpa");
-@@ -2848,20 +3160,8 @@ class GameSim extends GameSimBase {
+@@ -2848,20 +3158,8 @@ class GameSim extends GameSimBase {
  			this.recordStat(this.o, passer, "ast");
  		}
  
@@ -1825,7 +1823,7 @@ index 701cdfecf..2f0a56ccd 100644
  			fgMakeLogType === "fgAtRimAndOne" ||
  			fgMakeLogType === "fgAtRim"
  		) {
-@@ -2869,18 +3169,36 @@ class GameSim extends GameSimBase {
+@@ -2869,18 +3167,36 @@ class GameSim extends GameSimBase {
  			const pidDefense =
  				fouler?.id ?? this.pickPlayer("blocking", this.d, 5).id;
  
@@ -1874,7 +1872,7 @@ index 701cdfecf..2f0a56ccd 100644
  		}
  		this.recordLastScore(this.o, p, type);
  
-@@ -2906,7 +3224,7 @@ class GameSim extends GameSimBase {
+@@ -2906,7 +3222,7 @@ class GameSim extends GameSimBase {
  		return (
  			((0.6 * (2 + this.team[this.o].compositeRating.passing)) /
  				(2 + this.team[this.d].compositeRating.defense)) *
@@ -1883,7 +1881,7 @@ index 701cdfecf..2f0a56ccd 100644
  		);
  	}
  
-@@ -3144,10 +3462,14 @@ class GameSim extends GameSimBase {
+@@ -3144,10 +3460,14 @@ class GameSim extends GameSimBase {
  	doFt(p: PlayerGameSim, amount: number) {
  		// 95% max, a 75 FT rating gets you 90%, and a 25 FT rating gets you 60%
  		const ftp = helpers.bound(
@@ -1899,7 +1897,7 @@ index 701cdfecf..2f0a56ccd 100644
  
  		let outcome: PossessionOutcome | undefined;
  
-@@ -3158,12 +3480,14 @@ class GameSim extends GameSimBase {
+@@ -3158,12 +3478,14 @@ class GameSim extends GameSimBase {
  				// Between 60% and 90%
  				this.recordStat(this.o, p, "ft");
  				this.recordStat(this.o, p, "pts");
@@ -1920,7 +1918,7 @@ index 701cdfecf..2f0a56ccd 100644
  				outcome = "ft";
  				this.recordLastScore(this.o, p, "ft");
  
-@@ -3171,12 +3495,14 @@ class GameSim extends GameSimBase {
+@@ -3171,12 +3493,14 @@ class GameSim extends GameSimBase {
  					break;
  				}
  			} else {
@@ -1941,7 +1939,7 @@ index 701cdfecf..2f0a56ccd 100644
  				outcome = undefined;
  			}
  		}
-@@ -3214,9 +3540,10 @@ class GameSim extends GameSimBase {
+@@ -3214,9 +3538,10 @@ class GameSim extends GameSimBase {
  		const t = info.t;
  		const p = info.fouler ?? this.pickPlayer("fouling", t, 1);
  		this.recordStat(t, p, "pf");
@@ -1953,7 +1951,7 @@ index 701cdfecf..2f0a56ccd 100644
  			const baseLogInformation = {
  				t,
  				pid: p.id,
-@@ -3237,14 +3564,17 @@ class GameSim extends GameSimBase {
+@@ -3237,14 +3562,17 @@ class GameSim extends GameSimBase {
  		}
  
  		// Foul out
@@ -1978,7 +1976,7 @@ index 701cdfecf..2f0a56ccd 100644
  
  			// Force substitutions now
  			this.updatePlayersOnCourt({
-@@ -3277,32 +3607,37 @@ class GameSim extends GameSimBase {
+@@ -3277,32 +3605,37 @@ class GameSim extends GameSimBase {
  			return this.doOutOfBounds(0.1);
  		}
  
@@ -2029,7 +2027,7 @@ index 701cdfecf..2f0a56ccd 100644
  		return "orb" as const;
  	}
  
-@@ -3314,29 +3649,56 @@ class GameSim extends GameSimBase {
+@@ -3314,29 +3647,56 @@ class GameSim extends GameSimBase {
  	 * @param {number=} power Power that the composite rating is raised to after the components are linearly combined by  the weights and scaled from 0 to 1. This can be used to introduce nonlinearities, like making a certain stat more uniform (power < 1) or more unevenly distributed (power > 1) or making a composite rating an inverse (power = -1). Default value is 1.
  	 * @return {Array.<number>} Array of composite ratings of the players on the court for the given rating and team.
  	 */
@@ -2099,7 +2097,7 @@ index 701cdfecf..2f0a56ccd 100644
  				const pf = p.stat.pf;
  				if (pf === foulLimit - 1) {
  					compositeRating *= 0.8;
-@@ -3347,22 +3709,37 @@ class GameSim extends GameSimBase {
+@@ -3347,22 +3707,37 @@ class GameSim extends GameSimBase {
  				}
  			}
  
@@ -2145,7 +2143,7 @@ index 701cdfecf..2f0a56ccd 100644
  		return array;
  	}
  
-@@ -3373,11 +3750,25 @@ class GameSim extends GameSimBase {
+@@ -3373,11 +3748,25 @@ class GameSim extends GameSimBase {
  		exempt?: PlayerGameSim,
  		ratiosOverride?: number[],
  	) {
@@ -2175,7 +2173,7 @@ index 701cdfecf..2f0a56ccd 100644
  
  		if (exempt !== undefined) {
  			const index = playersOnCourt.indexOf(exempt);
-@@ -3387,8 +3778,8 @@ class GameSim extends GameSimBase {
+@@ -3387,8 +3776,8 @@ class GameSim extends GameSimBase {
  		}
  
  		let sum = 0;
@@ -2186,7 +2184,7 @@ index 701cdfecf..2f0a56ccd 100644
  		}
  
  		// Special case for all 0 rated players - randomly pick one
-@@ -3401,8 +3792,8 @@ class GameSim extends GameSimBase {
+@@ -3401,8 +3790,8 @@ class GameSim extends GameSimBase {
  
  		let runningSum = 0;
  
@@ -2197,7 +2195,7 @@ index 701cdfecf..2f0a56ccd 100644
  			if (rand < runningSum) {
  				return playersOnCourt[i]!;
  			}
-@@ -3447,10 +3838,11 @@ class GameSim extends GameSimBase {
+@@ -3447,10 +3836,11 @@ class GameSim extends GameSimBase {
  					this.team[t].stat.ptsQtrs[this.team[t].stat.ptsQtrs.length - 1] +=
  						amt;
  
@@ -2212,7 +2210,7 @@ index 701cdfecf..2f0a56ccd 100644
  						}
  					}
  
-@@ -3464,7 +3856,7 @@ class GameSim extends GameSimBase {
+@@ -3464,7 +3854,7 @@ class GameSim extends GameSimBase {
  				}
  			}
  
@@ -3983,7 +3981,7 @@ index 5438b05c1..c12594645 100644
  
  	return {
 diff --git a/src/worker/core/phase/finalize.ts b/src/worker/core/phase/finalize.ts
-index 344f3ee17..fb0b7f51f 100644
+index 344f3ee17..b879dd991 100644
 --- a/src/worker/core/phase/finalize.ts
 +++ b/src/worker/core/phase/finalize.ts
 @@ -1,6 +1,11 @@
@@ -4018,8 +4016,8 @@ index 344f3ee17..fb0b7f51f 100644
 +		phase !== PHASE.PRESEASON &&
 +		isSport("basketball") &&
 +		hasPlayerJournal(idb.league) &&
-+		(!hasStagedPlayerJournal(idb.league) ||
-+			stagedPlayerJournalDays(idb.league) < 200);
++		hasStagedPlayerJournal(idb.league) &&
++		stagedPlayerJournalDays(idb.league) < 200;
 +	if (keepJournal) {
 +		await idb.cache.flush(undefined, {
 +			checkpointToCommit: checkpoint,
@@ -4035,7 +4033,7 @@ index 344f3ee17..fb0b7f51f 100644
  	if (phase === PHASE.PRESEASON) {
  		await idb.cache.fill();
 diff --git a/src/worker/core/phase/newPhase.ts b/src/worker/core/phase/newPhase.ts
-index 6c4e9a811..f26cfc971 100644
+index 6c4e9a811..484dcbf11 100644
 --- a/src/worker/core/phase/newPhase.ts
 +++ b/src/worker/core/phase/newPhase.ts
 @@ -1,5 +1,10 @@
@@ -4060,8 +4058,8 @@ index 6c4e9a811..f26cfc971 100644
 +			phase !== PHASE.PRESEASON &&
 +			isSport("basketball") &&
 +			hasPlayerJournal(idb.league) &&
-+			(!hasStagedPlayerJournal(idb.league) ||
-+				stagedPlayerJournalDays(idb.league) < 200);
++			hasStagedPlayerJournal(idb.league) &&
++			stagedPlayerJournalDays(idb.league) < 200;
 +		if (useJournal) {
 +			cache.playerDayJournalEnabled = true;
 +		}
