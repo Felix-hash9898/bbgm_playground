@@ -24,7 +24,8 @@ const nextSeasonReplay = process.env.BBGM_LONG_NEXT_SEASON === "1";
 const retainedJournal = variant => [
 	"parity-retained", "growth-k-parity", "parity-hotspots", "parity-fields", "parity-packed", "parity-batch-copy",
 	"playground-deep", "growth-k-deep",
-].includes(variant) || /^(pd|kd|e|ke|k)\d/.test(variant) || variant.endsWith("-eq");
+].includes(variant) || /^(pd|kd|e|ke|k)\d/.test(variant) || variant.endsWith("-eq") ||
+	/^mk/.test(variant); // main (Growth) family: m0 = main, mg, mk* = main + chain
 // Equivalence bisect options. All default off so earlier workflows replay unchanged.
 const sizeFilter = process.env.BBGM_LONG_SIZES?.split(",");
 const detailAll = process.env.BBGM_LONG_DETAIL_ALL === "1";
@@ -744,7 +745,7 @@ async function measureFourWay(openingPath) {
 					assert.deepEqual(await call(session.page, "perfTournamentPolicy"), {spectator: true, stopOnInjury: false});
 					const state = await call(session.page, "perfState");
 					assert.equal(state.phase, 1, "sample must start in the regular season");
-					if (variant.startsWith("growth-k-") || /^k(e|d)?\d/.test(variant)) assert(state.calibratedPlayers > 500, "Growth K profiles are inactive");
+					if (variant.startsWith("growth-k-") || /^k(e|d)?\d/.test(variant) || /^m(0|g|k)/.test(variant)) assert(state.calibratedPlayers > 500, "Growth K profiles are inactive");
 					const input = await snapshot(session, mode === "day" || mode === "season");
 					result.workloads.push({label: workload.label, variant, mode, state, input});
 					const regularGames = input.scheduledGames;
@@ -928,7 +929,7 @@ async function measureParityRecovery(path) {
 	}
 	// Compare recovery only within one gameplay family: Growth K and Playground
 	// legitimately produce different leagues from the same seed.
-	const family = variant => variant.startsWith("growth-k") || /^k(e|d)?\d/.test(variant) ? "k" : "p";
+	const family = variant => variant.startsWith("growth-k") || /^k(e|d)?\d/.test(variant) || /^m(0|g|k)/.test(variant) ? "k" : "p";
 	for (const action of ["worker-loss", "stop"]) for (const fam of ["p", "k"]) {
 		const referenceVariant = (fam === "p"
 			? ["playground-optimized", "parity-retained", "parity-hotspots", "playground-deep"]

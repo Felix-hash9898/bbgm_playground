@@ -1,0 +1,99 @@
+name: BBGM main (Growth) equivalence chain
+
+on:
+  push:
+    branches:
+      - research/bbgm-main-gate-20261203
+
+permissions:
+  contents: read
+
+jobs:
+  gate:
+    if: ${{ github.event.repository.private == false }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      MAIN: b52851f74aebefaf08d279a34ec44a41c59a4277
+      BBGM_LONG_FOUR_WAY: 1
+      BBGM_LONG_GENERATOR: m0
+      BBGM_LONG_PLAYWRIGHT_ROOT: m0
+      BBGM_LONG_VARIANTS: m0,mg,mk0,mke6,mke6r
+      BBGM_LONG_MODES: day,week,month,season
+      BBGM_LONG_SIZES: real
+      BBGM_LONG_DETAIL_ALL: 1
+      HUSKY: 0
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: 1
+      SPORT: basketball
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24.x"
+      - name: Build main and each cumulative stage
+        run: |
+          set -euo pipefail
+          sha256sum --check fixtures/sha256.txt
+          sha256sum --check bisect/sha256.txt
+          mkdir -p receipts
+          root="$RUNNER_TEMP/bisect"
+          mkdir -p "$root" "$RUNNER_TEMP/main"
+          git -C "$RUNNER_TEMP/main" init --quiet
+          git -C "$RUNNER_TEMP/main" fetch --quiet --depth=1 "https://github.com/$GITHUB_REPOSITORY.git" "$MAIN"
+          git -C "$RUNNER_TEMP/main" checkout --quiet --detach FETCH_HEAD
+          {
+            git -C "$RUNNER_TEMP/main" rev-parse HEAD
+            sha256sum ./*.patch bisect/*.patch
+            node -v
+          } > receipts/sources.txt
+          chain="$RUNNER_TEMP/chain"
+          mkdir -p "$chain"
+          git -C "$RUNNER_TEMP/main" archive HEAD .browserslistrc LICENSE.md package.json pnpm-lock.yaml \
+            tsconfig.json vitest.config.ts eslint.config.js tools/pre-test.ts tools/build tools/lib \
+            tools/watch tools/babel-plugin-sport-functions public data src | tar -x -C "$chain"
+          git -C "$chain" init --quiet
+          build_stage() {
+            local stage="$1"
+            cp -a "$chain" "$root/$stage"
+            cd "$root/$stage"
+            npm exec --yes --package=pnpm@10 -- pnpm install --frozen-lockfile --ignore-scripts --prefer-offline
+            if [[ "$stage" == m0 ]]; then node_modules/.bin/playwright install --with-deps chromium; fi
+            python3 "$GITHUB_WORKSPACE/instrument.py" "$PWD" > "$GITHUB_WORKSPACE/receipts/$stage-instrumentation.json"
+            python3 "$GITHUB_WORKSPACE/longitudinal_instrument.py" "$PWD" > "$GITHUB_WORKSPACE/receipts/$stage-longitudinal.json"
+            python3 "$GITHUB_WORKSPACE/four_way_instrument.py" "$PWD"
+            python3 "$GITHUB_WORKSPACE/rng_trace_instrument.py" "$PWD"
+            node --run build
+            cd "$GITHUB_WORKSPACE"
+          }
+          build_stage m0
+          git -C "$chain" apply "$GITHUB_WORKSPACE/game-cpu-growth-k.patch"
+          build_stage mg
+          for patch in idb-native-candidate player-history-candidate daily-player-journal parity-day-cpu \
+            parity-game-cpu parity-durable-paths parity-retained parity-view-refresh parity-substitution \
+            parity-stat-fields parity-packed-history-validation parity-batch-copy; do
+            git -C "$chain" apply "$GITHUB_WORKSPACE/$patch.patch"
+          done
+          build_stage mk0
+          git -C "$chain" apply "$GITHUB_WORKSPACE/bisect/ke6.patch"
+          build_stage mke6
+          ln -s "$root/mke6" "$root/mke6r"
+      - name: Replay the real opening on every stage
+        run: |
+          BBGM_LONG_DUMP_DIR="$RUNNER_TEMP/dumps" node longitudinal_browser.mjs "$RUNNER_TEMP/bisect" fixtures/league11-2021.json.gz receipts
+      - name: Compare draws and logical stores
+        if: always()
+        run: |
+          if [[ ! -s receipts/longitudinal.json ]]; then
+            echo "The replay did not start." >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          python3 equivalence_compare.py receipts/longitudinal.json "$RUNNER_TEMP/dumps" receipts/equivalence-main.json \
+            m0 m0 mg mk0 mke6 mke6r >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bbgm-main-gate
+          path: receipts/
+          retention-days: 3
