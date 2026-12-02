@@ -62,6 +62,7 @@ function serve(dir) {
 }
 
 const errors = [];
+const ignoredServiceWorkerErrors = {};
 async function openBrowser(label) {
 	const context = await chromium.launchPersistentContext(PROFILE, {
 		headless: true,
@@ -71,7 +72,15 @@ async function openBrowser(label) {
 		route.request().url().startsWith(origin + "/") ? route.continue() : route.abort(),
 	);
 	const page = context.pages()[0] ?? (await context.newPage());
-	page.on("pageerror", (error) => errors.push(`[${label}] ${error}`));
+	page.on("pageerror", (error) => {
+		// Service workers are blocked in this test so the two builds cannot serve each other's cached files. The app's
+		// update check then finds no registration and throws this exact error. It happens in the old build too.
+		if (String(error).includes("reading 'waiting'")) {
+			ignoredServiceWorkerErrors[label] = (ignoredServiceWorkerErrors[label] ?? 0) + 1;
+			return;
+		}
+		errors.push(`[${label}] ${error}`);
+	});
 	page.on("console", (message) => {
 		if (message.type() === "error" && message.text().startsWith("Error from worker")) {
 			errors.push(`[${label}] ${message.text()}`);
@@ -303,6 +312,7 @@ try {
 	server = undefined;
 
 	receipt.errors = errors;
+	receipt.ignoredServiceWorkerErrors = ignoredServiceWorkerErrors;
 	assert(errors.length === 0, errors.join("\n"));
 	writeFileSync(join(OUT, "smoke-receipt.json"), JSON.stringify(receipt, null, 2));
 	console.log(JSON.stringify(receipt, null, 2));
