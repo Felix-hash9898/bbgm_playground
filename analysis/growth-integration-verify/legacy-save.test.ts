@@ -287,6 +287,57 @@ async function advanceToPreseason(target: number) {
 	}
 }
 
+// What a finished season looks like, measured the same way on the old code and on the integrated code.
+async function seasonMetrics() {
+	// The cache keeps only the current season's games, so read the finished season from the database.
+	await idb.cache.flush();
+	const games = await idb.league.getAll("games");
+	const players = await idb.cache.players.getAll();
+	let nonFinite = 0;
+	let staleSeason = 0;
+	for (const p of players) {
+		const r = p.ratings.at(-1) as Record<string, any>;
+		if (
+			p.tid >= -1 &&
+			RATING_KEYS.some(
+				(key) => !Number.isFinite(r[key]) || r[key] < 0 || r[key] > 100,
+			)
+		) {
+			nonFinite += 1;
+		}
+		if (p.tid >= -1 && r.season !== START + 1) {
+			staleSeason += 1;
+		}
+	}
+	const rosterSizes = new Map<number, number>();
+	for (const p of players) {
+		if (p.tid >= 0) {
+			rosterSizes.set(p.tid, (rosterSizes.get(p.tid) ?? 0) + 1);
+		}
+	}
+	const sizes = [...rosterSizes.values()];
+	const played = players.filter((p) =>
+		p.stats.some((s) => s.season === START && s.gp > 0),
+	);
+	return {
+		season: g.get("season"),
+		phase: g.get("phase"),
+		regularSeasonGames: games.filter((x) => x.season === START && !x.playoffs)
+			.length,
+		playoffGames: games.filter((x) => x.season === START && x.playoffs).length,
+		draftedClass: players.filter((p) => p.draft.year === START).length,
+		playersWhoPlayed: played.length,
+		playersWithOffenseIdentity: played.filter(
+			(p) => p.basketballOffense !== undefined,
+		).length,
+		nonFinite,
+		staleSeason,
+		teamsWithRosters: rosterSizes.size,
+		rosterMin: Math.min(...sizes),
+		rosterMax: Math.max(...sizes),
+	};
+}
+
 function useFixtureFetch() {
 	const originalFetch = globalThis.fetch;
 	return vi
@@ -302,7 +353,7 @@ function useFixtureFetch() {
 }
 
 test.runIf(MODE === "export" && Boolean(OUT))(
-	"saves old-format leagues with the pre-Growth code",
+	"saves old-format leagues with the pre-Growth code and records how the old code plays them",
 	async () => {
 		mkdirSync(OUT!, { recursive: true });
 		const originalRandom = Math.random;
@@ -317,6 +368,19 @@ test.runIf(MODE === "export" && Boolean(OUT))(
 			summary[SCENARIOS[1]] = await dumpLeague(join(OUT!, `${SCENARIOS[1]}.json.gz`));
 			writeFileSync(join(OUT!, "export-summary.json"), JSON.stringify(summary, null, 2));
 			expect(g.get("phase")).toBe(PHASE.REGULAR_SEASON);
+
+			// Control: the old code plays each saved league through one season, so the integrated code has something to be compared with.
+			const base: Record<string, unknown> = {};
+			Math.random = pairedRandom(5252);
+			await advanceToPreseason(START + 1);
+			base[SCENARIOS[1]] = await seasonMetrics();
+			idb.cache.stopAutoFlush();
+			idb.league.close();
+			Math.random = pairedRandom(5252);
+			await loadLegacyFile(join(OUT!, `${SCENARIOS[0]}.json.gz`), 881002);
+			await advanceToPreseason(START + 1);
+			base[SCENARIOS[0]] = await seasonMetrics();
+			writeFileSync(join(OUT!, "base-metrics.json"), JSON.stringify(base, null, 2));
 		} finally {
 			idb.cache?.stopAutoFlush();
 			idb.league?.close();
@@ -324,7 +388,7 @@ test.runIf(MODE === "export" && Boolean(OUT))(
 			fixture.mockRestore();
 		}
 	},
-	2 * 3_600_000,
+	3 * 3_600_000,
 );
 
 test.runIf(MODE === "import" && Boolean(OUT))(
@@ -334,6 +398,9 @@ test.runIf(MODE === "import" && Boolean(OUT))(
 		const originalRandom = Math.random;
 		const fixture = useFixtureFetch();
 		const summary: Record<string, unknown> = {};
+		const base = JSON.parse(
+			readFileSync(join(process.env.LEGACY_IN!, "base-metrics.json"), "utf8"),
+		) as Record<string, Awaited<ReturnType<typeof seasonMetrics>>>;
 		try {
 			let lid = 882001;
 			for (const name of SCENARIOS) {
@@ -373,69 +440,29 @@ test.runIf(MODE === "import" && Boolean(OUT))(
 				await advanceToPreseason(START + 1);
 				const seconds = (Date.now() - t0) / 1000;
 
-				// 4. Invariants after the season.
-				expect(g.get("season")).toBe(START + 1);
-				expect(g.get("phase")).toBe(PHASE.PRESEASON);
-				// The cache keeps only the current season's games, so read the finished season from the database.
-				await idb.cache.flush();
-				const games = await idb.league.getAll("games");
-				const regular = games.filter((x) => x.season === START && !x.playoffs);
-				const expectedRegular =
-					(g.get("numGames") * g.get("numActiveTeams")) / 2;
-				expect(regular.length).toBe(expectedRegular);
-				const players = await idb.cache.players.getAll();
-				let nonFinite = 0;
-				let staleSeason = 0;
-				for (const p of players) {
-					const r = p.ratings.at(-1) as Record<string, any>;
-					if (
-						p.tid >= -1 &&
-						RATING_KEYS.some(
-							(key) => !Number.isFinite(r[key]) || r[key] < 0 || r[key] > 100,
-						)
-					) {
-						nonFinite += 1;
-					}
-					if (p.tid >= -1 && r.season !== START + 1) {
-						staleSeason += 1;
-					}
-				}
-				expect(nonFinite).toBe(0);
-				expect(staleSeason).toBe(0);
-				const rosterSizes = new Map<number, number>();
-				for (const p of players) {
-					if (p.tid >= 0) {
-						rosterSizes.set(p.tid, (rosterSizes.get(p.tid) ?? 0) + 1);
-					}
-				}
-				expect(rosterSizes.size).toBe(g.get("numActiveTeams"));
-				for (const size of rosterSizes.values()) {
-					expect(size).toBeGreaterThanOrEqual(5);
-					expect(size).toBeLessThanOrEqual(20);
-				}
-				const drafted = players.filter((p) => p.draft.year === START);
-				expect(drafted.length).toBeGreaterThan(0);
-				const withOffense = players.filter(
-					(p) =>
-						p.basketballOffense !== undefined &&
-						p.stats.some((s) => s.season === START && s.gp > 0),
-				).length;
-				const played = players.filter((p) =>
-					p.stats.some((s) => s.season === START && s.gp > 0),
-				).length;
+				// 4. Invariants after the season, compared with what the old code did with the same save.
+				const now = await seasonMetrics();
+				const old = base[name]!;
 				summary[name] = {
 					seconds,
 					playersLoaded: loaded.length,
 					changedRatings,
 					changedPot,
-					regularSeasonGames: regular.length,
-					playoffGames: games.filter((x) => x.season === START && x.playoffs)
-						.length,
-					draftedClass: drafted.length,
-					playersWhoPlayed: played,
-					playersWithOffenseIdentity: withOffense,
+					integrated: now,
+					base: old,
 				};
 				beat("scenario-complete", { name, ...(summary[name] as object) });
+				expect(now.season).toBe(START + 1);
+				expect(now.phase).toBe(PHASE.PRESEASON);
+				expect(now.regularSeasonGames).toBe(old.regularSeasonGames);
+				expect(now.playoffGames).toBeGreaterThan(0);
+				expect(now.nonFinite).toBe(0);
+				expect(now.staleSeason).toBe(0);
+				expect(now.teamsWithRosters).toBe(old.teamsWithRosters);
+				expect(now.rosterMin).toBeGreaterThanOrEqual(5);
+				expect(now.rosterMax).toBeLessThanOrEqual(20);
+				expect(now.draftedClass).toBeGreaterThan(0);
+				expect(now.playersWhoPlayed).toBeGreaterThan(0);
 				idb.cache.stopAutoFlush();
 				idb.league.close();
 			}
