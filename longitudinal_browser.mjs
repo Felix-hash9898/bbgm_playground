@@ -19,7 +19,8 @@ const fourWay = process.env.BBGM_LONG_FOUR_WAY === "1";
 const fourWayModes = (process.env.BBGM_LONG_MODES ?? "season,day,week,month").split(",");
 const parityRecovery = process.env.BBGM_LONG_PARITY_RECOVERY === "1";
 const parityProfile = process.env.BBGM_LONG_PARITY_PROFILE === "1";
-const retainedJournal = variant => variant === "parity-retained";
+const nextSeasonReplay = process.env.BBGM_LONG_NEXT_SEASON === "1";
+const retainedJournal = variant => ["parity-retained", "growth-k-parity"].includes(variant);
 const verifyHistory = process.env.BBGM_LONG_VERIFY_HISTORY === "1";
 const pilot = process.env.BBGM_LONG_PILOT === "1";
 const holdout = process.env.BBGM_LONG_HOLDOUT;
@@ -61,7 +62,7 @@ const result = {
 	mode: fourWay ? "four-way" : payloadOnly ? "payload-only" : holdout ? "holdout" : pilot ? "pilot" : "longitudinal",
 	fixture: {sha256: sha(initial), season: startSeason, phase: attr("phase"), userTid},
 	environment: {browser: browser.version(), cpu: cpus()[0]?.model, cores: availableParallelism(), node: process.version},
-	checkpoints: [], samples: [], transitions: [], phaseReceipts: [], restartPairs: [], payloadPairs: [], historyPairs: [], seasonRuns: [], workloads: [], recoveryChecks: [], newsChecks: [], errors: [],
+	checkpoints: [], samples: [], transitions: [], phaseReceipts: [], restartPairs: [], payloadPairs: [], historyPairs: [], seasonRuns: [], seasonContinuations: [], workloads: [], recoveryChecks: [], newsChecks: [], errors: [],
 };
 const save = () => writeFile(join(output, "longitudinal.json"), JSON.stringify(result, null, 2));
 
@@ -100,6 +101,14 @@ async function serve(variant) {
 
 function call(page, name, param) {
 	return page.evaluate(([method, arg]) => globalThis.__bbgmPerfToWorker("playMenu", method, arg), [name, param]);
+}
+
+async function waitForTransactionReady(page) {
+	for (const deadline = performance.now() + 60_000; performance.now() < deadline;) {
+		if (await call(page, "perfTransactionReady")) return;
+		await wait(200);
+	}
+	throw new Error("league transaction did not settle before preseason advanced");
 }
 
 async function openContext(app, storageState) {
@@ -676,7 +685,7 @@ async function measureFourWay(openingPath) {
 					assert.deepEqual(await call(session.page, "perfTournamentPolicy"), {spectator: true, stopOnInjury: false});
 					const state = await call(session.page, "perfState");
 					assert.equal(state.phase, 1, "sample must start in the regular season");
-					if (variant === "growth-k-integrated") assert(state.calibratedPlayers > 500, "Growth K profiles are inactive");
+					if (variant.startsWith("growth-k-")) assert(state.calibratedPlayers > 500, "Growth K profiles are inactive");
 					const input = await snapshot(session, mode === "day" || mode === "season");
 					result.workloads.push({label: workload.label, variant, mode, state, input});
 					const regularGames = input.scheduledGames;
@@ -703,6 +712,18 @@ async function measureFourWay(openingPath) {
 						result.seasonRuns.push({checkpoint, variant, regularGames: regular.games, playoffGames: playoff.games,
 							simulationDays: regular.dayCalls + playoff.dayCalls,
 							frameMs: regular.timing.frameMs + playoff.timing.frameMs});
+						if (nextSeasonReplay && workload.label === "real") {
+							const begin = performance.now();
+							await nextPreseason(session, playoff.after.season + 1);
+							await waitForTransactionReady(session.page);
+							await reachRegular(session);
+							const offseasonMs = performance.now() - begin;
+							const next = await operate(session, {checkpoint, variant, mode: "next-season-week",
+								repetition: 0, seed: seed + 2, action: "One week", detail: true});
+							assert.equal(next.dayCalls, 7, "next-season continuation must cover seven days");
+							result.seasonContinuations.push({variant, offseasonMs, nextSeason: next.after.season,
+								games: next.games, frameMs: next.timing.frameMs, combinedMs: offseasonMs + next.timing.frameMs});
+						}
 					} else {
 						const row = await operate(session, {checkpoint, variant, mode, repetition: 0, seed,
 							action: mode === "week" ? "One week" : "One month", detail: parityRecovery});
@@ -733,8 +754,10 @@ async function measureFourWay(openingPath) {
 
 async function measureParityRecovery(path) {
 	const extra = process.env.BBGM_LONG_RECOVERY_ONLY?.split(",") ?? [];
-	for (const variant of new Set([...variants.filter(variant => variant !== "official"), ...extra])) {
-		const actions = parityProfile && (variant === "parity-candidate" || retainedJournal(variant))
+	const recoveryVariants = process.env.BBGM_LONG_RECOVERY_VARIANTS?.split(",")
+		?? variants.filter(variant => variant !== "official");
+	for (const variant of new Set([...recoveryVariants, ...extra])) {
+		const actions = (parityProfile || nextSeasonReplay) && (variant === "parity-candidate" || retainedJournal(variant))
 			? ["worker-loss", "stop", "refresh-with-second-tab", "transaction-abort"]
 			: ["worker-loss", "stop"];
 		for (const action of actions) {
@@ -802,7 +825,8 @@ async function measureParityRecovery(path) {
 				else assert(kept > 0 && kept === gate.cachedGames - before.seasonGames,
 					"durable opening snapshot did not retain exactly the three simulated days");
 				const recovery = {variant, action, gate, before, paused, after, kept};
-				if (parityProfile && (variant === "parity-candidate" || retainedJournal(variant)) && action === "stop") {
+				if ((parityProfile || nextSeasonReplay) &&
+					(variant === "parity-candidate" || retainedJournal(variant)) && action === "stop") {
 					const archive = await exportCheckpoint(session, `parity-portable-recovery-${variant}`, variant);
 					const contents = JSON.parse(gunzipSync(await readFile(archive)));
 					assert.equal(contents.version, 70);
@@ -859,15 +883,16 @@ try {
 	if (fourWay) {
 		await call(generation.page, "perfTournamentPolicy");
 		if (attr("phase") !== 0) await nextPreseason(generation, startSeason + 1);
-		await generation.page.waitForFunction(() =>
-			globalThis.__bbgmPerfToWorker("playMenu", "perfTransactionReady", undefined),
-			null, {polling: 200, timeout: 60_000});
+		await waitForTransactionReady(generation.page);
 		await reachRegular(generation);
 		const common = await exportCheckpoint(generation, "shared-regular-opening", generator);
 		await generation.context.close();
 		await measureFourWay(common);
 		if (fourWayModes.includes("season")) {
 			assert.equal(result.seasonRuns.length, 2 * variants.length, "incomplete full-season matrix");
+		}
+		if (nextSeasonReplay) {
+			assert.equal(result.seasonContinuations.length, variants.length, "incomplete next-season matrix");
 		}
 	} else if (holdout) {
 		if (attr("phase") === 0) await reachRegular(generation);

@@ -85,11 +85,12 @@ for size in sizes:
             cpu = stages["GameSim"]["p50"]
             commit = stages["idbCommitWait"]["p50"] if stages["idbCommitWait"] else "—"
             print(f"| {size} | {variant} | {mode} | {game_mu:g} | {median(row['days']):g} | {score} | {frame} | {cpu} | {commit} | {median(tx):g} |")
-        comparisons = [("playground", "playground-optimized")]
-        if any(target in variants for target in ("combined-save", "daily-journal", "parity-candidate")):
-            comparisons = [("playground-optimized", target)
-                           for target in ("combined-save", "daily-journal", "parity-candidate", "parity-retained")
-                           if target in variants]
+        comparison_candidates = [("playground", "playground-optimized"),
+                                 ("growth-k-integrated", "growth-k-parity")]
+        comparison_candidates.extend(("playground-optimized", target)
+                                     for target in ("combined-save", "daily-journal", "parity-candidate", "parity-retained"))
+        comparisons = [(baseline, candidate) for baseline, candidate in comparison_candidates
+                       if baseline in variants and candidate in variants]
         for baseline, candidate in comparisons:
             before = rows_by_key[size, mode, baseline]
             after = rows_by_key[size, mode, candidate]
@@ -115,6 +116,7 @@ summary = {
     "workloads": data["workloads"],
     "groups": groups,
     "seasons": data["seasonRuns"],
+    "seasonContinuations": data.get("seasonContinuations", []),
     "playgroundEquivalence": paired,
     "errors": errors,
 }
