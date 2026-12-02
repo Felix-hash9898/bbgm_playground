@@ -6214,7 +6214,7 @@ index 92c11d742..41772cf61 100644
  				const gamesLeft = getGamesLeft(t2.tid);
  
 diff --git a/src/worker/db/Cache.ts b/src/worker/db/Cache.ts
-index 335775504..6829105b8 100644
+index 335775504..1c4bbefae 100644
 --- a/src/worker/db/Cache.ts
 +++ b/src/worker/db/Cache.ts
 @@ -4,6 +4,7 @@ import {
@@ -7056,7 +7056,7 @@ index 335775504..6829105b8 100644
  		// A flush scoped to a captured league database must never use the global
  		// league metadata context. Callers that pass `league` must explicitly opt
  		// out of metadata updates; otherwise a later league switch could update the
-@@ -1168,19 +1660,28 @@ class Cache {
+@@ -1168,19 +1660,31 @@ class Cache {
  				await this._flushPromise;
  				continue;
  			}
@@ -7080,6 +7080,9 @@ index 335775504..6829105b8 100644
 +				options?.deferDurable,
  			);
 +			const promise = queued.then(() => {});
++			// Concurrent waiters still see the rejection; this caller observes
++			// it through queued.
++			promise.catch(() => {});
  			this._flushPromise = promise;
  			try {
 -				await promise;
@@ -7088,7 +7091,7 @@ index 335775504..6829105b8 100644
  			} finally {
  				if (this._flushPromise === promise) {
  					this._flushPromise = undefined;
-@@ -1301,13 +1802,27 @@ class Cache {
+@@ -1301,13 +1805,27 @@ class Cache {
  		);
  	}
  
@@ -7117,7 +7120,7 @@ index 335775504..6829105b8 100644
  
  		const existed = Object.hasOwn(this._data[store], id);
  		checkpointRecord.deleted = this._deletes[store].has(id);
-@@ -1327,6 +1842,7 @@ class Cache {
+@@ -1327,6 +1845,7 @@ class Cache {
  
  		const checkpoint: MutationCheckpointState = {
  			active: true,
@@ -7125,7 +7128,7 @@ index 335775504..6829105b8 100644
  			lid: (g as any).lid,
  			gameDaySeason,
  			records: new Map(),
-@@ -1348,6 +1864,13 @@ class Cache {
+@@ -1348,6 +1867,13 @@ class Cache {
  					finish();
  				}
  			},
@@ -7139,7 +7142,7 @@ index 335775504..6829105b8 100644
  			rollback: () => {
  				if (completed) {
  					return;
-@@ -1355,6 +1878,9 @@ class Cache {
+@@ -1355,6 +1881,9 @@ class Cache {
  				// Stop journaling before restoring the journal itself.
  				finish();
  				for (const [store, records] of checkpoint.records) {
@@ -7149,7 +7152,7 @@ index 335775504..6829105b8 100644
  					for (const [id, old] of records) {
  						if (
  							this._getDirtyTokenMap(store).get(id) !==
-@@ -1365,9 +1891,16 @@ class Cache {
+@@ -1365,9 +1894,16 @@ class Cache {
  						}
  
  						if (old.existed) {
@@ -7167,7 +7170,7 @@ index 335775504..6829105b8 100644
  						}
  						if (old.deleted) {
  							this._deletes[store].add(id);
-@@ -1436,8 +1969,11 @@ class Cache {
+@@ -1436,8 +1972,11 @@ class Cache {
  			token: this._getDirtyTokenMap(store).get(id),
  			value: existed
  				? (playerSnapshot ??
@@ -7181,7 +7184,7 @@ index 335775504..6829105b8 100644
  						: cloneCheckpointRecord(this._data[store][id])))
  				: undefined,
  			// Older leagues can have a default in g without a stored row. A
-@@ -1454,15 +1990,12 @@ class Cache {
+@@ -1454,15 +1993,12 @@ class Cache {
  
  	_captureCheckpointRows(store: Store, rows: any[]) {
  		const checkpoint = this._mutationCheckpoint;
@@ -7200,7 +7203,7 @@ index 335775504..6829105b8 100644
  			const captured = checkpoint.records.get(store);
  			const pending = new Map<number, Player>();
  			for (const row of rows) {
-@@ -1479,7 +2012,7 @@ class Cache {
+@@ -1479,7 +2015,7 @@ class Cache {
  			if (pending.size > 1) {
  				const snapshots = snapshotDayPlayers(
  					[...pending.values()],
@@ -7209,7 +7212,7 @@ index 335775504..6829105b8 100644
  				);
  				let index = 0;
  				for (const id of pending.keys()) {
-@@ -1505,6 +2038,9 @@ class Cache {
+@@ -1505,6 +2041,9 @@ class Cache {
  	}
  
  	_recordMutation(store: Store, id: number | string) {
@@ -7219,7 +7222,7 @@ index 335775504..6829105b8 100644
  		const nextToken = (this._mutationCounters[store] ?? 0) + 1;
  		this._mutationCounters[store] = nextToken;
  		this._getDirtyTokenMap(store).set(id, nextToken);
-@@ -1518,7 +2054,9 @@ class Cache {
+@@ -1518,7 +2057,9 @@ class Cache {
  
  	async _get(store: Store, id: number | string): Promise<any> {
  		await this._waitForStatus("full");
@@ -7230,7 +7233,7 @@ index 335775504..6829105b8 100644
  		return this._data[store][id];
  	}
  
-@@ -1586,28 +2124,49 @@ class Cache {
+@@ -1586,28 +2127,49 @@ class Cache {
  		}
  
  		const [min, max] = key;
@@ -7299,7 +7302,7 @@ index 335775504..6829105b8 100644
  			}
  		}
  		this._captureCheckpointRows(this._index2store[index], output);
-@@ -1655,6 +2214,57 @@ class Cache {
+@@ -1655,6 +2217,57 @@ class Cache {
  				? Number.parseInt(obj[pk])
  				: obj[pk];
  		this._captureCheckpointRecord(store, idParsed);
@@ -7357,7 +7360,7 @@ index 335775504..6829105b8 100644
  		this._data[store][obj[pk]] = obj;
  
  		this._dirtyRecords[store].add(idParsed);
-@@ -1675,6 +2285,16 @@ class Cache {
+@@ -1675,6 +2288,16 @@ class Cache {
  		return this._storeObj("put", store, obj);
  	}
  
@@ -7374,7 +7377,7 @@ index 335775504..6829105b8 100644
  	async _delete(store: Store, id: number | string) {
  		await this._waitForStatus("full");
  
-@@ -1686,6 +2306,9 @@ class Cache {
+@@ -1686,6 +2309,9 @@ class Cache {
  		this._captureCheckpointRecord(store, idParsed);
  
  		if (Object.hasOwn(this._data[store], id)) {
@@ -7384,7 +7387,7 @@ index 335775504..6829105b8 100644
  			delete this._data[store][id];
  		}
  
-@@ -1699,6 +2322,12 @@ class Cache {
+@@ -1699,6 +2325,12 @@ class Cache {
  
  	async _clear(store: Store) {
  		await this._waitForStatus("full");
