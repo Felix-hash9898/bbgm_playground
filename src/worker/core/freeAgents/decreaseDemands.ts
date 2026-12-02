@@ -1,0 +1,97 @@
+import { PHASE, PLAYER, isSport } from "../../../common/index.ts";
+import { idb } from "../../db/index.ts";
+import { g, helpers } from "../../util/index.ts";
+import { clampContractDemandForPlayer } from "../contracts/contractLowEnd.ts";
+import { clampContractAmountForPlayer } from "../contracts/contractLimits.ts";
+import {
+	getBasketballContractDemandTeamTid,
+	getContractYearsFromExpiration,
+} from "../contracts/contractTerm.ts";
+import {
+	getMinContractForPlayer,
+	withContractCapHitForPlayer,
+} from "../contracts/contractMinimum.ts";
+
+import { lateAskCut } from "./lateMarket.ts";
+import { normalizeAIContractOption } from "../contracts/contractOption.ts";
+
+/**
+ * Decrease contract demands for all free agents.
+ *
+ * This is called after each day in the regular season, as free agents become more willing to take smaller contracts.
+ *
+ * @memberOf core.freeAgents
+ * @return {Promise}
+ */
+const decreaseDemands = async () => {
+	const players = await idb.cache.players.indexGetAll(
+		"playersByTid",
+		PLAYER.FREE_AGENT,
+	);
+
+	const minContractExp =
+		g.get("season") +
+		g.get("minContractLength") +
+		(g.get("phase") <= PHASE.PLAYOFFS ? -1 : 0);
+
+	for (const p of players) {
+		const playerMinimum = getMinContractForPlayer(p);
+		const baseAmount = 50 * Math.sqrt(g.get("maxContract") / 20000);
+
+		// 82 is purposely not defaultGameAttributes.numGames so it works across basketball and football
+		const factor =
+			g.get("phase") !== PHASE.FREE_AGENCY ? 82 / g.get("numGames") : 1;
+		p.contract.amount -= helpers.bound(
+			baseAmount * factor,
+			baseAmount,
+			Infinity,
+		);
+		p.contract.amount -= lateAskCut(p);
+		p.contract.amount = helpers.roundContract(p.contract.amount);
+
+		if (p.contract.amount < playerMinimum) {
+			p.contract.amount = playerMinimum;
+		}
+		if (g.get("phase") !== PHASE.FREE_AGENCY) {
+			// Since this is after the season has already started, ask for a short contract
+			if (p.contract.amount < 1.34 * playerMinimum) {
+				p.contract.exp = g.get("season");
+			} else {
+				p.contract.exp = g.get("season") + 1;
+			}
+		}
+
+		if (p.contract.exp < minContractExp) {
+			p.contract.exp = minContractExp;
+		}
+		p.contract.amount = isSport("basketball")
+			? clampContractAmountForPlayer(
+					p,
+					p.contract.amount,
+					getBasketballContractDemandTeamTid(p),
+					getContractYearsFromExpiration({ expiration: p.contract.exp }),
+				)
+			: clampContractDemandForPlayer(p, p.contract.amount);
+		p.contract = withContractCapHitForPlayer(p, p.contract);
+
+		// Free agents' resistance to signing decays after every regular season game
+		p.numDaysFreeAgent += 1;
+
+		// Also, heal.
+		if (g.get("phase") <= PHASE.PLAYOFFS) {
+			if (p.injury.gamesRemaining > 0) {
+				p.injury.gamesRemaining -= 1;
+			} else {
+				p.injury = {
+					type: "Healthy",
+					gamesRemaining: 0,
+				};
+			}
+		}
+
+		p.contract = normalizeAIContractOption(p, p.contract);
+		await idb.cache.players.put(p);
+	}
+};
+
+export default decreaseDemands;

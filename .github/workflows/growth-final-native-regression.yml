@@ -1,0 +1,94 @@
+name: Growth Final native K regression
+
+on:
+  push:
+    branches: [growth-final-native-regression]
+    paths:
+      - analysis/player-aging-calibration/cloud/growth-final-native-selection.json
+
+permissions:
+  contents: read
+
+concurrency:
+  group: growth-final-native-regression-${{ github.sha }}
+  cancel-in-progress: false
+
+env:
+  HUSKY: "0"
+  STUDY: analysis/player-aging-calibration
+  PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: sha256sum --quiet -c "$STUDY/cloud/growth-final-native-inputs.sha256"
+      - id: plan
+        run: |
+          python3 - "$STUDY" <<'PY' >> "$GITHUB_OUTPUT"
+          import json, subprocess, sys
+          from pathlib import Path
+          study = Path(sys.argv[1])
+          plan = json.loads((study / 'results/growth_final/cloud_matrix.json').read_text())
+          selection = json.loads((study / 'cloud/growth-final-native-selection.json').read_text())
+          source = json.loads((study / 'cloud/growth-final-native-source.json').read_text())
+          tree = subprocess.check_output(['git', 'rev-parse', 'HEAD:src'], text=True).strip()
+          if tree != source['source_tree']:
+              raise ValueError('The checked-out source tree differs from the verified migration')
+          keys = [f"{cell['start']}/{cell['seed']}" for cell in plan['cells']]
+          requested = selection['cells']
+          if not requested or len(requested) != len(set(requested)) or not set(requested) <= set(keys):
+              raise ValueError('Selection must name unique, preregistered cells')
+          limits = selection.get('timeout_minutes', {})
+          if set(limits) - set(requested) or any(type(value) is not int or not 10 <= value <= 350 for value in limits.values()):
+              raise ValueError('Job duration limits must match selected cells and be between 10 and 350 minutes')
+          matrix = [{**cell, 'timeout': limits.get(key, 350)} for key, cell in zip(keys, plan['cells']) if key in requested]
+          print('matrix=' + json.dumps({'include': matrix}, separators=(',', ':')))
+          PY
+  run:
+    needs: prepare
+    runs-on: ubuntu-24.04
+    timeout-minutes: ${{ matrix.timeout }}
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix: ${{ fromJSON(needs.prepare.outputs.matrix) }}
+    env:
+      GROWTH_MIGRATION_START: ${{ matrix.start }}
+      GROWTH_MIGRATION_SEED: ${{ matrix.seed }}
+      GROWTH_MIGRATION_YEARS: ${{ matrix.years }}
+      GROWTH_MIGRATION_OUT: ${{ github.workspace }}/native-result
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.33.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24.14.0"
+      - run: |
+          pnpm install --frozen-lockfile
+          node --run pre-test
+      - name: Run the native basketball worker
+        shell: bash
+        run: |
+          mkdir -p "$GROWTH_MIGRATION_OUT"
+          git rev-parse HEAD HEAD:src > "$GROWTH_MIGRATION_OUT/source.txt"
+          printf '%s\n' "$GITHUB_RUN_ID" "$GROWTH_MIGRATION_START" "$GROWTH_MIGRATION_SEED" "$GROWTH_MIGRATION_YEARS" > "$GROWTH_MIGRATION_OUT/cell.txt"
+          node --expose-gc node_modules/vitest/vitest.mjs run --project basketball --maxWorkers=1 --no-file-parallelism \
+            "$STUDY/cloud/growth-final-native.test.ts" 2>&1 | tee "$GROWTH_MIGRATION_OUT/vitest.log"
+          (cd "$GROWTH_MIGRATION_OUT" && sha256sum full__*.json.gz > sha256.txt)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: k-native-${{ matrix.start }}-${{ matrix.seed }}
+          path: native-result
+          retention-days: 7

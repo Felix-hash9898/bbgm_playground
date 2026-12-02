@@ -1,0 +1,973 @@
+import isSport from "./isSport.ts";
+import type {
+	DraftLotteryResult,
+	DraftLotteryResultArray,
+	DraftType,
+} from "./types.ts";
+
+class PickIndexes {
+	indexes: number[] = [];
+	private pending1: number[] = [];
+	private pending5: number[] = [];
+	private restrictions: DraftLotteryResult["nba2027"];
+
+	constructor(restrictions: DraftLotteryResult["nba2027"]) {
+		this.restrictions = restrictions;
+	}
+
+	add(index: number, ignoreRestrictions = false) {
+		if (this.restrictions && !ignoreRestrictions && this.indexes.length < 5) {
+			if (this.restrictions.restricted5.includes(index)) {
+				this.pending5.push(index);
+				return;
+			}
+			if (
+				this.indexes.length < 1 &&
+				this.restrictions.restricted1.includes(index)
+			) {
+				this.pending1.push(index);
+				return;
+			}
+		}
+		this.indexes.push(index);
+		if (this.indexes.length === 1 && this.pending1.length > 0) {
+			this.indexes.push(...this.pending1);
+			this.pending1 = [];
+		}
+		if (this.indexes.length === 5 && this.pending5.length > 0) {
+			this.indexes.push(...this.pending5);
+			this.pending5 = [];
+		}
+	}
+
+	done() {
+		return this.pending1.length === 0 && this.pending5.length === 0;
+	}
+}
+
+class MultiDimensionalRange {
+	initial: boolean;
+	start: number;
+	end: number;
+	dimensions: number;
+
+	constructor(end: number, dimensions: number) {
+		this.initial = true;
+		this.start = 0;
+		this.end = end;
+		this.dimensions = dimensions;
+	}
+
+	[Symbol.iterator]() {
+		const value = Array(this.dimensions).fill(this.start);
+
+		const getNextValue = (dimension: number): boolean => {
+			if (value[dimension] < this.end - 1) {
+				if (this.initial) {
+					this.initial = false;
+				} else {
+					value[dimension] += 1;
+				}
+				return false;
+			}
+
+			if (dimension === 0) {
+				return true;
+			}
+
+			for (let i = dimension; i < this.dimensions; i++) {
+				value[i] = this.start;
+			}
+			return getNextValue(dimension - 1);
+		};
+
+		return {
+			next: () => {
+				const dimension = this.dimensions - 1;
+				const done = getNextValue(dimension);
+				if (done) {
+					return {
+						done,
+					};
+				}
+
+				return {
+					value,
+					done,
+				};
+			},
+		};
+	}
+}
+
+const draftLotteryProbsTooSlow = (numTeams: number, numToPick: number) => {
+	const count = numTeams ** numToPick;
+
+	// This will happen for baseball (18 teams, 6 picks) except for the hardcoded default
+	return count >= 1e7;
+};
+
+const NBA_321_PROTECTED_TEAM_COUNT = 3;
+const NBA_321_PROTECTED_FLOOR_PICK = 12;
+const NBA_321_PROBS_BOTTOM_3_ROW = [
+	0.05405405405405406, 0.054922149039796114, 0.05585391510438948,
+	0.05685790183189245, 0.057944281499865996, 0.05912519419506432,
+	0.06041511633594074, 0.06183115105783181, 0.06339293156481175,
+	0.08090336748336252, 0.1440502734437296, 0.250649664389266, 0, 0, 0, 0,
+] as const;
+const NBA_321_PROBS_MIDDLE_7_ROW = [
+	0.08108108108108109, 0.07986221515633282, 0.07853678088497826,
+	0.07708715437319168, 0.07549121906414369, 0.0737207552875886,
+	0.07173905779457222, 0.06949730060899864, 0.06692878586168434,
+	0.060416892360137, 0.043697476825686817, 0.01837335519743505,
+	0.06992337748506659, 0.06104643422248315, 0.04716365352851264,
+	0.025434460268122534,
+] as const;
+const NBA_321_PROBS_PLAY_IN_9_10_ROW = [
+	0.05405405405405406, 0.054922149039796114, 0.05585391510438949,
+	0.05685790183189243, 0.05794428149986599, 0.05912519419506437,
+	0.06041511633594066, 0.06183115105783178, 0.06339293156481182,
+	0.06116134183583759, 0.04728946818000915, 0.021331554084851243,
+	0.08800543533229924, 0.09237559882004276, 0.09256550600713385,
+	0.07287440105619726,
+] as const;
+const NBA_321_PROBS_PLAY_IN_7_8_LOSER_ROW = [
+	0.02702702702702703, 0.02825472531354885, 0.029632564037212986,
+	0.031192303282206974, 0.03297574802596748, 0.035039176810723,
+	0.037460390543226814, 0.04035041916616404, 0.04387398900728053,
+	0.04486314184279274, 0.03640448458446347, 0.0170556520553755,
+	0.07925730813766714, 0.10158628258122415, 0.14979620063593815,
+	0.2652305869491766,
+] as const;
+const NBA_321_PROBS = [
+	[...NBA_321_PROBS_BOTTOM_3_ROW],
+	[...NBA_321_PROBS_BOTTOM_3_ROW],
+	[...NBA_321_PROBS_BOTTOM_3_ROW],
+	[...NBA_321_PROBS_MIDDLE_7_ROW],
+	[...NBA_321_PROBS_MIDDLE_7_ROW],
+	[...NBA_321_PROBS_MIDDLE_7_ROW],
+	[...NBA_321_PROBS_MIDDLE_7_ROW],
+	[...NBA_321_PROBS_MIDDLE_7_ROW],
+	[...NBA_321_PROBS_MIDDLE_7_ROW],
+	[...NBA_321_PROBS_MIDDLE_7_ROW],
+	[...NBA_321_PROBS_PLAY_IN_9_10_ROW],
+	[...NBA_321_PROBS_PLAY_IN_9_10_ROW],
+	[...NBA_321_PROBS_PLAY_IN_9_10_ROW],
+	[...NBA_321_PROBS_PLAY_IN_9_10_ROW],
+	[...NBA_321_PROBS_PLAY_IN_7_8_LOSER_ROW],
+	[...NBA_321_PROBS_PLAY_IN_7_8_LOSER_ROW],
+];
+
+export const simLottery = (
+	draftType: DraftType,
+	chances: number[],
+	numToPick: number,
+	restrictions?: DraftLotteryResult["nba2027"],
+	riggedIndexes?: (number | undefined)[],
+	random = Math.random,
+): number[] => {
+	let teams = chances.map((chance, index) => ({
+		chances: chance,
+		index,
+	}));
+
+	const pickIndexes = new PickIndexes(restrictions);
+	const rigged = new Set(
+		(riggedIndexes ?? []).filter((i): i is number => i !== undefined),
+	);
+	const guaranteed =
+		draftType === "nba2027"
+			? new Set(
+					teams
+						.slice(0, 3)
+						.map((t) => t.index)
+						.filter((i) => !rigged.has(i)),
+				)
+			: undefined;
+
+	for (let i = 0; i < numToPick; i++) {
+		const riggedIndex = riggedIndexes?.[pickIndexes.indexes.length];
+		if (riggedIndex !== undefined) {
+			const team = teams.find((t) => t.index === riggedIndex);
+			if (team) {
+				pickIndexes.add(team.index, true);
+				teams = teams.filter((t) => t !== team);
+				guaranteed?.delete(team.index);
+				continue;
+			}
+		}
+		const forceTop12 =
+			guaranteed !== undefined &&
+			guaranteed.size > 0 &&
+			i + guaranteed.size >= 12;
+		let sum = 0;
+		for (const t of teams) {
+			if ((!forceTop12 || guaranteed!.has(t.index)) && !rigged.has(t.index)) {
+				sum += t.chances;
+			}
+		}
+		if (sum <= 0) {
+			for (const team of teams) {
+				pickIndexes.add(team.index, false);
+			}
+			break;
+		}
+		const rand = random() * sum;
+		let sum2 = 0;
+		for (const t of teams) {
+			if ((!forceTop12 || guaranteed!.has(t.index)) && !rigged.has(t.index)) {
+				sum2 += t.chances;
+			}
+			if (rand < sum2) {
+				pickIndexes.add(t.index, false);
+				teams = teams.filter((t2) => t2 !== t);
+				guaranteed?.delete(t.index);
+
+				break;
+			}
+		}
+	}
+
+	for (const team of teams) {
+		pickIndexes.add(team.index, false);
+	}
+
+	if (!pickIndexes.done() && riggedIndexes && restrictions) {
+		return simLottery(
+			draftType,
+			chances,
+			numToPick,
+			undefined,
+			riggedIndexes,
+			random,
+		);
+	}
+	return pickIndexes.indexes;
+};
+
+const simNba321Lottery = (chances: number[], random = Math.random) => {
+	let teams = chances.map((chance, index) => ({
+		chances: chance,
+		index,
+	}));
+
+	const pickIndexes: number[] = [];
+
+	while (teams.length > 0) {
+		const remainingProtected = teams.filter(
+			(team) => team.index < NBA_321_PROTECTED_TEAM_COUNT,
+		);
+		const remainingSlotsBeforeFloor =
+			NBA_321_PROTECTED_FLOOR_PICK - pickIndexes.length;
+		const candidates =
+			remainingSlotsBeforeFloor > 0 &&
+			remainingProtected.length >= remainingSlotsBeforeFloor
+				? remainingProtected
+				: teams;
+
+		let sum = 0;
+		for (const t of candidates) {
+			sum += t.chances;
+		}
+		if (sum <= 0) {
+			pickIndexes.push(...teams.map((team) => team.index));
+			break;
+		}
+		const rand = random() * sum;
+		let sum2 = 0;
+		for (const t of candidates) {
+			sum2 += t.chances;
+			if (rand < sum2) {
+				pickIndexes.push(t.index);
+				teams = teams.filter((t2) => t2 !== t);
+
+				break;
+			}
+		}
+	}
+
+	return pickIndexes;
+};
+
+// If it's too slow to calculate the precise probability, just estimate
+const monteCarloLotteryProbs = (
+	result: DraftLotteryResultArray,
+	numToPick: number,
+	draftType: DraftType,
+	nba2027Restrictions?: DraftLotteryResult["nba2027"],
+) => {
+	const ITERATIONS = 100000;
+
+	const probs: number[][] = [];
+
+	const chances = result.map((row) => row.chances);
+	let seed = 0x9e3779b9;
+	const random = () => {
+		seed = (Math.imul(seed ^ (seed >>> 16), 2246822507) + 3266489909) | 0;
+		return (seed >>> 0) / 4294967296;
+	};
+
+	for (let i = 0; i < ITERATIONS; i++) {
+		const result =
+			draftType === "nba321"
+				? simNba321Lottery(chances, random)
+				: simLottery(
+						draftType,
+						chances,
+						numToPick,
+						nba2027Restrictions,
+						undefined,
+						random,
+					);
+		for (let j = 0; j < result.length; j++) {
+			const k = result[j]!;
+			if (!probs[k]) {
+				probs[k] = [];
+			}
+			if (probs[k][j] === undefined) {
+				probs[k][j] = 1 / ITERATIONS;
+			} else {
+				// @ts-expect-error
+				probs[k][j] += 1 / ITERATIONS;
+			}
+		}
+	}
+	const restricted = nba2027Restrictions
+		? new Set([
+				...nba2027Restrictions.restricted1,
+				...nba2027Restrictions.restricted5,
+			])
+		: undefined;
+	const firstPickTotal = result.reduce(
+		(sum, row, index) =>
+			sum + (restricted?.has(index) ? 0 : Math.max(0, row.chances)),
+		0,
+	);
+	if (firstPickTotal > 0) {
+		for (const [index, row] of result.entries()) {
+			probs[index] ??= [];
+			probs[index]![0] = restricted?.has(index)
+				? 0
+				: Math.max(0, row.chances) / firstPickTotal;
+		}
+	}
+
+	return probs;
+};
+
+// Exact state enumeration for NBA 2027's deferred restrictions. A restricted
+// team is removed from the draw when selected, but is inserted into the final
+// order only after the relevant protected slot has been filled.
+const exactRestrictedProbs = (
+	result: DraftLotteryResultArray,
+	numToPick: number,
+	restrictions: NonNullable<DraftLotteryResult["nba2027"]>,
+) => {
+	const probs = result.map(() => new Array(result.length).fill(0));
+	const restricted1 = new Set(restrictions.restricted1);
+	const restricted5 = new Set(restrictions.restricted5);
+	const record = (order: number[], probability: number) => {
+		for (const [position, index] of order.entries()) {
+			probs[index]![position] += probability;
+		}
+	};
+	const finish = (
+		remaining: number[],
+		order: number[],
+		pending1: number[],
+		pending5: number[],
+		probability: number,
+	) => record([...order, ...pending1, ...pending5, ...remaining], probability);
+	const visit = (
+		remaining: number[],
+		order: number[],
+		pending1: number[],
+		pending5: number[],
+		draws: number,
+		probability: number,
+	) => {
+		if (draws >= numToPick || remaining.length === 0) {
+			finish(remaining, order, pending1, pending5, probability);
+			return;
+		}
+		const total = remaining.reduce(
+			(sum, index) => sum + result[index]!.chances,
+			0,
+		);
+		if (total <= 0) {
+			finish(remaining, order, pending1, pending5, probability);
+			return;
+		}
+		for (const index of remaining) {
+			const chance = result[index]!.chances;
+			if (chance <= 0) {
+				continue;
+			}
+			const nextRemaining = remaining.filter((i) => i !== index);
+			const nextOrder = [...order];
+			let nextPending1 = [...pending1];
+			let nextPending5 = [...pending5];
+			if (nextOrder.length < 5 && restricted5.has(index)) {
+				nextPending5.push(index);
+			} else if (nextOrder.length < 1 && restricted1.has(index)) {
+				nextPending1.push(index);
+			} else {
+				nextOrder.push(index);
+			}
+			if (nextOrder.length === 1 && nextPending1.length > 0) {
+				nextOrder.push(...nextPending1);
+				nextPending1 = [];
+			}
+			if (nextOrder.length === 5 && nextPending5.length > 0) {
+				nextOrder.push(...nextPending5);
+				nextPending5 = [];
+			}
+			visit(
+				nextRemaining,
+				nextOrder,
+				nextPending1,
+				nextPending5,
+				draws + 1,
+				(probability * chance) / total,
+			);
+		}
+	};
+	visit(
+		result.map((_row, index) => index),
+		[],
+		[],
+		[],
+		0,
+		1,
+	);
+	return probs;
+};
+
+const exactPositiveInsufficientProbs = (
+	result: DraftLotteryResultArray,
+	numToPick: number,
+) => {
+	const probs = result.map(() => new Array(result.length).fill(0));
+	const visit = (
+		remaining: number[],
+		order: number[],
+		draws: number,
+		probability: number,
+	) => {
+		const total = remaining.reduce(
+			(sum, index) => sum + Math.max(0, result[index]!.chances),
+			0,
+		);
+		if (draws >= numToPick || total <= 0) {
+			for (const [position, index] of [...order, ...remaining].entries()) {
+				probs[index]![position] += probability;
+			}
+			return;
+		}
+		for (const index of remaining) {
+			const chance = result[index]!.chances;
+			if (chance <= 0) {
+				continue;
+			}
+			visit(
+				remaining.filter((i) => i !== index),
+				[...order, index],
+				draws + 1,
+				(probability * chance) / total,
+			);
+		}
+	};
+	visit(
+		result.map((_row, index) => index),
+		[],
+		0,
+		1,
+	);
+	return probs;
+};
+
+export const getDraftLotteryProbs = (
+	draftLotteryResult: DraftLotteryResult | DraftLotteryResultArray | undefined,
+	draftType: DraftType | "dummy" | undefined,
+	numToPick: number,
+): {
+	tooSlow: boolean;
+	probs?: (number | undefined)[][];
+} => {
+	if (
+		draftLotteryResult === undefined ||
+		draftType === undefined ||
+		draftType === "random" ||
+		draftType === "noLottery" ||
+		draftType === "noLotteryReverse" ||
+		draftType === "freeAgents" ||
+		draftType === "dummy"
+	) {
+		return {
+			tooSlow: false,
+		};
+	}
+	const result = Array.isArray(draftLotteryResult)
+		? draftLotteryResult
+		: draftLotteryResult.result;
+	const nba2027Restrictions = Array.isArray(draftLotteryResult)
+		? undefined
+		: draftLotteryResult.nba2027;
+
+	const probs: number[][] = [];
+	const totalChances = result.reduce(
+		(total, { chances }) => total + chances,
+		0,
+	);
+
+	if (totalChances <= 0) {
+		return {
+			tooSlow: false,
+			// With no positive weights simLottery preserves the input order; the UI
+			// must show that deterministic fallback rather than a fictitious uniform draw.
+			probs: result.map((_row, i) =>
+				result.map((_row2, j) => (i === j ? 1 : 0)),
+			),
+		};
+	}
+
+	if (draftType === "randomLottery") {
+		for (let i = 0; i < result.length; i++) {
+			probs[i] = new Array(result.length).fill(1 / result.length);
+		}
+
+		return {
+			tooSlow: false,
+			probs,
+		};
+	}
+
+	if (draftType === "coinFlip") {
+		for (let i = 0; i < result.length; i++) {
+			const row = [];
+			for (let j = 0; j < result.length; j++) {
+				if (i === 0 && j <= 1) {
+					row[j] = 0.5;
+				} else if (i === 1 && j <= 1) {
+					row[j] = 0.5;
+				} else if (i === j) {
+					row[j] = 1;
+				} else {
+					row[j] = 0;
+				}
+			}
+			probs[i] = row;
+		}
+
+		return {
+			tooSlow: false,
+			probs,
+		};
+	}
+
+	if (draftType === "nba321" && result.length === NBA_321_PROBS.length) {
+		return {
+			tooSlow: false,
+			probs: NBA_321_PROBS.map((row) => [...row]),
+		};
+	}
+
+	const tooSlow = draftLotteryProbsTooSlow(result.length, numToPick);
+	if (
+		!nba2027Restrictions &&
+		result.filter((row) => row.chances > 0).length < numToPick
+	) {
+		return {
+			tooSlow: false,
+			probs: exactPositiveInsufficientProbs(result, numToPick),
+		};
+	}
+	if (nba2027Restrictions && !tooSlow && result.length ** numToPick < 1e7) {
+		return {
+			tooSlow: false,
+			probs: exactRestrictedProbs(result, numToPick, nba2027Restrictions),
+		};
+	}
+
+	if (tooSlow) {
+		// Cache default baseball probs
+		if (
+			isSport("baseball") &&
+			result.length === 18 &&
+			draftType === "mlb2022"
+		) {
+			return {
+				tooSlow: false,
+				probs: [
+					[
+						0.165, 0.15576720794109877, 0.14480619110407933,
+						0.13164462525609194, 0.11576396415791242, 0.09684947768879096,
+						0.1901685338519709,
+					],
+					[
+						0.165, 0.15576720794109877, 0.14480619110407933,
+						0.13164462525609194, 0.11576396415791242, 0.09684947768879096,
+						0.16216299375004062, 0.02800554010196193,
+					],
+					[
+						0.165, 0.15576720794109877, 0.14480619110407933,
+						0.13164462525609194, 0.11576396415791242, 0.09684947768879096,
+						0.1372989076161051, 0.04972817226789706, 0.0031414539680165838,
+					],
+					[
+						0.1325, 0.1310306707642804, 0.12850710848231311,
+						0.12429941383491513, 0.11735911415382998, 0.10636242642454236,
+						0.15737955446462482, 0.09038312801617278, 0.011815968421073518,
+						0.0003626154382698181,
+					],
+					[
+						0.1, 0.10305373637995587, 0.10615566782894872, 0.10902391517888077,
+						0.11093885385919779, 0.11009938441999004, 0.1650406335376107,
+						0.15726738529774273, 0.03590545983633826, 0.002470374460535636,
+						0.000044589200803934105,
+					],
+					[
+						0.075, 0.07954255453721912, 0.084788396598796, 0.09082366239874036,
+						0.09756739415327453, 0.10424907028532834, 0.12937183781872205,
+						0.23332248004134803, 0.09315203830962038, 0.011686606061046956,
+						0.0004902875323218922, 0.000005672263575295469,
+					],
+					[
+						0.055, 0.05958960791902863, 0.06513682098526945, 0.0719382580916515,
+						0.0803443769663658, 0.09053491593412344, 0.05857753896084902,
+						0.26636246306414174, 0.20347964648709174, 0.04540432485296898,
+						0.003534696489450507, 0.00009660708998548051, 7.431590727775191e-7,
+					],
+					[
+						0.039,
+						0.04294156419477313,
+						0.04782746212076217,
+						0.054017775309038785,
+						0.062033119828371244,
+						0.07253025523340617,
+						undefined,
+						0.17493083121076475,
+						0.33875302649926914,
+						0.14633340549775828,
+						0.0205555226232268,
+						0.0010574687402663012,
+						0.000019468011580553388,
+						1.007307855866169e-7,
+					],
+					[
+						0.027,
+						0.03007527963450997,
+						0.03394597385877865,
+						0.03894355580840428,
+						0.04557891851313092,
+						0.05460299287110623,
+						undefined,
+						undefined,
+						0.31375240647859665,
+						0.34970960103461296,
+						0.09690677967664187,
+						0.009158007549822121,
+						0.0003224237034944421,
+						0.00000404693704304753,
+						1.3933878864773004e-8,
+					],
+					[
+						0.018,
+						0.020219733648188385,
+						0.02304154684570816,
+						0.026728546410766756,
+						0.03169835151609111,
+						0.03860275363950401,
+						undefined,
+						undefined,
+						undefined,
+						0.4440330726548158,
+						0.3298867003592393,
+						0.06347234622014694,
+						0.0042128022171693345,
+						0.0001032674208954107,
+						8.771364318569161e-7,
+						1.9310500467595202e-9,
+					],
+					[
+						0.014,
+						0.015784295687288927,
+						0.0180618463655901,
+						0.02105199351204514,
+						0.025106356830289306,
+						0.030784210615212516,
+						undefined,
+						undefined,
+						undefined,
+						undefined,
+						0.5485814241183381,
+						0.28580241850499394,
+						0.03898082001063498,
+						0.0018161387585839605,
+						0.000030329804913461072,
+						1.655831869833862e-7,
+						2.0891903783967186e-10,
+					],
+					[
+						0.011,
+						0.012435787420175098,
+						0.014273883950060847,
+						0.016695323655315984,
+						0.019992194998831554,
+						0.02463468372652866,
+						undefined,
+						undefined,
+						undefined,
+						undefined,
+						undefined,
+						0.6404074796312379,
+						0.23706579084753307,
+						0.022762741283476468,
+						0.0007243038348072441,
+						0.000007786269845417551,
+						2.4368995937630926e-8,
+						1.3207939680098094e-11,
+					],
+					[
+						0.009,
+						0.01019310065361076,
+						0.011723421652892491,
+						0.013743832887794625,
+						0.016501943085283247,
+						0.02039917533197575,
+						undefined,
+						undefined,
+						undefined,
+						undefined,
+						undefined,
+						undefined,
+						0.7193979520505391,
+						0.18660762059962163,
+						0.012183048588917621,
+						0.0002483803063985847,
+						0.0000015228076997002478,
+						2.035285280250164e-9,
+					],
+					[
+						0.0076,
+						0.008618326071554062,
+						0.00992618357441343,
+						0.011655473760020426,
+						0.014020386265896221,
+						0.017369761833142077,
+						undefined,
+						undefined,
+						undefined,
+						undefined,
+						undefined,
+						undefined,
+						undefined,
+						0.7887060842696096,
+						0.13642860528918216,
+						0.005610757918841672,
+						0.0000642551561055299,
+						1.6586126927624857e-7,
+					],
+					[
+						0.0062,
+						0.00703954072959407,
+						0.008119170018355057,
+						0.009548786204843018,
+						0.011507279472429693,
+						0.014287255497189061,
+						undefined,
+						undefined,
+						undefined,
+						undefined,
+						undefined,
+						undefined,
+						undefined,
+						undefined,
+						0.8506328214118445,
+						0.09060372648350994,
+						0.0020517113741696518,
+						0.000009708808066687886,
+					],
+					[
+						0.0048,
+						0.005456761554169285,
+						0.006302412928145415,
+						0.007423814055924308,
+						0.008962676160923824,
+						0.011151728799563145,
+						undefined,
+						undefined,
+						undefined,
+						undefined,
+						undefined,
+						undefined,
+						undefined,
+						undefined,
+						undefined,
+						0.9035291815071625,
+						0.05189891334138028,
+						0.000474511652701713,
+					],
+					[
+						0.0036,
+						0.004096927685109965,
+						0.004737461756390747,
+						0.0055878900855225845,
+						0.006756561492941474,
+						0.008421995432556492,
+						undefined,
+						undefined,
+						undefined,
+						undefined,
+						undefined,
+						undefined,
+						undefined,
+						undefined,
+						undefined,
+						undefined,
+						0.9459835727427753,
+						0.020815590804747444,
+					],
+					[
+						0.0023,
+						0.002620489297245929,
+						0.0030340697213373548,
+						0.003583883037859111,
+						0.004340580229405994,
+						0.005420956889431526,
+						undefined,
+						undefined,
+						undefined,
+						undefined,
+						undefined,
+						undefined,
+						undefined,
+						undefined,
+						undefined,
+						undefined,
+						undefined,
+						0.9787000208246268,
+					],
+				],
+			};
+		} else {
+			// Estimate probs
+			return {
+				tooSlow,
+				probs: monteCarloLotteryProbs(
+					result,
+					numToPick,
+					draftType,
+					nba2027Restrictions,
+				),
+			};
+		}
+	}
+
+	const skipped: number[][] = [];
+
+	// Get probabilities of top N picks for all teams
+	for (let i = 0; i < result.length; i++) {
+		// Initialize values that we'll definitely fill in soon
+		probs[i] = new Array(numToPick).fill(0);
+
+		// +1 is to handle the case of 0 skips to N skips
+		skipped[i] = Array(numToPick + 1).fill(0);
+	}
+
+	const getProb = (indexes: number[]): number => {
+		const currentTeamIndex = indexes[0]!;
+		const prevLotteryWinnerIndexes = indexes.slice(1);
+
+		let chancesLeft = totalChances;
+		for (const prevTeamIndex of prevLotteryWinnerIndexes) {
+			chancesLeft -= result[prevTeamIndex]!.chances;
+		}
+
+		const priorProb =
+			prevLotteryWinnerIndexes.length === 0
+				? 1
+				: getProb(prevLotteryWinnerIndexes);
+
+		if (chancesLeft <= 0) {
+			return 0;
+		}
+		const prob = (priorProb * result[currentTeamIndex]!.chances) / chancesLeft;
+
+		return prob;
+	};
+	if (result.filter((row) => row.chances > 0).length < numToPick) {
+		return {
+			tooSlow: false,
+			probs: monteCarloLotteryProbs(result, numToPick, draftType),
+		};
+	}
+
+	for (let pickIndex = 0; pickIndex < numToPick; pickIndex += 1) {
+		const range = new MultiDimensionalRange(result.length, pickIndex + 1);
+		for (const indexes of range) {
+			const indexesSet = new Set(indexes);
+			if (indexes.length !== indexesSet.size) {
+				// Skip case where this team already got an earlier pick
+				continue;
+			}
+
+			const currentTeamIndex = indexes[0];
+
+			// We're looking at every combination of lottery results. getProb will fill in the probability of this result in probs
+			const prob = getProb(indexes);
+			// @ts-expect-error
+			probs[currentTeamIndex][pickIndex] += prob;
+
+			// For the later picks, account for how many times each team was "skipped" (lower lottery team won lottery and moved ahead) and keep track of those probabilities
+			if (pickIndex === numToPick - 1) {
+				for (let i = 0; i < skipped.length; i++) {
+					if (indexesSet.has(i)) {
+						continue;
+					}
+
+					let skipCount = 0;
+					for (const ind of indexes) {
+						if (ind > i) {
+							skipCount += 1;
+						}
+					}
+
+					// @ts-expect-error
+					skipped[i][skipCount] += prob;
+				}
+			}
+		}
+	}
+
+	// Fill in picks (N+1)+
+	for (let i = 0; i < result.length; i++) {
+		// Fill in table after first N picks
+		for (let j = 0; j < numToPick + 1; j++) {
+			if (i + j > numToPick - 1 && i + j < result.length) {
+				// @ts-expect-error
+				probs[i][i + j] = skipped[i][j];
+			}
+		}
+	}
+	if (nba2027Restrictions) {
+		const restricted = new Set([
+			...nba2027Restrictions.restricted1,
+			...nba2027Restrictions.restricted5,
+		]);
+		const firstPickTotal = result.reduce(
+			(sum, row, index) => sum + (restricted.has(index) ? 0 : row.chances),
+			0,
+		);
+		for (let i = 0; i < result.length; i++) {
+			probs[i]![0] = restricted.has(i)
+				? 0
+				: result[i]!.chances / firstPickTotal;
+		}
+	}
+
+	return {
+		tooSlow,
+		probs,
+	};
+};

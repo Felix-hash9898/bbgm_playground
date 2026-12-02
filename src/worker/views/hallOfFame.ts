@@ -1,0 +1,66 @@
+import { bySport, PHASE } from "../../common/index.ts";
+import { idb } from "../db/index.ts";
+import { g, processPlayersHallOfFame } from "../util/index.ts";
+import type { UpdateEvents } from "../../common/types.ts";
+import addFirstNameShort from "../util/addFirstNameShort.ts";
+
+// gpF is used on processPlayersHallOfFame for baseball
+export const extraStats = bySport({
+	baseball: ["gpF"],
+	basketball: [],
+	football: [],
+	hockey: [],
+});
+
+const updatePlayers = async (inputs: unknown, updateEvents: UpdateEvents) => {
+	if (
+		updateEvents.includes("firstRun") ||
+		(updateEvents.includes("newPhase") &&
+			g.get("phase") === PHASE.DRAFT_LOTTERY)
+	) {
+		const stats = bySport({
+			baseball: ["keyStats", "war"],
+			basketball: [
+				"gp",
+				"min",
+				"pts",
+				"trb",
+				"ast",
+				"per",
+				"ewa",
+				"ws",
+				"ws48",
+			],
+			football: ["keyStats", "av"],
+			hockey: ["keyStats", "ops", "dps", "ps"],
+		});
+		const playersAll = await idb.getCopies.players(
+			{
+				hof: true,
+			},
+			"noCopyCache",
+		);
+		const players = await idb.getCopies.playersPlus(playersAll, {
+			attrs: [
+				"pid",
+				"firstName",
+				"lastName",
+				"draft",
+				"retiredYear",
+				"statsTids",
+				"awards",
+			],
+			ratings: ["season", "ovr", "pos"],
+			stats: ["season", "abbrev", "tid", ...stats, ...extraStats],
+			fuzz: true,
+		});
+
+		return {
+			players: addFirstNameShort(processPlayersHallOfFame(players)),
+			stats,
+			userTid: g.get("userTid"),
+		};
+	}
+};
+
+export default updatePlayers;

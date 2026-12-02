@@ -1,0 +1,34 @@
+*~
+*.pyc
+*.sublime-project
+*.sublime-workspace
+/node_modules
+/npm-debug.log
+/build
+/local.log
+/stats-*.html
+/.idea/
+/foo
+/.vscode
+/tools/names-groups-html
+
+# Local / sensitive / build artifacts
+.DS_Store
+.env
+.env.*
+*.key
+*.pem
+/dist/
+/build/
+coverage/
+.cache/
+.vite/
+.turbo/
+# data/ (do not ignore; needed to run locally)
+outputs/
+
+# Local workflow state and archived research trees
+/.ai-bridge/
+/.serena/
+/analysis/hgt-calibration-gamesim/
+/analysis/usage-bias-audit/

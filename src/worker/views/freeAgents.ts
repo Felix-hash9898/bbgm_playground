@@ -1,0 +1,370 @@
+import { bySport, isSport, PHASE, PLAYER } from "../../common/index.ts";
+import type {
+	Phase,
+	Player,
+	UpdateEvents,
+	ViewInput,
+} from "../../common/types.ts";
+import { orderBy } from "../../common/utils.ts";
+import { player, team } from "../core/index.ts";
+import {
+	getContractException,
+	getMaxContractForPlayer,
+	getMaxContractForPlayerAndTerm,
+	hasDesignatedVeteranContractRights,
+} from "../core/contracts/contractLimits.ts";
+import {
+	getBasketballContractTerm,
+	getBasketballMechanismMaxContractLength,
+	getContractYearsFromExpiration,
+} from "../core/contracts/contractTerm.ts";
+import {
+	getMinContractForPlayer,
+	withContractCapHitForPlayer,
+} from "../core/contracts/contractMinimum.ts";
+import { isStandardContract } from "../core/contracts/contractTwoWay.ts";
+import { idb } from "../db/index.ts";
+import { g } from "../util/index.ts";
+import addFirstNameShort from "../util/addFirstNameShort.ts";
+import { loadAbbrevs } from "./gameLog.ts";
+
+export const addMood = async (players: Player[]) => {
+	const moods: Awaited<ReturnType<(typeof player)["moodInfos"]>>[] = [];
+	for (const p of players) {
+		moods.push(await player.moodInfos(p));
+	}
+
+	return players.map((p, i) => ({
+		...p,
+		mood: moods[i],
+	}));
+};
+
+export const freeAgentStats = bySport({
+	baseball: ["gp", "keyStats", "war"],
+	basketball: ["min", "pts", "trb", "ast", "per", "vorp"],
+	football: ["gp", "keyStats", "av"],
+	hockey: ["gp", "keyStats", "ops", "dps", "ps"],
+});
+
+const isSeason = (
+	freeAgencySeason: number,
+	toCheck: {
+		season: number;
+		phase: Phase;
+	},
+) => {
+	return (
+		(toCheck.season === freeAgencySeason && toCheck.phase >= PHASE.PLAYOFFS) ||
+		(toCheck.season === freeAgencySeason + 1 && toCheck.phase < PHASE.PLAYOFFS)
+	);
+};
+
+export type FreeAgentTransaction = Extract<
+	NonNullable<Player["transactions"]>[number],
+	{ type: "freeAgent" }
+>;
+
+type FreeAgentSignability = {
+	canAffordNow: boolean;
+	contractExceptionType?: ReturnType<typeof getContractException>["type"];
+	contract?: Player["contract"];
+};
+
+const getFreeAgentSignability = ({
+	p,
+	payroll,
+	userTeam,
+}: {
+	p: Player & {
+		mood?: Awaited<ReturnType<(typeof player)["moodInfos"]>>;
+	};
+	payroll: number;
+	userTeam: Awaited<ReturnType<(typeof idb)["cache"]["teams"]["get"]>>;
+}): FreeAgentSignability => {
+	const birdException =
+		g.get("salaryCapType") === "soft" &&
+		hasDesignatedVeteranContractRights(p, g.get("userTid"));
+	const demand = {
+		amount: p.mood?.user.contractAmount ?? p.contract.amount,
+		exp: p.contract.exp,
+	};
+	const mechanism = birdException ? "bird" : "capSpace";
+	let quote = demand;
+	if (
+		isSport("basketball") &&
+		g.get("salaryCapType") !== "none" &&
+		getContractYearsFromExpiration({ expiration: demand.exp }) >
+			getBasketballMechanismMaxContractLength(mechanism)
+	) {
+		const term = getBasketballContractTerm(p, {
+			mechanism,
+			teamTid: g.get("userTid"),
+		});
+		if (!term) {
+			return { canAffordNow: false };
+		}
+		quote = { ...demand, exp: term.expiration };
+	}
+	const contract = withContractCapHitForPlayer(p, quote);
+
+	if (
+		!p.mood?.user.willing ||
+		contract.amount >
+			(isSport("basketball") && g.get("salaryCapType") !== "none"
+				? getMaxContractForPlayerAndTerm(
+						p,
+						g.get("userTid"),
+						getContractYearsFromExpiration({ expiration: contract.exp }),
+					)
+				: getMaxContractForPlayer(p)) ||
+		contract.amount < getMinContractForPlayer(p)
+	) {
+		return {
+			canAffordNow: false,
+			contract,
+		};
+	}
+
+	const contractException = getContractException({
+		birdException,
+		contract,
+		p,
+		payroll,
+		team: userTeam,
+	});
+
+	return {
+		canAffordNow: contractException.type !== undefined,
+		contractExceptionType: contractException.type,
+		contract,
+	};
+};
+
+const getPlayers = async (
+	season: number | "current",
+	freeAgencySeason: number,
+	type: "both" | "available" | "signed",
+) => {
+	let available: Player[] = [];
+	let signed: Player[] = [];
+	let user: Player[] = [];
+
+	if (season === "current") {
+		user = await idb.cache.players.indexGetAll(
+			"playersByTid",
+			g.get("userTid"),
+		);
+
+		if (type !== "signed") {
+			available = await idb.cache.players.indexGetAll(
+				"playersByTid",
+				PLAYER.FREE_AGENT,
+			);
+		}
+
+		if (type !== "available") {
+			signed = await idb.cache.players.getAll();
+		}
+
+		if (type === "both") {
+			// Ensure players don't appear both available and signed, like they were signed and then released again
+			const availablePids = new Set(available.map((p) => p.pid));
+			signed = signed.filter((p) => !availablePids.has(p.pid));
+		}
+	} else {
+		if (type !== "available") {
+			signed = await idb.getCopies.players(
+				{ activeSeason: season },
+				"noCopyCache",
+			);
+		}
+	}
+
+	const processedSigned: (Player & {
+		freeAgentType: "signed";
+		freeAgentTransaction: FreeAgentTransaction;
+	})[] = [];
+	for (const p of signed) {
+		const freeAgentTransaction = p.transactions?.findLast(
+			(row) => row.type === "freeAgent" && isSeason(freeAgencySeason, row),
+		);
+		if (freeAgentTransaction) {
+			processedSigned.push({
+				...p,
+				freeAgentType: "signed",
+
+				// @ts-expect-error
+				freeAgentTransaction,
+			});
+		}
+	}
+
+	return {
+		freeAgents: [
+			...(await addMood(
+				available.map((p) => {
+					return {
+						...p,
+						freeAgentType: "available",
+					};
+				}),
+			)),
+			...processedSigned,
+		],
+		user,
+	};
+};
+
+const updateFreeAgents = async (
+	{ season, type }: ViewInput<"freeAgents">,
+	updateEvents: UpdateEvents,
+	state: any,
+) => {
+	if (
+		updateEvents.includes("firstRun") ||
+		season === "current" ||
+		(updateEvents.includes("newPhase") &&
+			g.get("phase") === PHASE.FREE_AGENCY) ||
+		season !== state.season ||
+		type !== state.type
+	) {
+		const userTid = g.get("userTid");
+
+		let freeAgencySeason;
+		if (season === "current") {
+			if (g.get("phase") >= PHASE.PLAYOFFS) {
+				freeAgencySeason = g.get("season");
+			} else {
+				freeAgencySeason = g.get("season") - 1;
+			}
+		} else {
+			// Starting free agency in season, up until right before free agency in season + 1
+			freeAgencySeason = season;
+		}
+
+		const payroll = await team.getPayroll(userTid);
+		const userTeam = await idb.cache.teams.get(userTid);
+		const playersByType = await getPlayers(season, freeAgencySeason, type);
+		const capSpace = (g.get("salaryCap") - payroll) / 1000;
+		const signabilityByPid = new Map<number, FreeAgentSignability>();
+		if (season === "current") {
+			for (const p of playersByType.freeAgents) {
+				if (p.tid === PLAYER.FREE_AGENT && "mood" in p) {
+					signabilityByPid.set(
+						p.pid,
+						getFreeAgentSignability({
+							p,
+							payroll,
+							userTeam,
+						}),
+					);
+				}
+			}
+		}
+
+		let players = addFirstNameShort(
+			await idb.getCopies.playersPlus(playersByType.freeAgents, {
+				attrs: [
+					"pid",
+					"firstName",
+					"lastName",
+					"age",
+					"contract",
+					"injury",
+					"watch",
+					"jerseyNumber",
+					"mood",
+					"draft",
+
+					// Added in getPlayers
+					"freeAgentType",
+					"freeAgentTransaction",
+				],
+				ratings: ["ovr", "pot", "dovr", "dpot", "skills", "pos"],
+				stats: freeAgentStats,
+				season: season === "current" ? g.get("season") : freeAgencySeason,
+				showNoStats: true,
+				showRookies: true,
+				fuzz: true,
+				oldStats: true,
+			}),
+		);
+
+		// Apply contract
+		let abbrevs;
+		for (const p of players) {
+			if (p.freeAgentType === "available") {
+				p.contract.amount = p.mood.user.contractAmount / 1000;
+				const signability = signabilityByPid.get(p.pid);
+				p.contract.exp = signability?.contract?.exp ?? p.contract.exp;
+				p.canAffordNow = signability?.canAffordNow ?? false;
+				p.contractExceptionType = signability?.contractExceptionType;
+			} else {
+				let event;
+				if (p.freeAgentTransaction.eid !== undefined) {
+					event = await idb.getCopy.events(
+						{ eid: p.freeAgentTransaction.eid },
+						"noCopyCache",
+					);
+				}
+				if (event && event.type === "freeAgent" && event.contract) {
+					p.contract = {
+						amount: event.contract.amount / 1000,
+						exp: event.contract.exp,
+					};
+				} else {
+					p.contract = {
+						amount: 0,
+						exp: p.freeAgentTransaction.season,
+					};
+				}
+
+				if (!abbrevs) {
+					// + 1 because it should consider abbrevs from the next game actually played, which will be the following calendar year after free agency starts
+					abbrevs = await loadAbbrevs(freeAgencySeason + 1);
+				}
+				p.freeAgentTransaction.abbrev = abbrevs[p.freeAgentTransaction.tid];
+			}
+		}
+
+		// Default sort, used for the compare players link
+		players = orderBy(players, (p) => p.contract.amount, "desc");
+
+		const userPlayers = await idb.getCopies.playersPlus(playersByType.user, {
+			attrs: [],
+			ratings: ["pos"],
+			stats: [],
+			season: g.get("season"),
+			showNoStats: true,
+			showRookies: true,
+		});
+
+		const numRosterSpots =
+			g.get("maxRosterSize") -
+			playersByType.user.filter((p) => isStandardContract(p.contract)).length;
+
+		return {
+			capSpace,
+			challengeNoFreeAgents: g.get("challengeNoFreeAgents"),
+			challengeNoRatings: g.get("challengeNoRatings"),
+			freeAgencySeason,
+			luxuryPayroll: g.get("luxuryPayroll") / 1000,
+			salaryCapType: g.get("salaryCapType"),
+			maxContract: g.get("maxContract"),
+			minContract: g.get("minContract"),
+			numRosterSpots,
+			spectator: g.get("spectator"),
+			payroll: payroll / 1000,
+			phase: g.get("phase"),
+			players,
+			season,
+			startingSeason: g.get("startingSeason"),
+			stats: freeAgentStats,
+			type,
+			userPlayers,
+		};
+	}
+};
+
+export default updateFreeAgents;

@@ -1,0 +1,69 @@
+{
+  "cells": [
+    {
+      "start": 2021,
+      "seed": 71,
+      "years": 18
+    },
+    {
+      "start": 2021,
+      "seed": 72,
+      "years": 18
+    },
+    {
+      "start": 2021,
+      "seed": 73,
+      "years": 18
+    },
+    {
+      "start": 2021,
+      "seed": 76,
+      "years": 18
+    },
+    {
+      "start": 2024,
+      "seed": 81,
+      "years": 18
+    },
+    {
+      "start": 2024,
+      "seed": 82,
+      "years": 18
+    },
+    {
+      "start": 2024,
+      "seed": 83,
+      "years": 18
+    },
+    {
+      "start": 2024,
+      "seed": 90,
+      "years": 18
+    },
+    {
+      "start": 2008,
+      "seed": 95,
+      "years": 18
+    },
+    {
+      "start": 2008,
+      "seed": 96,
+      "years": 18
+    },
+    {
+      "start": 2008,
+      "seed": 97,
+      "years": 18
+    },
+    {
+      "start": 1998,
+      "seed": 101,
+      "years": 6
+    },
+    {
+      "start": 1998,
+      "seed": 102,
+      "years": 6
+    }
+  ]
+}
