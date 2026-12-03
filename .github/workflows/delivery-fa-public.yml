@@ -1,0 +1,63 @@
+name: BBGM delivery fix check (contract demands) through a full next season
+
+on:
+  push:
+    branches:
+      - research/bbgm-delivery-fa-20261203
+
+permissions:
+  contents: read
+
+env:
+  MAIN: b52851f74aebefaf08d279a34ec44a41c59a4277
+  HUSKY: 0
+  PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: 1
+  SPORT: basketball
+
+jobs:
+  gate:
+    if: ${{ github.event.repository.private == false }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 330
+    env:
+      BBGM_LONG_FOUR_WAY: 1
+      BBGM_LONG_GENERATOR: m0
+      BBGM_LONG_PLAYWRIGHT_ROOT: m0
+      BBGM_LONG_VARIANTS: m0,m0r,mkva,mkvar,mkvb
+      BBGM_LONG_MODES: season
+      BBGM_LONG_SIZES: real
+      BBGM_LONG_DETAIL_ALL: 1
+      BBGM_LONG_NEXT_SEASON: 1
+      BBGM_LONG_NEXT_SEASON_FULL: 1
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24.x"
+      - name: Build main, the fixed delivery (mkva) and the main-FA-logic variant (mkvb)
+        run: |
+          set -euo pipefail
+          sha256sum --check fixtures/sha256.txt
+          mkdir -p receipts
+          sha256sum delivery*.patch > receipts/sources.txt
+          bash build_main_chain.sh "$RUNNER_TEMP/gate" m0:r mkva:r mkvb:r
+          ln -s "$RUNNER_TEMP/gate/m0" "$RUNNER_TEMP/gate/m0r"
+          ln -s "$RUNNER_TEMP/gate/mkva" "$RUNNER_TEMP/gate/mkvar"
+      - name: Replay season, offseason and the whole next season
+        run: |
+          BBGM_LONG_DUMP_DIR="$RUNNER_TEMP/dumps" node longitudinal_browser.mjs "$RUNNER_TEMP/gate" fixtures/league11-2021.json.gz receipts
+      - name: Compare draws and logical stores with main
+        if: always()
+        run: |
+          python3 equivalence_compare.py receipts/longitudinal.json "$RUNNER_TEMP/dumps" receipts/equivalence-main.json \
+            m0 m0 m0r mkva mkvar >> "$GITHUB_STEP_SUMMARY" || true
+          python3 equivalence_compare.py receipts/longitudinal.json "$RUNNER_TEMP/dumps" receipts/equivalence-mkvb.json \
+            m0 m0 mkvb >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bbgm-delivery-fa-gate
+          path: receipts/
+          retention-days: 3

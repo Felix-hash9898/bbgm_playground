@@ -26,7 +26,12 @@ for spec in "$@"; do
     tools/watch tools/babel-plugin-sport-functions public data src | tar -x -C "$dir"
   git -C "$dir" init --quiet
   if [[ "$stage" == mkv* ]]; then
-    git -C "$dir" apply "$ws/delivery.patch"
+    # mkva, mkvb ...: delivery-<stage>.patch when present (a rerun link such as mkvar shares mkva's build).
+    if [[ -f "$ws/delivery-$stage.patch" ]]; then
+      git -C "$dir" apply "$ws/delivery-$stage.patch"
+    else
+      git -C "$dir" apply "$ws/delivery.patch"
+    fi
   elif [[ "$stage" != m0* ]]; then
     git -C "$dir" apply "$ws/game-cpu-growth-k.patch"
     for patch in idb-native-candidate player-history-candidate daily-player-journal parity-day-cpu \

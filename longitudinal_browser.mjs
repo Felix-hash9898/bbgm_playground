@@ -21,6 +21,8 @@ const parityRecovery = process.env.BBGM_LONG_PARITY_RECOVERY === "1";
 const parityProfile = process.env.BBGM_LONG_PARITY_PROFILE === "1";
 const protectHistoricalStats = process.env.BBGM_LONG_PROTECT_HISTORY === "1";
 const nextSeasonReplay = process.env.BBGM_LONG_NEXT_SEASON === "1";
+// After the next-season week, also play the rest of that regular season and its playoffs (dumped like any sample).
+const nextSeasonFull = process.env.BBGM_LONG_NEXT_SEASON_FULL === "1";
 const retainedJournal = variant => [
 	"parity-retained", "growth-k-parity", "parity-hotspots", "parity-fields", "parity-packed", "parity-batch-copy",
 	"playground-deep", "growth-k-deep",
@@ -784,6 +786,14 @@ async function measureFourWay(openingPath) {
 								assert.equal(next.dayCalls, 7, "next-season continuation must cover seven days");
 								result.seasonContinuations.push({variant, offseasonMs, nextSeason: next.after.season,
 									games: next.games, frameMs: next.timing.frameMs, combinedMs: offseasonMs + next.timing.frameMs});
+								if (nextSeasonFull) {
+									const rest = await operate(session, {checkpoint, variant, mode: "next-regular-season",
+										repetition: 0, seed: seed + 3, action: "Until playoffs", detail: true});
+									assert.equal(rest.after.phase, 3, "next regular season must finish at the playoffs");
+									const nextPlayoffs = await operate(session, {checkpoint, variant, mode: "next-playoffs",
+										repetition: 0, seed: seed + 4, action: "Through playoffs", detail: true});
+									assert(nextPlayoffs.after.phase > 3, "next season must include the completed playoffs");
+								}
 							} catch (error) {
 								const failure = {checkpoint, variant, mode: "next-season-week", error: String(error).split("\n")[0]};
 								result.errors.push(failure);
