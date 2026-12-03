@@ -1,0 +1,164 @@
+name: BBGM final delivery verification (static, tests, equivalence through two seasons, save migration)
+
+on:
+  push:
+    branches:
+      - research/bbgm-delivery-final-20261203
+
+permissions:
+  contents: read
+
+env:
+  MAIN: b52851f74aebefaf08d279a34ec44a41c59a4277
+  HUSKY: 0
+  PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: 1
+
+jobs:
+  suite:
+    if: ${{ github.event.repository.private == false }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 200
+    strategy:
+      fail-fast: false
+      matrix:
+        build: [main, delivery]
+        part: [static, node, chromium]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24.x"
+      - name: Check out main (and apply the delivery patch)
+        run: |
+          set -euo pipefail
+          mkdir -p receipts
+          src="$RUNNER_TEMP/src"
+          mkdir -p "$src"
+          git -C "$src" init --quiet
+          git -C "$src" fetch --quiet --depth=1 "https://github.com/$GITHUB_REPOSITORY.git" "$MAIN"
+          git -C "$src" checkout --quiet --detach FETCH_HEAD
+          if [[ "${{ matrix.build }}" == delivery ]]; then git -C "$src" apply --index "$GITHUB_WORKSPACE/delivery.patch"; fi
+          { git -C "$src" rev-parse HEAD; sha256sum delivery.patch; git -C "$src" write-tree; node -v; } > receipts/sources.txt
+          cd "$src"
+          npm exec --yes --package=pnpm@10 -- pnpm install --frozen-lockfile --ignore-scripts
+          if [[ "${{ matrix.part }}" == chromium ]]; then node_modules/.bin/playwright install --with-deps chromium; fi
+          cp "$GITHUB_WORKSPACE/chromium.config.ts" perf.chromium.config.ts
+      - name: Run ${{ matrix.part }} on ${{ matrix.build }}
+        run: |
+          unset SPORT
+          cd "$RUNNER_TEMP/src"
+          out="$GITHUB_WORKSPACE/receipts/${{ matrix.build }}-${{ matrix.part }}"
+          node --run pre-test > "$out-pretest.log" 2>&1
+          set +e
+          case "${{ matrix.part }}" in
+            static)
+              node_modules/.bin/eslint > "$out-eslint.log" 2>&1; echo "eslint exit $?" >> "$out-status.txt"
+              node_modules/.bin/tsc > "$out-tsc.log" 2>&1; echo "tsc exit $?" >> "$out-status.txt"
+              ;;
+            node)
+              node_modules/.bin/vitest run --project basketball --project football \
+                --reporter=default --reporter=json --outputFile="$out.json" > "$out.log" 2>&1
+              echo "vitest node exit $?" >> "$out-status.txt"
+              ;;
+            chromium)
+              node_modules/.bin/vitest run --config perf.chromium.config.ts --project browser \
+                --reporter=default --reporter=json --outputFile="$out.json" > "$out.log" 2>&1
+              echo "vitest chromium exit $?" >> "$out-status.txt"
+              ;;
+          esac
+          set -e
+          tail -n 30 "$out"*.log
+          { echo "### ${{ matrix.build }} ${{ matrix.part }}"; cat "$out-status.txt"; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bbgm-final-suite-${{ matrix.build }}-${{ matrix.part }}
+          path: receipts/
+          retention-days: 3
+
+  gate:
+    if: ${{ github.event.repository.private == false }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 340
+    env:
+      SPORT: basketball
+      BBGM_LONG_FOUR_WAY: 1
+      BBGM_LONG_GENERATOR: m0
+      BBGM_LONG_PLAYWRIGHT_ROOT: m0
+      BBGM_LONG_VARIANTS: m0,m0r,mkv,mkvr
+      BBGM_LONG_MODES: day,week,month,season
+      BBGM_LONG_SIZES: real
+      BBGM_LONG_DETAIL_ALL: 1
+      BBGM_LONG_NEXT_SEASON: 1
+      BBGM_LONG_NEXT_SEASON_FULL: 1
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24.x"
+      - name: Build main and the delivery with the random-draw trace
+        run: |
+          set -euo pipefail
+          sha256sum --check fixtures/sha256.txt
+          mkdir -p receipts
+          sha256sum delivery.patch > receipts/sources.txt
+          bash build_main_chain.sh "$RUNNER_TEMP/gate" m0:r mkv:r
+          ln -s "$RUNNER_TEMP/gate/m0" "$RUNNER_TEMP/gate/m0r"
+          ln -s "$RUNNER_TEMP/gate/mkv" "$RUNNER_TEMP/gate/mkvr"
+      - name: Replay day, week, month, season, offseason and the whole next season
+        run: |
+          BBGM_LONG_DUMP_DIR="$RUNNER_TEMP/dumps" node longitudinal_browser.mjs "$RUNNER_TEMP/gate" fixtures/league11-2021.json.gz receipts
+      - name: Compare draws and logical stores with main
+        if: always()
+        run: |
+          python3 equivalence_compare.py receipts/longitudinal.json "$RUNNER_TEMP/dumps" receipts/equivalence-main.json \
+            m0 m0 m0r mkv mkvr >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bbgm-final-gate
+          path: receipts/
+          retention-days: 3
+
+  migration:
+    if: ${{ github.event.repository.private == false }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    env:
+      SPORT: basketball
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24.x"
+      - name: Build main and the delivery as ordinary production builds
+        run: |
+          set -euo pipefail
+          sha256sum --check fixtures/sha256.txt
+          mkdir -p receipts
+          sha256sum delivery.patch > receipts/sources.txt
+          bash build_main_chain.sh "$RUNNER_TEMP/migration" m0u:u mkvu:u
+      - name: Upgrade main's league in place, export, roll back to main
+        run: |
+          node delivery_migration.mjs "$RUNNER_TEMP/migration" fixtures/league11-2021.json.gz receipts/migration
+      - name: Keep only the report (exports are large)
+        if: always()
+        run: |
+          mkdir -p receipts/exports
+          for f in receipts/migration/*.json; do
+            [[ "$(basename "$f")" == migration.json ]] && continue
+            sha256sum "$f" >> receipts/exports/sha256.txt
+            rm -f "$f"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bbgm-final-migration
+          path: receipts/
+          retention-days: 3

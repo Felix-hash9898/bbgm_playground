@@ -81,7 +81,16 @@ async function usePage(build) {
 	page = await context.newPage();
 	page.setDefaultTimeout(60_000);
 	pageErrors = [];
-	page.on("pageerror", (error) => pageErrors.push(`${error.name}: ${error.message}`.slice(0, 300)));
+	page.on("pageerror", (error) => {
+		const text = `${error.name}: ${error.message}`.slice(0, 300);
+		// Service workers are blocked in this test, so the app's update check finds no
+		// registration. Main shows the same message; count it, do not fail on it.
+		if (text === "TypeError: Cannot read properties of undefined (reading 'waiting')") {
+			result.serviceWorkerCheckErrors = (result.serviceWorkerCheckErrors ?? 0) + 1;
+		} else {
+			pageErrors.push(text);
+		}
+	});
 	return page;
 }
 
