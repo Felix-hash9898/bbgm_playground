@@ -229,7 +229,7 @@ index 000000000..c18b1b035
 +	};
 +};
 diff --git a/src/worker/core/game/play.transaction.test.ts b/src/worker/core/game/play.transaction.test.ts
-index 448a9ebdc..a5b8d732a 100644
+index 448a9ebdc..11e4476b1 100644
 --- a/src/worker/core/game/play.transaction.test.ts
 +++ b/src/worker/core/game/play.transaction.test.ts
 @@ -159,7 +159,7 @@ test(
@@ -255,7 +255,50 @@ index 448a9ebdc..a5b8d732a 100644
  	assert.strictEqual((await idb.cache.schedule.getAll()).length, 1);
  	assert.strictEqual((await idb.cache.games.getAll()).length, 3);
  	assert.strictEqual(lock.get("gameSim"), false);
-@@ -402,6 +406,63 @@ test("Stop retains the active request lock until settlement completes and blocks
+@@ -313,19 +317,27 @@ test("an injury is published only after durable settlement; failed days discard
+ 		gamesRemaining: 8,
+ 	});
+ 	const published: string[] = [];
+-	vi.spyOn(uiTransport, "default").mockImplementation((async (
++	// Events are sent without waiting for the UI, so record the event when it is
++	// sent and check that the day was already durable at that moment.
++	const durableAtPublish: Promise<void>[] = [];
++	vi.spyOn(uiTransport, "default").mockImplementation(((
+ 		name: string,
+ 		args: any[],
+ 	) => {
+ 		if (name === "showEvent" && args[0].type === "injuredList") {
+-			const saved = await readPlayer(injuredPid!);
+-			expect(saved!.injury).toMatchObject({
+-				type: "Sprained Ankle",
+-				gamesRemaining: 8,
+-			});
+-			expect(await idb.league.getAll("games")).toHaveLength(1);
+ 			published.push(args[0].type);
++			durableAtPublish.push(
++				(async () => {
++					const saved = await readPlayer(injuredPid!);
++					expect(saved!.injury).toMatchObject({
++						type: "Sprained Ankle",
++						gamesRemaining: 8,
++					});
++					expect(await idb.league.getAll("games")).toHaveLength(1);
++				})(),
++			);
+ 		}
++		return Promise.resolve();
+ 	}) as any);
+ 	vi.mocked(trade.betweenAiTeams).mockRejectedValueOnce(
+ 		new Error("settlement failed"),
+@@ -336,6 +348,7 @@ test("an injury is published only after durable settlement; failed days discard
+ 	expect(published).toHaveLength(0);
+ 	await play(1, {});
+ 	expect(published).toEqual(["injuredList"]);
++	await Promise.all(durableAtPublish);
+ 	await reopenCache();
+ 	expect((await idb.cache.players.get(injuredPid!))!.injury).toMatchObject({
+ 		type: "Sprained Ankle",
+@@ -402,6 +415,63 @@ test("Stop retains the active request lock until settlement completes and blocks
  	expect(await idb.league.getAll("games")).toHaveLength(1);
  });
  
@@ -956,35 +999,40 @@ index 517b029ca..b82e77800 100644
  		this._getDirtyTokenMap(store).set(id, nextToken);
 diff --git a/src/worker/util/logEvent.gameDay.test.ts b/src/worker/util/logEvent.gameDay.test.ts
 new file mode 100644
-index 000000000..01e614acb
+index 000000000..01c400ac2
 --- /dev/null
 +++ b/src/worker/util/logEvent.gameDay.test.ts
-@@ -0,0 +1,44 @@
+@@ -0,0 +1,50 @@
 +import { afterEach, describe, expect, test, vi } from "vitest";
++import * as uiTransport from "./toUI.ts";
++import logEvent, { beginGameDayNotifications } from "./logEvent.ts";
 +
-+const sent: unknown[] = [];
-+
-+// A tab that was closed or reloaded never answers.
-+vi.mock("./toUI.ts", () => ({
-+	default: vi.fn((name: string, args: unknown[]) => {
-+		sent.push([name, ...args]);
-+		return new Promise(() => {});
-+	}),
-+}));
-+
-+const { beginGameDayNotifications, default: logEvent } = await import(
-+	"./logEvent.ts"
-+);
++const sent: string[] = [];
 +
 +describe("game-day notifications", () => {
 +	afterEach(() => {
 +		sent.length = 0;
++		vi.restoreAllMocks();
 +	});
 +
++	const neverAnsweringTab = () => {
++		// A tab that was closed or reloaded never answers.
++		vi.spyOn(uiTransport, "default").mockImplementation(((
++			name: string,
++			args: any[],
++		) => {
++			if (name === "showEvent") {
++				sent.push(args[0].text);
++			}
++			return new Promise(() => {});
++		}) as any);
++	};
++
 +	test("are held until commit, then sent in order without waiting for the UI", async () => {
++		neverAnsweringTab();
 +		const notifications = beginGameDayNotifications();
-+		await logEvent({ type: "info", text: "first", saveToDb: false });
-+		await logEvent({ type: "info", text: "second", saveToDb: false });
++		await logEvent({ type: "info", text: "first", saveToDb: false } as any);
++		await logEvent({ type: "info", text: "second", saveToDb: false } as any);
 +		expect(sent).toEqual([]);
 +
 +		let committed = false;
@@ -994,12 +1042,13 @@ index 000000000..01e614acb
 +		await new Promise((resolve) => setTimeout(resolve, 0));
 +
 +		expect(committed).toBe(true);
-+		expect(sent.map((event: any) => event[1].text)).toEqual(["first", "second"]);
++		expect(sent).toEqual(["first", "second"]);
 +	});
 +
 +	test("are dropped on rollback", async () => {
++		neverAnsweringTab();
 +		const notifications = beginGameDayNotifications();
-+		await logEvent({ type: "info", text: "lost", saveToDb: false });
++		await logEvent({ type: "info", text: "lost", saveToDb: false } as any);
 +		notifications.rollback();
 +		expect(sent).toEqual([]);
 +	});
