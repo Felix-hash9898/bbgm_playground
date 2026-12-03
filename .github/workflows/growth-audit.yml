@@ -1,0 +1,103 @@
+name: Growth K single-year audit
+
+on:
+  push:
+    branches: [research/bbgm-growth-audit-20261203]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  HUSKY: "0"
+  STUDY: analysis/player-aging-calibration
+  PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+
+jobs:
+  replay:
+    if: ${{ github.event.repository.private == false }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.33.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24.14.0"
+      - run: |
+          pnpm install --frozen-lockfile
+          node --run pre-test
+      - name: Replay K, pre-K Playground and Official formulas on real starting ratings
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp "$STUDY/baselines/playground/src/worker/core/player/developSeason.basketball.ts" src/worker/core/player/developSeason.old.basketball.ts
+          cp "$STUDY/baselines/official/src/worker/core/player/developSeason.basketball.ts" src/worker/core/player/developSeason.official.basketball.ts
+          mkdir -p replay-result
+          git rev-parse HEAD HEAD:src > replay-result/source.txt
+          sha256sum src/worker/core/player/developSeason*.basketball.ts src/worker/core/player/growthCalibration.basketball.json "$STUDY/cloud/growth_audit/replay_input.json.gz" > replay-result/inputs.sha256
+          GROWTH_AUDIT_REPLAY_IN="$STUDY/cloud/growth_audit/replay_input.json.gz" GROWTH_AUDIT_REPLAY_OUT="$PWD/replay-result" GROWTH_AUDIT_REPLAY_REPS=20 \
+            node node_modules/vitest/vitest.mjs run --project basketball --maxWorkers=1 --no-file-parallelism \
+            "$STUDY/cloud/growth_audit/growth-audit-replay.test.ts" 2>&1 | tee replay-result/vitest.log
+          test -s replay-result/receipt.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: growth-audit-replay
+          path: replay-result
+          retention-days: 14
+
+  league:
+    if: ${{ github.event.repository.private == false }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: 18
+      matrix:
+        arm: [K, OLD]
+        start: [2008, 2017, 2024]
+        seed: [401, 402, 403]
+    env:
+      GROWTH_AUDIT_ARM: ${{ matrix.arm }}
+      GROWTH_AUDIT_START: ${{ matrix.start }}
+      GROWTH_AUDIT_SEED: ${{ matrix.seed }}
+      GROWTH_AUDIT_YEARS: "12"
+      GROWTH_AUDIT_OUT: ${{ github.workspace }}/league-result
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.33.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24.14.0"
+      - run: |
+          pnpm install --frozen-lockfile
+          node --run pre-test
+      - name: Select the growth formula (OLD = frozen pre-K Playground, CI checkout only)
+        if: ${{ matrix.arm == 'OLD' }}
+        run: cp "$STUDY/baselines/playground/src/worker/core/player/developSeason.basketball.ts" src/worker/core/player/developSeason.basketball.ts
+      - name: Run the native basketball worker
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$GROWTH_AUDIT_OUT"
+          git rev-parse HEAD HEAD:src > "$GROWTH_AUDIT_OUT/source.txt"
+          sha256sum src/worker/core/player/developSeason.basketball.ts >> "$GROWTH_AUDIT_OUT/source.txt"
+          printf '%s\n' "$GITHUB_RUN_ID" "$GROWTH_AUDIT_ARM" "$GROWTH_AUDIT_START" "$GROWTH_AUDIT_SEED" "$GROWTH_AUDIT_YEARS" > "$GROWTH_AUDIT_OUT/cell.txt"
+          node --expose-gc node_modules/vitest/vitest.mjs run --project basketball --maxWorkers=1 --no-file-parallelism \
+            "$STUDY/cloud/growth_audit/growth-audit-native.test.ts" 2>&1 | tee "$GROWTH_AUDIT_OUT/vitest.log"
+          (cd "$GROWTH_AUDIT_OUT" && sha256sum full__*.json.gz > sha256.txt)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ matrix.arm }}__${{ matrix.start }}__${{ matrix.seed }}
+          path: league-result
+          retention-days: 14
