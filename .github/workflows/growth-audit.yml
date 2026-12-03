@@ -37,6 +37,8 @@ jobs:
           set -euo pipefail
           cp "$STUDY/baselines/playground/src/worker/core/player/developSeason.basketball.ts" src/worker/core/player/developSeason.old.basketball.ts
           cp "$STUDY/baselines/official/src/worker/core/player/developSeason.basketball.ts" src/worker/core/player/developSeason.official.basketball.ts
+          # helpers.entries was removed from this tree; its upstream definition is Object.entries
+          sed -i 's/helpers\.entries(/Object.entries(/g' src/worker/core/player/developSeason.official.basketball.ts
           mkdir -p replay-result
           git rev-parse HEAD HEAD:src > replay-result/source.txt
           sha256sum src/worker/core/player/developSeason*.basketball.ts src/worker/core/player/growthCalibration.basketball.json "$STUDY/cloud/growth_audit/replay_input.json.gz" > replay-result/inputs.sha256

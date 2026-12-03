@@ -467,7 +467,7 @@ test.runIf(Boolean(process.env.GROWTH_AUDIT_OUT))(
 		let pruneTimer: ReturnType<typeof setInterval> | undefined;
 		try {
 			const selfTest = formulaSelfTest();
-			beat("selftest", selfTest);
+			writeFileSync(join(out, "selftest.json"), JSON.stringify(selfTest));
 			expect(selfTest.arm).toBe(arm);
 			Math.random = pairedRandom(1000 + seed);
 			await open(start, 791001);
