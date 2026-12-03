@@ -1,8 +1,11 @@
 #!/usr/bin/env bash
 # Build stages of the Growth-main chain.
 # usage: build_main_chain.sh <root> <stage>:<flags>...
-#   stage names: m0 (main), mke6 (main + GameSim CPU + durable chain + ke6), mkc (mke6 + candidate.patch)
-#   flags: t = run tests before instrumentation, r = RNG trace, p = recovery probe
+#   stage names: m0 (main), mke6 (main + GameSim CPU + durable chain + ke6), mkc (mke6 + candidate.patch),
+#                mkv (main + delivery.patch, the squashed delivery commit). A suffix after the base name
+#                (m0u, mkvu) only names a separate build directory.
+#   flags: t = run tests before instrumentation, r = RNG trace, p = recovery probe,
+#          u = uninstrumented production build (no perf hooks at all)
 set -euo pipefail
 root="$1"; shift
 ws="$GITHUB_WORKSPACE"
@@ -22,7 +25,9 @@ for spec in "$@"; do
     tsconfig.json vitest.config.ts eslint.config.js tools/pre-test.ts tools/build tools/lib \
     tools/watch tools/babel-plugin-sport-functions public data src | tar -x -C "$dir"
   git -C "$dir" init --quiet
-  if [[ "$stage" != m0 ]]; then
+  if [[ "$stage" == mkv* ]]; then
+    git -C "$dir" apply "$ws/delivery.patch"
+  elif [[ "$stage" != m0* ]]; then
     git -C "$dir" apply "$ws/game-cpu-growth-k.patch"
     for patch in idb-native-candidate player-history-candidate daily-player-journal parity-day-cpu \
       parity-game-cpu parity-durable-paths parity-retained parity-view-refresh parity-substitution \
@@ -59,11 +64,13 @@ for spec in "$@"; do
       src/test/playerDayJournal.test.browser.ts src/test/gameAdvanceRecovery.test.browser.ts \
       | tee "$ws/receipts/$stage-native.log"
   fi
-  python3 "$ws/instrument.py" "$PWD" > "$ws/receipts/$stage-instrumentation.json"
-  python3 "$ws/longitudinal_instrument.py" "$PWD" > "$ws/receipts/$stage-longitudinal.json"
-  python3 "$ws/four_way_instrument.py" "$PWD"
-  if [[ "$flags" == *r* ]]; then python3 "$ws/rng_trace_instrument.py" "$PWD"; fi
-  if [[ "$flags" == *p* ]]; then python3 "$ws/parity_recovery_probe.py" "$PWD"; fi
+  if [[ "$flags" != *u* ]]; then
+    python3 "$ws/instrument.py" "$PWD" > "$ws/receipts/$stage-instrumentation.json"
+    python3 "$ws/longitudinal_instrument.py" "$PWD" > "$ws/receipts/$stage-longitudinal.json"
+    python3 "$ws/four_way_instrument.py" "$PWD"
+    if [[ "$flags" == *r* ]]; then python3 "$ws/rng_trace_instrument.py" "$PWD"; fi
+    if [[ "$flags" == *p* ]]; then python3 "$ws/parity_recovery_probe.py" "$PWD"; fi
+  fi
   node --run build
   cd "$ws"
 done
