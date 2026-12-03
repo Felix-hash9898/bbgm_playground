@@ -113,23 +113,31 @@ function formulaSelfTest(arm: string) {
 		Math.sqrt(ds.reduce((a, d) => a + (d[j]! - mean[j]!) ** 2, 0) / n),
 	);
 	const tp = skills.indexOf("tp" as never);
-	const shareTp6 = ds.filter((d) => d[tp] === -6).length / n;
+	const share = (v: number) => ds.filter((d) => d[tp] === v).length / n;
+	const shareTp6 = share(-6);
+	// exact-value pile-up at K's shooting floor: K piles up at -6, a continuous formula does not
+	const spikeTp6 = shareTp6 / Math.max((share(-7) + share(-5)) / 2, 1e-9);
 	let ok = false;
 	let detail: Record<string, unknown> = {};
 	if (arm === "K") {
-		ok = shareTp6 > 0.02;
+		ok = spikeTp6 > 2;
 	} else {
 		const spec = JSON.parse(readFileSync(process.env.GROWTH_RD_SPEC!, "utf8"));
 		const expMean: number[] = spec.selftest.mean;
 		const expSd: number[] = spec.selftest.sd;
 		const keys: string[] = spec.keys;
-		const order = skills.map((k) => keys.indexOf(k as string));
-		const dMean = Math.max(...order.map((o, j) => Math.abs(mean[j]! - expMean[o]!)));
-		const dSd = Math.max(...order.map((o, j) => Math.abs(sd[j]! / expSd[o]! - 1)));
-		ok = spec.name === arm && dMean < 0.4 && dSd < 0.08 && shareTp6 < 0.02;
+		const cols = keys.map((k) => skills.indexOf(k as never));
+		const dMean = Math.max(...cols.map((c, o) => Math.abs(mean[c]! - expMean[o]!)));
+		const dSd = Math.max(...cols.map((c, o) => Math.abs(sd[c]! / expSd[o]! - 1)));
+		ok =
+			spec.name === arm &&
+			cols.every((c) => c >= 0) &&
+			dMean < 0.4 &&
+			dSd < 0.08 &&
+			spikeTp6 < 1.6;
 		detail = { dMean, dSd, specName: spec.name };
 	}
-	return { arm, ok, shareTp6, mean, sd, ...detail };
+	return { arm, ok, shareTp6, spikeTp6, mean, sd, ...detail };
 }
 
 function pairedRandom(seed: number) {
