@@ -900,8 +900,12 @@ async function measureParityRecovery(path) {
 				if (variant === "combined-save" && action === "worker-loss") assert.equal(kept, 0);
 				// Stop lets the day in progress finish; with pipelined commits that is the
 				// day already in memory at the pause. Losses keep only the durable days.
-				else assert(kept > 0 && kept === (action === "stop" ? gate.inMemoryGames ?? gate.cachedGames : gate.cachedGames) - before.seasonGames,
-					"durable opening snapshot did not retain exactly the three simulated days");
+				else {
+					const stopped = action === "stop" || action === "refresh-with-second-tab";
+					const expected = (stopped ? gate.inMemoryGames ?? gate.cachedGames : gate.cachedGames) - before.seasonGames;
+					assert(kept > 0 && kept === expected,
+						`durable opening snapshot did not retain exactly the expected days: kept ${kept}, expected ${expected}`);
+				}
 				const recovery = {variant, action, gate, before, paused, after, kept, protectedHistoryRows};
 				if ((parityProfile || nextSeasonReplay) &&
 					(variant === "parity-candidate" || retainedJournal(variant)) && action === "stop") {

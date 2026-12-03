@@ -1,0 +1,100 @@
+name: BBGM recovery probes of the Growth-main candidate
+
+on:
+  push:
+    branches:
+      - research/bbgm-recovery-mke8-20261203
+
+permissions:
+  contents: read
+
+jobs:
+  gate:
+    if: ${{ github.event.repository.private == false }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      MAIN: b52851f74aebefaf08d279a34ec44a41c59a4277
+      BBGM_LONG_FOUR_WAY: 1
+      OFFICIAL: c7fceef5437f273cf9ee2c4f95ff60397f0b3fd2
+      BBGM_LONG_GENERATOR: mke6
+      BBGM_LONG_PLAYWRIGHT_ROOT: mke6
+      BBGM_LONG_VARIANTS: mke6,mke8
+      BBGM_LONG_MODES: day
+      BBGM_LONG_PARITY_RECOVERY: 1
+      BBGM_LONG_RECOVERY_FULL: 1
+      BBGM_LONG_RECOVERY_VARIANTS: mke6,mke8
+      BBGM_LONG_SIZES: real
+      HUSKY: 0
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: 1
+      SPORT: basketball
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24.x"
+      - name: Build main and each cumulative stage
+        run: |
+          set -euo pipefail
+          sha256sum --check fixtures/sha256.txt
+          sha256sum --check bisect/sha256.txt
+          mkdir -p receipts
+          root="$RUNNER_TEMP/bisect"
+          mkdir -p "$root" "$RUNNER_TEMP/main"
+          git -C "$RUNNER_TEMP/main" init --quiet
+          git -C "$RUNNER_TEMP/main" fetch --quiet --depth=1 "https://github.com/$GITHUB_REPOSITORY.git" "$MAIN"
+          git -C "$RUNNER_TEMP/main" checkout --quiet --detach FETCH_HEAD
+          {
+            git -C "$RUNNER_TEMP/main" rev-parse HEAD
+            sha256sum ./*.patch bisect/*.patch diag_ablate.py parity_recovery_probe.py candidate-growth-main.patch
+            node -v
+          } > receipts/sources.txt
+          chain="$RUNNER_TEMP/chain"
+          mkdir -p "$chain"
+          git -C "$RUNNER_TEMP/main" archive HEAD .browserslistrc LICENSE.md package.json pnpm-lock.yaml \
+            tsconfig.json vitest.config.ts eslint.config.js tools/pre-test.ts tools/build tools/lib \
+            tools/watch tools/babel-plugin-sport-functions public data src | tar -x -C "$chain"
+          git -C "$chain" init --quiet
+          build_stage() {
+            local stage="$1" knobs="$2"
+            cp -a "$chain" "$root/$stage"
+            cd "$root/$stage"
+            if [[ -n "$knobs" ]]; then python3 "$GITHUB_WORKSPACE/diag_ablate.py" "$PWD" "$knobs"; fi
+            npm exec --yes --package=pnpm@10 -- pnpm install --frozen-lockfile --ignore-scripts --prefer-offline
+            if [[ "$stage" == mke6 ]]; then node_modules/.bin/playwright install --with-deps chromium; fi
+            python3 "$GITHUB_WORKSPACE/instrument.py" "$PWD" > "$GITHUB_WORKSPACE/receipts/$stage-instrumentation.json"
+            python3 "$GITHUB_WORKSPACE/longitudinal_instrument.py" "$PWD" > "$GITHUB_WORKSPACE/receipts/$stage-longitudinal.json"
+            python3 "$GITHUB_WORKSPACE/four_way_instrument.py" "$PWD"
+            python3 "$GITHUB_WORKSPACE/parity_recovery_probe.py" "$PWD"
+            node --run build
+            cd "$GITHUB_WORKSPACE"
+          }
+          git -C "$chain" apply "$GITHUB_WORKSPACE/game-cpu-growth-k.patch"
+          for patch in idb-native-candidate player-history-candidate daily-player-journal parity-day-cpu \
+            parity-game-cpu parity-durable-paths parity-retained parity-view-refresh parity-substitution \
+            parity-stat-fields parity-packed-history-validation parity-batch-copy; do
+            git -C "$chain" apply "$GITHUB_WORKSPACE/$patch.patch"
+          done
+          git -C "$chain" apply "$GITHUB_WORKSPACE/bisect/ke6.patch"
+          build_stage mke6 ""
+          git -C "$chain" apply "$GITHUB_WORKSPACE/candidate-growth-main.patch"
+          build_stage mke8 ""
+      - name: Replay the real opening on every build
+        run: |
+          node longitudinal_browser.mjs "$RUNNER_TEMP/bisect" fixtures/league11-2021.json.gz receipts
+      - name: Summarize
+        if: always()
+        run: |
+          if [[ ! -s receipts/longitudinal.json ]]; then
+            echo "The replay did not start." >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          python3 summarize_four_way.py receipts/longitudinal.json receipts/four-way-summary.json >> "$GITHUB_STEP_SUMMARY" || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bbgm-recovery-e7
+          path: receipts/
+          retention-days: 3
