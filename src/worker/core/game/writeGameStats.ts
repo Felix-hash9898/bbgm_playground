@@ -255,33 +255,46 @@ export const gameSimToBoxScore = async (results: GameResults, att: number) => {
 		allStars = await idb.cache.allStars.get(g.get("season"));
 	}
 
+	const basketball = isSport("basketball");
+	const baseball = !basketball && isSport("baseball");
+	const baseballMaybeKeys = baseball ? ["battingOrder", "subIndex"] : undefined;
+
 	for (const t of [0, 1] as const) {
-		for (const key of Object.keys(results.team[t].stat)) {
-			(gameStats.teams[t] as any)[key] = results.team[t].stat[key];
+		const teamStat = results.team[t].stat;
+		const dstTeam = gameStats.teams[t] as any;
+		for (const key in teamStat) {
+			if (Object.hasOwn(teamStat, key)) {
+				dstTeam[key] = teamStat[key];
+			}
 		}
 
 		if (results.team[t].playerFeat) {
-			gameStats.teams[t].playerFeat = true;
+			dstTeam.playerFeat = true;
 		}
 
-		for (const p0 of results.team[t].player) {
+		const srcPlayers = results.team[t].player;
+		const dstPlayers = dstTeam.players;
+		for (let pi = 0; pi < srcPlayers.length; pi++) {
+			const p0 = srcPlayers[pi]!;
 			// In basketball, players who didn't play are shown in box score. In other sports, they aren't. So only save box score stats for players who actually played
-			if (!isSport("basketball")) {
+			if (!basketball) {
 				if (p0.stat.gp === 0) {
 					continue;
 				}
 			}
 
 			const p: Record<string, any> = {};
-
-			for (const key of Object.keys(p0.stat)) {
-				p[key] = p0.stat[key];
+			const p0Stat = p0.stat;
+			for (const key in p0Stat) {
+				if (Object.hasOwn(p0Stat, key)) {
+					p[key] = p0Stat[key];
+				}
 			}
 
 			p.name = p0.name;
 			p.pos = p0.pos;
 			p.pid = p0.id;
-			p.skills = helpers.deepCopy(p0.skills);
+			p.skills = [...p0.skills];
 			p.injury = {
 				type: p0.injury.type,
 				gamesRemaining: p0.injury.gamesRemaining,
@@ -297,12 +310,11 @@ export const gameSimToBoxScore = async (results: GameResults, att: number) => {
 			}
 			p.jerseyNumber = p0.jerseyNumber;
 
-			if (isSport("baseball")) {
+			if (baseball) {
 				p.seasonStats = p0.seasonStats;
 
 				// These are either integers or undefined
-				const baseballMaybeKeys = ["battingOrder", "subIndex"];
-				for (const key of baseballMaybeKeys) {
+				for (const key of baseballMaybeKeys!) {
 					const value = p0[key];
 					if (value !== undefined) {
 						p[key] = value;
@@ -310,82 +322,122 @@ export const gameSimToBoxScore = async (results: GameResults, att: number) => {
 				}
 			}
 
-			gameStats.teams[t].players.push(p);
+			dstPlayers.push(p);
 		}
 	}
 
-	if (isSport("basketball")) {
-		const teamsRaw = gameStats.teams.map((team, i) => {
-			const opponent = gameStats.teams[1 - i]!;
-			const stats = {
-				...team,
-				gp: 1,
-				trb: team.drb + team.orb,
-				oppPts: opponent.pts,
-				oppFg: opponent.fg,
-				oppFga: opponent.fga,
-				oppTp: opponent.tp,
-				oppTpa: opponent.tpa,
-				oppFt: opponent.ft,
-				oppFta: opponent.fta,
-				oppOrb: opponent.orb,
-				oppDrb: opponent.drb,
-				oppAst: opponent.ast,
-				oppTov: opponent.tov,
-				oppStl: opponent.stl,
-				oppBlk: opponent.blk,
-				oppPf: opponent.pf,
-				oppTrb: opponent.drb + opponent.orb,
-			};
-			return { tid: team.tid, stats };
-		});
-		const players = gameStats.teams.flatMap((team) =>
-			team.players.map((p) => ({
-				pid: p.pid,
-				tid: team.tid,
-				ratings: { pos: p.pos },
+	if (basketball) {
+		const t0 = gameStats.teams[0];
+		const t1 = gameStats.teams[1];
+		const teamsRaw = [
+			{
+				tid: t0.tid,
 				stats: {
-					...p,
-					trb: p.drb + p.orb,
+					...t0,
+					gp: 1,
+					trb: t0.drb + t0.orb,
+					oppPts: t1.pts,
+					oppFg: t1.fg,
+					oppFga: t1.fga,
+					oppTp: t1.tp,
+					oppTpa: t1.tpa,
+					oppFt: t1.ft,
+					oppFta: t1.fta,
+					oppOrb: t1.orb,
+					oppDrb: t1.drb,
+					oppAst: t1.ast,
+					oppTov: t1.tov,
+					oppStl: t1.stl,
+					oppBlk: t1.blk,
+					oppPf: t1.pf,
+					oppTrb: t1.drb + t1.orb,
 				},
-			})),
-		);
-		const possOnByPlayerId = new Map(
-			players.map((p) => [
-				p.pid,
-				((p.stats.offPossOn ?? 0) + (p.stats.defPossOn ?? 0)) / 2,
-			]),
-		);
+			},
+			{
+				tid: t1.tid,
+				stats: {
+					...t1,
+					gp: 1,
+					trb: t1.drb + t1.orb,
+					oppPts: t0.pts,
+					oppFg: t0.fg,
+					oppFga: t0.fga,
+					oppTp: t0.tp,
+					oppTpa: t0.tpa,
+					oppFt: t0.ft,
+					oppFta: t0.fta,
+					oppOrb: t0.orb,
+					oppDrb: t0.drb,
+					oppAst: t0.ast,
+					oppTov: t0.tov,
+					oppStl: t0.stl,
+					oppBlk: t0.blk,
+					oppPf: t0.pf,
+					oppTrb: t0.drb + t0.orb,
+				},
+			},
+		];
+		const players: any[] = [];
+		const possOnByPlayerId = new Map<number, number>();
+		const possOnPairs: [number, number][] = [];
+		for (let ti = 0; ti < 2; ti++) {
+			const tm = gameStats.teams[ti]!;
+			const tmPlayers = tm.players;
+			const tid = tm.tid;
+			for (let pi = 0; pi < tmPlayers.length; pi++) {
+				const bp = tmPlayers[pi]!;
+				const offPoss = bp.offPossOn ?? 0;
+				const defPoss = bp.defPossOn ?? 0;
+				possOnByPlayerId.set(bp.pid, (offPoss + defPoss) / 2);
+				possOnPairs.push([offPoss, defPoss]);
+				players.push({
+					pid: bp.pid,
+					tid,
+					ratings: { pos: bp.pos },
+					stats: {
+						...bp,
+						trb: bp.drb + bp.orb,
+					},
+				});
+			}
+		}
 		const bpm = calculateAdvancedStatsFromRawGameData(
 			players,
 			teamsRaw,
 			possOnByPlayerId,
 		);
 		if (bpm) {
-			for (const [i, p] of players.entries()) {
-				const team = gameStats.teams.find((t) => t.tid === p.tid)!;
-				const boxScorePlayer = team.players.find((p2) => p2.pid === p.pid)!;
-				const singleGameBpm = bpm.obpm[i]! + bpm.dbpm[i]!;
-				const bpmImpact = calculateBPMImpact(
-					singleGameBpm,
-					p.stats.offPossOn ?? 0,
-					p.stats.defPossOn ?? 0,
-				);
-				if (Number.isFinite(singleGameBpm)) {
-					boxScorePlayer.singleGameBpm = singleGameBpm;
-				}
-				if (bpmImpact !== undefined) {
-					boxScorePlayer.bpmImpact = bpmImpact;
+			let idx = 0;
+			for (let ti = 0; ti < 2; ti++) {
+				const tmPlayers = gameStats.teams[ti]!.players;
+				for (let pi = 0; pi < tmPlayers.length; pi++) {
+					const boxScorePlayer = tmPlayers[pi]!;
+					const pair = possOnPairs[idx]!;
+					const singleGameBpm = bpm.obpm[idx]! + bpm.dbpm[idx]!;
+					idx += 1;
+					const bpmImpact = calculateBPMImpact(
+						singleGameBpm,
+						pair[0],
+						pair[1],
+					);
+					if (Number.isFinite(singleGameBpm)) {
+						boxScorePlayer.singleGameBpm = singleGameBpm;
+					}
+					if (bpmImpact !== undefined) {
+						boxScorePlayer.bpmImpact = bpmImpact;
+					}
 				}
 			}
 		}
 
 		// These are single-game accounting fields. Do not let the normal player
 		// stat writer accidentally accumulate them into season totals.
-		for (const team of results.team) {
-			for (const player of team.player) {
-				delete player.stat.offPossOn;
-				delete player.stat.defPossOn;
+		for (let ti = 0; ti < 2; ti++) {
+			const resPlayers = results.team[ti].player;
+			for (let pi = 0; pi < resPlayers.length; pi++) {
+				const st = resPlayers[pi]!.stat;
+				delete st.offPossOn;
+				delete st.defPossOn;
 			}
 		}
 	}

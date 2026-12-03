@@ -1,3 +1,4 @@
+import { readCommittedPlayer } from "../db/playerDayJournal.ts";
 import { PHASE } from "../../common/index.ts";
 import type {
 	DraftPickSeason,
@@ -42,7 +43,7 @@ export const getPlayerFromPick = async (dp: PickAsset) => {
 			.store.index("draft.year, retiredYear")
 			.iterate(IDBKeyRange.bound([dp.season], [dp.season, Infinity]), "prev")) {
 			if (p2.draft.dpid === dp.dpid) {
-				p = p2;
+				p = readCommittedPlayer(idb.league, p2);
 				break;
 			}
 		}

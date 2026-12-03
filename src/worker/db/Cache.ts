@@ -1,4 +1,23 @@
-import { PLAYER, helpers } from "../../common/index.ts";
+import {
+	compactPlayerJournal,
+	diffPlayerForJournal,
+	hasPlayerJournal,
+	hasStagedPlayerJournal,
+	readCommittedPlayer,
+	registerCompactionPlayers,
+	rememberCommittedPlayerJournal,
+	stagedPlayerJournalDays,
+	type PlayerDayJournal,
+} from "./playerDayJournal.ts";
+import {
+	PLAYER_STATS_ARCHIVE_VERSION,
+	storePlayerStats,
+} from "../../common/playerStatsStorage.ts";
+import {
+	PLAYER,
+	helpers,
+	isSport,
+} from "../../common/index.ts";
 import { idb } from "./index.ts";
 import cmp from "./cmp.ts";
 import { g, local, lock } from "../util/index.ts";
@@ -38,7 +57,7 @@ import type {
 	SavedTradingBlock,
 	NonEmptyArray,
 } from "../../common/types.ts";
-import type { IDBPTransaction } from "@dumbmatter/idb";
+import { unwrap, type IDBPTransaction } from "@dumbmatter/idb";
 import type { LeagueDB } from "./connectLeague.ts";
 import getAll from "./getAll.ts";
 import { league } from "../core/index.ts";
@@ -87,6 +106,250 @@ const cloneCheckpointRecord = <T>(value: T): T => {
 	}
 };
 
+const prepareDayPlayerSnapshot = (player: Player, season: number) => {
+	const { stats } = player;
+	if (!Array.isArray(stats) || Object.keys(stats).length !== stats.length) {
+		return { player, history: undefined };
+	}
+
+	// Game-day stat writers only update or append the final row. Keep that
+	// row and all rows from the current season in the copied portion.
+	let split = 0;
+	while (split < stats.length - 1 && stats[split]?.season < season) {
+		split += 1;
+	}
+	if (split === 0) {
+		return { player, history: undefined };
+	}
+
+	return {
+		player: { ...player, stats: stats.slice(split) },
+		history: stats.slice(0, split),
+	};
+};
+
+const cloneStatsRowFast = (row: any) => {
+	if (!row || typeof row !== "object") {
+		return row;
+	}
+	if (isSport("basketball")) {
+		return { ...row };
+	}
+	const copy: any = {};
+	for (const k in row) {
+		if (Object.hasOwn(row, k)) {
+			const v = row[k];
+			copy[k] = Array.isArray(v) ? [...v] : v;
+		}
+	}
+	return copy;
+};
+
+const isDenseStatsArray = (stats: any[]) => {
+	for (let i = 0; i < stats.length; i++) {
+		if (!(i in stats)) {
+			return false;
+		}
+	}
+	return true;
+};
+
+const cloneDayPlayerFast = (player: any, season: number): any => {
+	const { stats, ratings } = player;
+	if (
+		!Array.isArray(stats) ||
+		!isDenseStatsArray(stats) ||
+		!Array.isArray(ratings) ||
+		ratings.length === 0
+	) {
+		const prepared = prepareDayPlayerSnapshot(player, season);
+		const snapshot = cloneCheckpointRecord(prepared.player);
+		if (prepared.history) {
+			snapshot.stats = [...prepared.history, ...snapshot.stats];
+		}
+		return snapshot;
+	}
+
+	let split = 0;
+	while (split < stats.length - 1 && stats[split]?.season < season) {
+		split += 1;
+	}
+	const statsLen = stats.length;
+	const nextStats = stats.slice();
+	for (let i = split; i < statsLen; i++) {
+		nextStats[i] = cloneStatsRowFast(stats[i]);
+	}
+
+	const basketball = isSport("basketball");
+	const rLen = ratings.length;
+	const nextRatings = new Array(rLen);
+	let rSplit = 0;
+	while (rSplit < rLen - 1 && ratings[rSplit]?.season < season) {
+		rSplit += 1;
+	}
+	for (let i = 0; i < rSplit; i++) {
+		nextRatings[i] = ratings[i];
+	}
+	for (let i = rSplit; i < rLen; i++) {
+		const r = ratings[i];
+		if (r && typeof r === "object") {
+			const rCopy: any = { ...r };
+			if (Array.isArray(r.skills)) {
+				rCopy.skills = r.skills.length > 0 ? [...r.skills] : [];
+			}
+			if (!basketball && r.ovrs && typeof r.ovrs === "object") {
+				rCopy.ovrs = { ...r.ovrs };
+			}
+			if (r.pots && typeof r.pots === "object") {
+				rCopy.pots = { ...r.pots };
+			}
+			nextRatings[i] = rCopy;
+		} else {
+			nextRatings[i] = r;
+		}
+	}
+
+	const copy: any = { ...player };
+	copy.stats = nextStats;
+	copy.ratings = nextRatings;
+	if (player.contract && typeof player.contract === "object") {
+		copy.contract = { ...player.contract };
+	}
+	if (player.injury && typeof player.injury === "object") {
+		copy.injury = { ...player.injury };
+	}
+	if (Array.isArray(player.injuries)) {
+		copy.injuries = player.injuries.length > 0 ? [...player.injuries] : [];
+	}
+	if (Array.isArray(player.salaries)) {
+		copy.salaries = player.salaries.length > 0 ? [...player.salaries] : [];
+	}
+	if (Array.isArray(player.statsTids)) {
+		copy.statsTids = player.statsTids.length > 0 ? [...player.statsTids] : [];
+	}
+	if (Array.isArray(player.transactions)) {
+		copy.transactions =
+			player.transactions.length > 0 ? [...player.transactions] : [];
+	}
+	if (Array.isArray(player.awards)) {
+		copy.awards = player.awards.length > 0 ? [...player.awards] : [];
+	}
+	if (Array.isArray(player.moodTraits)) {
+		copy.moodTraits = player.moodTraits.length > 0 ? [...player.moodTraits] : [];
+	}
+	if (player.tradeReputationByTid && typeof player.tradeReputationByTid === "object") {
+		copy.tradeReputationByTid = { ...player.tradeReputationByTid };
+	}
+	return copy;
+};
+
+const snapshotDayPlayer = (player: Player, season: number) => {
+	return cloneDayPlayerFast(player, season);
+};
+
+const cloneJournalValue = (value: unknown, depth = 0): any => {
+	if (!value || typeof value !== "object") {
+		return value;
+	}
+	if (depth >= 4) {
+		return structuredClone(value);
+	}
+	if (Array.isArray(value)) {
+		const len = value.length;
+		if (
+			len === 2 &&
+			(typeof value[0] !== "object" || value[0] === null) &&
+			(typeof value[1] !== "object" || value[1] === null)
+		) {
+			return [value[0], value[1]];
+		}
+		const out = new Array(len);
+		for (let i = 0; i < len; i++) {
+			if (i in value) {
+				out[i] = cloneJournalValue(value[i], depth + 1);
+			}
+		}
+		return out;
+	}
+	if (Object.getPrototypeOf(value) !== Object.prototype) {
+		return structuredClone(value);
+	}
+	const src = value as Record<string, unknown>;
+	const copy: Record<string, unknown> = {};
+	for (const k in src) {
+		if (Object.hasOwn(src, k)) {
+			const v = src[k];
+			copy[k] = !v || typeof v !== "object" ? v : cloneJournalValue(v, depth + 1);
+		}
+	}
+	return copy;
+};
+
+const clonePlayerDayJournalQuick = (journal: PlayerDayJournal): PlayerDayJournal => {
+	const changes = journal.changes;
+	const outChanges = new Array(changes.length);
+	for (let i = 0; i < changes.length; i++) {
+		const c = changes[i]!;
+		if ("reset" in c) {
+			outChanges[i] = { pid: c.pid, reset: true };
+		} else {
+			const set = c.fields.set;
+			const outSet: [string, unknown][] = new Array(set.length);
+			for (let j = 0; j < set.length; j++) {
+				const pair = set[j]!;
+				outSet[j] = [pair[0], cloneJournalValue(pair[1], 0)];
+			}
+			const next: any = {
+				pid: c.pid,
+				fields: {
+					set: outSet,
+					remove: c.fields.remove.length > 0 ? [...c.fields.remove] : [],
+				},
+			};
+			if (c.stats !== undefined) {
+				const st = c.stats;
+				const srcRows = st.rows;
+				const outRows: [number, unknown][] = new Array(srcRows.length);
+				for (let r = 0; r < srcRows.length; r++) {
+					const rowPair = srcRows[r]!;
+					outRows[r] = [rowPair[0], cloneJournalValue(rowPair[1], 0)];
+				}
+				const nextStats: any = {
+					length: st.length,
+					rows: outRows,
+				};
+				if (st.fields !== undefined) {
+					const srcFields = st.fields;
+					const outFields: [number, [string, unknown][]][] = new Array(srcFields.length);
+					for (let f = 0; f < srcFields.length; f++) {
+						const fEntry = srcFields[f]!;
+						const pairs = fEntry[1];
+						const outPairs: [string, unknown][] = new Array(pairs.length);
+						for (let k = 0; k < pairs.length; k++) {
+							const p = pairs[k]!;
+							const v = p[1];
+							outPairs[k] = [p[0], !v || typeof v !== "object" ? v : cloneJournalValue(v, 0)];
+						}
+						outFields[f] = [fEntry[0], outPairs];
+					}
+					nextStats.fields = outFields;
+				}
+				next.stats = nextStats;
+			}
+			outChanges[i] = next;
+		}
+	}
+	return { changes: outChanges };
+};
+
+const snapshotDayPlayers = (players: Player[], season: number) => {
+	const snapshots = new Array<Player>(players.length);
+	for (let i = 0; i < players.length; i++) {
+		snapshots[i] = cloneDayPlayerFast(players[i]!, season);
+	}
+	return snapshots;
+};
+
 type MutationCheckpointRecord = {
 	deleted: boolean;
 	dirty: boolean;
@@ -98,13 +361,20 @@ type MutationCheckpointRecord = {
 };
 type MutationCheckpointState = {
 	active: boolean;
+	mutations: number;
 	lid: number | undefined;
+	gameDaySeason?: number;
 	records: Map<Store, Map<number | string, MutationCheckpointRecord>>;
 };
 
 export type CacheMutationCheckpoint = {
 	commit: () => void;
 	rollback: () => void;
+	// Stop capturing new records while keeping the rollback data. Used when a
+	// day's writes are queued but not yet durable and the next day begins.
+	seal: () => void;
+	// Whether any record was written or deleted while this checkpoint captured.
+	mutated: () => boolean;
 };
 type Index =
 	| "draftPicksBySeason"
@@ -148,6 +418,13 @@ export const NUM_PRIOR_SEASONS_TEAM_SEASONS = 2;
 
 // Hacks to support stringifying/parsing an array containing strings and numbers, including Infinity. Currently used for retiredYear.
 const stringifyInfinity = (array: (number | string | boolean)[]) => {
+	if (array.length === 2) {
+		const a = array[0];
+		const b = array[1];
+		if (typeof a === "number" && typeof b === "number") {
+			return `[${Number.isFinite(a) ? a : "null"},${Number.isFinite(b) ? b : "null"}]`;
+		}
+	}
 	return JSON.stringify(array);
 };
 const parseInfinity = (string: string) => {
@@ -161,6 +438,16 @@ const getIndexKey = (
 ) => {
 	if (index.key.length === 1) {
 		return row[index.key[0]];
+	}
+	if (index.key.length === 2) {
+		const k0 = index.key[0]!;
+		const k1 = index.key[1]!;
+		const a = k0 === "draft.year" ? row.draft.year : row[k0];
+		const b = k1 === "draft.year" ? row.draft.year : row[k1];
+		if (typeof a === "number" && typeof b === "number") {
+			return `[${Number.isFinite(a) ? a : "null"},${Number.isFinite(b) ? b : "null"}]`;
+		}
+		return JSON.stringify([a, b]);
 	}
 
 	// Array keys are special, because they need to be stored in a JS object and then recovered
@@ -214,6 +501,19 @@ class StoreAPI<Input, Output, ID extends string | number> {
 
 	put(obj: Input): Promise<ID> {
 		return this.cache._put(this.store, obj) as any;
+	}
+
+	async putAll(objs: Input[]): Promise<void> {
+		if (
+			this.put !== StoreAPI.prototype.put ||
+			this.cache._put !== Cache.prototype._put
+		) {
+			for (let i = 0; i < objs.length; i++) {
+				await this.put(objs[i]!);
+			}
+			return;
+		}
+		return this.cache._putAll(this.store, objs);
 	}
 
 	delete(id: ID): Promise<void> {
@@ -273,9 +573,42 @@ class Cache {
 
 	_flushPromise: Promise<void> | undefined;
 
+	// Set while a game day's commit is queued but not yet settled by the day
+	// pipeline. Resolves (never rejects) once settled.
+	_pipelineBarrier: Promise<void> | undefined;
+
+	// Dirty tokens of records whose write is queued in a deferred (pipelined)
+	// transaction that has not completed yet.
+	_inFlightTokens: Map<Store, Map<number | string, number>> | undefined;
+
+	// In-flight tokens of the last deferred write that failed; see
+	// _restoreFailedInFlight.
+	_failedInFlightTokens: Map<Store, Map<number | string, number>> | undefined;
+
 	_metaUpdatePending: boolean;
 
 	_mutationCheckpoint: MutationCheckpointState | undefined;
+
+	/** True while processing a continuous Play request. */
+	playerDayJournalEnabled = false;
+
+	/** Bumped whenever active player tid/ovr/fuzz changes (for loadTeams rotation percentiles cache). */
+	_playerRosterVersion = 0;
+
+	_playerRosterMeta: Map<
+		number,
+		{ tid: number; ovr: number; fuzz: number; isStd: boolean }
+	>;
+
+	_teamRosterVersion: Map<number, number>;
+
+	_teamStdCount: Map<number, number>;
+
+	_indexRowKeys: Partial<Record<Store, Map<any, any[]>>>;
+
+	_indexParsedEntries: Partial<
+		Record<Index, { keyMode: "array" | "number" | "string"; entries: [any, any][] }>
+	>;
 
 	storeInfos: Record<
 		Store,
@@ -371,8 +704,16 @@ class Cache {
 		this._autoFlushPauseCount = 0;
 		this._autoFlushGeneration = 0;
 		this._flushPromise = undefined;
+		this._pipelineBarrier = undefined;
+		this._inFlightTokens = undefined;
+		this._failedInFlightTokens = undefined;
 		this._metaUpdatePending = false;
 		this._mutationCheckpoint = undefined;
+		this._playerRosterMeta = new Map();
+		this._teamRosterVersion = new Map();
+		this._teamStdCount = new Map();
+		this._indexRowKeys = {};
+		this._indexParsedEntries = {};
 		this._dirtyTokens = {} as Record<Store, Map<number | string, number>>;
 		this._mutationCounters = {} as Record<Store, number>;
 		for (const store of STORES) {
@@ -469,7 +810,9 @@ class Cache {
 						.objectStore("players")
 						.index("tid")
 						.getAll(PLAYER.UNDRAFTED_FANTASY_TEMP);
-					return players1.concat(players2);
+					return players1
+						.concat(players2)
+						.map((player) => readCommittedPlayer(tx.db, player));
 				},
 				indexes: [
 					{
@@ -698,6 +1041,16 @@ class Cache {
 		}
 
 		if (row) {
+			const prevKeys = this._indexRowKeys[store]?.get(row);
+			if (prevKeys !== undefined) {
+				for (let i = 0; i < indexes.length; i++) {
+					if (getIndexKey(indexes[i]!, row) !== prevKeys[i]) {
+						this._dirtyIndexes.add(store);
+						break;
+					}
+				}
+				return;
+			}
 			for (const index of indexes) {
 				const key = getIndexKey(index, row);
 
@@ -725,33 +1078,136 @@ class Cache {
 		const storeInfo = this.storeInfos[store];
 
 		if (storeInfo.indexes) {
-			for (const index of storeInfo.indexes) {
-				this._indexes[index.name] = {};
+			const rowKeys = new Map<any, any[]>();
+			const numIndexes = storeInfo.indexes.length;
+			for (let ii = 0; ii < numIndexes; ii++) {
+				const index = storeInfo.indexes[ii]!;
+				const indexMap: any = {};
+				this._indexes[index.name] = indexMap;
 
-				for (const row of Object.values(this._data[store])) {
+				const rows = Object.values(this._data[store]);
+				for (let ri = 0; ri < rows.length; ri++) {
+					const row = rows[ri];
 					if (index.filter && !index.filter(row)) {
 						continue;
 					}
 
 					const key = getIndexKey(index, row);
+					let entryKeys = rowKeys.get(row);
+					if (entryKeys === undefined) {
+						entryKeys = new Array(numIndexes);
+						rowKeys.set(row, entryKeys);
+					}
+					entryKeys[ii] = key;
 
 					if (!index.unique) {
-						if (!Object.hasOwn(this._indexes[index.name], key)) {
-							this._indexes[index.name][key] = [row];
+						if (!Object.hasOwn(indexMap, key)) {
+							indexMap[key] = [row];
 						} else {
-							this._indexes[index.name][key].push(row);
+							indexMap[key].push(row);
 						}
 					} else {
-						this._indexes[index.name][key] = row;
+						indexMap[key] = row;
 					}
 				}
 			}
 
+			this._indexRowKeys[store] = rowKeys;
+			for (let ii = 0; ii < numIndexes; ii++) {
+				delete this._indexParsedEntries[storeInfo.indexes[ii]!.name];
+			}
 			this._dirtyIndexes.delete(store);
 		}
 	}
 
 	// append is for autoSave false in rare situations
+	_updatePlayerRosterTracking(pid: number, obj: any) {
+		const rLast =
+			Array.isArray(obj.ratings) && obj.ratings.length > 0
+				? obj.ratings.at(-1)
+				: undefined;
+		const tid = typeof obj.tid === "number" ? obj.tid : -999;
+		const ovr = typeof rLast?.ovr === "number" ? rLast.ovr : -999;
+		const fuzz = typeof rLast?.fuzz === "number" ? rLast.fuzz : 0;
+		const isStd = (obj.contract?.type ?? "standard") === "standard";
+		const prevMeta = this._playerRosterMeta.get(pid);
+		if (prevMeta === undefined) {
+			this._playerRosterMeta.set(pid, { tid, ovr, fuzz, isStd });
+			this._playerRosterVersion += 1;
+			if (tid >= 0) {
+				this._teamRosterVersion.set(
+					tid,
+					(this._teamRosterVersion.get(tid) ?? 0) + 1,
+				);
+				if (isStd) {
+					this._teamStdCount.set(tid, (this._teamStdCount.get(tid) ?? 0) + 1);
+				}
+			}
+			return;
+		}
+		if (
+			prevMeta.tid !== tid ||
+			((prevMeta.tid >= 0 || tid >= 0) &&
+				(prevMeta.ovr !== ovr || prevMeta.fuzz !== fuzz))
+		) {
+			this._playerRosterVersion += 1;
+		}
+		if (prevMeta.tid >= 0 && prevMeta.tid !== tid) {
+			this._teamRosterVersion.set(
+				prevMeta.tid,
+				(this._teamRosterVersion.get(prevMeta.tid) ?? 0) + 1,
+			);
+			if (prevMeta.isStd) {
+				this._teamStdCount.set(
+					prevMeta.tid,
+					Math.max(0, (this._teamStdCount.get(prevMeta.tid) ?? 0) - 1),
+				);
+			}
+		}
+		if (tid >= 0) {
+			this._teamRosterVersion.set(
+				tid,
+				(this._teamRosterVersion.get(tid) ?? 0) + 1,
+			);
+			if (prevMeta.tid === tid) {
+				if (prevMeta.isStd !== isStd) {
+					this._teamStdCount.set(
+						tid,
+						Math.max(0, (this._teamStdCount.get(tid) ?? 0) + (isStd ? 1 : -1)),
+					);
+				}
+			} else if (isStd) {
+				this._teamStdCount.set(tid, (this._teamStdCount.get(tid) ?? 0) + 1);
+			}
+		}
+		prevMeta.tid = tid;
+		prevMeta.ovr = ovr;
+		prevMeta.fuzz = fuzz;
+		prevMeta.isStd = isStd;
+	}
+
+	_deletePlayerRosterTracking(pid: number) {
+		const prevMeta = this._playerRosterMeta.get(pid);
+		if (prevMeta !== undefined) {
+			if (prevMeta.tid >= 0) {
+				this._playerRosterVersion += 1;
+				this._teamRosterVersion.set(
+					prevMeta.tid,
+					(this._teamRosterVersion.get(prevMeta.tid) ?? 0) + 1,
+				);
+				if (prevMeta.isStd) {
+					this._teamStdCount.set(
+						prevMeta.tid,
+						Math.max(0, (this._teamStdCount.get(prevMeta.tid) ?? 0) - 1),
+					);
+				}
+			}
+			this._playerRosterMeta.delete(pid);
+		} else {
+			this._playerRosterVersion += 1;
+		}
+	}
+
 	async _loadStore(
 		store: Store,
 		transaction: IDBPTransaction<LeagueDB>,
@@ -778,6 +1234,17 @@ class Cache {
 			for (const row of data) {
 				const key = row[storeInfo.pk];
 				this._data[store][key] = row;
+			}
+			if (store === "players") {
+				if (!append) {
+					this._playerRosterMeta.clear();
+					this._teamRosterVersion.clear();
+					this._teamStdCount.clear();
+				}
+				for (const row of data) {
+					this._updatePlayerRosterTracking(row.pid, row);
+				}
+				this._playerRosterVersion += 1;
 			}
 
 			this._refreshIndexes(store);
@@ -864,26 +1331,61 @@ class Cache {
 		updateLastPlayed = true,
 		recordScope?: FlushRecordScope,
 		checkpointToCommit?: CacheMutationCheckpoint,
-	) {
+		retainCommittedPlayerJournal = false,
+		overlapCommit?: (baseDone: Promise<unknown>) => Promise<void>,
+		relaxedDurability = false,
+		deferDurable = false,
+	): Promise<{ durable: Promise<void> } | undefined> {
 		if (!local.autoSave) {
 			return;
 		}
 
 		this._validateStatus("full");
 
+		const journalPlayers =
+			this.playerDayJournalEnabled && !!checkpointToCommit && hasPlayerJournal(leagueDB);
+		// A continuous request can finish with the exact committed journal still
+		// on disk. Consolidation bounds replay and precedes canonical writes.
+		const retainJournal =
+			retainCommittedPlayerJournal &&
+			this._dirtyRecords.players.size === 0 &&
+			this._deletes.players.size === 0;
+		if (
+			storesToCheck.includes("players") &&
+			hasStagedPlayerJournal(leagueDB) &&
+			((!journalPlayers && !retainJournal) || stagedPlayerJournalDays(leagueDB) >= 128)
+		) {
+			const knownEntry =
+				leagueDB === idb.league
+					? {
+							players: this._data.players,
+							dirty: this._dirtyRecords.players,
+							deletes: this._deletes.players,
+						}
+					: undefined;
+			registerCompactionPlayers(leagueDB, knownEntry);
+			await compactPlayerJournal(leagueDB, g.get("season"));
+		}
+
 		// Only open transaction on stores with dirty records - code below does nothing unless this._deletes or this._dirtyRecords has something in it
 		const allowedKeys = (store: Store) =>
 			recordScope === undefined ? undefined : new Set(recordScope[store] ?? []);
 		const stores = storesToCheck.filter((store) => {
-			const allowed = allowedKeys(store);
-			return (
-				[...this._deletes[store]].some(
-					(id) => allowed === undefined || allowed.has(id),
-				) ||
-				[...this._dirtyRecords[store]].some(
-					(id) => allowed === undefined || allowed.has(id),
-				)
-			);
+			if (recordScope === undefined) {
+				return this._deletes[store].size > 0 || this._dirtyRecords[store].size > 0;
+			}
+			const allowed = allowedKeys(store)!;
+			for (const id of this._deletes[store]) {
+				if (allowed.has(id)) {
+					return true;
+				}
+			}
+			for (const id of this._dirtyRecords[store]) {
+				if (allowed.has(id)) {
+					return true;
+				}
+			}
+			return false;
 		});
 		if (stores.length === 0) {
 			this._recomputeDirty();
@@ -894,7 +1396,63 @@ class Cache {
 			return;
 		}
 
-		const transaction = leagueDB.transaction(stores, "readwrite");
+		const historySeason =
+			isSport("basketball") &&
+			leagueDB.version >= PLAYER_STATS_ARCHIVE_VERSION &&
+			checkpointToCommit
+				? g.get("season")
+				: undefined;
+		const writeJournal = journalPlayers && stores.includes("players");
+		const journal: PlayerDayJournal = { changes: [] };
+		const txStores = writeJournal ? [...stores, "playerDayJournal"] : stores;
+		let rawTransaction: any;
+		if (checkpointToCommit !== undefined || relaxedDurability) {
+			try {
+				rawTransaction = (leagueDB.transaction as any)(txStores, "readwrite", {
+					durability: "relaxed",
+				});
+			} catch {
+				rawTransaction = leagueDB.transaction(txStores as typeof stores, "readwrite");
+			}
+		} else {
+			rawTransaction = leagueDB.transaction(txStores as typeof stores, "readwrite");
+		}
+		let transaction: any = rawTransaction;
+		if (overlapCommit) {
+			let wrappedDone: Promise<unknown> | undefined;
+			transaction = {
+				objectStore: (name: Store | "playerDayJournal") =>
+					rawTransaction.objectStore(name),
+				abort: () => rawTransaction.abort(),
+				get done() {
+					if (wrappedDone === undefined) {
+						const baseDone = rawTransaction.done;
+						wrappedDone = Promise.all([baseDone, overlapCommit(baseDone)]);
+					}
+					return wrappedDone;
+				},
+			};
+		}
+		// With deferDurable, done resolves once every write is queued; the real
+		// completion is awaited afterwards (see complete below).
+		let deferredDone: Promise<unknown> | undefined;
+		if (deferDurable) {
+			const inner = transaction;
+			let aborted = false;
+			transaction = {
+				objectStore: (name: Store | "playerDayJournal") =>
+					inner.objectStore(name),
+				abort: () => {
+					aborted = true;
+					inner.abort();
+				},
+				get done() {
+					deferredDone ??= inner.done;
+					return aborted ? inner.done : Promise.resolve();
+				},
+			};
+		}
+		let journalToRemember: PlayerDayJournal | undefined;
 
 		const captured = new Map<
 			Store,
@@ -907,27 +1465,47 @@ class Cache {
 		try {
 			for (const store of stores) {
 				const allowed = allowedKeys(store);
-				const deletes = new Set(
-					[...this._deletes[store]].filter(
-						(id) => allowed === undefined || allowed.has(id),
-					),
-				);
-				const records = new Set(
-					[...this._dirtyRecords[store]].filter(
-						(id) => allowed === undefined || allowed.has(id),
-					),
-				);
+				let deletes: Set<number | string>;
+				let records: Set<number | string>;
+				if (allowed === undefined) {
+					deletes = new Set(this._deletes[store]);
+					records = new Set(this._dirtyRecords[store]);
+				} else {
+					deletes = new Set();
+					for (const id of this._deletes[store]) {
+						if (allowed.has(id)) {
+							deletes.add(id);
+						}
+					}
+					records = new Set();
+					for (const id of this._dirtyRecords[store]) {
+						if (allowed.has(id)) {
+							records.add(id);
+						}
+					}
+				}
 				const tokens = new Map<number | string, number>();
-				for (const id of [...deletes, ...records]) {
-					tokens.set(id, this._getDirtyTokenMap(store).get(id) ?? 0);
+				const dirtyTokenMap = this._getDirtyTokenMap(store);
+				for (const id of deletes) {
+					tokens.set(id, dirtyTokenMap.get(id) ?? 0);
+				}
+				for (const id of records) {
+					tokens.set(id, dirtyTokenMap.get(id) ?? 0);
 				}
 				captured.set(store, { deletes, records, tokens });
+				const objectStore = transaction.objectStore(store);
+				// Cache observes the transaction outcome. Individual request results
+				// are unused, and request errors still abort the transaction.
+				const nativeStore = unwrap(objectStore) as unknown as IDBObjectStore | undefined;
 				for (const id of deletes) {
-					// This is synchronous to prevent any race condition
-					void transaction
-						.objectStore(store)
-						.delete(id)
-						.catch(() => {});
+					if (writeJournal && store === "players") {
+						journal.changes.push({pid: id as number, reset: true});
+					}
+					if (nativeStore) {
+						nativeStore.delete(id);
+					} else {
+						void objectStore.delete(id).catch(() => {});
+					}
 				}
 
 				for (const id of records) {
@@ -935,15 +1513,38 @@ class Cache {
 
 					// If record was deleted after being marked as dirty, it will be undefined here
 					if (record !== undefined) {
-						// This is synchronous to prevent any race condition
-						void transaction
-							.objectStore(store)
-							.put(record)
-							.catch(() => {});
+						if (writeJournal && store === "players") {
+							const before = this._mutationCheckpoint?.records.get(store)?.get(id);
+							if (before?.existed && !before.dirty && !before.deleted) {
+								const change = diffPlayerForJournal(before.value, record);
+								if (!change) {
+									continue;
+								}
+								journal.changes.push(change);
+								if (!("reset" in change)) {
+									continue;
+								}
+							} else {
+								journal.changes.push({pid: id as number, reset: true});
+							}
+						}
+						const value =
+							store === "players" && historySeason !== undefined
+								? storePlayerStats(record, historySeason)
+								: record;
+						if (nativeStore) {
+							nativeStore.put(value);
+						} else {
+							void objectStore.put(value).catch(() => {});
+						}
 					}
 				}
 			}
 
+			if (journal.changes.length > 0) {
+				journalToRemember = clonePlayerDayJournalQuick(journal);
+				void transaction.objectStore("playerDayJournal").add(journalToRemember).catch(() => {});
+			}
 			await transaction.done;
 		} catch (error) {
 			// IDB put/delete may throw synchronously (for example DataCloneError).
@@ -959,31 +1560,86 @@ class Cache {
 			throw error;
 		}
 
-		// Final day saves finish their journal at the durable boundary. Do this
-		// before dirty cleanup, avoiding snapshots that would be discarded right
-		// afterward. Ordinary/scoped saves still rebase active phase journals.
-		checkpointToCommit?.commit();
-		for (const store of stores) {
-			const state = captured.get(store)!;
-			for (const id of new Set([...state.deletes, ...state.records])) {
-				if (
-					(this._getDirtyTokenMap(store).get(id) ?? 0) === state.tokens.get(id)
-				) {
-					this._deletes[store].delete(id);
-					this._dirtyRecords[store].delete(id);
-					this._getDirtyTokenMap(store).delete(id);
-					// A checkpoint can outlive this durable transaction (for example,
-					// phase finalization processes scheduled events afterward). Its
-					// rollback baseline must advance with the successful flush.
-					this._rebaseCheckpointRecord(store, id);
+		// With deferDurable every write is already queued: the caller may go on
+		// mutating records (put() cloned them) while the commit completes.
+		// Cleanup then only clears dirty state whose token did not change.
+		let inFlight: Map<Store, Map<number | string, number>> | undefined;
+		if (deferDurable) {
+			inFlight = new Map();
+			for (const [store, state] of captured) {
+				inFlight.set(store, state.tokens);
+			}
+			this._inFlightTokens = inFlight;
+		}
+		const complete = async () => {
+			try {
+				await completeWrite();
+			} catch (error) {
+				this._failedInFlightTokens = inFlight;
+				throw error;
+			} finally {
+				if (inFlight && this._inFlightTokens === inFlight) {
+					this._inFlightTokens = undefined;
 				}
 			}
-		}
-		this._recomputeDirty();
+		};
+		const completeWrite = async () => {
+			if (deferredDone) {
+				try {
+					await deferredDone;
+				} catch (error) {
+					try {
+						transaction.abort();
+					} catch {
+						// Already completed/aborted.
+					}
+					this._recomputeDirty();
+					throw error;
+				}
+			}
 
-		if (!this._dirty && updateLastPlayed) {
-			await this._updateLastPlayed();
+			// Final day saves finish their journal at the durable boundary. Do this
+			// before dirty cleanup, avoiding snapshots that would be discarded right
+			// afterward. Ordinary/scoped saves still rebase active phase journals.
+			if (journalToRemember) {
+				rememberCommittedPlayerJournal(leagueDB, journalToRemember);
+			}
+			checkpointToCommit?.commit();
+			for (const store of stores) {
+				const state = captured.get(store)!;
+				const dirtyTokens = this._getDirtyTokenMap(store);
+				for (const id of state.deletes) {
+					if ((dirtyTokens.get(id) ?? 0) === state.tokens.get(id)) {
+						this._deletes[store].delete(id);
+						this._dirtyRecords[store].delete(id);
+						dirtyTokens.delete(id);
+						this._rebaseCheckpointRecord(store, id, deferDurable);
+					}
+				}
+				for (const id of state.records) {
+					if ((dirtyTokens.get(id) ?? 0) === state.tokens.get(id)) {
+						this._deletes[store].delete(id);
+						this._dirtyRecords[store].delete(id);
+						dirtyTokens.delete(id);
+						this._rebaseCheckpointRecord(store, id, deferDurable);
+					}
+				}
+			}
+			this._recomputeDirty();
+
+			if (!this._dirty && updateLastPlayed) {
+				await this._updateLastPlayed();
+			}
+		};
+		if (deferDurable) {
+			const durable = complete();
+			// Observed by the day pipeline; mark handled to avoid a spurious
+			// unhandled rejection before it is awaited.
+			durable.catch(() => {});
+			return { durable };
 		}
+		await complete();
+		return undefined;
 	}
 
 	async flush(
@@ -994,8 +1650,14 @@ class Cache {
 			records?: FlushRecordScope;
 			autoFlushGeneration?: number;
 			checkpointToCommit?: CacheMutationCheckpoint;
+			retainCommittedPlayerJournal?: boolean;
+			overlapCommit?: (baseDone: Promise<unknown>) => Promise<void>;
+			relaxedDurability?: boolean;
+			// Resolve once every write is queued; the result's durable promise
+			// settles when the transaction commits. Only for the day pipeline.
+			deferDurable?: boolean;
 		},
-	) {
+	): Promise<{ durable: Promise<void> } | undefined> {
 		// A flush scoped to a captured league database must never use the global
 		// league metadata context. Callers that pass `league` must explicitly opt
 		// out of metadata updates; otherwise a later league switch could update the
@@ -1028,18 +1690,31 @@ class Cache {
 				await this._flushPromise;
 				continue;
 			}
+			if (this._pipelineBarrier && !options?.deferDurable) {
+				// A queued game day is not durable yet; its owner settles it
+				// (rolling it back on failure) before anything else is written.
+				await this._pipelineBarrier;
+				continue;
+			}
 
-			const promise = this._flushOnce(
+			const queued = this._flushOnce(
 				storesToCheck,
 				leagueDB,
 				updateLastPlayed,
 				recordScope,
 				options?.checkpointToCommit,
+				options?.retainCommittedPlayerJournal,
+				options?.overlapCommit,
+				options?.relaxedDurability,
+				options?.deferDurable,
 			);
+			const promise = queued.then(() => {});
+			// Concurrent waiters still see the rejection; this caller observes
+			// it through queued.
+			promise.catch(() => {});
 			this._flushPromise = promise;
 			try {
-				await promise;
-				return;
+				return await queued;
 			} finally {
 				if (this._flushPromise === promise) {
 					this._flushPromise = undefined;
@@ -1160,11 +1835,50 @@ class Cache {
 		);
 	}
 
-	_rebaseCheckpointRecord(store: Store, id: number | string) {
+	// After a failed deferred write and the rollback of everything after it,
+	// a record still carrying the token it was queued with was never written:
+	// keep it dirty (a later checkpoint may have captured it as clean).
+	_restoreFailedInFlight() {
+		const failed = this._failedInFlightTokens;
+		this._failedInFlightTokens = undefined;
+		if (!failed) {
+			return;
+		}
+		for (const [store, tokens] of failed) {
+			const dirtyTokens = this._getDirtyTokenMap(store);
+			for (const [id, token] of tokens) {
+				if ((dirtyTokens.get(id) ?? 0) !== token) {
+					continue;
+				}
+				if (Object.hasOwn(this._data[store], id)) {
+					this._dirtyRecords[store].add(id);
+				} else {
+					this._deletes[store].add(id);
+				}
+			}
+		}
+		this._recomputeDirty();
+	}
+
+	_rebaseCheckpointRecord(
+		store: Store,
+		id: number | string,
+		flagsOnly = false,
+	) {
 		const checkpointRecord = this._mutationCheckpoint?.records
 			.get(store)
 			?.get(id);
 		if (!checkpointRecord) {
+			return;
+		}
+		if (flagsOnly) {
+			// The write of an earlier day became durable while a later checkpoint
+			// is open. The caller verified the dirty token did not change since
+			// that earlier write was queued, so the value captured by this
+			// checkpoint is still the durable value; only its flags are stale.
+			checkpointRecord.deleted = this._deletes[store].has(id);
+			checkpointRecord.dirty = this._dirtyRecords[store].has(id);
+			checkpointRecord.token = this._getDirtyTokenMap(store).get(id);
 			return;
 		}
 
@@ -1179,14 +1893,16 @@ class Cache {
 			: undefined;
 	}
 
-	beginMutationCheckpoint(): CacheMutationCheckpoint {
+	beginMutationCheckpoint(gameDaySeason?: number): CacheMutationCheckpoint {
 		if (this._mutationCheckpoint?.active) {
 			throw new Error("Cache mutation checkpoints cannot be nested");
 		}
 
 		const checkpoint: MutationCheckpointState = {
 			active: true,
+			mutations: 0,
 			lid: (g as any).lid,
+			gameDaySeason,
 			records: new Map(),
 		};
 		this._mutationCheckpoint = checkpoint;
@@ -1206,6 +1922,13 @@ class Cache {
 					finish();
 				}
 			},
+			seal: () => {
+				if (this._mutationCheckpoint === checkpoint) {
+					this._mutationCheckpoint = undefined;
+				}
+				checkpoint.active = false;
+			},
+			mutated: () => checkpoint.mutations > 0,
 			rollback: () => {
 				if (completed) {
 					return;
@@ -1213,6 +1936,9 @@ class Cache {
 				// Stop journaling before restoring the journal itself.
 				finish();
 				for (const [store, records] of checkpoint.records) {
+					if (store === "players") {
+						this._playerRosterVersion += 1;
+					}
 					for (const [id, old] of records) {
 						if (
 							this._getDirtyTokenMap(store).get(id) !==
@@ -1223,9 +1949,16 @@ class Cache {
 						}
 
 						if (old.existed) {
-							this._data[store][id] = helpers.deepCopy(old.value);
+							const restored = helpers.deepCopy(old.value);
+							this._data[store][id] = restored;
+							if (store === "players") {
+								this._updatePlayerRosterTracking(Number(id), restored);
+							}
 						} else {
 							delete this._data[store][id];
+							if (store === "players") {
+								this._deletePlayerRosterTracking(Number(id));
+							}
 						}
 						if (old.deleted) {
 							this._deletes[store].add(id);
@@ -1269,7 +2002,11 @@ class Cache {
 		};
 	}
 
-	_captureCheckpointRecord(store: Store, id: number | string) {
+	_captureCheckpointRecord(
+		store: Store,
+		id: number | string,
+		playerSnapshot?: Player,
+	) {
 		const checkpoint = this._mutationCheckpoint;
 		if (!checkpoint?.active) {
 			return;
@@ -1283,12 +2020,26 @@ class Cache {
 			return;
 		}
 		const existed = Object.hasOwn(this._data[store], id);
+		// Unchanged since a queued day write: relative to that write it is
+		// clean, so the next day can journal a diff instead of a full record.
+		const inFlightToken = this._inFlightTokens?.get(store)?.get(id);
+		const pendingWrite =
+			inFlightToken !== undefined &&
+			inFlightToken === (this._getDirtyTokenMap(store).get(id) ?? 0);
 		records.set(id, {
-			deleted: this._deletes[store].has(id),
-			dirty: this._dirtyRecords[store].has(id),
+			deleted: this._deletes[store].has(id) && !pendingWrite,
+			dirty: this._dirtyRecords[store].has(id) && !pendingWrite,
 			existed,
 			token: this._getDirtyTokenMap(store).get(id),
-			value: existed ? cloneCheckpointRecord(this._data[store][id]) : undefined,
+			value: existed
+				? (playerSnapshot ??
+					(store === "players"
+						? snapshotDayPlayer(
+								this._data[store][id],
+								checkpoint.gameDaySeason ?? -Infinity,
+							)
+						: cloneCheckpointRecord(this._data[store][id])))
+				: undefined,
 			// Older leagues can have a default in g without a stored row. A
 			// failed first write must preserve that default (including undefined).
 			globalDefault:
@@ -1302,7 +2053,42 @@ class Cache {
 	}
 
 	_captureCheckpointRows(store: Store, rows: any[]) {
+		const checkpoint = this._mutationCheckpoint;
+		if (!checkpoint?.active || store === "games") {
+			return;
+		}
 		const pk = this.storeInfos[store].pk;
+		if (store === "players" && rows.length > 1) {
+			const seasonCutoff = checkpoint.gameDaySeason ?? -Infinity;
+			const captured = checkpoint.records.get(store);
+			const pending = new Map<number, Player>();
+			for (const row of rows) {
+				const id = row.pid;
+				if (!captured?.has(id) && !pending.has(id)) {
+					const player = this._data.players[id];
+					if (player === undefined) {
+						this._captureCheckpointRecord(store, id);
+					} else {
+						pending.set(id, player);
+					}
+				}
+			}
+			if (pending.size > 1) {
+				const snapshots = snapshotDayPlayers(
+					[...pending.values()],
+					seasonCutoff,
+				);
+				let index = 0;
+				for (const id of pending.keys()) {
+					this._captureCheckpointRecord(store, id, snapshots[index++]);
+				}
+			} else {
+				for (const id of pending.keys()) {
+					this._captureCheckpointRecord(store, id);
+				}
+			}
+			return;
+		}
 		for (const row of rows) {
 			this._captureCheckpointRecord(store, row[pk]);
 		}
@@ -1316,6 +2102,9 @@ class Cache {
 	}
 
 	_recordMutation(store: Store, id: number | string) {
+		if (this._mutationCheckpoint?.active) {
+			this._mutationCheckpoint.mutations += 1;
+		}
 		const nextToken = (this._mutationCounters[store] ?? 0) + 1;
 		this._mutationCounters[store] = nextToken;
 		this._getDirtyTokenMap(store).set(id, nextToken);
@@ -1329,7 +2118,9 @@ class Cache {
 
 	async _get(store: Store, id: number | string): Promise<any> {
 		await this._waitForStatus("full");
-		this._captureCheckpointRecord(store, id);
+		if (store !== "games") {
+			this._captureCheckpointRecord(store, id);
+		}
 		return this._data[store][id];
 	}
 
@@ -1397,28 +2188,49 @@ class Cache {
 		}
 
 		const [min, max] = key;
-		let output: any[] = [];
-
-		for (const keyString of Object.keys(this._indexes[index])) {
-			let keyParsed;
-
-			// Array keys are special, because they need to be stored in a JS object and then recovered
-			if (Array.isArray(min)) {
-				keyParsed = parseInfinity(keyString);
-			} else if (typeof min === "number") {
-				keyParsed = helpers.localeParseFloat(keyString);
-
-				if (Number.isNaN(keyParsed)) {
-					throw new Error(
-						`Was expecting numeric key for index "${index}" but got "${keyString}"`,
-					);
+		const output: any[] = [];
+		const indexMap = this._indexes[index];
+		const keyMode = Array.isArray(min)
+			? "array"
+			: typeof min === "number"
+				? "number"
+				: "string";
+		const cachedIndex = this._indexParsedEntries[index];
+		let parsedEntries: [any, any][];
+		if (cachedIndex === undefined || cachedIndex.keyMode !== keyMode) {
+			const keys = Object.keys(indexMap);
+			parsedEntries = new Array(keys.length);
+			for (let i = 0; i < keys.length; i++) {
+				const keyString = keys[i]!;
+				let keyParsed: any;
+				if (keyMode === "array") {
+					keyParsed = parseInfinity(keyString);
+				} else if (keyMode === "number") {
+					keyParsed = helpers.localeParseFloat(keyString);
+					if (Number.isNaN(keyParsed)) {
+						throw new Error(
+							`Was expecting numeric key for index "${index}" but got "${keyString}"`,
+						);
+					}
+				} else {
+					keyParsed = keyString;
 				}
-			} else {
-				keyParsed = keyString;
+				parsedEntries[i] = [keyParsed, indexMap[keyString]];
 			}
-
+			this._indexParsedEntries[index] = { keyMode, entries: parsedEntries };
+		} else {
+			parsedEntries = cachedIndex.entries;
+		}
+		for (let i = 0; i < parsedEntries.length; i++) {
+			const [keyParsed, val] = parsedEntries[i]!;
 			if (cmp(keyParsed, min) >= 0 && cmp(keyParsed, max) <= 0) {
-				output = output.concat(this._indexes[index][keyString]);
+				if (Array.isArray(val)) {
+					for (let j = 0; j < val.length; j++) {
+						output.push(val[j]);
+					}
+				} else {
+					output.push(val);
+				}
 			}
 		}
 		this._captureCheckpointRows(this._index2store[index], output);
@@ -1466,6 +2278,57 @@ class Cache {
 				? Number.parseInt(obj[pk])
 				: obj[pk];
 		this._captureCheckpointRecord(store, idParsed);
+		if (store === "players") {
+			this._updatePlayerRosterTracking(idParsed as number, obj);
+		}
+		this._data[store][obj[pk]] = obj;
+
+		this._dirtyRecords[store].add(idParsed);
+		this._recordMutation(store, idParsed);
+
+		this._dirty = true;
+
+		this._markDirtyIndexes(store, obj);
+
+		return obj[pk];
+	}
+
+	_storeObjSync(type: "add" | "put", store: Store, obj: any): number | string {
+		const pk = this.storeInfos[store].pk;
+
+		if (Object.hasOwn(obj, pk)) {
+			if (type === "add" && this._data[store][obj[pk]]) {
+				throw new Error(
+					`Primary key "${obj[pk]}" already exists in "${store}"`,
+				);
+			}
+
+			if (Object.hasOwn(this._maxIds, store) && obj[pk] > this._maxIds[store]) {
+				this._maxIds[store] = obj[pk];
+			}
+		} else {
+			if (!this.storeInfos[store].autoIncrement) {
+				throw new Error(
+					`Primary key field "${pk}" is required for non-autoincrementing store "${store}"`,
+				);
+			}
+
+			if (store === "schedule" && this._maxIds.schedule < this._maxIds.games) {
+				this._maxIds.schedule = this._maxIds.games;
+			}
+
+			this._maxIds[store] += 1;
+			obj[pk] = this._maxIds[store];
+		}
+
+		const idParsed =
+			this.storeInfos[store].pkType === "number"
+				? Number.parseInt(obj[pk])
+				: obj[pk];
+		this._captureCheckpointRecord(store, idParsed);
+		if (store === "players") {
+			this._updatePlayerRosterTracking(idParsed as number, obj);
+		}
 		this._data[store][obj[pk]] = obj;
 
 		this._dirtyRecords[store].add(idParsed);
@@ -1486,6 +2349,16 @@ class Cache {
 		return this._storeObj("put", store, obj);
 	}
 
+	async _putAll(store: Store, objs: any[]): Promise<void> {
+		if (objs.length === 0) {
+			return;
+		}
+		await this._waitForStatus("full");
+		for (let i = 0; i < objs.length; i++) {
+			this._storeObjSync("put", store, objs[i]);
+		}
+	}
+
 	async _delete(store: Store, id: number | string) {
 		await this._waitForStatus("full");
 
@@ -1497,6 +2370,9 @@ class Cache {
 		this._captureCheckpointRecord(store, idParsed);
 
 		if (Object.hasOwn(this._data[store], id)) {
+			if (store === "players") {
+				this._deletePlayerRosterTracking(Number(id));
+			}
 			delete this._data[store][id];
 		}
 
@@ -1510,6 +2386,12 @@ class Cache {
 
 	async _clear(store: Store) {
 		await this._waitForStatus("full");
+		if (store === "players") {
+			this._playerRosterMeta.clear();
+			this._teamRosterVersion.clear();
+			this._teamStdCount.clear();
+			this._playerRosterVersion += 1;
+		}
 
 		for (const id of Object.keys(this._data[store])) {
 			// Need to have the correct type here for IndexedDB

@@ -159,7 +159,7 @@ test(
 	},
 );
 
-test("play(3) durably commits each day before continuing", async () => {
+test("play(3) durably commits every day, in order, before publishing it", async () => {
 	vi.spyOn(team, "checkRosterSizes").mockResolvedValue(undefined);
 	const originalAutoSign = freeAgents.autoSign;
 	vi.spyOn(freeAgents, "autoSign").mockImplementation(async (...args) => {
@@ -176,8 +176,12 @@ test("play(3) durably commits each day before continuing", async () => {
 
 	await play(3, {} as any);
 
-	assert.strictEqual(checkpointSpy.mock.calls.length, 3);
+	// Three day checkpoints plus one between-day checkpoint after each of the
+	// two pipelined days (their commits overlap the next day's simulation).
+	assert.strictEqual(checkpointSpy.mock.calls.length, 5);
 	assert.strictEqual(flushSpy.mock.calls.length, 4);
+	assert.strictEqual((await idb.league.getAll("games")).length, 3);
+	assert.strictEqual(idb.cache._pipelineBarrier, undefined);
 	assert.strictEqual((await idb.cache.schedule.getAll()).length, 1);
 	assert.strictEqual((await idb.cache.games.getAll()).length, 3);
 	assert.strictEqual(lock.get("gameSim"), false);
@@ -313,19 +317,27 @@ test("an injury is published only after durable settlement; failed days discard 
 		gamesRemaining: 8,
 	});
 	const published: string[] = [];
-	vi.spyOn(uiTransport, "default").mockImplementation((async (
+	// Events are sent without waiting for the UI, so record the event when it is
+	// sent and check that the day was already durable at that moment.
+	const durableAtPublish: Promise<void>[] = [];
+	vi.spyOn(uiTransport, "default").mockImplementation(((
 		name: string,
 		args: any[],
 	) => {
 		if (name === "showEvent" && args[0].type === "injuredList") {
-			const saved = await readPlayer(injuredPid!);
-			expect(saved!.injury).toMatchObject({
-				type: "Sprained Ankle",
-				gamesRemaining: 8,
-			});
-			expect(await idb.league.getAll("games")).toHaveLength(1);
 			published.push(args[0].type);
+			durableAtPublish.push(
+				(async () => {
+					const saved = await readPlayer(injuredPid!);
+					expect(saved!.injury).toMatchObject({
+						type: "Sprained Ankle",
+						gamesRemaining: 8,
+					});
+					expect(await idb.league.getAll("games")).toHaveLength(1);
+				})(),
+			);
 		}
+		return Promise.resolve();
 	}) as any);
 	vi.mocked(trade.betweenAiTeams).mockRejectedValueOnce(
 		new Error("settlement failed"),
@@ -336,6 +348,7 @@ test("an injury is published only after durable settlement; failed days discard 
 	expect(published).toHaveLength(0);
 	await play(1, {});
 	expect(published).toEqual(["injuredList"]);
+	await Promise.all(durableAtPublish);
 	await reopenCache();
 	expect((await idb.cache.players.get(injuredPid!))!.injury).toMatchObject({
 		type: "Sprained Ankle",
@@ -400,6 +413,63 @@ test("Stop retains the active request lock until settlement completes and blocks
 	await playing;
 	expect(lock.get("gameSim")).toBe(false);
 	expect(await idb.league.getAll("games")).toHaveLength(1);
+});
+
+test("a failed pipelined commit rolls back the queued day and the day simulated after it", async () => {
+	prepareDay();
+	for (let day = 5; day <= 7; day++) {
+		await idb.cache.schedule.add({
+			homeTid: day % 2,
+			awayTid: (day + 1) % 2,
+			day,
+		});
+	}
+	await play(1, {});
+	expect(await idb.league.getAll("games")).toHaveLength(1);
+	const database = idb.league;
+	let gameCommits = 0;
+	idb.league = new Proxy(database, {
+		get(target, key) {
+			if (key === "transaction") {
+				return (...args: any[]) => {
+					const tx = (database.transaction as any)(...args);
+					if (
+						args[1] === "readwrite" &&
+						Array.isArray(args[0]) &&
+						args[0].includes("games")
+					) {
+						gameCommits += 1;
+						// Day 2 is published (and so settled) at once; day 3 is
+						// queued while day 4 is simulated.
+						if (gameCommits === 2) {
+							queueMicrotask(() =>
+								(unwrap(tx) as unknown as IDBTransaction).abort(),
+							);
+						}
+					}
+					return tx;
+				};
+			}
+			const value = Reflect.get(target, key);
+			return typeof value === "function" ? value.bind(target) : value;
+		},
+	});
+	await expect(play(5, {})).rejects.toThrow();
+	idb.league = database;
+	expect(gameCommits).toBe(2);
+	expect(lock.get("gameSim")).toBe(false);
+	expect(idb.cache._pipelineBarrier).toBeUndefined();
+	expect(idb.cache._mutationCheckpoint).toBeUndefined();
+	expect(idb.cache._dirty).toBe(false);
+	expect(await idb.cache.games.getAll()).toHaveLength(2);
+	expect(await idb.cache.schedule.getAll()).toHaveLength(5);
+	expect(await idb.league.getAll("games")).toHaveLength(2);
+	await reopenCache();
+	expect(await idb.cache.games.getAll()).toHaveLength(2);
+	expect(await idb.cache.schedule.getAll()).toHaveLength(5);
+	await play(2, {});
+	expect(await idb.league.getAll("games")).toHaveLength(4);
+	expect(await idb.cache.schedule.getAll()).toHaveLength(3);
 });
 
 test("a later failed day preserves earlier committed days without double countdown on retry", async () => {

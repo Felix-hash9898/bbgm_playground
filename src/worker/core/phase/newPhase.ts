@@ -1,6 +1,12 @@
 import { league } from "../index.ts";
-import { PHASE, WEBSITE_ROOT } from "../../../common/index.ts";
+import { isSport, PHASE, WEBSITE_ROOT } from "../../../common/index.ts";
+import {
+	hasPlayerJournal,
+	hasStagedPlayerJournal,
+	stagedPlayerJournalDays,
+} from "../../db/playerDayJournal.ts";
 import finalize from "./finalize.ts";
+import { drainDayCommit } from "../game/dayCommitPipeline.ts";
 import newPhasePreseason from "./newPhasePreseason.ts";
 import newPhaseRegularSeason from "./newPhaseRegularSeason.ts";
 import newPhaseAfterTradeDeadline from "./newPhaseAfterTradeDeadline.ts";
@@ -90,9 +96,27 @@ const newPhase = async (phase: Phase, conditions: Conditions, extra?: any) => {
 			conditions,
 		);
 	} else {
+		// A pipelined game day must be durable (or rolled back) first.
+		await drainDayCommit();
 		const cache = idb.cache;
 		const releaseAutoFlush = cache.pauseAutoFlush();
-		const checkpoint = cache.beginMutationCheckpoint();
+		const prevJournalEnabled = cache.playerDayJournalEnabled;
+		const useJournal =
+			(phase === PHASE.AFTER_TRADE_DEADLINE || phase === PHASE.PLAYOFFS) &&
+			isSport("basketball") &&
+			hasPlayerJournal(idb.league) &&
+			hasStagedPlayerJournal(idb.league) &&
+			stagedPlayerJournalDays(idb.league) < 200;
+		if (useJournal) {
+			cache.playerDayJournalEnabled = true;
+		}
+		const checkpoint = cache.beginMutationCheckpoint(
+			isSport("basketball") &&
+				phase !== PHASE.PRESEASON &&
+				phase !== PHASE.FANTASY_DRAFT
+				? g.get("season")
+				: undefined,
+		);
 		let continueAutoPlay = false;
 		try {
 			await lock.set("newPhase", true);
@@ -136,7 +160,7 @@ const newPhase = async (phase: Phase, conditions: Conditions, extra?: any) => {
 						await toUI("realtimeUpdate", [result.updateEvents ?? []]);
 					}
 				} else {
-					await finalize(phase, conditions, result);
+					await finalize(phase, conditions, result, useJournal ? checkpoint : undefined);
 				}
 				checkpoint.commit();
 				continueAutoPlay = !result.abort && !!local.autoPlayUntil;
@@ -158,6 +182,7 @@ const newPhase = async (phase: Phase, conditions: Conditions, extra?: any) => {
 			);
 			throw error;
 		} finally {
+			cache.playerDayJournalEnabled = prevJournalEnabled;
 			releaseAutoFlush();
 		}
 		// The next simulation owns its own journal. Finish this phase before

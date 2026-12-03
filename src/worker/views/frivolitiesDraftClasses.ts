@@ -1,3 +1,4 @@
+import { readCommittedPlayer } from "../db/playerDayJournal.ts";
 import { idb } from "../db/index.ts";
 import { g, processPlayersHallOfFame } from "../util/index.ts";
 import type {
@@ -59,7 +60,7 @@ const updateFrivolitiesDraftClasses = async (
 					[mostRecentDraftYear, Infinity],
 				),
 			)) {
-			const value = playerValue(p);
+			const value = playerValue(readCommittedPlayer(idb.league, p));
 
 			if (draftClass === undefined || p.draft.year !== draftClass.season) {
 				draftClass = {

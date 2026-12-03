@@ -295,6 +295,33 @@ describe("mutation checkpoint", () => {
 		);
 	});
 
+	test("restores current stats and existing dirty state after batch day snapshots", async () => {
+		for (const pid of [1, 2]) {
+			const row = player.generate(-1, 30, 2017, true, DEFAULT_LEVEL);
+			row.pid = pid;
+			row.stats = [
+				{ season: 2016, gp: 82 },
+				{ season: 2017, gp: 12 },
+			];
+			await harness.cache.players.put(row);
+		}
+		await harness.cache.flush(["players"]);
+		const second = (await harness.cache.players.get(2))!;
+		second.contract.amount += 100;
+		await harness.cache.players.put(second);
+		const expected = structuredClone(await harness.cache.players.getAll());
+
+		const checkpoint = harness.cache.beginMutationCheckpoint(2017);
+		const players = await harness.cache.players.indexGetAll("playersByTid", -1);
+		players[0]!.stats.at(-1).gp++;
+		players[1]!.contract.amount += 100;
+		await harness.cache.players.put(players[1]!);
+		checkpoint.rollback();
+
+		expect(await harness.cache.players.getAll()).toStrictEqual(expected);
+		expect([...harness.cache._dirtyRecords.players]).toEqual([2]);
+	});
+
 	test("rollback is idempotent and the same Cache can retry successfully", async () => {
 		await harness.cache.players.put(testPlayer(1, "old"));
 		await harness.cache.flush(["players"]);
@@ -914,8 +941,8 @@ describe("auto-flush lifecycle", () => {
 		let resolveFlush!: () => void;
 		const flush = vi.spyOn(harness.cache, "flush").mockImplementation(
 			() =>
-				new Promise<void>((resolve) => {
-					resolveFlush = resolve;
+				new Promise<undefined>((resolve) => {
+					resolveFlush = () => resolve(undefined);
 				}),
 		);
 		const autoFlush = harness.cache._autoFlush();
@@ -933,8 +960,8 @@ describe("auto-flush lifecycle", () => {
 		let resolveFlush!: () => void;
 		vi.spyOn(harness.cache, "flush").mockImplementation(
 			() =>
-				new Promise<void>((resolve) => {
-					resolveFlush = resolve;
+				new Promise<undefined>((resolve) => {
+					resolveFlush = () => resolve(undefined);
 				}),
 		);
 		const autoFlush = harness.cache._autoFlush();

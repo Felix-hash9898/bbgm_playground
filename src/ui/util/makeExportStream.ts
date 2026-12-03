@@ -1,8 +1,10 @@
+import { restorePlayerStats } from "../../common/playerStatsStorage.ts";
 import { openDB } from "@dumbmatter/idb";
 import type { IDBPCursorWithValue } from "@dumbmatter/idb";
 import {
 	gameAttributesArrayToObject,
 	LEAGUE_DATABASE_VERSION,
+	LEAGUE_INDEXEDDB_VERSION,
 } from "../../common/index.ts";
 import {
 	gameAttributesCache,
@@ -81,7 +83,7 @@ const makeExportStream = async (
 	// Don't worry about upgrades or anything, because this function will only be called if the league database already exists
 	const leagueDB = await openDB<LeagueDB>(
 		`league${lid}`,
-		LEAGUE_DATABASE_VERSION,
+		LEAGUE_INDEXEDDB_VERSION,
 		{
 			blocking() {
 				leagueDB.close();
@@ -250,7 +252,10 @@ const makeExportStream = async (
 							: undefined;
 					cursor = await transaction.objectStore(store).openCursor(range);
 					while (cursor) {
-						let value = cursor.value;
+						let value =
+						store === "players"
+							? restorePlayerStats(cursor.value)
+							: cursor.value;
 
 						if (!filter[store] || filter[store](value)) {
 							// count += 1;

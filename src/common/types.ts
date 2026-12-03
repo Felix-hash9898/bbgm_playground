@@ -1032,6 +1032,11 @@ export type LocalStateUI = {
 	email?: string;
 	flagOverrides: Record<string, string>;
 	gameSimInProgress: boolean;
+	pendingGameScore?: {
+		lid: number;
+		gid: number;
+		teams: [{ tid: number; pts: number }, { tid: number; pts: number }];
+	};
 	games: {
 		finals?: boolean;
 		forceWin?: number; // Number of iterations - defined means result was forced

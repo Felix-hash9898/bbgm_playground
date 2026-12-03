@@ -328,7 +328,25 @@ const writePlayerStats = async (
 	const pidsInjuredOneGameOrLess = new Set<number>();
 	let stopPlay = false;
 
+	const basketball = isSport("basketball");
 	const playoffs = g.get("phase") === PHASE.PLAYOFFS;
+	const currentSeason = g.get("season");
+	const derivedMaxStats = bySport({
+		baseball: ["ab", "ip", "tb"],
+		basketball: ["2p", "2pa", "trb", "gmsc"],
+		hockey: ["g", "a", "pts"],
+		football: undefined,
+	});
+	const statsByPos = stats.byPos;
+	const statsMax = stats.max;
+	const statsMaxStatNames = statsMax.map((k) => k.replace("Max", ""));
+	const canDirectPlayerLookup =
+		idb.cache._status === "full" &&
+		idb.cache.players.get === Object.getPrototypeOf(idb.cache.players).get &&
+		typeof idb.cache._captureCheckpointRecord === "function";
+	if (local.playerOvrMeanStdStale) {
+		await player.updateOvrMeanStd(idb.cache, local);
+	}
 
 	for (const result of results) {
 		const allStarGame = result.team[0].id === -1 && result.team[1].id === -2;
@@ -369,6 +387,7 @@ const writePlayerStats = async (
 			}
 		}
 
+		const toPut: Player[] = [];
 		for (const i of [0, 1] as const) {
 			const t = result.team[i];
 			let goaliePID: number | undefined;
@@ -416,9 +435,23 @@ const writePlayerStats = async (
 				}
 			}
 
-			for (const p of t.player) {
-				// For consistency across sports (since updatePlayer is always true in BBGM but not yet in other sports) we want to always call addStatsRow when necessary
-				const p2 = await idb.cache.players.get(p.id);
+			let p2List: (Player | undefined)[];
+			if (canDirectPlayerLookup) {
+				p2List = new Array(t.player.length);
+				for (let pi = 0; pi < t.player.length; pi++) {
+					const pid = t.player[pi]!.id;
+					idb.cache._captureCheckpointRecord("players", pid);
+					p2List[pi] = idb.cache._data.players[pid];
+				}
+			} else {
+				p2List = await Promise.all(
+					t.player.map((p: { id: number }) => idb.cache.players.get(p.id)),
+				);
+			}
+
+			for (let pi = 0; pi < t.player.length; pi++) {
+				const p = t.player[pi]!;
+				const p2 = p2List[pi];
 				if (!p2) {
 					throw new Error("Invalid pid");
 				}
@@ -429,37 +462,63 @@ const writePlayerStats = async (
 				const addNewStatsRow =
 					!statsRowIsCurrent(ps, t.id, playoffs) && !allStarGame;
 				if (addNewStatsRow) {
-					player.addStatsRow(p2, g.get("season"), playoffs);
+					player.addStatsRow(p2, currentSeason, playoffs);
 					ps = p2.stats.at(-1);
 				}
 
 				// Only need to write stats if player got minutes, except for minAvailable in BBGM
-				const updatePlayer = bySport({
-					baseball: p.stat.gp > 0,
-					basketball: true,
-					football: p.stat.min > 0,
-					hockey: p.pos === "G" || p.stat.min > 0,
-				});
+				const updatePlayer = basketball
+					? true
+					: bySport({
+							baseball: p.stat.gp > 0,
+							basketball: true,
+							football: p.stat.min > 0,
+							hockey: p.pos === "G" || p.stat.min > 0,
+						});
 				if (!updatePlayer) {
 					if (addNewStatsRow) {
-						await idb.cache.players.put(p2);
+						toPut.push(p2);
 					}
 					continue;
 				}
 
 				// In theory this could be used by checkStatisticalFeat, but wouldn't really make sense because that scales the cutoff by game length
-				if (isSport("basketball")) {
+				if (basketball) {
 					let numDoubles = 0;
 					let numFives = 0;
-					const doubleStats = ["pts", "ast", "stl", "blk", "trb"];
-					for (const stat of doubleStats) {
-						const value =
-							stat === "trb" ? p.stat.orb + p.stat.drb : p.stat[stat];
-						if (value >= 5) {
-							numFives += 1;
-							if (value >= 10) {
-								numDoubles += 1;
-							}
+					const ptsVal = p.stat.pts;
+					const astVal = p.stat.ast;
+					const stlVal = p.stat.stl;
+					const blkVal = p.stat.blk;
+					const trbVal = p.stat.orb + p.stat.drb;
+					if (ptsVal >= 5) {
+						numFives += 1;
+						if (ptsVal >= 10) {
+							numDoubles += 1;
+						}
+					}
+					if (astVal >= 5) {
+						numFives += 1;
+						if (astVal >= 10) {
+							numDoubles += 1;
+						}
+					}
+					if (stlVal >= 5) {
+						numFives += 1;
+						if (stlVal >= 10) {
+							numDoubles += 1;
+						}
+					}
+					if (blkVal >= 5) {
+						numFives += 1;
+						if (blkVal >= 10) {
+							numDoubles += 1;
+						}
+					}
+					if (trbVal >= 5) {
+						numFives += 1;
+						if (trbVal >= 10) {
+							numDoubles += 1;
 						}
 					}
 
@@ -521,7 +580,7 @@ const writePlayerStats = async (
 							p.stat.min = 1;
 						}
 
-						for (const key of Object.keys(p.stat)) {
+						for (const key in p.stat) {
 							if (ps[key] === undefined) {
 								ps[key] = 0;
 							}
@@ -530,14 +589,14 @@ const writePlayerStats = async (
 								if (p.stat[key] > ps[key]) {
 									ps[key] = p.stat[key];
 								}
-							} else if (stats.byPos && stats.byPos.includes(key)) {
-								for (let i = 0; i < p.stat[key].length; i++) {
-									const value = p.stat[key][i];
+							} else if (statsByPos && statsByPos.includes(key)) {
+								for (let k = 0; k < p.stat[key].length; k++) {
+									const value = p.stat[key][k];
 									if (value !== undefined) {
-										if (ps[key][i] === undefined) {
-											ps[key][i] = 0;
+										if (ps[key][k] === undefined) {
+											ps[key][k] = 0;
 										}
-										ps[key][i] += value;
+										ps[key][k] += value;
 									}
 								}
 							} else {
@@ -546,9 +605,9 @@ const writePlayerStats = async (
 						}
 
 						if (isSport("football") || isSport("hockey")) {
-							const result = qbgResults.get(p.id);
-							if (result) {
-								const key = isSport("football") ? `qb${result}` : `g${result}`;
+							const qbgRes = qbgResults.get(p.id);
+							if (qbgRes) {
+								const key = isSport("football") ? `qb${qbgRes}` : `g${qbgRes}`;
 								if (ps[key] === undefined) {
 									ps[key] = 0;
 								}
@@ -556,19 +615,14 @@ const writePlayerStats = async (
 							}
 						}
 
-						const derivedMaxStats = bySport({
-							baseball: ["ab", "ip", "tb"],
-							basketball: ["2p", "2pa", "trb", "gmsc"],
-							hockey: ["g", "a", "pts"],
-							football: undefined,
-						});
 						const derivedMaxValues: Record<string, number> | undefined =
 							derivedMaxStats
 								? processPlayerStats(p.stat, derivedMaxStats)
 								: undefined;
 
-						for (const key of stats.max) {
-							const stat = key.replace("Max", "");
+						for (let mk = 0; mk < statsMax.length; mk++) {
+							const key = statsMax[mk]!;
+							const stat = statsMaxStatNames[mk]!;
 
 							const value = p.stat[stat] ?? derivedMaxValues?.[stat];
 
@@ -630,16 +684,17 @@ const writePlayerStats = async (
 				}
 
 				// Player value depends on ratings and regular season stats, neither of which can change in the playoffs (except for severe injuries)
-				if (
-					p.stat.min > 0 &&
-					(g.get("phase") !== PHASE.PLAYOFFS || ratingsLoss)
-				) {
-					await player.updateValues(p2);
+				if (p.stat.min > 0 && (!playoffs || ratingsLoss)) {
+					if (local.playerOvrMeanStdStale) {
+						await player.updateOvrMeanStd(idb.cache, local);
+					}
+					player.updateValuesSync(p2, local);
 				}
 
-				await idb.cache.players.put(p2);
+				toPut.push(p2);
 			}
 		}
+		await idb.cache.players.putAll(toPut);
 	}
 
 	return {

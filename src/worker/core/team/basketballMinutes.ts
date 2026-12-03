@@ -81,42 +81,69 @@ export type BasketballMinutesPlayer = {
  * is intentionally not a persisted player role model and is only used while
  * covering a current injury vacancy.
  */
+const scaleRating100 = (value: number | undefined) =>
+	typeof value === "number" && Number.isFinite(value)
+		? clamp(value / 100, 0, 1)
+		: undefined;
+
+const avg4 = (
+	a: number | undefined,
+	b: number | undefined,
+	c: number | undefined,
+	d: number | undefined,
+) => {
+	let sum = 0;
+	let count = 0;
+	if (a !== undefined) {
+		sum += a;
+		count += 1;
+	}
+	if (b !== undefined) {
+		sum += b;
+		count += 1;
+	}
+	if (c !== undefined) {
+		sum += c;
+		count += 1;
+	}
+	if (d !== undefined) {
+		sum += d;
+		count += 1;
+	}
+	return count > 0 ? sum / count : undefined;
+};
+
 export const getBasketballRoleScores = (
 	ratings: Record<string, number | undefined>,
 ) => {
-	const rating = (key: string) => {
-		const value = ratings[key];
-		return typeof value === "number" && Number.isFinite(value)
-			? clamp(value / 100, 0, 1)
-			: undefined;
-	};
-	const keys = [
-		"drb",
-		"pss",
-		"oiq",
-		"hgt",
-		"reb",
-		"diq",
-		"stre",
-		"spd",
-		"jmp",
-		"tp",
-	];
-	if (!keys.some((key) => rating(key) !== undefined)) {
+	const drb = scaleRating100(ratings.drb);
+	const pss = scaleRating100(ratings.pss);
+	const oiq = scaleRating100(ratings.oiq);
+	const hgt = scaleRating100(ratings.hgt);
+	const reb = scaleRating100(ratings.reb);
+	const diq = scaleRating100(ratings.diq);
+	const stre = scaleRating100(ratings.stre);
+	const spd = scaleRating100(ratings.spd);
+	const jmp = scaleRating100(ratings.jmp);
+	const tp = scaleRating100(ratings.tp);
+	if (
+		drb === undefined &&
+		pss === undefined &&
+		oiq === undefined &&
+		hgt === undefined &&
+		reb === undefined &&
+		diq === undefined &&
+		stre === undefined &&
+		spd === undefined &&
+		jmp === undefined &&
+		tp === undefined
+	) {
 		return;
 	}
-	const average = (names: string[]) => {
-		const values = names
-			.map((name) => rating(name))
-			.filter((value): value is number => value !== undefined);
-		return values.length > 0
-			? values.reduce((total, value) => total + value, 0) / values.length
-			: undefined;
-	};
 	return {
-		handler: average(["drb", "pss", "oiq", "spd"]),
-		interior: average(["hgt", "reb", "diq", "stre"]),
-		wing: average(["spd", "tp", "drb", "diq"]),
+		handler: avg4(drb, pss, oiq, spd),
+		interior: avg4(hgt, reb, diq, stre),
+		wing: avg4(spd, tp, drb, diq),
 	};
 };
 
@@ -155,29 +182,72 @@ export const getBasketballRotationPlayerInput = ({
 		typeof ratings.fuzz === "number" && Number.isFinite(ratings.fuzz)
 			? ratings.fuzz
 			: 0;
-	const getRating = (key: string) => {
-		const value = ratings[key];
-		if (typeof value !== "number" || !Number.isFinite(value)) {
+	const readScaled = (key: string, fuzzKey: boolean) => {
+		const raw = ratings[key];
+		if (typeof raw !== "number" || !Number.isFinite(raw)) {
 			return undefined;
 		}
-		return useFuzzedRatings && key !== "hgt" ? fuzzRating(value, fuzz) : value;
+		const v = useFuzzedRatings && fuzzKey ? fuzzRating(raw, fuzz) : raw;
+		return clamp(v / 100, 0, 1);
 	};
-	const allowedRatings = Object.fromEntries(
-		["drb", "pss", "oiq", "hgt", "reb", "diq", "stre", "spd", "jmp", "tp"].map(
-			(key) => [key, getRating(key)],
-		),
-	) as Record<string, number | undefined>;
-	const ovr = getRating("ovr");
-	const endurance = getRating("endu");
-	return {
+	const drb = readScaled("drb", true);
+	const pss = readScaled("pss", true);
+	const oiq = readScaled("oiq", true);
+	const hgt = readScaled("hgt", false);
+	const reb = readScaled("reb", true);
+	const diq = readScaled("diq", true);
+	const stre = readScaled("stre", true);
+	const spd = readScaled("spd", true);
+	const jmp = readScaled("jmp", true);
+	const tp = readScaled("tp", true);
+
+	const hasAnyRole =
+		drb !== undefined ||
+		pss !== undefined ||
+		oiq !== undefined ||
+		hgt !== undefined ||
+		reb !== undefined ||
+		diq !== undefined ||
+		stre !== undefined ||
+		spd !== undefined ||
+		jmp !== undefined ||
+		tp !== undefined;
+
+	const rawOvr = ratings.ovr;
+	const ovr =
+		typeof rawOvr === "number" && Number.isFinite(rawOvr)
+			? useFuzzedRatings
+				? fuzzRating(rawOvr, fuzz)
+				: rawOvr
+			: undefined;
+	const rawEndu = ratings.endu;
+	const endurance =
+		typeof rawEndu === "number" && Number.isFinite(rawEndu)
+			? useFuzzedRatings
+				? fuzzRating(rawEndu, fuzz)
+				: rawEndu
+			: undefined;
+
+	const out: BasketballMinutesPlayer = {
 		pid,
 		rosterOrder,
 		endurance: endurance === undefined ? 0.5 : clamp(endurance / 100, 0, 1),
-		...(ovr === undefined ? {} : { ovr }),
-		...(ovrPercentile === undefined ? {} : { ovrPercentile }),
 		position,
-		roleScores: getBasketballRoleScores(allowedRatings),
+		roleScores: hasAnyRole
+			? {
+					handler: avg4(drb, pss, oiq, spd),
+					interior: avg4(hgt, reb, diq, stre),
+					wing: avg4(spd, tp, drb, diq),
+				}
+			: undefined,
 	};
+	if (ovr !== undefined) {
+		out.ovr = ovr;
+	}
+	if (ovrPercentile !== undefined) {
+		out.ovrPercentile = ovrPercentile;
+	}
+	return out;
 };
 
 type OrderedPlayer = BasketballMinutesPlayer & {

@@ -1,5 +1,5 @@
 import initUILocalGames from "../../util/initUILocalGames.ts";
-import runDay from "./runDay.ts";
+import runDay, { drainDayCommit } from "./runDay.ts";
 import { ALL_STAR_GAME_ONLY, isSport, PHASE } from "../../../common/index.ts";
 import {
 	GameSim,
@@ -46,6 +46,35 @@ import {
 	getDaysOffBeforeGame,
 	getDaysOffSimulationPlan,
 } from "../season/getBasketballPlayoffDaysOff.ts";
+import { isTeamRosterOrderClean } from "../team/rosterAutoSort.basketball.ts";
+import { isStandardContract } from "../contracts/contractTwoWay.ts";
+
+type GameDayPipeline = {
+	gidsKey: string;
+	results: GameResults[];
+};
+
+const yieldMacrotask = () =>
+	new Promise<void>((resolve) => {
+		if (typeof MessageChannel !== "undefined") {
+			const channel = new MessageChannel();
+			channel.port1.onmessage = () => {
+				channel.port1.onmessage = null;
+				resolve();
+			};
+			channel.port2.postMessage(null);
+		} else {
+			setTimeout(resolve, 0);
+		}
+	});
+
+const scheduleGidsKey = (schedule: ScheduleGame[]) => {
+	let key = "";
+	for (let i = 0; i < schedule.length; i++) {
+		key += i > 0 ? `,${schedule[i]!.gid}` : String(schedule[i]!.gid);
+	}
+	return key;
+};
 
 export const updateUIAfterDaysOff = async (
 	conditions: Conditions,
@@ -81,6 +110,9 @@ export const processDayOver = async (
 		Infinity,
 	]);
 
+	const toPut: typeof players = [];
+	const userTid = g.get("userTid");
+	const baseball = isSport("baseball");
 	for (const p of players) {
 		let changed = false;
 
@@ -93,7 +125,7 @@ export const processDayOver = async (
 			changed = true;
 		}
 
-		if (isSport("baseball") && p.pFatigue !== undefined && p.pFatigue > 0) {
+		if (baseball && p.pFatigue !== undefined && p.pFatigue > 0) {
 			p.pFatigue = helpers.bound(p.pFatigue - P_FATIGUE_DAILY_REDUCTION, 0, 80);
 			changed = true;
 		}
@@ -112,7 +144,7 @@ export const processDayOver = async (
 				p.lastName
 			}</a>`;
 
-			if (p.tid === g.get("userTid") && !pidsInjuredOneGameOrLess.has(p.pid)) {
+			if (p.tid === userTid && !pidsInjuredOneGameOrLess.has(p.pid)) {
 				healedTexts.push(healedText);
 			}
 
@@ -143,9 +175,10 @@ export const processDayOver = async (
 		}
 
 		if (changed) {
-			await idb.cache.players.put(p);
+			toPut.push(p);
 		}
 	}
+	await idb.cache.players.putAll(toPut);
 
 	if (healedTexts.length > 0) {
 		await logEvent(
@@ -234,6 +267,11 @@ export const processDaysOffBeforeGame = async (
 	return numDaysOffToProcess;
 };
 
+type GameDayViewUpdates = {
+	days: number;
+	pending: Set<UpdateEvents[number]>;
+};
+
 /**
  * Play one or more days of games.
  *
@@ -245,17 +283,50 @@ export const processDaysOffBeforeGame = async (
  * @param {number?} gidOneGame Game ID number if we just want to sim one game rather than the whole day. Must be defined if playByPlay is true.
  * @param {boolean?} playByPlay When true, an array of strings representing the play-by-play game simulation are included in the api.realtimeUpdate raw call.
  */
+const SPECULATIVE_NEXT_DAY = false as boolean;
+
 const play = async (
 	numDays: number,
 	conditions: Conditions,
 	start: boolean = true,
 	gidOneGame?: number,
 	playByPlay?: boolean,
+	viewUpdates?: GameDayViewUpdates,
+	pipelineHolder?: { current: GameDayPipeline | undefined },
 ) => {
+	if (start && isSport("basketball") && numDays > 1 && gidOneGame === undefined) {
+		viewUpdates = { days: 0, pending: new Set() };
+	}
+	if (start && !pipelineHolder) {
+		pipelineHolder = { current: undefined };
+	}
+	const publishViewUpdates = async () => {
+		if (viewUpdates && viewUpdates.pending.size > 0) {
+			// Only durable days are published.
+			await drainDayCommit();
+			const events = [...viewUpdates.pending];
+			await toUI("realtimeUpdate", [events]);
+			viewUpdates.pending.clear();
+		}
+	};
+	let showingPendingScore = false;
+	const clearPendingScore = () => {
+		if (showingPendingScore) {
+			showingPendingScore = false;
+			void toUI("updateLocal", [{ pendingGameScore: undefined }]).catch(
+				console.error,
+			);
+		}
+	};
+
 	// This is called when there are no more games to play, either due to the user's request (e.g. 1 week) elapsing or at the end of the regular season
 	const cbNoGames = async (playoffsOver: boolean = false) => {
+		await drainDayCommit();
 		await updateStatus("Saving...");
-		await idb.cache.flush();
+		await idb.cache.flush(undefined, {
+			retainCommittedPlayerJournal: idb.cache.playerDayJournalEnabled,
+		});
+		await publishViewUpdates();
 		await updateStatus("Idle");
 
 		let handedOff = false;
@@ -393,18 +464,38 @@ const play = async (
 			// More stuff for LeagueTopBar - update ovrs based on injuries, and (if user just played a game) update the score of the user's last game and add their next game
 			// This is safe to do down here because injuries have been processed (if necessay) and games have been deleted from the schedule
 			if (gameToUi) {
-				const gamesToUi = [gameToUi];
+				if (
+					!viewUpdates ||
+					viewUpdates.days === 0 ||
+					viewUpdates.days % 16 === 0 ||
+					numDays <= 1 ||
+					playoffsOver ||
+					lock.get("stopGameSim")
+				) {
+					await drainDayCommit();
+					const gamesToUi = [gameToUi];
 
-				// Also show next game
-				const upcomingGame = await getOneUpcomingGame();
-				if (upcomingGame) {
-					gamesToUi.push(upcomingGame);
+					// Also show next game
+					const upcomingGame = await getOneUpcomingGame();
+					if (upcomingGame) {
+						gamesToUi.push(upcomingGame);
+					}
+
+					await toUI("mergeGames", [gamesToUi]);
 				}
-
-				await toUI("mergeGames", [gamesToUi]);
+				clearPendingScore();
 			} else {
 				// This loads next game and calls mergeGames internally
-				await recomputeLocalUITeamOvrs();
+				if (
+					!viewUpdates ||
+					viewUpdates.days === 0 ||
+					numDays <= 1 ||
+					playoffsOver ||
+					lock.get("stopGameSim")
+				) {
+					await drainDayCommit();
+					await recomputeLocalUITeamOvrs();
+				}
 			}
 
 			let raw;
@@ -424,15 +515,38 @@ const play = async (
 
 				// This is not ideal... it means no event will be sent to other open tabs. But I don't have a way of saying "send this update to all tabs except X" currently
 				await toUI("realtimeUpdate", [updateEvents, url, raw], conditions);
+			} else if (viewUpdates) {
+				for (const event of updateEvents) {
+					viewUpdates.pending.add(event);
+				}
+				viewUpdates.days += 1;
+				if (
+					viewUpdates.days === 1 ||
+					viewUpdates.days % 16 === 0 ||
+					numDays <= 1 ||
+					playoffsOver ||
+					lock.get("stopGameSim")
+				) {
+					await publishViewUpdates();
+				}
 			} else {
 				url = undefined;
+				await drainDayCommit();
 				await toUI("realtimeUpdate", [updateEvents]);
 			}
 
 			if (numDays - 1 <= 0 || playoffsOver) {
 				await cbNoGames(playoffsOver);
 			} else {
-				await play(numDays - 1, conditions, false);
+				await play(
+					numDays - 1,
+					conditions,
+					false,
+					undefined,
+					undefined,
+					viewUpdates,
+					pipelineHolder,
+				);
 			}
 		};
 	};
@@ -496,13 +610,38 @@ const play = async (
 		}).run();
 	};
 
-	// Simulates a day of games (whatever is in schedule) and passes the results to cbSaveResults
-	const cbSimGames = async (
+	const simulateGamesForSchedule = async (
 		schedule: ScheduleGame[],
 		teams: Record<number, any>,
-		dayOver: boolean,
+		emitPendingScore: boolean,
 	) => {
-		const results: any[] = [];
+		const results: GameResults[] = [];
+		const scoringTid =
+			isSport("basketball") && !playByPlay ? g.get("userTid") : undefined;
+		const acceptResult = (result: GameResults) => {
+			results.push(result);
+			if (
+				!emitPendingScore ||
+				scoringTid === undefined ||
+				showingPendingScore ||
+				(result.team[0].id !== scoringTid && result.team[1].id !== scoringTid)
+			) {
+				return;
+			}
+			showingPendingScore = true;
+			void toUI("updateLocal", [
+				{
+					pendingGameScore: {
+						lid: g.get("lid"),
+						gid: result.gid,
+						teams: [
+							{ tid: result.team[0].id, pts: result.team[0].stat.pts },
+							{ tid: result.team[1].id, pts: result.team[1].stat.pts },
+						],
+					},
+				},
+			]).catch(console.error);
+		};
 
 		for (const game of schedule) {
 			const doPlayByPlay = gidOneGame === game.gid && playByPlay;
@@ -585,7 +724,7 @@ const play = async (
 					) {
 						found = true;
 						(result as any).forceWin = i + 1;
-						results.push(result);
+						acceptResult(result);
 						break;
 					}
 				}
@@ -639,11 +778,89 @@ const play = async (
 					doPlayByPlay,
 					neutralSite,
 				});
-				results.push(result);
+				acceptResult(result);
 			}
 		}
 
+		return results;
+	};
+
+	// Simulates a day of games (whatever is in schedule) and passes the results to cbSaveResults
+	const cbSimGames = async (
+		schedule: ScheduleGame[],
+		teams: Record<number, any>,
+		dayOver: boolean,
+	) => {
+		const results = await simulateGamesForSchedule(schedule, teams, true);
 		return cbSaveResults(results, dayOver);
+	};
+
+	const loadTeamsForSchedule = async (tids: Set<number>) => {
+		return await loadTeams(Array.from(tids), conditions);
+	};
+
+	const canPrefetchNextDay = async (nextSchedule: ScheduleGame[]) => {
+		if (lock.get("stopGameSim")) {
+			return false;
+		}
+		if (
+			nextSchedule.length === 0 ||
+			(nextSchedule[0]?.homeTid === -3 && nextSchedule[0]?.awayTid === -3) ||
+			(nextSchedule[0]?.homeTid === -1 && nextSchedule[0]?.awayTid === -2)
+		) {
+			return false;
+		}
+		if (typeof (idb.cache as any)._teamRosterVersion?.get !== "function") {
+			return false;
+		}
+		const phaseVal = g.get("phase");
+		if (phaseVal === PHASE.PLAYOFFS) {
+			if (nextSchedule[0]?.day !== undefined) {
+				const gap = getDaysOffBeforeGame(
+					nextSchedule[0].day,
+					await idb.cache.games.getAll(),
+					g.get("season"),
+					g.get("basketballPlayoffDaysProcessedThrough"),
+				);
+				if (gap > 0) {
+					return false;
+				}
+			}
+			return true;
+		}
+		const allTeams = await idb.cache.teams.getAll();
+		const userTids = g.get("userTids");
+		const autoOrSpec = Boolean(local.autoPlayUntil) || g.get("spectator");
+		const minRosterSize = g.get("minRosterSize");
+		const maxRosterSize = g.get("maxRosterSize");
+		const trackedStdCount: Map<number, number> | undefined = (idb.cache as any)
+			._teamStdCount;
+		for (let i = 0; i < allTeams.length; i++) {
+			const tm = allTeams[i]!;
+			if (tm.disabled) {
+				continue;
+			}
+			const isUserAndActive = !autoOrSpec && userTids.includes(tm.tid);
+			let stdCount: number;
+			if (trackedStdCount !== undefined && trackedStdCount.has(tm.tid)) {
+				stdCount = trackedStdCount.get(tm.tid)!;
+			} else {
+				const roster = await idb.cache.players.indexGetAll("playersByTid", tm.tid);
+				stdCount = 0;
+				for (let j = 0; j < roster.length; j++) {
+					if (isStandardContract(roster[j]!.contract)) {
+						stdCount += 1;
+					}
+				}
+			}
+			if (stdCount < minRosterSize || stdCount > maxRosterSize) {
+				return false;
+			}
+			if ((!isUserAndActive || tm.keepRosterSorted) && !(await isTeamRosterOrderClean(tm.tid))) {
+				return false;
+			}
+		}
+		return true;
 	};
 
 	// Simulates a day of games. If there are no games left, it calls cbNoGames.
@@ -671,13 +888,23 @@ const play = async (
 		}
 
 		if (schedule[0]?.homeTid === -3 && schedule[0].awayTid === -3) {
+			// The previous day must be durable before the phase change opens its
+			// own checkpoint.
+			await drainDayCommit();
 			// The phase journal owns the marker removal too, so a failed phase
 			// change remains retryable at the same schedule position.
 			await phase.newPhase(PHASE.AFTER_TRADE_DEADLINE, conditions, {
 				tradeDeadlineGid: schedule[0].gid,
 			});
 			await toUI("deleteGames", [[schedule[0].gid]]);
-			await play(numDays - 1, conditions, false);
+			await play(
+				numDays - 1,
+				conditions,
+				false,
+				undefined,
+				undefined,
+				viewUpdates,
+			);
 		} else {
 			// This should also call cbNoGames after the playoffs end, because g.get("phase") will have been incremented by season.newSchedulePlayoffsDay after the previous day's games
 			if (schedule.length === 0 && g.get("phase") !== PHASE.PLAYOFFS) {
@@ -731,14 +958,89 @@ const play = async (
 				tids.add(matchup.awayTid);
 			}
 
-			const publishResults = await runDay(async () => {
-				if (g.get("phase") !== PHASE.PLAYOFFS) {
-					await team.checkRosterSizes("other");
-				}
-				const teams = await loadTeams(Array.from(tids), conditions);
-				return cbSimGames(schedule, teams, dayOver);
-			});
-			await publishResults();
+			// Speculative next-day simulation is disabled: when a prefetch is
+			// discarded its Math.random draws are already spent, so the result is
+			// no longer the sequential outcome for the same random stream.
+			const canOverlapNext =
+				SPECULATIVE_NEXT_DAY &&
+				pipelineHolder !== undefined &&
+				numDays > 1 &&
+				gidOneGame === undefined &&
+				isSport("basketball") &&
+				!playByPlay &&
+				!lock.get("stopGameSim");
+			const overlapCommit = canOverlapNext
+				? async () => {
+						try {
+							await yieldMacrotask();
+							if (lock.get("stopGameSim")) {
+								return;
+							}
+							const nextSchedule = await season.getSchedule(true);
+							if (!(await canPrefetchNextDay(nextSchedule))) {
+								return;
+							}
+							const nextTids = new Set<number>();
+							for (let i = 0; i < nextSchedule.length; i++) {
+								nextTids.add(nextSchedule[i]!.homeTid);
+								nextTids.add(nextSchedule[i]!.awayTid);
+							}
+							const nextTeams = await loadTeamsForSchedule(nextTids);
+							const nextResults = await simulateGamesForSchedule(
+								nextSchedule,
+								nextTeams,
+								false,
+							);
+							pipelineHolder!.current = {
+								gidsKey: scheduleGidsKey(nextSchedule),
+								results: nextResults,
+							};
+						} catch {
+							if (pipelineHolder) {
+								pipelineHolder.current = undefined;
+							}
+						}
+					}
+				: undefined;
+
+			try {
+				// Pipeline the commit only when another day follows in this
+				// request and nothing is shown game by game.
+				const pipelineCommit =
+					numDays > 1 && gidOneGame === undefined && !playByPlay;
+				const publishResults = await runDay(
+					async () => {
+						const prefetched = pipelineHolder?.current;
+						if (pipelineHolder) {
+							pipelineHolder.current = undefined;
+						}
+						const dirtyPlayersBefore =
+							idb.cache._dirtyRecords?.players?.size ?? -1;
+						const dirtyTeamsBefore =
+							idb.cache._dirtyRecords?.teams?.size ?? -1;
+						if (g.get("phase") !== PHASE.PLAYOFFS) {
+							await team.checkRosterSizes("other");
+						}
+						if (
+							prefetched !== undefined &&
+							dirtyPlayersBefore !== -1 &&
+							idb.cache._dirtyRecords.players.size === dirtyPlayersBefore &&
+							idb.cache._dirtyRecords.teams.size === dirtyTeamsBefore &&
+							prefetched.gidsKey === scheduleGidsKey(schedule)
+						) {
+							return cbSaveResults(prefetched.results, dayOver);
+						}
+						const teams = await loadTeamsForSchedule(tids);
+						return cbSimGames(schedule, teams, dayOver);
+					},
+					true,
+					overlapCommit,
+					pipelineCommit,
+				);
+				await publishResults();
+			} finally {
+				clearPendingScore();
+			}
 		}
 	};
 
@@ -747,7 +1049,9 @@ const play = async (
 		const userTeamSizeError = await team.checkRosterSizes("user");
 
 		if (!userTeamSizeError) {
-			await updatePlayMenu();
+			if (start) {
+				await updatePlayMenu();
+			}
 
 			if (numDays > 0) {
 				// If we didn't just stop games, let's play
@@ -775,6 +1079,7 @@ const play = async (
 				await cbNoGames(playoffsOver);
 			}
 		} else {
+			await drainDayCommit();
 			await lock.set("gameSim", false); // Counteract auto-start in lock.canStartGames
 			await updatePlayMenu();
 			await updateStatus("Idle");
@@ -800,7 +1105,13 @@ const play = async (
 		try {
 			await toUI("updateLocal", [{ liveGameInProgress: false }]);
 			await initUILocalGames();
-			await toUI("realtimeUpdate", [["gameSim", "playerMovement"]]);
+			if (viewUpdates) {
+				viewUpdates.pending.add("gameSim");
+				viewUpdates.pending.add("playerMovement");
+				await publishViewUpdates();
+			} else {
+				await toUI("realtimeUpdate", [["gameSim", "playerMovement"]]);
+			}
 		} catch (cleanupError) {
 			cleanupErrors.push(cleanupError);
 		}
@@ -831,11 +1142,21 @@ const play = async (
 		const canStartGames = await lock.canStartGames();
 
 		if (canStartGames) {
+			const cache = idb.cache;
+			cache.playerDayJournalEnabled = isSport("basketball") && numDays >= 1 && gidOneGame === undefined;
 			try {
-				await idb.cache._flushPromise;
+				await cache._flushPromise;
 				await cbRunDay();
+				await drainDayCommit();
 			} catch (error) {
+				try {
+					await drainDayCommit();
+				} catch (drainError) {
+					console.error("Failed to settle the last game day", drainError);
+				}
 				await cleanupAfterError(error);
+			} finally {
+				cache.playerDayJournalEnabled = false;
 			}
 		}
 	} else {

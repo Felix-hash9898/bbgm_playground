@@ -1,6 +1,7 @@
 import { allStar, player, season, team } from "../index.ts";
 import { idb } from "../../db/index.ts";
-import { g, helpers, toUI } from "../../util/index.ts";
+import type Cache from "../../db/Cache.ts";
+import { g, helpers, local, toUI } from "../../util/index.ts";
 import type {
 	BasketballRotation,
 	Player,
@@ -101,6 +102,28 @@ export const getBasketballCompositeInjuryFactor = (
 let playerStats: Record<string, number | number[]>;
 let teamStats: Record<string, number>;
 
+const COMPOSITE_WEIGHTS_ENTRIES = Object.entries(COMPOSITE_WEIGHTS);
+const COMPOSITE_WEIGHTS_KEYS = Object.keys(COMPOSITE_WEIGHTS);
+const BASKETBALL_COMPOSITE_KEYS = isSport("basketball")
+	? COMPOSITE_WEIGHTS_KEYS
+	: undefined;
+
+const baseCompositeCache = new WeakMap<
+	MinimalPlayerRatings,
+	{ ovr: number; vals: Float64Array }
+>();
+
+const fuzzedRatingCache = new WeakMap<
+	MinimalPlayerRatings,
+	{
+		ovr: number;
+		fuzz: number;
+		ovrs: any;
+		fuzzedOvr: number;
+		fuzzedOvrs: any;
+	}
+>();
+
 export const getActualPlayThroughInjuries = (
 	t: { tid: number; playThroughInjuries: [number, number] } | "default",
 ) => {
@@ -163,35 +186,64 @@ export const processTeam = async (
 	}
 
 	if (isSport("basketball")) {
-		for (const p of players) {
-			await player.updateValues(p);
+		if (local.playerOvrMeanStdStale) {
+			await player.updateOvrMeanStd(idb.cache, local);
+		}
+		for (let i = 0; i < players.length; i++) {
+			player.updateValuesSync(players[i]!, local);
 		}
 	}
 
+	const basketball = isSport("basketball");
 	// Initialize team composite rating object
 	const compositeRating: any = {};
 
-	if (isSport("basketball")) {
-		for (const rating of Object.keys(COMPOSITE_WEIGHTS)) {
-			compositeRating[rating] = 0;
+	if (basketball) {
+		for (let i = 0; i < BASKETBALL_COMPOSITE_KEYS!.length; i++) {
+			compositeRating[BASKETBALL_COMPOSITE_KEYS![i]!] = 0;
 		}
 	}
 
 	const playoffs = g.get("phase") === PHASE.PLAYOFFS;
+	const currentSeason = g.get("season");
+	const userTids = g.get("userTids");
+	const spectator = g.get("spectator");
+	const isAiOrSpectator = !userTids.includes(teamInput.tid) || spectator;
 
 	const actualPlayThroughInjuries = getActualPlayThroughInjuries(teamInput);
 
 	// Injury-adjusted ovr
-	const playersCurrent = players.map((p) => ({
-		pid: p.pid,
-		injury: p.injury,
-		value: p.value,
-		ratings: {
-			ovr: player.fuzzRating(p.ratings.at(-1)!.ovr, p.ratings.at(-1)!.fuzz),
-			ovrs: player.fuzzOvrs(p.ratings.at(-1)!.ovrs, p.ratings.at(-1)!.fuzz),
-			pos: p.ratings.at(-1)!.pos,
-		},
-	}));
+	const playersCurrent = new Array(players.length);
+	for (let i = 0; i < players.length; i++) {
+		const p = players[i]!;
+		const rLast = p.ratings.at(-1)!;
+		let cachedFuzz = fuzzedRatingCache.get(rLast);
+		if (
+			cachedFuzz === undefined ||
+			cachedFuzz.ovr !== rLast.ovr ||
+			cachedFuzz.fuzz !== rLast.fuzz ||
+			cachedFuzz.ovrs !== rLast.ovrs
+		) {
+			cachedFuzz = {
+				ovr: rLast.ovr,
+				fuzz: rLast.fuzz,
+				ovrs: rLast.ovrs,
+				fuzzedOvr: player.fuzzRating(rLast.ovr, rLast.fuzz),
+				fuzzedOvrs: player.fuzzOvrs(rLast.ovrs, rLast.fuzz),
+			};
+			fuzzedRatingCache.set(rLast, cachedFuzz);
+		}
+		playersCurrent[i] = {
+			pid: p.pid,
+			injury: p.injury,
+			value: p.value,
+			ratings: {
+				ovr: cachedFuzz.fuzzedOvr,
+				ovrs: cachedFuzz.fuzzedOvrs,
+				pos: rLast.pos,
+			},
+		};
+	}
 	const ovr = team.ovr(playersCurrent, {
 		accountForInjuredPlayers: {
 			numDaysInFuture: 0,
@@ -238,7 +290,7 @@ export const processTeam = async (
 			id: p.pid,
 			pid: p.pid, // for getDepthPlayers, eventually do it all this way
 			name: `${p.firstName} ${p.lastName}`,
-			age: g.get("season") - p.born.year,
+			age: currentSeason - p.born.year,
 			pos: rating.pos,
 			valueNoPot: p.valueNoPot * injuryFactor,
 			stat: {} as any,
@@ -266,7 +318,7 @@ export const processTeam = async (
 		};
 
 		// Reset ptModifier for AI teams. This should not be necessary since it should always be 1, but let's be safe.
-		if (!g.get("userTids").includes(t.id) || g.get("spectator")) {
+		if (isAiOrSpectator) {
 			p2.ptModifier = 1;
 			p2.targetMinutes = undefined;
 			p2.usageBias = 1;
@@ -274,44 +326,64 @@ export const processTeam = async (
 		const seasonStats: Record<string, number> = {};
 
 		// These use the same formulas as the skill definitions in player.skills!
-		for (const [k, weightInfo] of Object.entries(COMPOSITE_WEIGHTS)) {
-			const compositeInjuryFactor = isSport("basketball")
-				? getBasketballCompositeInjuryFactor(k, injuryFactor)
-				: injuryFactor;
-			p2.compositeRating[k] =
-				player.compositeRating(
-					rating,
-					weightInfo.ratings,
-					weightInfo.weights,
-					false,
-				) * compositeInjuryFactor;
-
-			if (isSport("hockey") && k === "goalkeeping") {
-				const numConsecutiveGamesG = p.numConsecutiveGamesG ?? 0;
-
-				if (p.numConsecutiveGamesG !== undefined) {
-					(p2 as any).numConsecutiveGamesG = p.numConsecutiveGamesG;
-				}
-
-				if (numConsecutiveGamesG > 0) {
-					if (playoffs && game6EliminationGameOrGame7 === undefined) {
-						game6EliminationGameOrGame7 = await isGame6EliminationGameOrGame7(
-							playoffs,
-							teamInput.tid,
-						);
-					}
-
-					p2.compositeRating[k] *= await getNumConsecutiveGamesGFactor(
-						numConsecutiveGamesG,
-						playoffs,
-						game6EliminationGameOrGame7,
+		if (basketball) {
+			let baseComp = baseCompositeCache.get(rating);
+			if (baseComp === undefined || baseComp.ovr !== rating.ovr) {
+				const vals = new Float64Array(COMPOSITE_WEIGHTS_ENTRIES.length);
+				for (let wi = 0; wi < COMPOSITE_WEIGHTS_ENTRIES.length; wi++) {
+					const weightInfo = COMPOSITE_WEIGHTS_ENTRIES[wi]![1];
+					vals[wi] = player.compositeRating(
+						rating,
+						weightInfo.ratings,
+						weightInfo.weights,
+						false,
 					);
 				}
+				baseComp = { ovr: rating.ovr, vals };
+				baseCompositeCache.set(rating, baseComp);
 			}
-		}
+			const baseVals = baseComp.vals;
+			for (let wi = 0; wi < COMPOSITE_WEIGHTS_ENTRIES.length; wi++) {
+				const k = COMPOSITE_WEIGHTS_KEYS[wi]!;
+				const compositeInjuryFactor =
+					k === "turnovers" ? 1 : injuryFactor;
+				playerCompositeRatings[k] = baseVals[wi]! * compositeInjuryFactor;
+			}
+			playerCompositeRatings.usage = playerCompositeRatings.usage ** 1.9;
+		} else {
+			for (const [k, weightInfo] of COMPOSITE_WEIGHTS_ENTRIES) {
+				const compositeInjuryFactor = injuryFactor;
+				p2.compositeRating[k] =
+					player.compositeRating(
+						rating,
+						weightInfo.ratings,
+						weightInfo.weights,
+						false,
+					) * compositeInjuryFactor;
 
-		if (isSport("basketball")) {
-			p2.compositeRating.usage = p2.compositeRating.usage ** 1.9;
+				if (isSport("hockey") && k === "goalkeeping") {
+					const numConsecutiveGamesG = p.numConsecutiveGamesG ?? 0;
+
+					if (p.numConsecutiveGamesG !== undefined) {
+						(p2 as any).numConsecutiveGamesG = p.numConsecutiveGamesG;
+					}
+
+					if (numConsecutiveGamesG > 0) {
+						if (playoffs && game6EliminationGameOrGame7 === undefined) {
+							game6EliminationGameOrGame7 = await isGame6EliminationGameOrGame7(
+								playoffs,
+								teamInput.tid,
+							);
+						}
+
+						p2.compositeRating[k] *= await getNumConsecutiveGamesGFactor(
+							numConsecutiveGamesG,
+							playoffs,
+							game6EliminationGameOrGame7,
+						);
+					}
+				}
+			}
 		}
 		const seasonStatsKeys = bySport({
 			baseball: [
@@ -519,19 +591,45 @@ export const processTeam = async (
  * @param {IDBTransaction} ot An IndexedDB transaction on players and teams.
  * @returns {Promise<Record<number, undefined | ReturnType<typeof processTeam>>>} Resolves to a record of team objects, ordered by tid.
  */
+const leagueRotationPercentileCache = new WeakMap<
+	Cache,
+	{
+		version: number;
+		result: {
+			trueOvrPercentiles: Map<number, number> | undefined;
+			fuzzedOvrPercentiles: Map<number, number> | undefined;
+		};
+	}
+>();
+
 const getLeagueRotationOvrPercentileMaps = async () => {
-	const players = await idb.cache.players.indexGetAll("playersByTid", [
+	const cache = idb.cache;
+	const cached = leagueRotationPercentileCache.get(cache);
+	const version = cache._playerRosterVersion;
+	if (cached !== undefined && cached.version === version) {
+		return cached.result;
+	}
+	const players = await cache.players.indexGetAll("playersByTid", [
 		0,
 		Infinity,
 	]);
-	return {
-		trueOvrPercentiles: getBasketballOvrPercentiles(
-			players
-				.filter((p) => p.tid >= 0)
-				.map((p) => ({ pid: p.pid, ovr: p.ratings.at(-1)!.ovr })),
-		),
+	const versionAfterRead = cache._playerRosterVersion;
+	const activeForTrue: { pid: number; ovr: number }[] = [];
+	for (let i = 0; i < players.length; i++) {
+		const p = players[i]!;
+		if (p.tid >= 0) {
+			activeForTrue.push({ pid: p.pid, ovr: p.ratings.at(-1)!.ovr });
+		}
+	}
+	const result = {
+		trueOvrPercentiles: getBasketballOvrPercentiles(activeForTrue),
 		fuzzedOvrPercentiles: getLeagueRotationOvrPercentiles(players),
 	};
+	leagueRotationPercentileCache.set(cache, {
+		version: versionAfterRead,
+		result,
+	});
+	return result;
 };
 
 const loadTeams = async (tids: number[], conditions: Conditions) => {

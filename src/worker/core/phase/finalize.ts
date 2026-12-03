@@ -1,6 +1,12 @@
-import { PHASE } from "../../../common/index.ts";
+import { isSport, PHASE } from "../../../common/index.ts";
 import { league } from "../index.ts";
 import { idb } from "../../db/index.ts";
+import type { CacheMutationCheckpoint } from "../../db/Cache.ts";
+import {
+	hasPlayerJournal,
+	hasStagedPlayerJournal,
+	stagedPlayerJournalDays,
+} from "../../db/playerDayJournal.ts";
 import {
 	local,
 	lock,
@@ -30,6 +36,7 @@ const finalize = async (
 	phase: Phase,
 	conditions: Conditions,
 	{ redirect, updateEvents = [] }: PhaseReturn,
+	checkpoint?: CacheMutationCheckpoint,
 ) => {
 	await updateStatus("Saving...");
 
@@ -39,7 +46,24 @@ const finalize = async (
 	});
 
 	// Fill only in preseason, because not much changes before then
-	await idb.cache.flush();
+	const keepJournal =
+		checkpoint !== undefined &&
+		(phase === PHASE.AFTER_TRADE_DEADLINE || phase === PHASE.PLAYOFFS) &&
+		isSport("basketball") &&
+		hasPlayerJournal(idb.league) &&
+		hasStagedPlayerJournal(idb.league) &&
+		stagedPlayerJournalDays(idb.league) < 200;
+	if (keepJournal) {
+		await idb.cache.flush(undefined, {
+			checkpointToCommit: checkpoint,
+			retainCommittedPlayerJournal: true,
+			relaxedDurability: true,
+		});
+		checkpoint.commit();
+	} else {
+		idb.cache.playerDayJournalEnabled = false;
+		await idb.cache.flush(undefined, { relaxedDurability: true });
+	}
 
 	if (phase === PHASE.PRESEASON) {
 		await idb.cache.fill();

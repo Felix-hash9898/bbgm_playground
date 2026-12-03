@@ -457,10 +457,10 @@ const newPhasePreseason = async (
 
 	// Again, so updateValues can happen after new mean/std is calculated
 	local.playerOvrMeanStdStale = true;
-	for (const p of players) {
-		if (!repeatSeason) {
-			// Update player values after ratings changes
-			await player.updateValues(p);
+	if (!repeatSeason) {
+		await player.updateOvrMeanStd(idb.cache, local);
+		for (let i = 0; i < players.length; i++) {
+			player.updateValuesSync(players[i]!, local);
 		}
 	}
 

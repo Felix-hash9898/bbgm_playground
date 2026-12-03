@@ -24,14 +24,86 @@ export const SHOT_PRIORITY_SHARE_EPSILON = 1e-12;
 export const isNeutralUsageBias = (usageBias: number) =>
 	usageBias === 1 || !Number.isFinite(usageBias) || usageBias <= 0;
 
-export const getUsageSelectionWeights = (players: ShotPriorityInput[]) => {
-	if (players.length === 0) {
-		return {
-			weights: [] as number[],
-			shares: [] as number[],
-		};
+export const fillUsageWeightsInto = (
+	players: {
+		compositeRating: { usage?: number };
+		usageBias?: number;
+		stat: { energy: number };
+	}[],
+	fatigueFactorByIndex: number[],
+	outWeights: number[],
+): number => {
+	const n = players.length;
+	let totalBeforeFloor = 0;
+	let hasOverflow = false;
+
+	for (let i = 0; i < n; i++) {
+		const p = players[i]!;
+		const usage = p.compositeRating.usage ?? 0;
+		const usageBias = p.usageBias ?? 1;
+		const fatigueFactor = fatigueFactorByIndex[i]!;
+		const safeUsage = Number.isFinite(usage) ? Math.max(0, usage) : 0;
+		const safeUsageBias =
+			Number.isFinite(usageBias) && usageBias > 0 ? usageBias : 1;
+		const safeFatigue = Number.isFinite(fatigueFactor)
+			? Math.max(0, fatigueFactor)
+			: 0;
+		const raw = safeUsage * safeUsageBias * safeFatigue;
+		const value = Number.isFinite(raw) ? raw : 0;
+		outWeights[i] = value;
+		const weight = value ** 1.25;
+		if (!Number.isFinite(weight)) {
+			hasOverflow = true;
+		} else {
+			totalBeforeFloor += weight;
+		}
 	}
 
+	if (hasOverflow) {
+		let max = 0;
+		for (let i = 0; i < n; i++) {
+			if (outWeights[i]! > max) {
+				max = outWeights[i]!;
+			}
+		}
+		totalBeforeFloor = 0;
+		for (let i = 0; i < n; i++) {
+			const weight = max > 0 ? (outWeights[i]! / max) ** 1.25 : 0;
+			outWeights[i] = weight;
+			totalBeforeFloor += weight;
+		}
+	} else {
+		for (let i = 0; i < n; i++) {
+			outWeights[i] = outWeights[i]! ** 1.25;
+		}
+	}
+
+	if (!Number.isFinite(totalBeforeFloor) || totalBeforeFloor <= 0) {
+		for (let i = 0; i < n; i++) {
+			outWeights[i] = 0;
+		}
+		return 0;
+	}
+
+	const floor = 0.05 * totalBeforeFloor;
+	let totalAfterFloor = 0;
+	for (let i = 0; i < n; i++) {
+		const w = outWeights[i]! < floor ? floor : outWeights[i]!;
+		outWeights[i] = w;
+		totalAfterFloor += w;
+	}
+
+	if (!Number.isFinite(totalAfterFloor) || totalAfterFloor <= 0) {
+		for (let i = 0; i < n; i++) {
+			outWeights[i] = 0;
+		}
+		return 0;
+	}
+
+	return totalAfterFloor;
+};
+
+export const getUsageWeights = (players: ShotPriorityInput[]) => {
 	const values = players.map(({ usage, usageBias, fatigueFactor }) => {
 		const safeUsage = Number.isFinite(usage) ? Math.max(0, usage) : 0;
 		const safeUsageBias =
@@ -56,10 +128,7 @@ export const getUsageSelectionWeights = (players: ShotPriorityInput[]) => {
 
 	const totalBeforeFloor = weights.reduce((sum, weight) => sum + weight, 0);
 	if (!Number.isFinite(totalBeforeFloor) || totalBeforeFloor <= 0) {
-		return {
-			weights: players.map(() => 0),
-			shares: players.map(() => 1 / players.length),
-		};
+		return { weights: players.map(() => 0), total: 0 };
 	}
 
 	const floor = 0.05 * totalBeforeFloor;
@@ -67,15 +136,19 @@ export const getUsageSelectionWeights = (players: ShotPriorityInput[]) => {
 	const totalAfterFloor = weights.reduce((sum, weight) => sum + weight, 0);
 
 	if (!Number.isFinite(totalAfterFloor) || totalAfterFloor <= 0) {
-		return {
-			weights: players.map(() => 0),
-			shares: players.map(() => 1 / players.length),
-		};
+		return { weights: players.map(() => 0), total: 0 };
 	}
 
+	return { weights, total: totalAfterFloor };
+};
+
+export const getUsageSelectionWeights = (players: ShotPriorityInput[]) => {
+	const { weights, total } = getUsageWeights(players);
 	return {
 		weights,
-		shares: weights.map((weight) => weight / totalAfterFloor),
+		shares: total > 0
+			? weights.map((weight) => weight / total)
+			: players.map(() => 1 / players.length),
 	};
 };
 

@@ -148,6 +148,7 @@ const useLocal = createWithEqualityFn<LocalStateWithActions>(
 					// Controller.tsx relies on this being undefined (or at least different than the new lid) to trigger calling beforeView.league
 					lid: undefined,
 					liveGameInProgress: false,
+					pendingGameScore: undefined,
 					numPeriods: defaultGameAttributes.numPeriods,
 					numWatchColors: defaultGameAttributes.numWatchColors,
 					phase: 0,

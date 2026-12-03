@@ -1,3 +1,4 @@
+import { readCommittedPlayer } from "../../db/playerDayJournal.ts";
 import { PLAYER } from "../../../common/index.ts";
 import { draft, league } from "../index.ts";
 import { idb } from "../../db/index.ts";
@@ -35,7 +36,7 @@ const newPhaseDraft = async (conditions: Conditions): Promise<PhaseReturn> => {
 
 		if (Math.random() < probDeath) {
 			p.diedYear = currentSeason;
-			promises.push(idb.cache.players.put(p));
+			promises.push(idb.cache.players.put(readCommittedPlayer(idb.league, p)));
 		}
 	}
 

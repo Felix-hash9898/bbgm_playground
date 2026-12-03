@@ -1,3 +1,4 @@
+import { readCommittedPlayer } from "../db/playerDayJournal.ts";
 import { bySport, isSport, PHASE } from "../../common/index.ts";
 import { idb } from "../db/index.ts";
 import {
@@ -604,7 +605,7 @@ export const iterateAllPlayersWithStats = async (
 		if (useRange && retiredYear < season) {
 			cursor = await cursor.continue([draftYear, season]);
 		} else {
-			const p = cachePlayersByPid[cursor.value.pid] ?? cursor.value;
+			const p = cachePlayersByPid[cursor.value.pid] ?? readCommittedPlayer(idb.league, cursor.value);
 			await applyCB(p);
 			cursor = await cursor.continue();
 		}

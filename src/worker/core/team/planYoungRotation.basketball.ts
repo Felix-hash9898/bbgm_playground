@@ -41,7 +41,12 @@ const RULES = {
 function rate(p: Player, season: number) {
 	let min = 0,
 		events = 0;
-	for (const s of p.stats) {
+	const st = p.stats;
+	for (let i = st.length - 1; i >= 0; i--) {
+		const s = st[i]!;
+		if (s.season < season) {
+			break;
+		}
 		if (s.season !== season || s.playoffs) {
 			continue;
 		}
@@ -60,31 +65,53 @@ function rate(p: Player, season: number) {
 	return { min, events };
 }
 
-const careerMinutes = (p: Player, season: number) =>
-	p.stats.reduce(
-		(sum, s) => sum + (!s.playoffs && s.season < season ? s.min : 0),
-		0,
-	);
+const careerMinutesCache = new WeakMap<
+	object,
+	{ season: number; len: number; value: number }
+>();
+
+const careerMinutes = (p: Player, season: number) => {
+	const st = p.stats;
+	const cached = careerMinutesCache.get(p);
+	if (cached && cached.season === season && cached.len === st.length) {
+		return cached.value;
+	}
+	let sum = 0;
+	for (let i = 0; i < st.length; i++) {
+		const s = st[i]!;
+		if (s.season >= season) {
+			break;
+		}
+		if (!s.playoffs) {
+			sum += s.min;
+		}
+	}
+	careerMinutesCache.set(p, { season, len: st.length, value: sum });
+	return sum;
+};
+
+const roleFamily = (p: string | undefined) =>
+	p === "C" || p === "FC"
+		? 0
+		: p === "PG" || p === "G"
+			? 1
+			: 2;
 
 export function roleDistance(
 	a: BasketballMinutesPlayer,
 	b: BasketballMinutesPlayer,
 ) {
-	if (!a.roleScores || !b.roleScores) {
+	const ra = a.roleScores;
+	const rb = b.roleScores;
+	if (!ra || !rb) {
 		return Infinity;
 	}
-	let distance = 0;
-	for (const key of ["handler", "interior", "wing"] as const) {
-		distance += Math.abs((a.roleScores[key] ?? 0) - (b.roleScores[key] ?? 0));
-	}
+	const distance =
+		Math.abs((ra.handler ?? 0) - (rb.handler ?? 0)) +
+		Math.abs((ra.interior ?? 0) - (rb.interior ?? 0)) +
+		Math.abs((ra.wing ?? 0) - (rb.wing ?? 0));
 	// Do not replace the only other true big or lead handler to create minutes.
-	const family = (p: string | undefined) =>
-		p === "C" || p === "FC"
-			? "big"
-			: p === "PG" || p === "G"
-				? "handler"
-				: "wing";
-	return distance + Number(family(a.position) !== family(b.position)) * 0.16;
+	return distance + (roleFamily(a.position) !== roleFamily(b.position) ? 0.16 : 0);
 }
 
 /** Mutates the already legal minutes plan. The total never changes. */
@@ -108,6 +135,15 @@ export function planYoungRotation(
 	// Teams out of the race give young players another look after two thirds of the season.
 	const lateLook = kind === "rebuilding" && teamGames >= 55;
 	const options = [];
+	const rateCache = new Map<number, { min: number; events: number }>();
+	const getRate = (pl: Player) => {
+		let r = rateCache.get(pl.pid);
+		if (r === undefined) {
+			r = rate(pl, season);
+			rateCache.set(pl.pid, r);
+		}
+		return r;
+	};
 	for (const p of available) {
 		const experience = season - p.draft.year;
 		const age = season - p.born.year;
@@ -136,7 +172,7 @@ export function planYoungRotation(
 		if (upside < 2 && !firstRound && r.ovr < 48) {
 			continue;
 		}
-		const own = rate(p, season);
+		const own = getRate(p);
 		const auditioning = own.min < terms.audition;
 		for (const q of available) {
 			if (
@@ -155,7 +191,7 @@ export function planYoungRotation(
 			if (distance > rule.distance) {
 				continue;
 			}
-			const other = rate(q, season);
+			const other = getRate(q);
 			const difference =
 				own.min > 0 && other.min > 0
 					? (36 * (own.events / own.min - other.events / other.min) * own.min) /

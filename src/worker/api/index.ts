@@ -1,3 +1,5 @@
+import { restorePlayerStats } from "../../common/playerStatsStorage.ts";
+import { hasStagedPlayerJournal, readCommittedPlayer } from "../db/playerDayJournal.ts";
 import { csvFormat, csvFormatRows } from "d3-dsv";
 import {
 	GAME_ACRONYM,
@@ -768,6 +770,9 @@ const deleteOldData = async (options: {
 	playerStatsUnnotable: boolean;
 	playerStats: boolean;
 }) => {
+	if (hasStagedPlayerJournal(idb.league)) {
+		await idb.cache.flush(["players"]);
+	}
 	const transaction = idb.league.transaction(
 		[
 			"allStars",
@@ -898,7 +903,7 @@ const deleteOldData = async (options: {
 	if (options.playerStats) {
 		for await (const cursor of transaction.objectStore("players")) {
 			const p = cursor.value;
-			const p2 = deletePlayerStats(p);
+			const p2 = deletePlayerStats(restorePlayerStats(p));
 			if (p2) {
 				await cursor.update(p2);
 			}
@@ -907,7 +912,7 @@ const deleteOldData = async (options: {
 		for await (const cursor of transaction.objectStore("players")) {
 			const p = cursor.value;
 			if (p.awards.length === 0 && !p.statsTids.includes(g.get("userTid"))) {
-				const p2 = deletePlayerStats(p);
+				const p2 = deletePlayerStats(restorePlayerStats(p));
 				if (p2) {
 					await cursor.update(p2);
 				}
@@ -2811,7 +2816,7 @@ const loadRetiredPlayers = async () => {
 	for await (const { value: pTemp } of idb.league.transaction("players")
 		.store) {
 		// Make sure we have latest version of this player
-		const p = playersByPid[pTemp.pid] ?? pTemp;
+		const p = playersByPid[pTemp.pid] ?? readCommittedPlayer(idb.league, pTemp);
 
 		playerNames.push(formatPlayerRelativesList(p));
 	}

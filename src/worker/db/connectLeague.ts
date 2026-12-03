@@ -1,3 +1,4 @@
+import { compactPlayerJournal, type PlayerDayJournal } from "./playerDayJournal.ts";
 import { unwrap } from "@dumbmatter/idb";
 import {
 	DEFAULT_PLAY_THROUGH_INJURIES,
@@ -6,7 +7,7 @@ import {
 	DIFFICULTY,
 	gameAttributesArrayToObject,
 	isSport,
-	LEAGUE_DATABASE_VERSION,
+	LEAGUE_INDEXEDDB_VERSION,
 	PHASE,
 	PLAYER,
 	unwrapGameAttribute,
@@ -54,6 +55,10 @@ import { orderBy } from "../../common/utils.ts";
 import { actualPhase } from "../util/actualPhase.ts";
 
 export interface LeagueDB extends DBSchema {
+	playerDayJournal: {
+		key: number;
+		value: PlayerDayJournal;
+	};
 	allStars: {
 		key: number;
 		value: AllStars;
@@ -521,6 +526,9 @@ export const upgradeGamesVersion65 = async ({
  * @param {number} lid Integer league ID number for new league.
  */
 const create = (db: IDBPDatabase<LeagueDB>) => {
+	if (isSport("basketball")) {
+		db.createObjectStore("playerDayJournal", { autoIncrement: true });
+	}
 	// rid ("row id") is used as the keyPath for objects without an innate unique identifier
 	db.createObjectStore("awards", {
 		keyPath: "season",
@@ -1690,15 +1698,26 @@ const migrate = async ({
 			}
 		}
 	}
+	if (isSport("basketball") && oldVersion < 72) {
+		db.createObjectStore("playerDayJournal", { autoIncrement: true });
+	}
 };
 
-const connectLeague = (lid: number) =>
-	connectIndexedDB<LeagueDB>({
+const connectLeague = async (lid: number) => {
+	const db = await connectIndexedDB<LeagueDB>({
 		name: `league${lid}`,
-		version: LEAGUE_DATABASE_VERSION,
+		version: LEAGUE_INDEXEDDB_VERSION,
 		lid,
 		create,
 		migrate,
 	});
+	try {
+		await compactPlayerJournal(db);
+		return db;
+	} catch (error) {
+		db.close();
+		throw error;
+	}
+};
 
 export default connectLeague;

@@ -49,43 +49,28 @@ export const DYNAMIC_MINUTES_CONFIG = {
 	tinyReentryMaxMultiplier: 0.2,
 } as const;
 
-const getSeverity = ({
-	value,
-	soft,
-	hard,
-	inverted,
-}: {
-	value: number;
-	soft: number;
-	hard: number;
-	inverted: boolean;
-}) => {
+const getSeverity = (
+	value: number,
+	soft: number,
+	hard: number,
+	inverted: boolean,
+) => {
 	const denominator = inverted ? soft - hard : hard - soft;
 	return inverted
 		? clamp((soft - value) / denominator, 0, 1)
 		: clamp((value - soft) / denominator, 0, 1);
 };
 
-/** Frozen Dynamic-final controller, extracted from the validated scratch arm. */
-const getDynamicMinutesMultiplier = ({
-	targetMinutes,
-	regulationMinutes,
-	elapsed,
-	playedMinutes,
-	energy,
-	onCourt,
-	continuousStintMinutes,
-	completedPositiveStint,
-}: {
-	targetMinutes: number;
-	regulationMinutes: number;
-	elapsed: number;
-	playedMinutes: number;
-	energy: number;
-	onCourt: boolean;
-	continuousStintMinutes: number;
-	completedPositiveStint: boolean;
-}) => {
+export const getDynamicMinutesMultiplierFast = (
+	targetMinutes: number,
+	regulationMinutes: number,
+	elapsed: number,
+	playedMinutes: number,
+	energy: number,
+	onCourt: boolean,
+	continuousStintMinutes: number,
+	completedPositiveStint: boolean,
+) => {
 	const config = DYNAMIC_MINUTES_CONFIG;
 	const deficit = targetMinutes * (elapsed / regulationMinutes) - playedMinutes;
 	const denominator = Math.max(
@@ -103,18 +88,18 @@ const getDynamicMinutesMultiplier = ({
 	let multiplier = rawMultiplier;
 
 	if (onCourt && rawMultiplier > 1) {
-		const fatigueSeverity = getSeverity({
-			value: energy,
-			soft: config.fatigueEnergySoft,
-			hard: config.fatigueEnergyHard,
-			inverted: true,
-		});
-		const stintSeverity = getSeverity({
-			value: continuousStintMinutes,
-			soft: config.continuousStintSoft,
-			hard: config.continuousStintHard,
-			inverted: false,
-		});
+		const fatigueSeverity = getSeverity(
+			energy,
+			config.fatigueEnergySoft,
+			config.fatigueEnergyHard,
+			true,
+		);
+		const stintSeverity = getSeverity(
+			continuousStintMinutes,
+			config.continuousStintSoft,
+			config.continuousStintHard,
+			false,
+		);
 		const severity = Math.max(fatigueSeverity, stintSeverity);
 		if (severity > 0) {
 			const positiveCap =
@@ -137,5 +122,36 @@ const getDynamicMinutesMultiplier = ({
 
 	return multiplier;
 };
+
+/** Frozen Dynamic-final controller, extracted from the validated scratch arm. */
+const getDynamicMinutesMultiplier = ({
+	targetMinutes,
+	regulationMinutes,
+	elapsed,
+	playedMinutes,
+	energy,
+	onCourt,
+	continuousStintMinutes,
+	completedPositiveStint,
+}: {
+	targetMinutes: number;
+	regulationMinutes: number;
+	elapsed: number;
+	playedMinutes: number;
+	energy: number;
+	onCourt: boolean;
+	continuousStintMinutes: number;
+	completedPositiveStint: boolean;
+}) =>
+	getDynamicMinutesMultiplierFast(
+		targetMinutes,
+		regulationMinutes,
+		elapsed,
+		playedMinutes,
+		energy,
+		onCourt,
+		continuousStintMinutes,
+		completedPositiveStint,
+	);
 
 export default getDynamicMinutesMultiplier;

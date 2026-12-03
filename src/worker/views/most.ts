@@ -1,3 +1,4 @@
+import { readCommittedPlayer } from "../db/playerDayJournal.ts";
 import { idb } from "../db/index.ts";
 import { g, helpers, processPlayersHallOfFame } from "../util/index.ts";
 import type {
@@ -37,10 +38,11 @@ const getMostXPlayers = async ({
 	const LIMIT = 100;
 	let playersAll: PlayersAll = [];
 
-	for await (const { value: p } of idb.league
+	for await (const { value: row } of idb.league
 		.transaction("players")
 		.store.index("draft.year, retiredYear")
 		.iterate(IDBKeyRange.bound([-Infinity], [g.get("season") - 1, Infinity]))) {
+		const p = readCommittedPlayer(idb.league, row);
 		if (filter !== undefined && !filter(p)) {
 			continue;
 		}

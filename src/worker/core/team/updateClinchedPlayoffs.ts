@@ -51,65 +51,61 @@ const getClinchedPlayoffs = async (
 	// const skipTiebreakers = teamSeasons.every(row => numGames - helpers.getTeamSeasonGp(row) > 3);
 	const skipTiebreakers = true;
 
+	const metricFor = (t2: TeamSeason, addWon: number, addLost: number) => {
+		const attrs = {
+			won: t2.won + addWon,
+			lost: t2.lost + addLost,
+			otl: t2.otl,
+			tied: t2.tied,
+			wonDiv: t2.wonDiv + addWon,
+			lostDiv: t2.lostDiv + addLost,
+			otlDiv: t2.otlDiv ?? 0,
+			tiedDiv: t2.tiedDiv ?? 0,
+			wonConf: t2.wonConf + addWon,
+			lostConf: t2.lostConf + addLost,
+			otlConf: t2.otlConf ?? 0,
+			tiedConf: t2.tiedConf ?? 0,
+		};
+		return usePts
+			? evaluatePointsFormula(attrs)
+			: helpers.calcWinp(attrs);
+	};
+
+	const nTeams = teamSeasons.length;
+	const loseAllSelf = new Float64Array(nTeams);
+	const winAllSelf = new Float64Array(nTeams);
+	const loseAllOther = new Float64Array(nTeams);
+	const winAllOther = new Float64Array(nTeams);
+	for (let i = 0; i < nTeams; i++) {
+		const t2 = teamSeasons[i]!;
+		const left = getGamesLeft(t2.tid);
+		loseAllSelf[i] = metricFor(t2, 0, left + 0.1);
+		winAllSelf[i] = metricFor(t2, left + 0.1, 0);
+		loseAllOther[i] = metricFor(t2, 0, left);
+		winAllOther[i] = metricFor(t2, left, 0);
+	}
+	const numPlayoffSpots =
+		2 ** Math.max(0, g.get("numGamesPlayoffSeries").length - 1) * 2 +
+		(g.get("playIn") ? 4 : 0);
+	const canBeLastMiss = nTeams > numPlayoffSpots;
+
 	const output: ClinchedPlayoffs[] = [];
-	for (const t of teamSeasons) {
-		const worstCases = teamSeasons.map((t2) => {
-			const gamesLeft = getGamesLeft(t2.tid);
-
-			const stats = teamStats.get(t2.tid);
-
-			const worstCase = {
-				tid: t2.tid,
-				seasonAttrs: {
-					won: t2.won,
-					lost: t2.lost,
-					otl: t2.otl,
-					tied: t2.tied,
-					winp: 0,
-					pts: 0,
-					cid: t2.cid,
-					did: t2.did,
-					wonDiv: t2.wonDiv,
-					lostDiv: t2.lostDiv,
-					otlDiv: t2.otlDiv ?? 0,
-					tiedDiv: t2.tiedDiv ?? 0,
-					wonConf: t2.wonConf,
-					lostConf: t2.lostConf,
-					otlConf: t2.otlConf ?? 0,
-					tiedConf: t2.tiedConf ?? 0,
-				},
-				stats: {
-					playoffs: false,
-					pts: stats ? stats.pts : 0,
-					oppPts: stats ? stats.oppPts : 0,
-					gp: stats ? stats.gp : 0,
-				},
-			};
-
-			// Even with gamesLeft 0, we still need this with skipTiebreakers because otherwise it will be overconfident despite knowing nothing about tiebreakers
-			if (gamesLeft > 0 || skipTiebreakers) {
-				if (t2.tid === t.tid) {
-					// 0.1 extra is to simulate team losing all tie breakers
-					worstCase.seasonAttrs.lost += gamesLeft + 0.1;
-					worstCase.seasonAttrs.lostDiv += gamesLeft + 0.1;
-					worstCase.seasonAttrs.lostConf += gamesLeft + 0.1;
-				} else {
-					worstCase.seasonAttrs.won += gamesLeft;
-					worstCase.seasonAttrs.wonDiv += gamesLeft;
-					worstCase.seasonAttrs.wonConf += gamesLeft;
+	for (let ti = 0; ti < nTeams; ti++) {
+		const t = teamSeasons[ti]!;
+		let canClinch = true;
+		if (canBeLastMiss) {
+			const selfWorst = loseAllSelf[ti]!;
+			let beatAllOthers = false;
+			for (let j = 0; j < nTeams; j++) {
+				if (j !== ti && !(winAllOther[j]! > selfWorst)) {
+					beatAllOthers = true;
+					break;
 				}
 			}
-
-			if (usePts) {
-				worstCase.seasonAttrs.pts = evaluatePointsFormula(
-					worstCase.seasonAttrs,
-				);
-			} else {
-				worstCase.seasonAttrs.winp = helpers.calcWinp(worstCase.seasonAttrs);
+			if (!beatAllOthers) {
+				canClinch = false;
 			}
-
-			return worstCase;
-		});
+		}
 
 		// w - clinched play-in tournament
 		// x - clinched playoffs
@@ -118,31 +114,106 @@ const getClinchedPlayoffs = async (
 		// o - eliminated
 		let clinchedPlayoffs: ClinchedPlayoffs;
 
-		const result = await genPlayoffSeriesFromTeams(worstCases, {
-			skipTiebreakers,
-		});
+		if (canClinch) {
+			const worstCases = teamSeasons.map((t2) => {
+				const gamesLeft = getGamesLeft(t2.tid);
 
-		if (result.tidPlayIn.includes(t.tid)) {
-			// Play-in dominates any other classification
-			clinchedPlayoffs = "w";
-		} else {
-			const matchups = result.series[0]!;
-			for (const matchup of matchups) {
-				if (matchup.home.tid === t.tid && matchup.home.seed === 1) {
-					clinchedPlayoffs = "z";
-				} else if (!matchup.away && matchup.home.tid === t.tid) {
-					clinchedPlayoffs = "y";
+				const stats = teamStats.get(t2.tid);
+
+				const worstCase = {
+					tid: t2.tid,
+					seasonAttrs: {
+						won: t2.won,
+						lost: t2.lost,
+						otl: t2.otl,
+						tied: t2.tied,
+						winp: 0,
+						pts: 0,
+						cid: t2.cid,
+						did: t2.did,
+						wonDiv: t2.wonDiv,
+						lostDiv: t2.lostDiv,
+						otlDiv: t2.otlDiv ?? 0,
+						tiedDiv: t2.tiedDiv ?? 0,
+						wonConf: t2.wonConf,
+						lostConf: t2.lostConf,
+						otlConf: t2.otlConf ?? 0,
+						tiedConf: t2.tiedConf ?? 0,
+					},
+					stats: {
+						playoffs: false,
+						pts: stats ? stats.pts : 0,
+						oppPts: stats ? stats.oppPts : 0,
+						gp: stats ? stats.gp : 0,
+					},
+				};
+
+				// Even with gamesLeft 0, we still need this with skipTiebreakers because otherwise it will be overconfident despite knowing nothing about tiebreakers
+				if (gamesLeft > 0 || skipTiebreakers) {
+					if (t2.tid === t.tid) {
+						// 0.1 extra is to simulate team losing all tie breakers
+						worstCase.seasonAttrs.lost += gamesLeft + 0.1;
+						worstCase.seasonAttrs.lostDiv += gamesLeft + 0.1;
+						worstCase.seasonAttrs.lostConf += gamesLeft + 0.1;
+					} else {
+						worstCase.seasonAttrs.won += gamesLeft;
+						worstCase.seasonAttrs.wonDiv += gamesLeft;
+						worstCase.seasonAttrs.wonConf += gamesLeft;
+					}
 				}
-			}
 
-			if (!clinchedPlayoffs) {
-				if (result.tidPlayoffs.includes(t.tid)) {
-					clinchedPlayoffs = "x";
+				if (usePts) {
+					worstCase.seasonAttrs.pts = evaluatePointsFormula(
+						worstCase.seasonAttrs,
+					);
+				} else {
+					worstCase.seasonAttrs.winp = helpers.calcWinp(worstCase.seasonAttrs);
+				}
+
+				return worstCase;
+			});
+
+			const result = await genPlayoffSeriesFromTeams(worstCases, {
+				skipTiebreakers,
+			});
+
+			if (result.tidPlayIn.includes(t.tid)) {
+				// Play-in dominates any other classification
+				clinchedPlayoffs = "w";
+			} else {
+				const matchups = result.series[0]!;
+				for (const matchup of matchups) {
+					if (matchup.home.tid === t.tid && matchup.home.seed === 1) {
+						clinchedPlayoffs = "z";
+					} else if (!matchup.away && matchup.home.tid === t.tid) {
+						clinchedPlayoffs = "y";
+					}
+				}
+
+				if (!clinchedPlayoffs) {
+					if (result.tidPlayoffs.includes(t.tid)) {
+						clinchedPlayoffs = "x";
+					}
 				}
 			}
 		}
 
+		let canBeEliminated = true;
 		if (!clinchedPlayoffs) {
+			const selfBest = winAllSelf[ti]!;
+			let allOthersBelow = true;
+			for (let j = 0; j < nTeams; j++) {
+				if (j !== ti && !(selfBest > loseAllOther[j]!)) {
+					allOthersBelow = false;
+					break;
+				}
+			}
+			if (allOthersBelow) {
+				canBeEliminated = false;
+			}
+		}
+
+		if (!clinchedPlayoffs && canBeEliminated) {
 			const bestCases = teamSeasons.map((t2) => {
 				const gamesLeft = getGamesLeft(t2.tid);
 

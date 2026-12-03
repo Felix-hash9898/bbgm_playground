@@ -1,3 +1,4 @@
+import { readCommittedPlayer } from "../db/playerDayJournal.ts";
 import { idb } from "../db/index.ts";
 import { g } from "../util/index.ts";
 import type { UpdateEvents, TeamSeason, Player } from "../../common/types.ts";
@@ -80,7 +81,7 @@ const updateGmHistory = async (inputs: unknown, updateEvents: UpdateEvents) => {
 						continue;
 					}
 
-					addPlayer(p);
+					addPlayer(readCommittedPlayer(idb.league, p));
 					pids.add(p.pid);
 				}
 			}
@@ -95,7 +96,7 @@ const updateGmHistory = async (inputs: unknown, updateEvents: UpdateEvents) => {
 					}
 				}
 				if (hasTid) {
-					addPlayer(p);
+					addPlayer(readCommittedPlayer(idb.league, p));
 				}
 			}
 		}

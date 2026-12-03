@@ -169,18 +169,20 @@ export default async function prepareBasketballOffenseForSeason({
 					openingZones,
 				)
 			: undefined;
+	const toPut: Player[] = [];
 	for (const p of players) {
 		const mark = finishing?.get(p.pid);
 		const profile = current?.profiles.get(p.pid);
 		if (!mark && !profile) {
 			continue;
 		}
-		await idb.cache.players.put({
+		toPut.push({
 			...p,
 			basketballFinishing: mark ?? p.basketballFinishing,
 			basketballOffense: profile ?? p.basketballOffense,
 		});
 	}
+	await idb.cache.players.putAll(toPut);
 	if (current) {
 		await setGameAttributes({
 			basketballOffenseCalibration: {

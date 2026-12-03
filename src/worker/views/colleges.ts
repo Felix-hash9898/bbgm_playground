@@ -1,3 +1,4 @@
+import { readCommittedPlayer } from "../db/playerDayJournal.ts";
 import { idb } from "../db/index.ts";
 import { g, helpers, processPlayersHallOfFame } from "../util/index.ts";
 import type { UpdateEvents, Player } from "../../common/types.ts";
@@ -130,7 +131,7 @@ export const genView = (
 			const infosTemp: { [key: string]: InfoTemp } = {};
 			for await (const { value: p } of idb.league.transaction("players")
 				.store) {
-				reducer(type, infosTemp, p);
+				reducer(type, infosTemp, readCommittedPlayer(idb.league, p));
 			}
 
 			const infos = await Promise.all(

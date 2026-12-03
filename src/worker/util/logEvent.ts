@@ -22,16 +22,24 @@ export const beginGameDayNotifications = () => {
 	}
 	const notifications: Notification[] = [];
 	gameDayNotifications = notifications;
-	return {
-		rollback: () => {
-			if (gameDayNotifications === notifications) {
-				gameDayNotifications = undefined;
-			}
-		},
-		commit: async () => {
+	const detach = () => {
+		if (gameDayNotifications === notifications) {
 			gameDayNotifications = undefined;
+		}
+	};
+	return {
+		rollback: detach,
+		// Stop collecting but keep what was collected for a later commit.
+		seal: detach,
+		commit: async () => {
+			detach();
+			// Sent in order without waiting, like immediate events: a tab that
+			// was closed or reloaded never answers, and the game day must not
+			// wait for it.
 			for (const { options, conditions } of notifications) {
-				await toUI("showEvent", [options], conditions);
+				void toUI("showEvent", [options], conditions).catch((error) => {
+					console.error("Failed to display event", error);
+				});
 			}
 		},
 	};

@@ -29,11 +29,20 @@ const hiddenStyle = {
 const IS_SAFARI = /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
 
 const LeagueTopBar = memo(() => {
-	const { games, lid, liveGameInProgress, showLeagueTopBar } = useLocalPartial([
+	const {
+		games,
+		lid,
+		liveGameInProgress,
+		pendingGameScore,
+		showLeagueTopBar,
+		teamInfoCache,
+	} = useLocalPartial([
 		"games",
 		"lid",
 		"liveGameInProgress",
+		"pendingGameScore",
 		"showLeagueTopBar",
+		"teamInfoCache",
 	]);
 
 	const keepScrollToRightRef = useRef(true);
@@ -176,14 +185,38 @@ const LeagueTopBar = memo(() => {
 				}}
 			/>
 			{showLeagueTopBar
-				? games2.map((game, i) => (
-						<ScoreBox
-							key={game.gid}
-							className={`me-2${i === 0 ? " ms-auto" : ""}`}
-							game={game}
-							small
-						/>
-					))
+				? games2.map((game, i) => {
+						if (
+							pendingGameScore?.lid === lid &&
+							pendingGameScore.gid === game.gid &&
+							game.teams[0].pts === undefined &&
+							!liveGameInProgress
+						) {
+							return (
+								<div
+									key={game.gid}
+									className="me-2 px-2 flex-shrink-0"
+									role="status"
+									data-pending-game-score
+								>
+									<div>Pending save</div>
+									{pendingGameScore.teams.map(({ tid, pts }) => (
+										<div key={tid}>
+											{teamInfoCache[tid]?.abbrev} {pts}
+										</div>
+									))}
+								</div>
+							);
+						}
+						return (
+							<ScoreBox
+								key={game.gid}
+								className={`me-2${i === 0 ? " ms-auto" : ""}`}
+								game={game}
+								small
+							/>
+						);
+					})
 				: null}
 		</div>
 	);

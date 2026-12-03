@@ -1,7 +1,8 @@
 import initUILocalGames from "../../util/initUILocalGames.ts";
-import { PHASE } from "../../../common/index.ts";
+import { isSport, PHASE } from "../../../common/index.ts";
 import { league, phase, trade } from "../index.ts";
 import autoSign from "./autoSign.ts";
+import { drainDayCommit } from "../game/dayCommitPipeline.ts";
 import decreaseDemands from "./decreaseDemands.ts";
 import {
 	g,
@@ -30,6 +31,8 @@ type PlayRequestContext = {
 const createPlayRequestContext = async (
 	batchUiRefresh = false,
 ): Promise<PlayRequestContext> => {
+	// A pipelined game day must be durable (or rolled back) first.
+	await drainDayCommit();
 	const cache = idb.cache;
 	const releaseAutoFlush = cache.pauseAutoFlush();
 	try {
@@ -38,7 +41,9 @@ const createPlayRequestContext = async (
 			cache,
 			leagueDB: idb.league,
 			releaseAutoFlush,
-			checkpoint: cache.beginMutationCheckpoint(),
+			checkpoint: cache.beginMutationCheckpoint(
+				isSport("basketball") ? g.get("season") : undefined,
+			),
 			finalFlushAttempted: false,
 			releasedSimulation: false,
 			batchUiRefresh,
@@ -55,6 +60,7 @@ const flushPlayRequest = async (context: PlayRequestContext) => {
 	await context.cache.flush(undefined, {
 		league: context.leagueDB,
 		updateLastPlayed: false,
+		relaxedDurability: true,
 	});
 };
 
@@ -114,9 +120,11 @@ async function play(
 			if (g.get("daysLeft") > 0 && numDays > 0) {
 				if (!currentContext.batchUiRefresh) {
 					await toUI("realtimeUpdate", [["playerMovement"]]);
+					await recomputeLocalUITeamOvrs();
+					await updateStatus(helpers.daysLeft(true));
+				} else if (g.get("daysLeft") % 5 === 0) {
+					await updateStatus(helpers.daysLeft(true));
 				}
-				await recomputeLocalUITeamOvrs();
-				await updateStatus(helpers.daysLeft(true));
 				if (currentContext.batchUiRefresh) {
 					await trade.betweenAiTeams({ deferUiRefresh: true });
 				} else {

@@ -1,8 +1,12 @@
 import { idb } from "../../db/index.ts";
+import { hasStagedPlayerJournal } from "../../db/playerDayJournal.ts";
 import { toUI } from "../../util/index.ts";
 import { player } from "../index.ts";
 
 const recomputeOvr = async () => {
+	if (hasStagedPlayerJournal(idb.league)) {
+		await idb.cache.flush(["players"]);
+	}
 	const ovrs: {
 		pid: number;
 		old: number;

@@ -19,7 +19,10 @@ const cumulativeObjects = [
 ] as const;
 export const CUMULATIVE_OBJECTS = new Set<string>(cumulativeObjects);
 type CumulativeObjects = (typeof cumulativeObjects)[number];
-type LeagueFileKey = LeagueDBStoreNames | CumulativeObjects;
+// The day journal is an IndexedDB detail; league files never contain it.
+type LeagueFileKey =
+	| Exclude<LeagueDBStoreNames, "playerDayJournal">
+	| CumulativeObjects;
 
 export const parseJSON = () => {
 	// This is an object rather than an array so we can easily confirm that all LeagueDBStoreNames are present

@@ -1,3 +1,4 @@
+import { readCommittedPlayer } from "../playerDayJournal.ts";
 import { PLAYER } from "../../../common/index.ts";
 import { getAll, idb } from "../index.ts";
 import { mergeByPk } from "./helpers.ts";
@@ -48,7 +49,12 @@ export const getPlayersActiveSeason = (
 			if (retiredYear < season) {
 				cursor.continue([draftYear2, season]);
 			} else {
-				players.push(cursor.value);
+				try {
+					players.push(readCommittedPlayer(league, cursor.value));
+				} catch (error) {
+					reject(error);
+					return;
+				}
 				cursor.continue();
 			}
 		};
@@ -114,7 +120,7 @@ const getCopies = async (
 
 		const p2 = await idb.league.get("players", pid);
 		if (p2) {
-			return [p2];
+			return [readCommittedPlayer(idb.league, p2)];
 		}
 
 		return [];
@@ -132,7 +138,7 @@ const getCopies = async (
 		let i = 0;
 
 		for await (const cursor of store.iterate(range)) {
-			const p = cursor.value;
+			const p = readCommittedPlayer(idb.league, cursor.value);
 			const targetPid = sortedPids[i];
 
 			if (p.pid === targetPid) {
@@ -204,7 +210,12 @@ const getCopies = async (
 					} else if (currentRetiredYear > retiredYear) {
 						cursor.continue([draftYear + 1, retiredYear]);
 					} else {
-						players.push(cursor.value);
+						try {
+							players.push(readCommittedPlayer(idb.league, cursor.value));
+						} catch (error) {
+							reject(error);
+							return;
+						}
 						cursor.continue();
 					}
 				};
@@ -250,10 +261,12 @@ const getCopies = async (
 					PLAYER.RETIRED,
 					filter,
 				),
-				await idb.league
-					.transaction("players")
-					.store.index("tid")
-					.getAll(IDBKeyRange.lowerBound(PLAYER.FREE_AGENT)),
+				(
+					await idb.league
+						.transaction("players")
+						.store.index("tid")
+						.getAll(IDBKeyRange.lowerBound(PLAYER.FREE_AGENT))
+				).map((row) => readCommittedPlayer(idb.league, row)),
 			),
 			[].concat(
 				// @ts-expect-error
@@ -321,12 +334,14 @@ const getCopies = async (
 
 	if (draftYear !== undefined) {
 		return mergeByPk(
-			await idb.league
-				.transaction("players")
-				.store.index("draft.year, retiredYear")
-				.getAll(
-					IDBKeyRange.bound([draftYear, -Infinity], [draftYear, Infinity]),
-				),
+			(
+				await idb.league
+					.transaction("players")
+					.store.index("draft.year, retiredYear")
+					.getAll(
+						IDBKeyRange.bound([draftYear, -Infinity], [draftYear, Infinity]),
+					)
+			).map((row) => readCommittedPlayer(idb.league, row)),
 			(
 				await idb.cache.players.indexGetAll("playersByTid", [
 					PLAYER.RETIRED,

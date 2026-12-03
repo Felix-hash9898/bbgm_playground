@@ -1,6 +1,9 @@
 import { idb } from "../../db/index.ts";
-import { g } from "../../util/index.ts";
-import updateValues from "../player/updateValues.ts";
+import { g, local } from "../../util/index.ts";
+import updateOvrMeanStd from "../player/updateOvrMeanStd.ts";
+import { updateValuesSync } from "../player/updateValues.ts";
+import { computeAllValues } from "../player/value.ts";
+import type Cache from "../../db/Cache.ts";
 import type { CapturedLeagueContext } from "../capturedContext.ts";
 
 /**
@@ -105,6 +108,20 @@ export const getRosterOrderByPid = (
  * @param {number} tid Team ID.
  * @return {Promise}
  */
+type RosterSortCacheEntry = {
+	season: number;
+	isUserTeam: boolean;
+	teamVersion: number;
+	ovrMean: number;
+	ovrStd: number;
+	pids: number[];
+	pos: string[];
+	val: number[];
+	rosterOrder: number[];
+};
+
+const rosterSortCache = new WeakMap<Cache, Map<number, RosterSortCacheEntry>>();
+
 const rosterAutoSort = async (
 	tid: number,
 	onlyNewPlayers?: boolean,
@@ -121,46 +138,106 @@ const rosterAutoSort = async (
 	// Get roster and sort by value (no potential included)
 	const cache = capturedContext?.cache ?? idb.cache;
 	const season = capturedContext?.season ?? g.get("season");
+	const ovrMeanStd = capturedContext?.ovrMeanStd ?? local;
+	if (ovrMeanStd.playerOvrMeanStdStale) {
+		await updateOvrMeanStd(cache, ovrMeanStd);
+	}
+	const userTid = capturedContext?.userTid ?? g.get("userTid");
+	const isUserTeam = tid === userTid;
+	const teamVersion =
+		typeof (cache as any)._teamRosterVersion?.get === "function"
+			? ((cache as any)._teamRosterVersion.get(tid) ?? 0)
+			: -1;
+	let byTid = rosterSortCache.get(cache);
+	// Never return before refreshing values: the original updates every
+	// player's value fields in place on each call, and later writes persist them.
+	const cached = byTid?.get(tid);
+	const repeatSeason = capturedContext
+		? capturedContext.repeatSeason
+		: Object.hasOwn(g, "repeatSeason")
+			? g.get("repeatSeason")
+			: undefined;
 	const playersFromCache = await cache.players.indexGetAll("playersByTid", tid);
 
-	for (const p of playersFromCache) {
-		await updateValues(
-			p,
-			cache,
-			capturedContext
-				? {
-						captured: true,
-						ovrMeanStd: capturedContext.ovrMeanStd,
-						repeatSeason: capturedContext.repeatSeason,
-						season: capturedContext.season,
-					}
-				: undefined,
-		);
+	const valueOptions = capturedContext
+		? {
+				captured: true as const,
+				repeatSeason,
+				season,
+			}
+		: {
+				captured: true as const,
+				repeatSeason,
+				season: undefined,
+			};
+
+	for (let i = 0; i < playersFromCache.length; i++) {
+		updateValuesSync(playersFromCache[i]!, ovrMeanStd, valueOptions);
 	}
 
-	// playersPlus merges through the global cache. Build the small projection
-	// needed for sorting directly from the captured records so a league switch
-	// cannot make this old task read or mutate the new cache.
-	const players = playersFromCache.map((p) => {
+	const n = playersFromCache.length;
+	const players = new Array<{
+		pid: number;
+		valueNoPot: number;
+		valueNoPotFuzz: number;
+		ratings: { pos: string };
+	}>(n);
+
+	let cacheHit =
+		cached !== undefined &&
+		cached.season === season &&
+		cached.isUserTeam === isUserTeam &&
+		cached.pids.length === n;
+
+	for (let i = 0; i < n; i++) {
+		const p = playersFromCache[i]!;
+		const rLast = p.ratings.at(-1)!;
 		const ratings =
-			p.ratings.find((rating) => rating.season === season) ?? p.ratings.at(-1)!;
-		return {
+			rLast.season === season
+				? rLast
+				: (p.ratings.find((rating) => rating.season === season) ?? rLast);
+		const pos = ratings.pos;
+		const val = isUserTeam ? p.valueNoPotFuzz : p.valueNoPot;
+		if (
+			cacheHit &&
+			(cached!.pids[i] !== p.pid ||
+				cached!.pos[i] !== pos ||
+				cached!.val[i] !== val ||
+				cached!.rosterOrder[i] !== p.rosterOrder)
+		) {
+			cacheHit = false;
+		}
+		players[i] = {
 			pid: p.pid,
 			valueNoPot: p.valueNoPot,
 			valueNoPotFuzz: p.valueNoPotFuzz,
-			ratings: { pos: ratings.pos },
+			ratings: { pos },
 		};
-	});
+	}
+
+	if (cacheHit) {
+		if (teamVersion !== -1 && cached !== undefined) {
+			cached.teamVersion = teamVersion;
+			cached.ovrMean = ovrMeanStd.playerOvrMean;
+			cached.ovrStd = ovrMeanStd.playerOvrStd;
+		}
+		return;
+	}
 
 	const rosterOrders = getRosterOrderByPid(
 		players,
 		tid,
 		true,
-		capturedContext?.userTid,
+		userTid,
 	);
 
 	// Update rosterOrder
-	for (const p of playersFromCache) {
+	const nextPids = new Array<number>(n);
+	const nextPos = new Array<string>(n);
+	const nextVal = new Array<number>(n);
+	const nextOrder = new Array<number>(n);
+	for (let i = 0; i < n; i++) {
+		const p = playersFromCache[i]!;
 		const rosterOrder = rosterOrders.get(p.pid);
 
 		// Only write to DB if this actually changes
@@ -168,7 +245,115 @@ const rosterAutoSort = async (
 			p.rosterOrder = rosterOrder;
 			await cache.players.put(p);
 		}
+		nextPids[i] = p.pid;
+		nextPos[i] = players[i]!.ratings.pos;
+		nextVal[i] = isUserTeam ? p.valueNoPotFuzz : p.valueNoPot;
+		nextOrder[i] = p.rosterOrder;
 	}
+
+	const nextTeamVersion =
+		typeof (cache as any)._teamRosterVersion?.get === "function"
+			? ((cache as any)._teamRosterVersion.get(tid) ?? 0)
+			: -1;
+	if (byTid === undefined) {
+		byTid = new Map();
+		rosterSortCache.set(cache, byTid);
+	}
+	byTid.set(tid, {
+		season,
+		isUserTeam,
+		teamVersion: nextTeamVersion,
+		ovrMean: ovrMeanStd.playerOvrMean,
+		ovrStd: ovrMeanStd.playerOvrStd,
+		pids: nextPids,
+		pos: nextPos,
+		val: nextVal,
+		rosterOrder: nextOrder,
+	});
+};
+
+export const hasCleanRosterSort = (
+	tid: number,
+	cache: Cache = idb.cache,
+	season: number = g.get("season"),
+	ovrMeanStd: Parameters<typeof updateOvrMeanStd>[1] = local,
+): boolean => {
+	if (ovrMeanStd.playerOvrMeanStdStale) {
+		return false;
+	}
+	const userTid = g.get("userTid");
+	const isUserTeam = tid === userTid;
+	const teamVersion =
+		typeof (cache as any)._teamRosterVersion?.get === "function"
+			? ((cache as any)._teamRosterVersion.get(tid) ?? 0)
+			: -1;
+	if (teamVersion === -1) {
+		return false;
+	}
+	const cached = rosterSortCache.get(cache)?.get(tid);
+	return (
+		cached !== undefined &&
+		cached.teamVersion === teamVersion &&
+		cached.ovrMean === ovrMeanStd.playerOvrMean &&
+		cached.ovrStd === ovrMeanStd.playerOvrStd &&
+		cached.season === season &&
+		cached.isUserTeam === isUserTeam
+	);
+};
+
+export const isTeamRosterOrderClean = async (tid: number): Promise<boolean> => {
+	const cache = idb.cache;
+	const season = g.get("season");
+	const ovrMeanStd = local;
+	if (hasCleanRosterSort(tid, cache, season, ovrMeanStd)) {
+		return true;
+	}
+	if (ovrMeanStd.playerOvrMeanStdStale) {
+		return false;
+	}
+	const userTid = g.get("userTid");
+	const repeatSeason = Object.hasOwn(g, "repeatSeason")
+		? g.get("repeatSeason")
+		: undefined;
+	const skipPotential = repeatSeason?.type === "players";
+	const playersFromCache = await cache.players.indexGetAll("playersByTid", tid);
+	const n = playersFromCache.length;
+	const players = new Array<{
+		pid: number;
+		valueNoPot: number;
+		valueNoPotFuzz: number;
+		ratings: { pos: string };
+	}>(n);
+	for (let i = 0; i < n; i++) {
+		const p = playersFromCache[i]!;
+		const rLast = p.ratings.at(-1)!;
+		const ratings =
+			rLast.season === season
+				? rLast
+				: (p.ratings.find((rating) => rating.season === season) ?? rLast);
+		// Same inputs as the uncaptured rosterAutoSort path (latest ratings row).
+		const computed = computeAllValues(p, {
+			ovrMean: ovrMeanStd.playerOvrMean,
+			ovrStd: ovrMeanStd.playerOvrStd,
+			season: undefined,
+			skipPotential,
+		});
+		players[i] = {
+			pid: p.pid,
+			valueNoPot: computed.valueNoPot,
+			valueNoPotFuzz: computed.valueNoPotFuzz,
+			ratings: { pos: ratings.pos },
+		};
+	}
+	const rosterOrders = getRosterOrderByPid(players, tid, true, userTid);
+	for (let i = 0; i < n; i++) {
+		const p = playersFromCache[i]!;
+		const rosterOrder = rosterOrders.get(p.pid);
+		if (rosterOrder !== undefined && rosterOrder !== p.rosterOrder) {
+			return false;
+		}
+	}
+	return true;
 };
 
 export default rosterAutoSort;

@@ -1,4 +1,6 @@
+import { readCommittedPlayer } from "./playerDayJournal.ts";
 import type {
+	IDBPDatabase,
 	IDBPObjectStore,
 	IDBPIndex,
 	StoreNames,
@@ -28,9 +30,14 @@ const getAll = async <StoreName extends StoreNames<LeagueDB>>(
 ) => {
 	const objs: StoreValue<LeagueDB, StoreName>[] = [];
 
-	for await (const { value } of store.iterate(key)) {
-		if (cb === undefined || cb(value)) {
-			objs.push(value);
+	const objectStore = "objectStore" in store ? store.objectStore : store;
+	const playerStore = objectStore.name === "players";
+	for await (const { value: row } of store.iterate(key)) {
+		const value = playerStore
+			? readCommittedPlayer(objectStore.transaction.db as IDBPDatabase<LeagueDB>, row as any)
+			: row;
+		if (cb === undefined || cb(value as StoreValue<LeagueDB, StoreName>)) {
+			objs.push(value as StoreValue<LeagueDB, StoreName>);
 		}
 	}
 

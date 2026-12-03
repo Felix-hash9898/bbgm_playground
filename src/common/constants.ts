@@ -30,6 +30,11 @@ const DRAFT_BY_TEAM_OVR = bySport({
 });
 
 const LEAGUE_DATABASE_VERSION = 70;
+// IndexedDB can evolve separately from the portable league export.
+const LEAGUE_INDEXEDDB_VERSION = bySport({
+	basketball: 72,
+	default: LEAGUE_DATABASE_VERSION,
+});
 
 const NO_LOTTERY_DRAFT_TYPES: DraftType[] = [
 	"freeAgents",
@@ -601,6 +606,7 @@ export {
 	GRACE_PERIOD,
 	JERSEYS,
 	LEAGUE_DATABASE_VERSION,
+	LEAGUE_INDEXEDDB_VERSION,
 	MOBILE_AD_BOTTOM_MARGIN,
 	MOOD_TRAITS,
 	NO_LOTTERY_DRAFT_TYPES,

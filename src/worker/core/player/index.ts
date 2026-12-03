@@ -42,7 +42,7 @@ import shouldRetire from "./shouldRetire.ts";
 import skills from "./skills.ts";
 import stats from "./stats.ts";
 import updateOvrMeanStd from "./updateOvrMeanStd.ts";
-import updateValues from "./updateValues.ts";
+import updateValues, { updateValuesSync } from "./updateValues.ts";
 import value from "./value.ts";
 import valueCombineOvrPot from "./valueCombineOvrPot.ts";
 
@@ -92,6 +92,7 @@ export default {
 	stats,
 	updateOvrMeanStd,
 	updateValues,
+	updateValuesSync,
 	value,
 	valueCombineOvrPot,
 };

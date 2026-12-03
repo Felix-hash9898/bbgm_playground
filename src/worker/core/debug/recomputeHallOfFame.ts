@@ -1,13 +1,18 @@
+import { restorePlayerStats } from "../../../common/playerStatsStorage.ts";
 import { idb } from "../../db/index.ts";
+import { hasStagedPlayerJournal } from "../../db/playerDayJournal.ts";
 import { toUI } from "../../util/index.ts";
 import { player } from "../index.ts";
 import { PLAYER } from "../../../common/index.ts";
 
 const recomputeHallOfFame = async () => {
+	if (hasStagedPlayerJournal(idb.league)) {
+		await idb.cache.flush(["players"]);
+	}
 	const tx = idb.league.transaction("players", "readwrite");
 
 	for await (const cursor of tx.store) {
-		const p = cursor.value;
+		const p = restorePlayerStats(cursor.value);
 
 		const made = p.tid === PLAYER.RETIRED && player.madeHof(p);
 
