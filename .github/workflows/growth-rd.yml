@@ -1,0 +1,70 @@
+name: Growth R&D native candidates
+
+on:
+  push:
+    branches: [research/bbgm-growth-rd-20261203]
+    paths:
+      - analysis/player-aging-calibration/cloud/growth_rd/run.json
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  HUSKY: "0"
+  STUDY: analysis/player-aging-calibration
+  PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+
+jobs:
+  league:
+    if: ${{ github.event.repository.private == false }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix: {"include": [{"arm": "S1", "start": 2021, "seed": 71, "years": 18}, {"arm": "S1", "start": 2021, "seed": 72, "years": 18}, {"arm": "S1", "start": 2021, "seed": 73, "years": 18}, {"arm": "S1", "start": 2021, "seed": 76, "years": 18}, {"arm": "S1", "start": 2024, "seed": 81, "years": 18}, {"arm": "S1", "start": 2024, "seed": 82, "years": 18}, {"arm": "S1", "start": 2024, "seed": 83, "years": 18}, {"arm": "S1", "start": 2024, "seed": 90, "years": 18}, {"arm": "S1", "start": 2008, "seed": 95, "years": 18}, {"arm": "S1", "start": 2008, "seed": 96, "years": 18}, {"arm": "S1", "start": 2008, "seed": 97, "years": 18}, {"arm": "S1", "start": 1998, "seed": 101, "years": 6}, {"arm": "S1", "start": 1998, "seed": 102, "years": 6}, {"arm": "S2", "start": 2021, "seed": 71, "years": 18}, {"arm": "S2", "start": 2021, "seed": 72, "years": 18}, {"arm": "S2", "start": 2021, "seed": 73, "years": 18}, {"arm": "S2", "start": 2021, "seed": 76, "years": 18}, {"arm": "S2", "start": 2024, "seed": 81, "years": 18}, {"arm": "S2", "start": 2024, "seed": 82, "years": 18}, {"arm": "S2", "start": 2024, "seed": 83, "years": 18}, {"arm": "S2", "start": 2024, "seed": 90, "years": 18}, {"arm": "S2", "start": 2008, "seed": 95, "years": 18}, {"arm": "S2", "start": 2008, "seed": 96, "years": 18}, {"arm": "S2", "start": 2008, "seed": 97, "years": 18}, {"arm": "S2", "start": 1998, "seed": 101, "years": 6}, {"arm": "S2", "start": 1998, "seed": 102, "years": 6}, {"arm": "K", "start": 1998, "seed": 101, "years": 6}]}
+    env:
+      GROWTH_RD_ARM: ${{ matrix.arm }}
+      GROWTH_RD_START: ${{ matrix.start }}
+      GROWTH_RD_SEED: ${{ matrix.seed }}
+      GROWTH_RD_YEARS: ${{ matrix.years }}
+      GROWTH_RD_OUT: ${{ github.workspace }}/league-result
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.33.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24.14.0"
+      - run: |
+          pnpm install --frozen-lockfile
+          node --run pre-test
+      - name: Select the growth formula (candidate arms swap it in this CI checkout only)
+        if: ${{ matrix.arm != 'K' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp "$STUDY/cloud/growth_rd/developSeason.rd.basketball.ts" src/worker/core/player/developSeason.basketball.ts
+          cp "$STUDY/cloud/growth_rd/${{ matrix.arm }}.json" src/worker/core/player/growthRD.basketball.json
+          echo "GROWTH_RD_SPEC=$PWD/$STUDY/cloud/growth_rd/${{ matrix.arm }}.json" >> "$GITHUB_ENV"
+      - name: Run the native basketball worker
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$GROWTH_RD_OUT"
+          git rev-parse HEAD HEAD:src > "$GROWTH_RD_OUT/source.txt"
+          sha256sum src/worker/core/player/developSeason.basketball.ts src/worker/core/player/growth*.basketball.json >> "$GROWTH_RD_OUT/source.txt"
+          printf '%s\n' "$GITHUB_RUN_ID" "$GROWTH_RD_ARM" "$GROWTH_RD_START" "$GROWTH_RD_SEED" "$GROWTH_RD_YEARS" > "$GROWTH_RD_OUT/cell.txt"
+          node --expose-gc node_modules/vitest/vitest.mjs run --project basketball --maxWorkers=1 --no-file-parallelism \
+            "$STUDY/cloud/growth_rd/growth-rd-native.test.ts" 2>&1 | tee "$GROWTH_RD_OUT/vitest.log"
+          (cd "$GROWTH_RD_OUT" && sha256sum full__*.json.gz > sha256.txt)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ matrix.arm }}__${{ matrix.start }}__${{ matrix.seed }}
+          path: league-result
+          retention-days: 30
