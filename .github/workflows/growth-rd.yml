@@ -23,7 +23,7 @@ jobs:
     strategy:
       fail-fast: false
       max-parallel: 20
-      matrix: {"include": [{"arm": "S6T1", "start": 2008, "seed": 95, "years": 10}, {"arm": "S6T1", "start": 2021, "seed": 71, "years": 8}, {"arm": "S6T2", "start": 2008, "seed": 95, "years": 10}, {"arm": "S6T2", "start": 2021, "seed": 71, "years": 8}]}
+      matrix: {"include": [{"arm": "S6T1", "start": 2008, "seed": 95, "years": 6}, {"arm": "S6T1", "start": 2021, "seed": 71, "years": 6}, {"arm": "S6T2", "start": 2008, "seed": 95, "years": 6}, {"arm": "S6T2", "start": 2021, "seed": 71, "years": 6}]}
     env:
       GROWTH_RD_ARM: ${{ matrix.arm }}
       GROWTH_RD_START: ${{ matrix.start }}
