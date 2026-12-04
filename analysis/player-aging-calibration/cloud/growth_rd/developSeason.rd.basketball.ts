@@ -15,6 +15,24 @@ type AgeRow = { mu: number[]; L: number[][] };
 
 const KEYS = spec.keys as Key[];
 const ages = spec.ages as Record<string, AgeRow>;
+// Optional blocks (later arms; absent for S1-S7, whose path below is unchanged):
+//  young: {develop age: 14-vector} extra mean shift, also accumulated on the ratings row (rdCum) so the prospect
+//         entry calibration can re-time it (calibrateProspects.rd.basketball.ts);
+//  tc:    two-component growth. The row keeps a float latent (rdLat) and the shown values it last wrote (rdShown).
+//         latent += m + young + sqrt(1 - f) L z + coaching; shown = floor(latent + sqrt(f / 2) L z'), z' fresh each
+//         season (a one-season transient). Changes made elsewhere (injuries, entry calibration) are absorbed into the
+//         latent. On the first call the latent is the shown rating (+.5 for the floor); no start transient.
+type TC = { f: Record<string, number>; m: Record<string, number[]> };
+const tc = (spec as { tc?: TC }).tc;
+const young = (spec as { young?: Record<string, number[]> }).young;
+type RDRow = PlayerRatings & { rdLat?: number[]; rdShown?: number[]; rdCum?: number[] };
+const lower = (L: number[][], z: number[], i: number) => {
+	let t = 0;
+	for (let j = 0; j <= i; j++) {
+		t += L[i]![j]! * z[j]!;
+	}
+	return t;
+};
 const BASE = { edges: [21, 25, 28, 31, 35, 40, 43], vals: [2, 1, 0, -1, -2, -3, -4, -5] };
 const look = (t: { edges: number[]; vals: number[] }, age: number) => {
 	for (let i = 0; i < t.edges.length; i++) {
@@ -47,6 +65,44 @@ const developSeason = (
 	const a = Math.max(18, Math.min(44, Math.round(age)));
 	const row = ages[String(a)]!;
 	const z = KEYS.map(() => clip3(realGauss(0, 1)));
+	const r = ratings as RDRow;
+	const ys = young?.[String(a)];
+	if (ys) {
+		const cum = r.rdCum && r.rdCum.length === KEYS.length ? r.rdCum : KEYS.map(() => 0);
+		r.rdCum = cum.map((c, i) => c + ys[i]!);
+	}
+	if (tc) {
+		let lat = r.rdLat;
+		if (!lat || lat.length !== KEYS.length || !r.rdShown || r.rdShown.length !== KEYS.length) {
+			// the given ratings are taken as they are: no transient in them, so no first-season regression
+			lat = KEYS.map((key) => ratings[key] + 0.5);
+		} else {
+			const shownBefore = r.rdShown;
+			lat = lat.map((x, i) => x + ratings[KEYS[i]!] - shownBefore[i]!);
+		}
+		const zt = KEYS.map(() => clip3(realGauss(0, 1)));
+		const fa = tc.f[String(a)]!;
+		const sp = Math.sqrt(1 - fa);
+		const st = Math.sqrt(fa / 2);
+		const m = tc.m[String(a)]!;
+		const nextLat: number[] = [];
+		const shown: number[] = [];
+		KEYS.forEach((key, i) => {
+			let x =
+				lat![i]! +
+				m[i]! +
+				(ys ? ys[i]! : 0) +
+				sp * lower(row.L, z, i) +
+				coach * uniform(0.4, 1.4);
+			x = x > 105 ? 105 : x < -5 ? -5 : x;
+			nextLat.push(x);
+			ratings[key] = limitRating(x + st * lower(row.L, zt, i));
+			shown.push(ratings[key]);
+		});
+		r.rdLat = nextLat;
+		r.rdShown = shown;
+		return;
+	}
 	KEYS.forEach((key, i) => {
 		const Li = row.L[i]!;
 		let d = row.mu[i]!;
@@ -54,6 +110,9 @@ const developSeason = (
 			d += Li[j]! * z[j]!;
 		}
 		d += coach * uniform(0.4, 1.4);
+		if (ys) {
+			d += ys[i]!;
+		}
 		ratings[key] = limitRating(ratings[key] + d);
 	});
 };
