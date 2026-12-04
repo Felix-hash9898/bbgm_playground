@@ -23,7 +23,7 @@ jobs:
     strategy:
       fail-fast: false
       max-parallel: 20
-      matrix: {"include": [{"arm": "S6", "start": 2021, "seed": 71, "years": 18}, {"arm": "S6", "start": 2021, "seed": 72, "years": 18}, {"arm": "S6", "start": 2021, "seed": 73, "years": 18}, {"arm": "S6", "start": 2021, "seed": 76, "years": 18}, {"arm": "S6", "start": 2024, "seed": 81, "years": 18}, {"arm": "S6", "start": 2024, "seed": 82, "years": 18}, {"arm": "S6", "start": 2024, "seed": 83, "years": 18}, {"arm": "S6", "start": 2024, "seed": 90, "years": 18}, {"arm": "S6", "start": 2008, "seed": 95, "years": 18}, {"arm": "S6", "start": 2008, "seed": 96, "years": 18}, {"arm": "S6", "start": 2008, "seed": 97, "years": 18}, {"arm": "S6", "start": 1998, "seed": 101, "years": 6}, {"arm": "S6", "start": 1998, "seed": 102, "years": 6}]}
+      matrix: {"include": [{"arm": "S7", "start": 2021, "seed": 71, "years": 18}, {"arm": "S7", "start": 2021, "seed": 72, "years": 18}, {"arm": "S7", "start": 2021, "seed": 73, "years": 18}, {"arm": "S7", "start": 2021, "seed": 76, "years": 18}, {"arm": "S7", "start": 2024, "seed": 81, "years": 18}, {"arm": "S7", "start": 2024, "seed": 82, "years": 18}, {"arm": "S7", "start": 2024, "seed": 83, "years": 18}, {"arm": "S7", "start": 2024, "seed": 90, "years": 18}, {"arm": "S7", "start": 2008, "seed": 95, "years": 18}, {"arm": "S7", "start": 2008, "seed": 96, "years": 18}, {"arm": "S7", "start": 2008, "seed": 97, "years": 18}, {"arm": "S7", "start": 1998, "seed": 101, "years": 6}, {"arm": "S7", "start": 1998, "seed": 102, "years": 6}]}
     env:
       GROWTH_RD_ARM: ${{ matrix.arm }}
       GROWTH_RD_START: ${{ matrix.start }}
