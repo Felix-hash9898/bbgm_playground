@@ -23,7 +23,7 @@ jobs:
     strategy:
       fail-fast: false
       max-parallel: 20
-      matrix: {"include": [{"arm": "S7", "start": 2021, "seed": 71, "years": 18}, {"arm": "S7", "start": 2021, "seed": 72, "years": 18}, {"arm": "S7", "start": 2021, "seed": 73, "years": 18}, {"arm": "S7", "start": 2021, "seed": 76, "years": 18}, {"arm": "S7", "start": 2024, "seed": 81, "years": 18}, {"arm": "S7", "start": 2024, "seed": 82, "years": 18}, {"arm": "S7", "start": 2024, "seed": 83, "years": 18}, {"arm": "S7", "start": 2024, "seed": 90, "years": 18}, {"arm": "S7", "start": 2008, "seed": 95, "years": 18}, {"arm": "S7", "start": 2008, "seed": 96, "years": 18}, {"arm": "S7", "start": 2008, "seed": 97, "years": 18}, {"arm": "S7", "start": 1998, "seed": 101, "years": 6}, {"arm": "S7", "start": 1998, "seed": 102, "years": 6}]}
+      matrix: {"include": [{"arm": "S6T1", "start": 2008, "seed": 95, "years": 10}, {"arm": "S6T1", "start": 2021, "seed": 71, "years": 8}, {"arm": "S6T2", "start": 2008, "seed": 95, "years": 10}, {"arm": "S6T2", "start": 2021, "seed": 71, "years": 8}]}
     env:
       GROWTH_RD_ARM: ${{ matrix.arm }}
       GROWTH_RD_START: ${{ matrix.start }}
@@ -51,13 +51,16 @@ jobs:
           cp "$STUDY/cloud/growth_rd/developSeason.rd.basketball.ts" src/worker/core/player/developSeason.basketball.ts
           cp "$STUDY/cloud/growth_rd/${{ matrix.arm }}.json" src/worker/core/player/growthRD.basketball.json
           echo "GROWTH_RD_SPEC=$PWD/$STUDY/cloud/growth_rd/${{ matrix.arm }}.json" >> "$GITHUB_ENV"
+          if grep -q '"offense"' "$STUDY/cloud/growth_rd/${{ matrix.arm }}.json"; then
+            cp "$STUDY/cloud/growth_rd/basketballOffense.rd.ts" src/worker/core/game/basketballOffense.ts
+          fi
       - name: Run the native basketball worker
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p "$GROWTH_RD_OUT"
           git rev-parse HEAD HEAD:src > "$GROWTH_RD_OUT/source.txt"
-          sha256sum src/worker/core/player/developSeason.basketball.ts src/worker/core/player/growth*.basketball.json >> "$GROWTH_RD_OUT/source.txt"
+          sha256sum src/worker/core/player/developSeason.basketball.ts src/worker/core/player/growth*.basketball.json src/worker/core/game/basketballOffense.ts >> "$GROWTH_RD_OUT/source.txt"
           printf '%s\n' "$GITHUB_RUN_ID" "$GROWTH_RD_ARM" "$GROWTH_RD_START" "$GROWTH_RD_SEED" "$GROWTH_RD_YEARS" > "$GROWTH_RD_OUT/cell.txt"
           node --expose-gc node_modules/vitest/vitest.mjs run --project basketball --maxWorkers=1 --no-file-parallelism \
             "$STUDY/cloud/growth_rd/growth-rd-native.test.ts" 2>&1 | tee "$GROWTH_RD_OUT/vitest.log"
