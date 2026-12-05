@@ -1,0 +1,17 @@
+== veterans: real 3-year survivor change ~ a*physical(V3) + b*skills(V4) + c*extra IQ(V6-V2)
+ coefficients: {'phys': np.float64(0.0), 'skills': np.float64(2.25), 'iq': np.float64(0.98)}  residual norm 0.665  real norm 1.028
+       pts36  use36     ts  ast36  tov_r  fta36  tpa36  stl36  blk36  trb36   pf36    bpm
+real  -0.506 -0.435 -0.332 -0.122  0.208 -0.378 -0.099 -0.147 -0.017 -0.056  0.210 -0.470
+fit   -0.179 -0.036 -0.489 -0.314  0.218 -0.146 -0.193 -0.069  0.074 -0.010  0.063 -0.351
+resid -0.327 -0.399  0.157  0.191 -0.010 -0.232  0.094 -0.077 -0.090 -0.045  0.147 -0.119
+== young: real 3-year survivor change ~ a*PD1 mean(Y1) + b*extra oiq(Y2-Y1) + c*extra dnk/stre(Y4-Y1) + d*extra drb(Y5-Y1)
+ coefficients: {'PD1': np.float64(1.14), 'oiq+': np.float64(0.0), 'dnk/stre+': np.float64(1.25), 'drb+': np.float64(1.11)}  residual norm 0.706  real norm 0.939
+       pts36  use36     ts  ast36  tov_r  fta36  tpa36  stl36  blk36  trb36   pf36    bpm
+real   0.410  0.333  0.226  0.189 -0.174  0.275  0.162  0.062 -0.050  0.038 -0.295  0.538
+fit    0.174  0.049  0.450  0.046 -0.180  0.231  0.150 -0.040 -0.005 -0.011  0.079  0.170
+resid  0.236  0.284 -0.224  0.143  0.006  0.044  0.012  0.102 -0.044  0.049 -0.374  0.367
+-- same, without usage/pts/fta (the creation volume GameSim ties to teammates)
+ coef [1.72 0.8  0.   0.34] resid 0.53 real 0.726
+         ts  ast36  tov_r  tpa36  stl36  blk36  trb36   pf36    bpm
+real  0.226  0.189 -0.174  0.162  0.062 -0.050  0.038 -0.295  0.538
+fit   0.335  0.107 -0.191  0.217  0.032  0.036 -0.052  0.042  0.178

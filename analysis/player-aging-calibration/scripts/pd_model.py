@@ -1,0 +1,192 @@
+"""PD restart: offline single-rating development models (vectorised) for single-player counterfactuals and multi-year
+trajectory checks.  Every rating is one integer value; one call = one offseason.
+
+OLD   the Playground / fb38275a0 system (scripts/bbgm_dev.py playground formula, validated port).
+PD1   candidate (results/pd_restart/DESIGN.md): per rating
+        delta_k = m_k(age) + s_k(age) * e_k,   e ~ N(0, R) truncated at +-3,
+        r_k <- clip(stochastic_round(r_k + delta_k), 0, 100)
+      minus kappa * (r_k - c_k): mild reversion toward a fixed reference (cross-sectional mean of NBA regulars in BBGM
+      real-start ratings, results/pd_restart/rating_scale.csv), kappa = .02 / year (EVIDENCE sec. 7: true spread of
+      every skill rate is nearly constant with age while lasting changes accumulate; 3-year catch-up ~ -.1).
+      m, s from EVIDENCE.md (real noise-corrected NBA measurements, physiology); R = identity except the blocks with
+      evidence (physical, jump shooting, finishing). Stochastic rounding keeps the integer rating unbiased without any
+      hidden value: floor(r + delta + U), U ~ U(0, 1) fresh each time.
+"""
+from __future__ import annotations
+
+import numpy as np
+
+import bbgm_dev
+
+KEYS = bbgm_dev.KEYS  # stre spd jmp endu ins dnk ft fg tp oiq diq drb pss reb
+IDX = {k: i for i, k in enumerate(KEYS)}
+WV = np.array([.0777, .123, .051, .0632, .0126, .0286, .0202, .01, .0726, .133, .159, .059, .062, .01])
+CENT = np.array([50.2, 50.8, 48.7, 39.9, 42.4, 49.5, 47.0, 47.0, 47.1, 46.8, 46.7, 54.8, 51.3, 51.4])
+
+
+def ovr(hgt, R):
+    r = .159 * (hgt - 47.5) + (R - CENT) @ WV + 48.5
+    fudge = np.select([r >= 68, r >= 50, r >= 42, r >= 31],
+                      [8, 4 + (r - 50) * (4 / 18), -5 + (r - 42) * (9 / 8), -5 - (42 - r) * (5 / 11)], -10)
+    return np.clip(np.round(r + fudge), 0, 100)
+
+
+def interp(age, knots, vals):
+    return np.interp(age, knots, vals)
+
+
+# ---- PD1 parameters (rating points per year). Knots are develop ages; linear between, flat outside.
+AGEK = [19, 23, 24, 27, 28, 31, 32, 34, 36, 40]
+MEAN = {
+    # physical: physiology (PHYSDEV sec. 3/7): maturation to mid-20s, linear decline from ~30
+    # (sprint ~.58%/yr ~ 1.7 spd pts, jump ~.75%/yr ~ 1.0 jmp pt, VO2max ~.75%/yr ~ 1.2 endu pts)
+    "stre": [2.5, 2.5, 1.0, 1.0, 0.3, 0.0, 0.0, -0.5, -0.8, -1.2],
+    "spd":  [1.5, 1.5, 0.8, 0.3, 0.0, -1.2, -1.5, -1.7, -1.8, -2.0],
+    "jmp":  [1.5, 1.5, 0.8, 0.2, 0.0, -0.8, -1.0, -1.0, -1.2, -1.5],
+    "endu": [3.0, 3.0, 1.0, 0.5, 0.0, -0.8, -1.0, -1.2, -1.5, -2.0],
+    # skills: real noise-corrected NBA production means (EVIDENCE sec. 1-2) in rating units
+    "ins":  [1.8, 1.8, 0.8, 0.8, 0.0, 0.0, 0.0, -0.6, -0.8, -1.0],
+    "dnk":  [1.5, 1.5, 0.6, 0.4, 0.0, -0.4, -0.6, -0.8, -1.0, -1.2],
+    # ft / tp after 27: per-age real FT% / 3P% change, same-player pairs, >= 300 and >= 800 min agree (study 8 note)
+    "ft":   [1.8, 1.8, 1.0, 1.0, 0.1, 0.1, -0.3, -0.35, -0.8, -1.0],
+    "fg":   [2.0, 2.0, 0.8, 0.8, 0.0, 0.0, 0.0, -0.6, -0.8, -1.0],
+    "tp":   [2.8, 2.8, 0.6, 0.6, -0.3, -0.5, -0.9, -1.0, -1.2, -1.5],
+    "oiq":  [1.4, 1.4, 0.5, 0.5, 0.0, -0.2, -0.3, -0.6, -0.9, -1.2],
+    "diq":  [1.0, 1.0, 0.3, 0.3, 0.0, 0.0, -0.2, -0.4, -0.6, -0.9],
+    "drb":  [1.4, 1.4, 0.6, 0.6, 0.0, -0.1, -0.3, -0.7, -1.1, -1.4],
+    "pss":  [1.4, 1.4, 0.5, 0.5, 0.0, -0.3, -0.4, -0.6, -0.8, -1.0],
+    "reb":  [0.7, 0.7, 0.1, 0.1, 0.0, -0.1, -0.2, -0.4, -0.5, -0.7],
+}
+SD = {
+    # physical lasting change (PHYSDEV sec. 7 permanent part; no seasonal part in the rating)
+    "stre": [3.0, 1.8, 1.2, 1.2, 1.2, 1.2, 1.3, 1.4, 1.4, 1.4],
+    "spd":  [1.2, 0.9, 0.8, 0.8, 0.8, 1.0, 1.2, 1.5, 1.5, 1.5],
+    "jmp":  [1.8, 1.2, 1.0, 1.0, 1.0, 1.1, 1.3, 1.5, 1.5, 1.5],
+    "endu": [2.6, 1.8, 1.5, 1.5, 1.5, 1.6, 1.7, 1.8, 1.8, 1.8],
+    # skills: lasting sd from FT / 3P / mid / rim / rates (EVIDENCE); ~.9x after 32
+    "ins":  [3.3, 3.3, 3.3, 3.3, 3.3, 3.3, 3.0, 3.0, 3.0, 3.0],
+    "dnk":  [3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 2.7, 2.7, 2.7, 2.7],
+    "ft":   [3.8, 3.8, 3.8, 3.8, 3.8, 3.8, 3.4, 3.4, 3.4, 3.4],
+    "fg":   [3.5, 3.5, 3.5, 3.5, 3.5, 3.5, 3.2, 3.2, 3.2, 3.2],
+    "tp":   [3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 2.7, 2.7, 2.7, 2.7],
+    "oiq":  [2.1, 2.1, 2.1, 2.1, 2.1, 2.1, 1.9, 1.9, 1.9, 1.9],   # .2 x between-player sd (rates: .2-.3, upper bound)
+    "diq":  [1.8, 1.8, 1.8, 1.8, 1.8, 1.8, 1.6, 1.6, 1.6, 1.6],
+    "drb":  [2.4, 2.4, 2.4, 2.4, 2.4, 2.4, 2.2, 2.2, 2.2, 2.2],
+    "pss":  [2.3, 2.3, 2.3, 2.3, 2.3, 2.3, 2.1, 2.1, 2.1, 2.1],
+    "reb":  [2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 1.8, 1.8, 1.8, 1.8],
+}
+
+
+def corr_matrix():
+    R = np.eye(14)
+
+    def s(a, b, v):
+        R[IDX[a], IDX[b]] = R[IDX[b], IDX[a]] = v
+    s("spd", "jmp", .5)                     # within-player sprint / jump change ~.5 (Laas 2025)
+    for k in ("spd", "jmp"):
+        s("stre", k, .4)                    # strength-power changes correlated, weaker than sprint-jump
+    for k in ("stre", "spd", "jmp"):
+        s("endu", k, .25)                   # aerobic capacity: separate mechanism
+    for a, b in (("ft", "fg"), ("ft", "tp"), ("fg", "tp")):
+        s(a, b, .35)                        # lasting jump-shooting changes .3-.5 (studies 2-3)
+    s("ins", "dnk", .5)                     # finishing skills
+    s("ins", "fg", .3)                      # rim-mid lasting ~.47 (shot-mix confounded) -> .3
+    s("dnk", "fg", .2)
+    return R
+
+
+# reversion only for the technical ratings: physical differences are innate and persistent (physiology), and the
+# reversion evidence comes from skill / production rates; with kappa on the tiny physical sds the physical spread would
+# collapse toward the reference (stationary spd sd .8 / sqrt(.04) = 4 vs real 10.8).
+KAPPA_MASK = np.array([0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], float)
+REF = np.array([50.96, 55.90, 55.45, 49.22, 49.17, 59.48, 51.39, 58.46, 50.65, 55.31, 46.45, 51.16, 49.10, 58.20])
+
+
+class PD1:
+    name = "PD1"
+
+    def __init__(self, mean=None, sd=None, R=None, kappa=.02, name="PD1"):
+        self.mean, self.sd, self.kappa, self.name = mean or MEAN, sd or SD, kappa, name
+        self.L = np.linalg.cholesky(R if R is not None else corr_matrix())
+
+    def step(self, R, hgt, age, rng):
+        age = np.asarray(age, float)
+        n = len(age)
+        m = np.stack([interp(age, AGEK, self.mean[k]) for k in KEYS], 1)
+        s = np.stack([interp(age, AGEK, self.sd[k]) for k in KEYS], 1)
+        e = np.clip(rng.standard_normal((n, 14)), -3, 3) @ self.L.T
+        new = R + m - self.kappa * KAPPA_MASK * (R - REF) + s * e
+        new = np.floor(new + rng.uniform(0, 1, (n, 14)))
+        return np.clip(new, 0, 100), hgt
+
+
+class OLD:
+    name = "OLD"
+
+    def step(self, R, hgt, age, rng):
+        D = {k: R[:, i] for i, k in enumerate(KEYS)}
+        D["hgt"] = hgt
+        out = bbgm_dev.develop_season(D, np.asarray(age, float), rng, "playground")
+        return np.stack([out[k] for k in KEYS], 1), out["hgt"]
+
+
+def run(model, R0, hgt0, age0, years, seed=0):
+    rng = np.random.default_rng(seed)
+    R, h = R0.astype(float).copy(), hgt0.astype(float).copy()
+    path, hpath = [R.copy()], [h.copy()]
+    for y in range(1, years + 1):
+        R, h = model.step(R, h, age0 + y, rng)
+        path.append(R.copy())
+        hpath.append(h.copy())
+    return np.stack(path), np.stack(hpath)
+
+
+# ---- PD2 (REJECTED 2026-12-04, kept for the record): PD1 + a general skill-development component. Its basis was a
+# misreading: with the turnover sign handled, the mean pairwise lasting correlation of clean skill measures is ~0 at
+# every age (study 7); skill-BPM correlations are mechanical (BPM is built from those stats). Original note: lasting changes of the
+# technical ratings share a common factor with loading lam (real: lasting FT, 3P, STL, fewer TOV each correlate ~.3
+# with lasting BPM; pairwise skill correlations .1-.5 -> lam ~ .35). Physical ratings are not loaded (steal rate,
+# the physical-heavy measure, is unrelated to shooting changes; physiology is a separate mechanism).
+# oiq / diq lasting sd raised to the .2 between-player scale of the other measured rates (2.1 / 1.8).
+SKILL_KEYS = ["ins", "dnk", "ft", "fg", "tp", "oiq", "diq", "drb", "pss", "reb"]
+
+
+def nearest_corr(R, eps=1e-6):
+    """Closest valid correlation matrix by eigenvalue clipping and rescaling (standalone: the old growth_rd helpers
+    read Growth K's JSON from src, which fb38275a0 removed)."""
+    w, V = np.linalg.eigh((R + R.T) / 2)
+    C = V @ np.diag(np.clip(w, eps, None)) @ V.T
+    d = np.sqrt(np.diag(C))
+    return C / np.outer(d, d)
+
+
+def corr_matrix_pd2(lam=.35):
+    R = corr_matrix()
+    for a in SKILL_KEYS:
+        for b in SKILL_KEYS:
+            if a != b:
+                i, j = IDX[a], IDX[b]
+                R[i, j] = max(R[i, j], lam * lam) if R[i, j] > 0 else lam * lam
+    return nearest_corr(R)
+
+
+SD_PD2 = {k: list(v) for k, v in SD.items()}
+SD_PD2["oiq"] = [2.1] * 6 + [1.9] * 4
+SD_PD2["diq"] = [1.8] * 6 + [1.6] * 4
+
+
+def PD2(lam=.35):
+    return PD1(sd=SD_PD2, R=corr_matrix_pd2(lam), name=f"PD2")
+
+
+# ---- PD1b (2026-12-05): PD1 + faster young offensive-IQ (decision / shot-selection) learning at develop ages <= 23.
+# Evidence: over-identification test (scripts/313_pd_overid.py, EVIDENCE sec. 11): the young gaps of TS%, AST, FTA,
+# STL, BLK and BPM each imply ~+3 to +5 oiq/yr extra under the GameSim's own sensitivities (no fitted ratings); none at
+# 24-27; diq / pss / spd are rejected (inconsistent signs). Mechanism: game decision-making and shot selection are the
+# experience-driven abilities of young players (perceptual-cognitive expertise); in BBGM oiq carries them.
+MEAN_PD1B = {k: list(v) for k, v in MEAN.items()}
+MEAN_PD1B["oiq"] = [5.0, 4.5, 0.8, 0.5, 0.0, -0.2, -0.3, -0.6, -0.9, -1.2]
+
+
+def PD1b():
+    return PD1(mean=MEAN_PD1B, name="PD1b")
