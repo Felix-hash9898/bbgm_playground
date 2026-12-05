@@ -39,8 +39,8 @@ def worlds():
     r = rates(r[r.season >= 1985])
     r["key"], r["hgt_x"] = r.slug, r.height
     W = {"real": r}
-    s = pd.read_parquet(os.path.join(ROOT, "data/rd_perf_rdPDZ.parquet"))
-    for arm in ["OLD", "PD1", "PD1k0"]:
+    s = pd.read_parquet(os.path.join(ROOT, "data/rd_perf_rdPDW.parquet"))
+    for arm in ["OLD", "PD1", "PD1k0", "PD2", "PD3"]:
         x = rates(s[s.arm == arm])
         x["key"] = x.league + "/" + x.pid.astype(str)
         x["season"] = x.season + x.league.map({l: i * 1000 for i, l in enumerate(sorted(x.league.unique()))})
@@ -92,7 +92,7 @@ def main():
     pd.set_option("display.max_rows", 200)
     print("type contrast (top tercile minus quality-matched rest), anchor age 28-29")
     print(R.pivot_table(index=["metric", "type", "k"], columns="world", values="contrast").reindex(
-        columns=["real", "OLD", "PD1", "PD1k0"]).round(3).to_string())
+        columns=["real", "OLD", "PD1", "PD1k0", "PD2", "PD3"]).round(3).to_string())
     print(R[R.k == 4].pivot_table(index=["metric", "type"], columns="world", values="n_top").iloc[:4].to_string())
 
 

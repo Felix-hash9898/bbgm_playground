@@ -238,3 +238,9 @@ MEAN_PD3, SD_PD3 = _pd3_tables()
 
 def PD3():
     return PD1(mean=MEAN_PD3, sd=SD_PD3, name="PD3", lam=LAM_PD2)
+
+
+# PD3m (study 27): PD3's mean corrections only. The young jmp/reb sd increases were dropped: out of sample they did not
+# move block / rebound lasting variance and lowered TS lasting variance (GameSim maps jmp negatively to TS).
+def PD3m():
+    return PD1(mean=MEAN_PD3, sd=SD, name="PD3m", lam=LAM_PD2)

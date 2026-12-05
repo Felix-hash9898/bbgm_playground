@@ -1,8 +1,7 @@
 {
- "round": "PD2 (common yearly development shock, study 23) and PD3 (PD2 + channel-identified corrections, study 25)",
+ "round": "PD3m (PD2 + PD3 mean corrections, PD1 sds; study 27)",
  "arms": [
-  "PD2",
-  "PD3"
+  "PD3m"
  ],
  "base": "fb38275a0"
 }
