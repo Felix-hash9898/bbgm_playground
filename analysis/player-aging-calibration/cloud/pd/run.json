@@ -1,9 +1,8 @@
 {
- "run": 2,
+ "run": 3,
  "arms": [
-  "OLDE1",
-  "PD1E1"
+  "OLDE1"
  ],
  "base": "fb38275a0",
- "note": "PD restart round 2: entry-level attribution probe E1 (prospect module) on OLD and PD1 growth; with run 1 forms a 2x2"
+ "note": "rerun OLDE1: OLD.json was gitignored (analysis/.gitignore **/old*.json) in run 47562745864"
 }
