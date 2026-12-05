@@ -1,9 +1,7 @@
 {
- "run": 4,
+ "round": "PD1k0 (kappa removed; study 12 FT reversion test)",
  "arms": [
-  "PD1b",
-  "PD1bE1"
+  "PD1k0"
  ],
- "base": "fb38275a0",
- "note": "PD1b = PD1 + young oiq learning (over-identification study 9); with and without entry probe E1"
+ "cells": 13
 }
