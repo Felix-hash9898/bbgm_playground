@@ -22,7 +22,8 @@ def spec_of(model, name):
             "mean": {k: [float(x) for x in model.mean[k]] for k in M.KEYS},
             "sd": {k: [float(x) for x in model.sd[k]] for k in M.KEYS},
             "L": [[round(float(L[i, j]), 6) for j in range(i + 1)] for i in range(14)],
-            "kappa": [float(model.kappa * x) for x in M.KAPPA_MASK], "ref": [float(x) for x in M.REF]}
+            "kappa": [float(model.kappa * x) for x in M.KAPPA_MASK], "ref": [float(x) for x in M.REF],
+            **({"lam": [float(x) for x in model.lam]} if getattr(model, "lam", None) is not None else {})}
 
 
 def port_selftest(spec, n=200_000, seed=21, age=21):
@@ -31,9 +32,16 @@ def port_selftest(spec, n=200_000, seed=21, age=21):
     m = np.array([np.interp(age, spec["knots"], spec["mean"][k]) for k in spec["keys"]])
     s = np.array([np.interp(age, spec["knots"], spec["sd"][k]) for k in spec["keys"]])
     z = np.clip(rng.standard_normal((n, 14)), -3, 3)
-    x = 50 + m + s * (z @ L.T) - np.array(spec["kappa"]) * (50 - np.array(spec["ref"]))
+    e = z @ L.T
+    if "lam" in spec:
+        lam = float(np.interp(age, spec["knots"], spec["lam"]))
+        e = np.sqrt(1 - lam ** 2) * e + lam * np.clip(rng.standard_normal((n, 1)), -3, 3)
+    x = 50 + m + s * e - np.array(spec["kappa"]) * (50 - np.array(spec["ref"]))
     d = np.clip(np.floor(x + rng.uniform(0, 1, (n, 14))), 0, 100) - 50
-    return {"age": age, "mean": [round(float(v), 3) for v in d.mean(0)], "sd": [round(float(v), 3) for v in d.std(0)]}
+    C = np.corrcoef(d.T)
+    iu = np.triu_indices(14, 1)
+    return {"age": age, "mean": [round(float(v), 3) for v in d.mean(0)], "sd": [round(float(v), 3) for v in d.std(0)],
+            "corrMean": round(float(C[iu].mean()), 4)}
 
 
 def main(name):
@@ -41,7 +49,7 @@ def main(name):
     if name == "OLD":
         spec = {"name": "OLD"}
     else:
-        model = {"PD1": M.PD1, "PD1b": M.PD1b, "PD1k0": lambda: M.PD1(kappa=0.0, name="PD1k0")}[name]()
+        model = {"PD1": M.PD1, "PD1b": M.PD1b, "PD1k0": lambda: M.PD1(kappa=0.0, name="PD1k0"), "PD2": M.PD2, "PD3": M.PD3}[name]()
         spec = spec_of(model, name)
         spec["selftest"] = port_selftest(spec)
         # cross-check the port against the Python model's own step (same parameters, independent code path)

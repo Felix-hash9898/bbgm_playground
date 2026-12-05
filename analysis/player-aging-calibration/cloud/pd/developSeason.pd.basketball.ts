@@ -5,6 +5,7 @@
 //         r_k <- clip(floor(r_k + delta_k + U), 0, 100),  U ~ U(0, 1)  (stochastic rounding: unbiased integers)
 //   m, s: age knots, linear between, flat outside (results/pd_restart/DESIGN.md, EVIDENCE.md);
 //   R: Cholesky factor L of the evidence-based correlation matrix; kappa only on technical ratings.
+//   PD2: optional lam (age knots) adds a yearly common shock shared by a player's ratings (EVIDENCE study 23).
 //
 // Pre-draft development keeps the fb38275a0 formula (OLD below, verbatim) so that draft classes are those of the daily
 // base: prospect generation is a separate module. develop.pd.ts sets the flag for players with tid === UNDRAFTED.
@@ -27,6 +28,7 @@ type Spec = {
 	L: number[][];
 	kappa: number[];
 	ref: number[];
+	lam?: number[]; // PD2: per-age-knot loading of a yearly common development shock (absent = 0, PD1 unchanged)
 };
 const S = spec as unknown as Spec;
 
@@ -70,11 +72,18 @@ const developPD = (ratings: PlayerRatings, age: number, coachingLevel: number) =
 	for (let i = 0; i < n; i++) {
 		z.push(clip3(random.realGauss(0, 1)));
 	}
+	// PD2 only: one common shock per player-season, e = sqrt(1 - lam^2) * (L z)_i + lam * f (variance unchanged).
+	// PD1 specs have no lam, so no extra random draw happens and PD1 runs are bit-identical to before.
+	const lam = S.lam ? interp(age, S.lam) : 0;
+	const f = S.lam ? clip3(random.realGauss(0, 1)) : 0;
 	S.keys.forEach((key, i) => {
 		let e = 0;
 		const Li = S.L[i]!;
 		for (let j = 0; j <= i; j++) {
 			e += Li[j]! * z[j]!;
+		}
+		if (S.lam) {
+			e = Math.sqrt(1 - lam * lam) * e + lam * f;
 		}
 		let m = interp(age, S.mean[key]!);
 		m *= 1 + (m > 0 ? 1 : -1) * ce;

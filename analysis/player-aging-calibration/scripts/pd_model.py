@@ -105,9 +105,10 @@ REF = np.array([50.96, 55.90, 55.45, 49.22, 49.17, 59.48, 51.39, 58.46, 50.65, 5
 class PD1:
     name = "PD1"
 
-    def __init__(self, mean=None, sd=None, R=None, kappa=.02, name="PD1"):
+    def __init__(self, mean=None, sd=None, R=None, kappa=.02, name="PD1", lam=None):
         self.mean, self.sd, self.kappa, self.name = mean or MEAN, sd or SD, kappa, name
         self.L = np.linalg.cholesky(R if R is not None else corr_matrix())
+        self.lam = lam            # per-age-knot loading of a yearly common development shock (None = 0)
 
     def step(self, R, hgt, age, rng):
         age = np.asarray(age, float)
@@ -115,6 +116,10 @@ class PD1:
         m = np.stack([interp(age, AGEK, self.mean[k]) for k in KEYS], 1)
         s = np.stack([interp(age, AGEK, self.sd[k]) for k in KEYS], 1)
         e = np.clip(rng.standard_normal((n, 14)), -3, 3) @ self.L.T
+        if self.lam is not None:
+            lam = interp(age, AGEK, self.lam)[:, None]
+            f = np.clip(rng.standard_normal((n, 1)), -3, 3)
+            e = np.sqrt(1 - lam ** 2) * e + lam * f
         new = R + m - self.kappa * KAPPA_MASK * (R - REF) + s * e
         new = np.floor(new + rng.uniform(0, 1, (n, 14)))
         return np.clip(new, 0, 100), hgt
@@ -190,3 +195,46 @@ MEAN_PD1B["oiq"] = [5.0, 4.5, 0.8, 0.5, 0.0, -0.2, -0.3, -0.6, -0.9, -1.2]
 
 def PD1b():
     return PD1(mean=MEAN_PD1B, name="PD1b")
+
+
+# ---------------------------------------------------------------- PD2: PD1 + yearly common development shock (study 23)
+# Calibrated real lasting skill-change correlation on the rating scale: young .12, prime .11 (PD1 realised ~.05),
+# veterans none -> loading .28 through 28, tapering to 0 by 31.  Means, sds, kappa unchanged: only within-player
+# co-movement of a season's changes (training year, health, role-independent maturation), no persistent hidden value.
+LAM_PD2 = [0.28, 0.28, 0.28, 0.28, 0.28, 0.0, 0.0, 0.0, 0.0, 0.0]
+
+
+def PD2():
+    return PD1(name="PD2", lam=LAM_PD2)
+
+
+# ---------------------------------------------------------------- PD3: PD2 + channel-identified corrections (study 25)
+# Each change comes from a rating whose causal GameSim channel is clean (study 20 Jacobian) and agrees with independent
+# physiology; magnitudes are conservative (about half to two-thirds of the implied values).
+#   young spd / jmp means -1.0 at 19-23 (steals imply -1.8, blocks -1.0; sprint and jump largely mature by ~20)
+#   young jmp sd x1.8, reb sd x1.4 tapering to x1 by 27 (block / rebound lasting variance; maturation-timing spread)
+#   veterans: ft -0.5 at 32-34, tp -0.5 and reb -1.0 at 32+ per year more decline (FT% / 3P% / TRB are each one rating's clean channel)
+def _pd3_tables():
+    mean = {k: list(v) for k, v in MEAN.items()}
+    sd = {k: list(v) for k, v in SD.items()}
+    for k in ("spd", "jmp"):
+        mean[k][0] -= 1.0
+        mean[k][1] -= 1.0
+        mean[k][2] -= 0.5
+    for k, f in (("jmp", 1.8), ("reb", 1.4)):
+        g = [f, f, 1 + (f - 1) * .6, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]
+        sd[k] = [a * b for a, b in zip(sd[k], g)]
+    for k, d, top in (("ft", -0.5, 34), ("tp", -0.5, 99), ("reb", -1.0, 99)):   # ft: 35+ channel says +0.3, so 32-34 only
+        for i, age in enumerate(AGEK):
+            if 32 <= age <= top:
+                mean[k][i] += d
+            elif age == 31:
+                mean[k][i] += d / 2
+    return mean, sd
+
+
+MEAN_PD3, SD_PD3 = _pd3_tables()
+
+
+def PD3():
+    return PD1(mean=MEAN_PD3, sd=SD_PD3, name="PD3", lam=LAM_PD2)

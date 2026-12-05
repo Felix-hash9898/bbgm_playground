@@ -1,7 +1,8 @@
 {
- "round": "PD1k0 (kappa removed; study 12 FT reversion test)",
+ "round": "PD2 (common yearly development shock, study 23) and PD3 (PD2 + channel-identified corrections, study 25)",
  "arms": [
-  "PD1k0"
+  "PD2",
+  "PD3"
  ],
- "cells": 13
+ "base": "fb38275a0"
 }

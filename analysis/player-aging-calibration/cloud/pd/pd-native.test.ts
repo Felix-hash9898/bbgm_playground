@@ -132,13 +132,33 @@ function formulaSelfTest(arm: string) {
 		const cols = keys.map((k) => skills.indexOf(k as never));
 		const dMean = Math.max(...cols.map((c, o) => Math.abs(mean[c]! - expMean[o]!)));
 		const dSd = Math.max(...cols.map((c, o) => Math.abs(sd[c]! / expSd[o]! - 1)));
+		// mean pairwise correlation of the 14 changes, checked when the spec carries it (PD2's common shock)
+		let corrMean = NaN;
+		{
+			const iu: number[] = [];
+			let sum = 0;
+			for (let a = 0; a < cols.length; a++) {
+				for (let b = a + 1; b < cols.length; b++) {
+					const ca = cols[a]!;
+					const cb = cols[b]!;
+					sum +=
+						ds.reduce((acc, d) => acc + (d[ca]! - mean[ca]!) * (d[cb]! - mean[cb]!), 0) /
+						n /
+						(sd[ca]! * sd[cb]!);
+					iu.push(1);
+				}
+			}
+			corrMean = sum / iu.length;
+		}
+		const expCorr: number | undefined = spec.selftest.corrMean;
 		ok =
+			(expCorr === undefined || Math.abs(corrMean - expCorr) < 0.03) &&
 			spec.name === arm.replace(/E\d+$/, "") &&
 			cols.every((c) => c >= 0) &&
 			dMean < 0.4 &&
 			dSd < 0.08 &&
 			corrFtTp < 0.6;
-		detail = { dMean, dSd, specName: spec.name };
+		detail = { dMean, dSd, corrMean, expCorr, specName: spec.name };
 	}
 	return { arm, ok, corrFtTp, mean, sd, ...detail };
 }
@@ -436,7 +456,7 @@ test.runIf(Boolean(process.env.GROWTH_RD_OUT))(
 		const seed = Number(process.env.GROWTH_RD_SEED);
 		const years = Number(process.env.GROWTH_RD_YEARS ?? 0);
 		const arm = process.env.GROWTH_RD_ARM ?? "";
-		expect(["OLD", "PD1", "OLDE1", "PD1E1", "PD1b", "PD1bE1", "PD1k0"].includes(arm)).toBe(true);
+		expect(["OLD", "PD1", "OLDE1", "PD1E1", "PD1b", "PD1bE1", "PD1k0", "PD2", "PD3"].includes(arm)).toBe(true);
 		expect(
 			Number.isInteger(start) &&
 				start > 1900 &&

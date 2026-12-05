@@ -18,15 +18,17 @@ import numpy as np
 import pandas as pd
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-RATES = ["min_pp", "rot500", "pts36", "use36", "ts", "ast36", "tov_r", "fta36", "rim36", "tpa36", "stl36", "blk36",
+RATES = ["min_pp", "rot500", "ft_pct", "tp_pct", "pts36", "use36", "ts", "ast36", "tov_r", "fta36", "rim36", "tpa36", "stl36", "blk36",
          "trb36", "pf36", "bpm", "ws48", "rostered", "retired"]
-Z_RATES = ["pts36", "use36", "ts", "ast36", "tov_r", "fta36", "rim36", "tpa36", "stl36", "blk36", "trb36", "pf36", "bpm",
+Z_RATES = ["ft_pct", "tp_pct", "pts36", "use36", "ts", "ast36", "tov_r", "fta36", "rim36", "tpa36", "stl36", "blk36", "trb36", "pf36", "bpm",
            "ws48"]
 
 
 def rates(df):
     m = df["min"].clip(lower=1)
     o = pd.DataFrame(index=df.index)
+    o["ft_pct"] = df.ft / df.fta.clip(lower=1) if "ft" in df else np.nan
+    o["tp_pct"] = df.tp / df.tpa.clip(lower=1) if "tp" in df else np.nan
     o["pts36"] = df.pts / m * 36
     o["use36"] = (df.fga + .44 * df.fta + df.tov) / m * 36
     o["ts"] = df.pts / (2 * (df.fga + .44 * df.fta)).clip(lower=1)
@@ -57,11 +59,11 @@ def load(run):
         for p in d["players"]:
             st = [s for s in p["stats"] if s["season"] == 2021]
             if not st:
-                tot = {k: 0.0 for k in ["min", "pts", "fga", "fta", "tov", "ast", "fgaAtRim", "tpa", "stl", "blk", "orb",
+                tot = {k: 0.0 for k in ["min", "pts", "ft", "tp", "fga", "fta", "tov", "ast", "fgaAtRim", "tpa", "stl", "blk", "orb",
                                         "drb", "pf", "ows", "dws"]}
                 tot["obpm"] = tot["dbpm"] = np.nan
             else:
-                tot = {k: sum(s[k] for s in st) for k in ["min", "pts", "fga", "fta", "tov", "ast", "fgAtRim",
+                tot = {k: sum(s[k] for s in st) for k in ["min", "pts", "ft", "tp", "fga", "fta", "tov", "ast", "fgAtRim",
                                                            "fgaAtRim", "tpa", "stl", "blk", "orb", "drb", "pf", "ows",
                                                            "dws"]}
                 mm = sum(s["min"] for s in st) or 1
@@ -77,7 +79,7 @@ def load(run):
         league_sd[(sc, seed)] = reg[Z_RATES].std()
         G = P[P.in_group & P.rostered0]
         w = G["min"].clip(lower=0)
-        tot = G[["min", "pts", "fga", "fta", "tov", "ast", "fgaAtRim", "tpa", "stl", "blk", "orb", "drb", "pf", "ows",
+        tot = G[["min", "pts", "ft", "tp", "fga", "fta", "tov", "ast", "fgaAtRim", "tpa", "stl", "blk", "orb", "drb", "pf", "ows",
                  "dws"]].sum()
         pooled = rates(pd.DataFrame([tot])).iloc[0].to_dict()
         pooled["bpm"] = float(np.nansum(G.bpm * w) / w.sum())
