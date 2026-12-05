@@ -1,6 +1,6 @@
 """PD study 27: lasting-variance increments (study 317 part B, same definitions) for PD1 / PD2 / PD3 vs real.
 Out-of-sample check of PD2's common shock and PD3's young jmp/reb sd: does lasting box variance move toward real?
-Output: results/pd_restart/horizon_var_PDW.csv (horizon_var.csv from study 317 is left untouched)."""
+Output: results/pd_restart/horizon_var_PDV.csv (horizon_var.csv from study 317 is left untouched)."""
 import importlib.util, os
 import numpy as np
 import pandas as pd
@@ -14,8 +14,8 @@ VARS = ["bpm", "ovr", "blk36", "trb36", "stl36", "ast36", "ft_pct", "pts36", "us
 def main():
     real = K.worlds()["real"]
     W = {"real": real}
-    p = pd.read_parquet(os.path.join(ROOT, "data/rd_perf_rdPDW.parquet"))
-    for arm in ["PD1", "PD2", "PD3"]:
+    p = pd.read_parquet(os.path.join(ROOT, "data/rd_perf_rdPDV.parquet"))
+    for arm in ["PD1", "PD2", "PD3", "PD3m"]:
         x = K.A.add_rates(p[p.arm == arm])
         x["key"] = x.league + "/" + x.pid.astype(str)
         x["season"] = x.season + x.league.map({l: i * 1000 for i, l in enumerate(sorted(x.league.unique()))})
@@ -34,10 +34,10 @@ def main():
                     dd = dd - dd.groupby(t.loc[dd.index, "age"]).transform("mean")
                     rows.append({"world": w, "band": lab, "var": c[2:], "h": h, "v": dd.var(), "n": len(dd)})
     H = pd.DataFrame(rows)
-    H.to_csv(os.path.join(ROOT, "results/pd_restart/horizon_var_PDW.csv"), index=False)
+    H.to_csv(os.path.join(ROOT, "results/pd_restart/horizon_var_PDV.csv"), index=False)
     v1 = H[H.h == 1].set_index(["world", "band", "var"]).v
     H["inc"] = (H.v - v1.reindex(pd.MultiIndex.from_frame(H[["world", "band", "var"]])).to_numpy()) / (H.h - 1).replace(0, np.nan)
-    x = H[H.h >= 2].groupby(["var", "band", "world"]).inc.mean().unstack("world")[["real", "PD1", "PD2", "PD3"]]
+    x = H[H.h >= 2].groupby(["var", "band", "world"]).inc.mean().unstack("world")[["real", "PD1", "PD2", "PD3", "PD3m"]]
     pd.set_option("display.width", 200)
     print("lasting variance per extra year, mean over h = 2..5 (z units^2)")
     print(x.round(3).to_string())

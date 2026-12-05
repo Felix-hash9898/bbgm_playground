@@ -1,0 +1,45 @@
+touch real young n 448
+touch real vet n 767
+touch OLD young n 4806
+touch OLD vet n 11091
+touch PD1 young n 3819
+touch PD1 vet n 15235
+touch PD1k0 young n 3782
+touch PD1k0 vet n 15037
+creation real young n 994
+creation real vet n 1776
+creation OLD young n 6899
+creation OLD vet n 15029
+creation PD1 young n 5361
+creation PD1 vet n 21644
+creation PD1k0 young n 5401
+creation PD1k0 vet n 22100
+size real young n 994
+size real vet n 1776
+size OLD young n 6899
+size OLD vet n 15029
+size PD1 young n 5361
+size PD1 vet n 21644
+size PD1k0 young n 5401
+size PD1k0 vet n 22100
+defense real young n 994
+defense real vet n 1776
+defense OLD young n 6899
+defense OLD vet n 15029
+defense PD1 young n 5361
+defense PD1 vet n 21644
+defense PD1k0 young n 5401
+defense PD1k0 vet n 22100
+   model  band profile outcome   real  se_real  null_lo  null_hi  z_outside
+creation   vet     hgt      ts  0.083    0.028    0.019    0.025        2.0
+creation   vet     hgt     bpm  0.032    0.023   -0.038   -0.020        2.1
+creation   vet   ast36      ts  0.089    0.044   -0.019   -0.008        2.2
+creation   vet   ast36     bpm  0.020    0.036   -0.104   -0.087        2.9
+ defense   vet     hgt   trb36  0.017    0.014    0.051    0.064       -2.1
+    size   vet   blk36    tpar -0.041    0.015   -0.007   -0.001       -2.1
+creation young   tov_r   ast36 -0.138    0.039   -0.042   -0.011       -2.4
+creation young   tov_r      ts  0.162    0.075   -0.006    0.008        2.0
+creation young   ast36   ast36  0.052    0.039   -0.053   -0.043        2.3
+creation young   use36      ts  0.128    0.045   -0.020    0.017        2.3
+    size young   ast36     ftr  0.065    0.025   -0.002    0.010        2.1
+    size young     hgt     ftr  0.109    0.036   -0.013   -0.002        2.7

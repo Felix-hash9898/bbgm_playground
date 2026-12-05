@@ -1,0 +1,19 @@
+effect of the same rating change on the type's top tercile minus the rest (veterans 30-36, 8 seeds)
+scenario                 V1       V2       V3       V4       V5
+metric   type                                                  
+bpm      athletic    -1.262   -0.242   -0.206   -0.777   -1.415
+         big         -0.466    0.172   -0.179    0.198   -0.094
+         playmaker   -1.097   -0.695    0.039   -0.914   -1.616
+         shooter     -0.912   -0.115    0.302   -0.251   -0.431
+min      athletic   247.955  155.620  119.207  125.084  160.165
+         big         27.363   29.333   35.557    9.190   41.385
+         playmaker  171.265   24.067   59.185  -20.859   70.998
+         shooter    163.620   26.521    5.214   87.068   -0.873
+pts36    athletic    -0.574   -0.103   -0.021   -0.426   -1.181
+         big         -0.629    0.431    0.059    0.181    0.278
+         playmaker   -0.745   -0.578   -0.041   -0.308   -0.815
+         shooter     -0.606   -0.098    0.086   -0.084   -0.216
+rostered athletic     0.131    0.050   -0.002    0.058    0.104
+         big          0.016    0.044   -0.010    0.009    0.027
+         playmaker    0.136    0.050    0.053    0.043    0.095
+         shooter      0.171    0.050    0.028    0.028    0.124

@@ -1,0 +1,129 @@
+== young <=23: ridge combined extra rating change per year (explains 73% of the squared gap)
+scenario
+diq    -0.61
+dnk     1.45
+drb     0.02
+endu    0.18
+fg     -0.45
+ft     -0.31
+ins    -0.06
+jmp    -1.16
+oiq    -0.30
+pss     0.83
+reb    -0.21
+spd    -0.04
+stre   -1.61
+tp     -1.66
+stat  ft_pct  tp_pct  pts36  use36     ts  ast36  tov_r  fta36  rim36  tpa36  stl36  blk36  trb36   pf36
+gap    0.007  -0.002  0.106  0.083  0.070  0.076  0.020  0.067  0.164 -0.091 -0.062 -0.030 -0.004 -0.079
+fit    0.021  -0.012  0.061  0.070  0.032  0.062  0.006  0.104  0.099 -0.024 -0.042 -0.024  0.006  0.001
+== vet 32-34: ridge combined extra rating change per year (explains 63% of the squared gap)
+scenario
+diq     0.39
+dnk    -0.65
+drb     0.20
+endu    0.66
+fg      0.35
+ft     -0.08
+ins    -0.75
+jmp     0.94
+oiq    -0.76
+pss     0.96
+reb     0.04
+spd     0.06
+stre    1.43
+tp      0.89
+stat  ft_pct  tp_pct  pts36  use36     ts  ast36  tov_r  fta36  rim36  tpa36  stl36  blk36  trb36   pf36
+gap   -0.029  -0.013 -0.097 -0.101  0.000  0.004  0.062 -0.085 -0.107  0.060 -0.009  0.003 -0.039 -0.023
+fit   -0.015   0.026 -0.036 -0.033 -0.012  0.023  0.029 -0.081 -0.068  0.008  0.018  0.015 -0.004 -0.015
+== vet 35+: ridge combined extra rating change per year (explains 65% of the squared gap)
+scenario
+diq     0.82
+dnk    -0.81
+drb     0.33
+endu    0.74
+fg      0.61
+ft      0.49
+ins    -0.20
+jmp     1.41
+oiq    -1.10
+pss     0.79
+reb    -0.09
+spd     0.06
+stre    1.80
+tp      1.09
+stat  ft_pct  tp_pct  pts36  use36     ts  ast36  tov_r  fta36  rim36  tpa36  stl36  blk36  trb36   pf36
+gap    0.018  -0.015 -0.104 -0.104 -0.019 -0.009  0.089 -0.082 -0.171  0.092  0.036  0.023 -0.056 -0.006
+fit    0.020   0.025 -0.037 -0.029 -0.020  0.008  0.049 -0.101 -0.097  0.015  0.052  0.026 -0.013 -0.027
+== per-channel implied extra rating change per year (agreement across a rating's channels = learning speed; disagreement = mapping or role)
+stat                ast36  blk36  ft_pct  fta36  pf36  pts36  rim36  stl36  tov_r  tp_pct  tpa36  trb36   ts  use36
+group band  rating                                                                                                 
+vet   32-34 diq       NaN    NaN     NaN    NaN   0.9    NaN    NaN   -0.1    NaN     NaN    NaN    NaN -0.0    NaN
+            drb       0.2    NaN     NaN    NaN   NaN    NaN    NaN    0.4    NaN     NaN    NaN    NaN  NaN    NaN
+            fg        NaN    NaN     NaN    5.3   NaN    NaN    3.8    NaN    NaN     NaN    NaN    NaN  NaN    NaN
+            ft        NaN    NaN    -0.5    NaN   NaN    NaN    NaN    NaN    NaN     NaN    NaN    NaN  NaN    NaN
+            ins       NaN    NaN     NaN    NaN   NaN    NaN    NaN    NaN    3.0     NaN    NaN    NaN  NaN   -4.9
+            jmp       NaN    0.1     NaN    NaN   NaN    NaN    NaN    NaN    NaN     NaN    NaN    NaN  NaN    NaN
+            oiq       NaN    NaN     NaN    NaN   NaN    NaN   -6.7    0.5   -1.8     NaN    NaN    NaN  NaN    NaN
+            pss       0.1    NaN     NaN    NaN   NaN    NaN    NaN    0.5    2.9     NaN    NaN    NaN  NaN    NaN
+            reb       NaN    NaN     NaN    NaN   NaN    NaN    NaN    NaN    NaN     NaN    NaN   -1.7  NaN    NaN
+            spd       NaN    NaN     NaN    NaN   1.4    NaN    NaN   -0.2    NaN     NaN    NaN    NaN  NaN    NaN
+            tp        NaN    NaN     NaN    NaN   NaN    NaN    NaN    NaN    NaN    -0.5    2.0    NaN  0.0    NaN
+      35+   diq       NaN    NaN     NaN    NaN   0.2    NaN    NaN    0.5    NaN     NaN    NaN    NaN  0.9    NaN
+            drb      -0.6    NaN     NaN    NaN   NaN    NaN    NaN   -1.5    NaN     NaN    NaN    NaN  NaN    NaN
+            fg        NaN    NaN     NaN    5.2   NaN    NaN    6.0    NaN    NaN     NaN    NaN    NaN  NaN    NaN
+            ft        NaN    NaN     0.3    NaN   NaN    NaN    NaN    NaN    NaN     NaN    NaN    NaN  NaN    NaN
+            ins       NaN    NaN     NaN    NaN   NaN    NaN    NaN    NaN    4.3     NaN    NaN    NaN  NaN   -5.1
+            jmp       NaN    0.9     NaN    NaN   NaN    NaN    NaN    NaN    NaN     NaN    NaN    NaN  NaN    NaN
+            oiq       NaN    NaN     NaN    NaN   NaN    NaN  -10.6   -2.0   -2.6     NaN    NaN    NaN  NaN    NaN
+            pss      -0.2    NaN     NaN    NaN   NaN    NaN    NaN   -2.2    4.1     NaN    NaN    NaN  NaN    NaN
+            reb       NaN    NaN     NaN    NaN   NaN    NaN    NaN    NaN    NaN     NaN    NaN   -2.4  NaN    NaN
+            spd       NaN    NaN     NaN    NaN   0.4    NaN    NaN    1.0    NaN     NaN    NaN    NaN  NaN    NaN
+            tp        NaN    NaN     NaN    NaN   NaN    NaN    NaN    NaN    NaN    -0.5    3.1    NaN -0.7    NaN
+young <=23  diq       NaN    NaN     NaN   -3.4   4.6   -4.4    NaN   -0.9    NaN     NaN    NaN    NaN -4.1   -3.6
+            dnk       NaN    NaN     NaN    3.6   NaN    NaN    6.3    NaN    NaN     NaN    NaN    NaN  4.6    NaN
+            drb       NaN    NaN     NaN    NaN   NaN    NaN    NaN    3.2    NaN     NaN    NaN    NaN  NaN    NaN
+            fg        NaN    NaN     NaN   -3.8   NaN    NaN   -5.2    NaN    NaN     NaN    NaN    NaN  NaN    NaN
+            ft        NaN    NaN     0.1    NaN   NaN    NaN    NaN    NaN    NaN     NaN    NaN    NaN  3.7    NaN
+            ins       NaN    NaN     NaN    NaN   NaN    NaN    NaN    NaN    1.1     NaN    NaN    NaN  NaN    3.5
+            jmp       NaN   -1.0     NaN    NaN   NaN    NaN    NaN    NaN    NaN     NaN    NaN    NaN  NaN    NaN
+            oiq       NaN    NaN     NaN    NaN  -4.2    NaN    7.3    3.3   -0.6     NaN    NaN    NaN  NaN   -4.2
+            pss       2.4    NaN     NaN    NaN   NaN    NaN    NaN    NaN    0.6     NaN    NaN    NaN  NaN    NaN
+            reb       NaN    NaN     NaN    NaN   NaN    NaN    NaN    NaN    NaN     NaN    NaN   -0.1  NaN    NaN
+            spd       NaN    NaN     NaN    NaN   NaN    NaN    NaN   -1.8    NaN     NaN    NaN    NaN  NaN   -5.4
+            stre      NaN    NaN     NaN    NaN   NaN   -5.8    NaN    NaN    NaN     NaN    NaN    NaN  NaN   -4.8
+            tp        NaN    NaN     NaN   -3.1   NaN    NaN   -8.8    NaN    NaN    -0.1   -2.7    NaN  4.3    NaN
+Traceback (most recent call last):
+  File "/Users/felixhuang/Desktop/bbgm/zengm - playground/analysis/player-aging-calibration/scripts/324_pd_jacobian_inference.py", line 84, in <module>
+    var_side()
+    ~~~~~~~~^^
+  File "/Users/felixhuang/Desktop/bbgm/zengm - playground/analysis/player-aging-calibration/scripts/324_pd_jacobian_inference.py", line 57, in var_side
+    hv["inc"] = (hv.v - v1.reindex(pd.MultiIndex.from_frame(hv[["world", "band", "var"]])).to_numpy()) / (hv.h - 1).replace(0, np.nan)
+                        ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/private/tmp/claude-501/s/715197378878/scratchpad/venv/lib/python3.15/site-packages/pandas/core/series.py", line 6038, in reindex
+    return super().reindex(
+           ~~~~~~~~~~~~~~~^
+        index=index,
+        ^^^^^^^^^^^^
+    ...<5 lines>...
+        copy=copy,
+        ^^^^^^^^^^
+    )
+    ^
+  File "/private/tmp/claude-501/s/715197378878/scratchpad/venv/lib/python3.15/site-packages/pandas/core/generic.py", line 5544, in reindex
+    return self._reindex_axes(
+           ~~~~~~~~~~~~~~~~~~^
+        axes, level, limit, tolerance, method, fill_value
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ).__finalize__(self, method="reindex")
+    ^
+  File "/private/tmp/claude-501/s/715197378878/scratchpad/venv/lib/python3.15/site-packages/pandas/core/generic.py", line 5566, in _reindex_axes
+    new_index, indexer = ax.reindex(
+                         ~~~~~~~~~~^
+        labels, level=level, limit=limit, tolerance=tolerance, method=method
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/private/tmp/claude-501/s/715197378878/scratchpad/venv/lib/python3.15/site-packages/pandas/core/indexes/base.py", line 4447, in reindex
+    raise ValueError("cannot handle a non-unique multi-index!")
+ValueError: cannot handle a non-unique multi-index!

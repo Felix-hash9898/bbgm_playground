@@ -1,0 +1,58 @@
+young real 0.008
+young OLD 0.386
+young PD1 -0.03
+young PD1k0 -0.012
+young PD2 -0.01
+young PD3 -0.017
+prime real 0.012
+prime OLD 0.332
+prime PD1 -0.013
+prime PD1k0 -0.014
+prime PD2 -0.018
+prime PD3 -0.019
+vet real -0.037
+vet OLD 0.358
+vet PD1 0.035
+vet PD1k0 0.027
+vet PD2 0.028
+vet PD3 0.014
+ band world  mean_pair_lasting_corr  se_half_sample
+young  real                   0.008           0.013
+young   OLD                   0.386           0.010
+young   PD1                  -0.030           0.006
+young PD1k0                  -0.012           0.005
+young   PD2                  -0.010           0.006
+young   PD3                  -0.017           0.005
+prime  real                   0.012           0.011
+prime   OLD                   0.332           0.009
+prime   PD1                  -0.013           0.003
+prime PD1k0                  -0.014           0.004
+prime   PD2                  -0.018           0.004
+prime   PD3                  -0.019           0.004
+  vet  real                  -0.037           0.015
+  vet   OLD                   0.358           0.010
+  vet   PD1                   0.035           0.005
+  vet PD1k0                   0.027           0.006
+  vet   PD2                   0.028           0.004
+  vet   PD3                   0.014           0.005
+young: box lasting corr real 0.008, PD1 -0.030, OLD 0.386; rating-scale reading of real = 0.121 (PD1 truth 0.05, OLD truth 0.87)
+prime: box lasting corr real 0.012, PD1 -0.013, OLD 0.332; rating-scale reading of real = 0.112 (PD1 truth 0.05, OLD truth 0.90)
+vet: box lasting corr real -0.037, PD1 0.035, OLD 0.358; rating-scale reading of real = -0.130 (PD1 truth 0.06, OLD truth 0.90)
+young real lasting corr matrix
+        ft_pct  ast36  ntov  stl36  blk36  trb36   ftr
+ft_pct    1.00   0.01  0.21  -0.19  -0.06  -0.11  0.18
+ast36     0.01   1.00 -0.41   0.11  -0.10   0.12  0.11
+ntov      0.21  -0.41  1.00   0.05   0.10  -0.05 -0.16
+stl36    -0.19   0.11  0.05   1.00  -0.12   0.22 -0.04
+blk36    -0.06  -0.10  0.10  -0.12   1.00   0.10  0.09
+trb36    -0.11   0.12 -0.05   0.22   0.10   1.00  0.18
+ftr       0.18   0.11 -0.16  -0.04   0.09   0.18  1.00
+vet real lasting corr matrix
+        ft_pct  ast36  ntov  stl36  blk36  trb36   ftr
+ft_pct    1.00   0.01  0.29   0.04   0.05  -0.10 -0.02
+ast36     0.01   1.00 -0.40   0.13  -0.05  -0.17 -0.22
+ntov      0.29  -0.40  1.00  -0.18   0.07  -0.07 -0.15
+stl36     0.04   0.13 -0.18   1.00   0.00  -0.28  0.01
+blk36     0.05  -0.05  0.07   0.00   1.00   0.01  0.10
+trb36    -0.10  -0.17 -0.07  -0.28   0.01   1.00  0.18
+ftr      -0.02  -0.22 -0.15   0.01   0.10   0.18  1.00

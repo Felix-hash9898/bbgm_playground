@@ -27,8 +27,8 @@ def load():
     r["dy"], r["dr"], r["dp"] = r.draftYear, r.draftRound.fillna(0), r.draftPick.fillna(0)
     r["dage"] = r.draftYear - r.bornYear
     W = {"real": r[r.draftYear.between(1985, 2014)]}
-    s = pd.read_parquet(os.path.join(ROOT, "data/rd_perf_rdPDW.parquet"))
-    for arm in ["OLD", "PD1", "PD1k0", "PD2", "PD3"]:
+    s = pd.read_parquet(os.path.join(ROOT, "data/rd_perf_rdPDV.parquet"))
+    for arm in ["OLD", "PD1", "PD1k0", "PD2", "PD3", "PD3m"]:
         x = s[(s.arm == arm) & (~s.real.astype(bool))].copy()
         x["key"] = x.league + "/" + x.pid.astype(str)
         x["dy"], x["dr"], x["dp"] = x.draft_year, x.draft_round.fillna(0), x.draft_pick.fillna(0)
