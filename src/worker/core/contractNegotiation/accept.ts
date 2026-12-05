@@ -1,6 +1,5 @@
 import { player, team } from "../index.ts";
 import cancel from "./cancel.ts";
-import { hasLateIncumbentRights } from "../freeAgents/lateMarket.ts";
 import { idb } from "../../db/index.ts";
 import {
 	g,
@@ -161,8 +160,7 @@ const acceptUnsafe = async ({
 		const birdException =
 			salaryCapType === "soft" &&
 			(negotiation.resigning ||
-				hasDesignatedVeteranContractRights(p, context.userTid) ||
-				hasLateIncumbentRights(p, context.userTid, context));
+				hasDesignatedVeteranContractRights(p, context.userTid));
 		const contractException = getContractException({
 			birdException,
 			contract: contractWithCapHit,
@@ -282,7 +280,7 @@ const acceptUnsafe = async ({
 												hasDesignatedVeteranContractRights(
 													currentPlayer,
 													context.userTid,
-												) || hasLateIncumbentRights(currentPlayer, context.userTid, context)),
+												)),
 										contract: withContractCapHitForPlayer(
 											currentPlayer,
 											contract,

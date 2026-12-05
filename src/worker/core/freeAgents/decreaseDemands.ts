@@ -12,7 +12,6 @@ import {
 	withContractCapHitForPlayer,
 } from "../contracts/contractMinimum.ts";
 
-import { lateAskCut } from "./lateMarket.ts";
 import { normalizeAIContractOption } from "../contracts/contractOption.ts";
 
 /**
@@ -46,7 +45,6 @@ const decreaseDemands = async () => {
 			baseAmount,
 			Infinity,
 		);
-		p.contract.amount -= lateAskCut(p);
 		p.contract.amount = helpers.roundContract(p.contract.amount);
 
 		if (p.contract.amount < playerMinimum) {

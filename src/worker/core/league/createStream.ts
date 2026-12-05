@@ -53,11 +53,9 @@ import {
 import g, { wrap } from "../../util/g.ts";
 import type { Settings } from "../../views/settings.ts";
 import { getAutoTicketPriceByTid } from "../game/attendance.ts";
-import prepareBasketballOffenseForSeason from "../game/prepareBasketballOffense.ts";
 import addRelatives from "../realRosters/addRelatives.ts";
 import loadDataBasketball from "../realRosters/loadData.basketball.ts";
 import addDraftProspects from "./create/addDraftProspects.ts";
-import { calibrateOpeningProspects } from "../draft/calibrateProspects.basketball.ts";
 import backfillImportedFreeAgentTradeReputation from "./create/backfillImportedFreeAgentTradeReputation.ts";
 import createRandomPlayers from "./create/createRandomPlayers.ts";
 import getRealTeamPlayerData from "./create/getRealTeamPlayerData.ts";
@@ -203,7 +201,6 @@ export type PreProcessParams = {
 	realPlayerPhotos: RealPlayerPhotos | undefined;
 	realTeamInfo: RealTeamInfo | undefined;
 	scoutingLevel: number;
-	useOpeningGrowth?: boolean;
 	version: number | undefined;
 };
 
@@ -218,7 +215,6 @@ const preProcess = async (
 		realPlayerPhotos,
 		realTeamInfo,
 		scoutingLevel,
-		useOpeningGrowth,
 		version,
 	}: PreProcessParams,
 ) => {
@@ -254,7 +250,6 @@ const preProcess = async (
 			noStartingInjuries,
 			realPlayerPhotos,
 			scoutingLevel,
-			useOpeningGrowth,
 			version,
 		});
 	} else if (key === "scheduledEvents") {
@@ -1573,8 +1568,6 @@ const afterDBStream = async ({
 		await addDraftProspects({
 			players: activePlayers,
 			scoutingLevel,
-			useOpeningGrowth:
-				isSport("basketball") && getLeagueOptions?.type === "real",
 		});
 	}
 
@@ -1645,34 +1638,6 @@ const afterDBStream = async ({
 		fileHasPlayers,
 		phase: gameAttributes.phase,
 	});
-
-	if (
-		isSport("basketball") &&
-		getLeagueOptions?.type === "real" &&
-		!randomDebuts
-	) {
-		const season = g.get("season");
-		if (gameAttributes.phase === PHASE.PRESEASON) {
-			// Frozen K refreshes real prospects after the first schedule is set.
-			await league.setGameAttributes({
-				basketballOpeningProspectsSeason: season,
-			});
-		} else {
-			await calibrateOpeningProspects(season);
-		}
-	}
-
-	const isBuiltInRealOpening =
-		getLeagueOptions?.type === "real" && !randomDebuts;
-	const playsInOpeningSeason =
-		gameAttributes.phase >= PHASE.REGULAR_SEASON &&
-		gameAttributes.phase <= PHASE.PLAYOFFS;
-	if (getLeagueOptions || !fileHasPlayers) {
-		await prepareBasketballOffenseForSeason({
-			realOpening: isBuiltInRealOpening,
-			playNow: playsInOpeningSeason,
-		});
-	}
 
 	// Handle repeatSeason after creating league, so we know what random players were created
 	const currentRepeatSeasonType = g.get("repeatSeason")?.type ?? "disabled";
@@ -1859,10 +1824,6 @@ const createStream = async (
 			realPlayerPhotos,
 			realTeamInfo,
 			scoutingLevel,
-			useOpeningGrowth:
-				isSport("basketball") &&
-				getLeagueOptions?.type === "real" &&
-				!getLeagueOptions.randomDebuts,
 			version: fromFile.version,
 		},
 		setLeagueCreationStatus,

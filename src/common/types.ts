@@ -2,7 +2,6 @@ import type { FaceConfig } from "facesjs";
 import type { MouseEvent, ReactNode } from "react";
 import type processInputs from "../worker/api/processInputs.ts";
 import type * as views from "../worker/views/index.ts";
-import type { BasketballOffense, FinishingIdentity } from "./types.basketball.ts";
 
 export type NonEmptyArray<T> = [T, ...T[]];
 
@@ -700,8 +699,6 @@ export type GameAttributesLeague = {
 
 	threePointers: boolean;
 	threePointTendencyFactor: number;
-	basketballOffenseCalibration: { season: number; openingRatio: number } | null;
-	basketballOpeningProspectsSeason: number | null;
 	threePointAccuracyFactor: number;
 	twoPointAccuracyFactor: number;
 	ftAccuracyFactor: number;
@@ -1312,8 +1309,6 @@ export type PlayerWithoutKey<PlayerRatings = any> = {
 	salaries: PlayerSalary[];
 	srID?: string;
 	stats: PlayerStats[];
-	basketballOffense?: BasketballOffense;
-	basketballFinishing?: FinishingIdentity;
 	statsTids: number[];
 	tid: number;
 	transactions?: (

@@ -1,9 +1,7 @@
-import { league, season } from "../index.ts";
+import { season } from "../index.ts";
 import { idb } from "../../db/index.ts";
 import { g, helpers, local, logEvent, toUI } from "../../util/index.ts";
 import type { Conditions, Game, PhaseReturn } from "../../../common/types.ts";
-import { calibrateOpeningProspects } from "../draft/calibrateProspects.basketball.ts";
-import prepareBasketballOffenseForSeason from "../game/prepareBasketballOffense.ts";
 import {
 	EMAIL_ADDRESS,
 	FACEBOOK_USERNAME,
@@ -238,15 +236,6 @@ const newPhaseRegularSeason = async (
 			}
 		}
 	}
-
-	if (
-		isSport("basketball") &&
-		g.get("basketballOpeningProspectsSeason") === g.get("season")
-	) {
-		await calibrateOpeningProspects(g.get("season"));
-		await league.setGameAttributes({ basketballOpeningProspectsSeason: null });
-	}
-	await prepareBasketballOffenseForSeason();
 
 	let redirect;
 	if (g.get("season") > g.get("startingSeason")) {

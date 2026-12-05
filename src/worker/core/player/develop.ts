@@ -26,7 +26,6 @@ export const monteCarloPot = async ({
 	srID,
 	pos,
 	usePotEstimator,
-	useOpeningGrowth,
 	numActiveTeams,
 }: {
 	ratings: MinimalPlayerRatings;
@@ -34,7 +33,6 @@ export const monteCarloPot = async ({
 	srID?: string;
 	pos?: string;
 	usePotEstimator?: boolean;
-	useOpeningGrowth?: boolean;
 	numActiveTeams?: number;
 }): Promise<number> => {
 	if (age >= 29) {
@@ -82,14 +80,7 @@ export const monteCarloPot = async ({
 		let maxOvr = pos ? ratings.ovrs[pos] : ratings.ovr;
 
 		for (let ageTemp = age + 1; ageTemp < 30; ageTemp++) {
-			await developSeason(
-				copiedRatings,
-				ageTemp,
-				srID,
-				DEFAULT_LEVEL,
-				true,
-				useOpeningGrowth,
-			);
+			await developSeason(copiedRatings, ageTemp, srID, DEFAULT_LEVEL, true);
 
 			const currentOvr = ovr(copiedRatings, pos);
 
@@ -138,7 +129,6 @@ const develop = async (
 	coachingLevel: number = DEFAULT_LEVEL,
 	skipPot: boolean = false, // Only for making testing or core/debug faster
 	context?: CapturedSigningContext,
-	useOpeningGrowth = false,
 ) => {
 	const ratings = p.ratings.at(-1)!;
 	let age = ratings.season - p.born.year;
@@ -150,14 +140,7 @@ const develop = async (
 		}
 
 		if (!ratings.locked) {
-			await developSeason(
-				ratings,
-				age,
-				p.srID,
-				coachingLevel,
-				false,
-				useOpeningGrowth,
-			);
+			await developSeason(ratings, age, p.srID, coachingLevel, false);
 		}
 	}
 
@@ -172,7 +155,6 @@ const develop = async (
 					ratings,
 					age,
 					srID: p.srID,
-					useOpeningGrowth,
 					numActiveTeams: context?.numActiveTeams,
 				});
 			}

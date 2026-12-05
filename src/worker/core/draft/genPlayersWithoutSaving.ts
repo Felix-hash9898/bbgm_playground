@@ -4,18 +4,18 @@ import { defaultGameAttributes, g, random } from "../../util/index.ts";
 import { DEFAULT_LEVEL } from "../../../common/budgetLevels.ts";
 import type {
 	MinimalPlayerRatings,
+	Player,
 	PlayerWithoutKey,
 } from "../../../common/types.ts";
 import {
 	isCapturedContextActive,
 	type CapturedSigningContext,
 } from "../capturedContext.ts";
-import { calibrateGeneratedProspects } from "./calibrateProspects.basketball.ts";
 
 // To improve the distribution of DP ages in leagues with modified draftAges, this code will change the % of players who declare for draft each year to work better with modified draftAges settings. Previously, it was just a constant defaultFractionPerYear.
 const defaultFractionPerYear = bySport({
 	baseball: 0.5,
-	basketball: 0.2,
+	basketball: 0.5,
 	football: 0.5,
 	hockey: 0.75,
 });
@@ -48,27 +48,20 @@ const getFractionPerYear = (ageGap: number) => {
 	return 1 / ageGap;
 };
 
+const developOneSeason = async (
+	p: Player,
+	context?: CapturedSigningContext,
+) => {
+	await player.develop(p, 1, true, undefined, false, context);
+};
+
 const genPlayersWithoutSaving = async (
 	draftYear: number,
 	scoutingLevel: number,
 	existingPlayers: PlayerWithoutKey<MinimalPlayerRatings>[],
 	forceScrubs?: boolean,
 	context?: CapturedSigningContext,
-	useOpeningGrowth = false,
 ): Promise<PlayerWithoutKey<MinimalPlayerRatings>[]> => {
-	const developProspect = (
-		p: PlayerWithoutKey<MinimalPlayerRatings>,
-		years = 0,
-	) =>
-		player.develop(
-			p,
-			years,
-			years > 0,
-			DEFAULT_LEVEL,
-			false,
-			context,
-			useOpeningGrowth,
-		);
 	const assertActive = () => {
 		if (context && !isCapturedContextActive(context)) {
 			throw new Error("Draft generation league context changed");
@@ -145,13 +138,12 @@ const genPlayersWithoutSaving = async (
 		);
 
 		// Just for ovr/pot
-		await developProspect(p);
+		await player.develop(p, 0, false, DEFAULT_LEVEL, false, context);
 		assertActive();
 
 		// Add a fudge factor, used when sorting below to add a little randomness to players entering draft. This may
 		// seem quite large, but empirically it seems to work well.
-		const entryNoise = isSport("basketball") ? 8 : 50;
-		p.fudgeFactor = random.randInt(-entryNoise, entryNoise);
+		p.fudgeFactor = random.randInt(-50, 50);
 
 		remaining.push(p);
 	}
@@ -167,7 +159,7 @@ const genPlayersWithoutSaving = async (
 	if (isSport("football")) {
 		for (let i = 0; i < 2; i++) {
 			for (const p of remaining) {
-				await developProspect(p, 1);
+				await developOneSeason(p, context);
 			}
 		}
 	}
@@ -187,7 +179,7 @@ const genPlayersWithoutSaving = async (
 		remaining = remaining.slice(cutoff); // Each player staying in college, develop 1 year more
 
 		for (const p of remaining) {
-			await developProspect(p, 1);
+			await developOneSeason(p, context);
 		}
 	}
 
@@ -199,7 +191,7 @@ const genPlayersWithoutSaving = async (
 			if (Math.random() < 1 / numSpecialPlayerChances) {
 				const p = enteringDraft[i];
 				player.bonus(p);
-				await developProspect(p); // Recalculate ovr/pot
+				await player.develop(p, 0, false, DEFAULT_LEVEL, false, context); // Recalculate ovr/pot
 			}
 		}
 	}
@@ -231,17 +223,11 @@ const genPlayersWithoutSaving = async (
 			const ovrDiff = p.ratings[0].ovr - worstPlayer.ratings[0].ovr;
 			if (ovrDiff > 0) {
 				player.bonus(p, -ovrDiff / 2);
-				await developProspect(p);
+				await player.develop(p, 0, false, DEFAULT_LEVEL, false, context);
 			}
 		}
 	}
 
-	if (isSport("basketball") && existingPlayers.length === 0 && !forceScrubs) {
-		await calibrateGeneratedProspects(enteringDraft, async (p) => {
-			await developProspect(p);
-			assertActive();
-		});
-	}
 	for (const p of enteringDraft) {
 		delete p.fudgeFactor; // Update player values after ratings changes
 	}

@@ -125,24 +125,6 @@ export type Awards<
 	sfmvp: PlayerOverride[] | undefined;
 };
 
-export type TwoPointZone = "atRim" | "lowPost" | "midRange";
-export type ShotMix = [number, number, number];
-export type ShotStyleMemory = { skill: number; role: number; tid: number };
-export type FinishingIdentity = {
-	season: number;
-	source: "box" | "zone";
-	atRim: number;
-	lowPost: number;
-};
-export type BasketballOffense = {
-	season: number;
-	three: number;
-	mix?: ShotMix;
-	make?: Record<TwoPointZone, number>;
-	shootingFoul?: number;
-	style: ShotStyleMemory;
-};
-
 export type PlayerRatings = {
 	diq: number;
 	dnk: number;

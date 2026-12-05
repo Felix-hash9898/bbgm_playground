@@ -60,7 +60,6 @@ const processPlayerNewLeague = async ({
 	noStartingInjuries,
 	realPlayerPhotos,
 	scoutingLevel,
-	useOpeningGrowth,
 	version,
 }: {
 	p: any;
@@ -71,7 +70,6 @@ const processPlayerNewLeague = async ({
 	| "noStartingInjuries"
 	| "realPlayerPhotos"
 	| "scoutingLevel"
-	| "useOpeningGrowth"
 	| "version"
 >) => {
 	applyRealPlayerPhotos(realPlayerPhotos, p);
@@ -80,7 +78,6 @@ const processPlayerNewLeague = async ({
 		{ ...p },
 		scoutingLevel,
 		version,
-		useOpeningGrowth,
 	);
 	if (!p.contract) {
 		p2.contract.temp = true;

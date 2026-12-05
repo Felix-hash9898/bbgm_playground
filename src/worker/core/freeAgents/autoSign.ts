@@ -1,7 +1,6 @@
 import { isSport, PLAYER } from "../../../common/index.ts";
 import { team } from "../index.ts";
 import getBest from "./getBest.ts";
-import { clearLateMarket, hasLateIncumbentRights } from "./lateMarket.ts";
 import { helpers, local, random } from "../../util/index.ts";
 import { orderBy } from "../../../common/utils.ts";
 import {
@@ -82,7 +81,6 @@ const autoSign = async () => {
 		tid: number,
 		teamMarker?: (typeof teams)[number],
 		contract: (typeof players)[number]["contract"] = p.contract,
-		lateBid = false,
 	) => {
 		let expectedContractException:
 			| "capSpace"
@@ -103,8 +101,7 @@ const autoSign = async () => {
 			expectedContractException = getContractException({
 				birdException:
 					context.salaryCapType === "soft" &&
-					(hasDesignatedVeteranContractRights(p, tid) ||
-						(lateBid && hasLateIncumbentRights(p, tid, context))),
+					hasDesignatedVeteranContractRights(p, tid),
 				contract,
 				p,
 				payroll: currentPayroll,
@@ -142,8 +139,7 @@ const autoSign = async () => {
 								return getContractException({
 									birdException:
 										context.salaryCapType === "soft" &&
-										(hasDesignatedVeteranContractRights(currentPlayer, tid) ||
-										(lateBid && hasLateIncumbentRights(currentPlayer, tid, context))),
+										hasDesignatedVeteranContractRights(currentPlayer, tid),
 									contract,
 									p: currentPlayer,
 									payroll: currentPayroll,
@@ -473,7 +469,6 @@ const autoSign = async () => {
 			}
 		}
 	}
-	await clearLateMarket(context, completeSigning);
 };
 
 export default autoSign;
