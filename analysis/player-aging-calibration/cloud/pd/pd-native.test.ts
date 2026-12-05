@@ -17,6 +17,7 @@ import {
 	game,
 	league,
 	phase,
+	player,
 	realRosters,
 } from "../../../../src/worker/core/index.ts";
 import createStreamFromLeagueObject from "../../../../src/worker/core/league/create/createStreamFromLeagueObject.ts";
@@ -442,7 +443,9 @@ test.runIf(Boolean(process.env.GROWTH_RD_OUT))(
 				Number.isInteger(seed) &&
 				seed > 0,
 		).toBe(true);
-		expect([0, 6, 18].includes(years)).toBe(true);
+		expect([0, 1, 6, 18].includes(years)).toBe(true);
+		const ivPath = process.env.GROWTH_RD_IV ?? "";
+		expect(years !== 1 || (ivPath !== "" && arm === "OLD")).toBe(true);
 		if (years > 0) {
 			expect(
 				process.platform === "linux" && process.env.GITHUB_ACTIONS === "true",
@@ -501,6 +504,38 @@ test.runIf(Boolean(process.env.GROWTH_RD_OUT))(
 					{ flag: "wx" },
 				);
 				return;
+			}
+			// Controlled intervention (study 11): one group's ratings change once, before the season; everything else equal.
+			let iv: { name: string; group: string; applied: number; ovrBefore: number; ovrAfter: number } | null = null;
+			if (ivPath) {
+				const spec = JSON.parse(readFileSync(ivPath, "utf8")) as {
+					name: string;
+					group: string;
+					keys: string[];
+					deltas: Record<string, number[]>;
+				};
+				Math.random = pairedRandom(5000 + seed);
+				iv = { name: spec.name, group: spec.group, applied: 0, ovrBefore: 0, ovrAfter: 0 };
+				for (const [pidText, delta] of Object.entries(spec.deltas)) {
+					const p = await idb.cache.players.get(Number(pidText));
+					if (!p || p.tid < 0) {
+						continue;
+					}
+					const r = p.ratings.at(-1)! as PlayerRatings;
+					expect(r.season).toBe(start);
+					iv.ovrBefore += r.ovr;
+					spec.keys.forEach((key, i) => {
+						const k = key as keyof PlayerRatings;
+						(r as any)[k] = helpers.bound(Math.round((r as any)[k] + delta[i]), 0, 100);
+					});
+					await player.develop(p, 0);
+					await player.updateValues(p);
+					await idb.cache.players.put(p);
+					iv.applied += 1;
+					iv.ovrAfter += r.ovr;
+				}
+				expect(iv.applied).toBeGreaterThan(50);
+				writeFileSync(join(out, "iv.json"), JSON.stringify(iv));
 			}
 			Math.random = pairedRandom(2000 + seed);
 			if (years === 0) {
@@ -570,7 +605,7 @@ test.runIf(Boolean(process.env.GROWTH_RD_OUT))(
 				join(out, `full__${start}__${arm}__${seed}.json.gz`),
 				gzipSync(
 					JSON.stringify({
-						arm, selfTest,
+						arm, selfTest, iv,
 						start,
 						seed,
 						years,

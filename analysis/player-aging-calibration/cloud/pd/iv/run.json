@@ -1,0 +1,31 @@
+{
+ "study": "11 controlled interventions",
+ "scenarios": [
+  "V0",
+  "V1",
+  "V2",
+  "V3",
+  "V4",
+  "V5",
+  "V6",
+  "V7",
+  "V8",
+  "Y0",
+  "Y1",
+  "Y2",
+  "Y3",
+  "Y4",
+  "Y5"
+ ],
+ "seeds": [
+  201,
+  202,
+  203,
+  204,
+  205,
+  206,
+  207,
+  208
+ ],
+ "note": "real 2021 opening, one group rating change, 1 season, fb38275a0 source"
+}

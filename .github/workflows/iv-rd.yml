@@ -1,0 +1,62 @@
+name: PD restart controlled GameSim interventions
+
+on:
+  push:
+    branches: [research/bbgm-pd-20261204]
+    paths:
+      - analysis/player-aging-calibration/cloud/pd/iv/run.json
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  HUSKY: "0"
+  STUDY: analysis/player-aging-calibration
+  PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+
+jobs:
+  iv:
+    if: ${{ github.event.repository.private == false }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix: {"include": [{"iv": "V0", "seeds": "201 202 203 204 205 206 207 208"}, {"iv": "V1", "seeds": "201 202 203 204 205 206 207 208"}, {"iv": "V2", "seeds": "201 202 203 204 205 206 207 208"}, {"iv": "V3", "seeds": "201 202 203 204 205 206 207 208"}, {"iv": "V4", "seeds": "201 202 203 204 205 206 207 208"}, {"iv": "V5", "seeds": "201 202 203 204 205 206 207 208"}, {"iv": "V6", "seeds": "201 202 203 204 205 206 207 208"}, {"iv": "V7", "seeds": "201 202 203 204 205 206 207 208"}, {"iv": "V8", "seeds": "201 202 203 204 205 206 207 208"}, {"iv": "Y0", "seeds": "201 202 203 204 205 206 207 208"}, {"iv": "Y1", "seeds": "201 202 203 204 205 206 207 208"}, {"iv": "Y2", "seeds": "201 202 203 204 205 206 207 208"}, {"iv": "Y3", "seeds": "201 202 203 204 205 206 207 208"}, {"iv": "Y4", "seeds": "201 202 203 204 205 206 207 208"}, {"iv": "Y5", "seeds": "201 202 203 204 205 206 207 208"}]}
+    env:
+      GROWTH_RD_ARM: OLD
+      GROWTH_RD_START: 2021
+      GROWTH_RD_YEARS: 1
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.33.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24.14.0"
+      - run: |
+          pnpm install --frozen-lockfile
+          node --run pre-test
+      - name: Play one season per seed after the intervention (fb38275a0 source untouched)
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p iv-result
+          git rev-parse HEAD HEAD:src > iv-result/source.txt
+          sha256sum src/worker/core/player/developSeason.basketball.ts src/worker/core/player/develop.ts "$STUDY/cloud/pd/iv/IV_${{ matrix.iv }}.json" >> iv-result/source.txt
+          for s in ${{ matrix.seeds }}; do
+            export GROWTH_RD_SEED=$s GROWTH_RD_OUT="$PWD/iv-result/s$s" GROWTH_RD_IV="$PWD/$STUDY/cloud/pd/iv/IV_${{ matrix.iv }}.json"
+            mkdir -p "$GROWTH_RD_OUT"
+            node --expose-gc node_modules/vitest/vitest.mjs run --project basketball --maxWorkers=1 --no-file-parallelism \
+              "$STUDY/cloud/pd/pd-native.test.ts" > "$GROWTH_RD_OUT/vitest.log" 2>&1 || { tail -60 "$GROWTH_RD_OUT/vitest.log"; exit 1; }
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: IV_${{ matrix.iv }}
+          path: iv-result
+          retention-days: 30
