@@ -1,0 +1,18 @@
+kappa_hat with season mean removed and one pooled sd (truth: OLD 0, PD1 .02 technical, PD1k0 0)
+world           OLD           PD1         PD1k0        real
+var                                                        
+ftp    0.005 ±0.002  0.021 ±0.002  0.009 ±0.002  0.01 ±0.01
+r_drb  0.009 ±0.001  0.022 ±0.001  0.001 ±0.001         NaN
+r_fg   0.009 ±0.001  0.025 ±0.001  0.006 ±0.001         NaN
+r_ft   0.007 ±0.001  0.021 ±0.001  0.003 ±0.001         NaN
+r_ins  0.009 ±0.001  0.023 ±0.001  0.006 ±0.001         NaN
+r_pss  0.006 ±0.001   0.02 ±0.001   -0.0 ±0.001         NaN
+log-sd trend per season of the regular cross-section (artifact under per-season sd):
+world     OLD     PD1   PD1k0   real
+var                                 
+ftp    0.0000 -0.0001 -0.0001 -0.005
+r_drb  0.0000 -0.0001 -0.0001    NaN
+r_fg  -0.0001 -0.0002 -0.0003    NaN
+r_ft  -0.0001 -0.0001 -0.0002    NaN
+r_ins  0.0000 -0.0001 -0.0002    NaN
+r_pss  0.0001  0.0001  0.0000    NaN

@@ -1,0 +1,15 @@
+world,t1_rule,var,kappa_hat,se,n
+real,min800,FT%,0.007,0.011,4626
+real,fta20,FT%,-0.007,0.012,5178
+OLD,min800,FT%,0.003,0.002,37115
+OLD,min800,rating ft,0.007,0.001,37128
+OLD,fta20,FT%,-0.003,0.003,40660
+OLD,fta20,rating ft,0.003,0.001,40667
+PD1,min800,FT%,0.025,0.003,41238
+PD1,min800,rating ft,0.026,0.001,41244
+PD1,fta20,FT%,0.022,0.002,44297
+PD1,fta20,rating ft,0.025,0.001,44299
+PD1k0,min800,FT%,0.016,0.002,41454
+PD1k0,min800,rating ft,0.016,0.001,41466
+PD1k0,fta20,FT%,0.014,0.002,44486
+PD1k0,fta20,rating ft,0.014,0.001,44495
