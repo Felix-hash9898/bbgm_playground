@@ -8,6 +8,49 @@ import {
 import developSeason from "./developSeason.ts";
 // PD restart research build (CI checkout only): pre-draft development keeps the fb38275a0 formula.
 import { setPreDraft } from "./developSeason.basketball.ts";
+import limitRatingPD from "./limitRating.ts";
+// PD restart attribution probe (prospect / initial-rating module, research only): a one-time per-rating level shift at
+// the first in-league development of a generated player after his draft, by overall-pick band (scripts/312_pd_entry.py).
+// Empty spec ({}) for arms without an entry probe. Real players (srID) are never touched.
+import entrySpec from "./entryPD.basketball.json";
+const PD_ENTRY = entrySpec as {
+	keys?: string[];
+	edges?: number[];
+	bands?: string[];
+	shift?: Record<string, number[]>;
+};
+const pdEntry = (p: any, ratings: any, years: number, newPlayer: boolean) => {
+	const E = PD_ENTRY;
+	if (
+		!E.shift ||
+		newPlayer ||
+		years < 1 ||
+		p.tid === PLAYER.UNDRAFTED ||
+		p.srID !== undefined ||
+		p.real ||
+		p.pdEntry
+	) {
+		return;
+	}
+	if (p.draft?.year !== g.get("season") - 1) {
+		return;
+	}
+	const round = p.draft.round ?? 0;
+	const pick = p.draft.pick ?? 0;
+	const overall = round >= 1 ? (round - 1) * 30 + pick : Infinity;
+	let b = E.bands!.length - 1;
+	for (let i = 0; i < E.edges!.length; i++) {
+		if (overall <= E.edges![i]!) {
+			b = i;
+			break;
+		}
+	}
+	const sh = E.shift[E.bands![b]!]!;
+	E.keys!.forEach((k, i) => {
+		ratings[k] = limitRatingPD(Math.floor(ratings[k] + sh[i]! + Math.random()));
+	});
+	p.pdEntry = 1;
+};
 import ovr from "./ovr.ts";
 import pos from "./pos.ts";
 import skills from "./skills.ts";
@@ -134,6 +177,8 @@ const develop = async (
 ) => {
 	const ratings = p.ratings.at(-1)!;
 	let age = ratings.season - p.born.year;
+
+	pdEntry(p, ratings, years, newPlayer);
 
 	for (let i = 0; i < years; i++) {
 		// (CONFUSING!) Don't increment age for existing players developing one season (i.e. newPhasePreseason) because the season is already incremented before this function is called. But in other scenarios (new league and draft picks), the season is not changing, so age should be incremented every iteration of this loop.

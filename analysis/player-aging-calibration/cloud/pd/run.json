@@ -1,9 +1,9 @@
 {
- "run": 1,
+ "run": 2,
  "arms": [
-  "OLD",
-  "PD1"
+  "OLDE1",
+  "PD1E1"
  ],
  "base": "fb38275a0",
- "note": "PD restart round 1: OLD (untouched base) vs PD1"
+ "note": "PD restart round 2: entry-level attribution probe E1 (prospect module) on OLD and PD1 growth; with run 1 forms a 2x2"
 }

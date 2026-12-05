@@ -121,7 +121,7 @@ function formulaSelfTest(arm: string) {
 		(sd[ft]! * sd[tp]!);
 	let ok = false;
 	let detail: Record<string, unknown> = {};
-	if (arm === "OLD") {
+	if (arm.startsWith("OLD")) {
 		ok = corrFtTp > 0.6;
 	} else {
 		const spec = JSON.parse(readFileSync(process.env.GROWTH_RD_SPEC!, "utf8"));
@@ -132,7 +132,7 @@ function formulaSelfTest(arm: string) {
 		const dMean = Math.max(...cols.map((c, o) => Math.abs(mean[c]! - expMean[o]!)));
 		const dSd = Math.max(...cols.map((c, o) => Math.abs(sd[c]! / expSd[o]! - 1)));
 		ok =
-			spec.name === arm &&
+			spec.name === arm.replace(/E\d+$/, "") &&
 			cols.every((c) => c >= 0) &&
 			dMean < 0.4 &&
 			dSd < 0.08 &&
@@ -435,7 +435,7 @@ test.runIf(Boolean(process.env.GROWTH_RD_OUT))(
 		const seed = Number(process.env.GROWTH_RD_SEED);
 		const years = Number(process.env.GROWTH_RD_YEARS ?? 0);
 		const arm = process.env.GROWTH_RD_ARM ?? "";
-		expect(["OLD", "PD1"].includes(arm)).toBe(true);
+		expect(["OLD", "PD1", "OLDE1", "PD1E1"].includes(arm)).toBe(true);
 		expect(
 			Number.isInteger(start) &&
 				start > 1900 &&

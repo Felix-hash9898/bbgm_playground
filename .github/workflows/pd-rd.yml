@@ -23,7 +23,7 @@ jobs:
     strategy:
       fail-fast: false
       max-parallel: 20
-      matrix: {"include": [{"arm": "OLD", "start": 2021, "seed": 71, "years": 18}, {"arm": "OLD", "start": 2021, "seed": 72, "years": 18}, {"arm": "OLD", "start": 2021, "seed": 73, "years": 18}, {"arm": "OLD", "start": 2021, "seed": 76, "years": 18}, {"arm": "OLD", "start": 2024, "seed": 81, "years": 18}, {"arm": "OLD", "start": 2024, "seed": 82, "years": 18}, {"arm": "OLD", "start": 2024, "seed": 83, "years": 18}, {"arm": "OLD", "start": 2024, "seed": 90, "years": 18}, {"arm": "OLD", "start": 2008, "seed": 95, "years": 18}, {"arm": "OLD", "start": 2008, "seed": 96, "years": 18}, {"arm": "OLD", "start": 2008, "seed": 97, "years": 18}, {"arm": "OLD", "start": 1998, "seed": 101, "years": 6}, {"arm": "OLD", "start": 1998, "seed": 102, "years": 6}, {"arm": "PD1", "start": 2021, "seed": 71, "years": 18}, {"arm": "PD1", "start": 2021, "seed": 72, "years": 18}, {"arm": "PD1", "start": 2021, "seed": 73, "years": 18}, {"arm": "PD1", "start": 2021, "seed": 76, "years": 18}, {"arm": "PD1", "start": 2024, "seed": 81, "years": 18}, {"arm": "PD1", "start": 2024, "seed": 82, "years": 18}, {"arm": "PD1", "start": 2024, "seed": 83, "years": 18}, {"arm": "PD1", "start": 2024, "seed": 90, "years": 18}, {"arm": "PD1", "start": 2008, "seed": 95, "years": 18}, {"arm": "PD1", "start": 2008, "seed": 96, "years": 18}, {"arm": "PD1", "start": 2008, "seed": 97, "years": 18}, {"arm": "PD1", "start": 1998, "seed": 101, "years": 6}, {"arm": "PD1", "start": 1998, "seed": 102, "years": 6}]}
+      matrix: {"include": [{"arm": "OLDE1", "start": 2021, "seed": 71, "years": 18}, {"arm": "OLDE1", "start": 2021, "seed": 72, "years": 18}, {"arm": "OLDE1", "start": 2021, "seed": 73, "years": 18}, {"arm": "OLDE1", "start": 2021, "seed": 76, "years": 18}, {"arm": "OLDE1", "start": 2024, "seed": 81, "years": 18}, {"arm": "OLDE1", "start": 2024, "seed": 82, "years": 18}, {"arm": "OLDE1", "start": 2024, "seed": 83, "years": 18}, {"arm": "OLDE1", "start": 2024, "seed": 90, "years": 18}, {"arm": "OLDE1", "start": 2008, "seed": 95, "years": 18}, {"arm": "OLDE1", "start": 2008, "seed": 96, "years": 18}, {"arm": "OLDE1", "start": 2008, "seed": 97, "years": 18}, {"arm": "OLDE1", "start": 1998, "seed": 101, "years": 6}, {"arm": "OLDE1", "start": 1998, "seed": 102, "years": 6}, {"arm": "PD1E1", "start": 2021, "seed": 71, "years": 18}, {"arm": "PD1E1", "start": 2021, "seed": 72, "years": 18}, {"arm": "PD1E1", "start": 2021, "seed": 73, "years": 18}, {"arm": "PD1E1", "start": 2021, "seed": 76, "years": 18}, {"arm": "PD1E1", "start": 2024, "seed": 81, "years": 18}, {"arm": "PD1E1", "start": 2024, "seed": 82, "years": 18}, {"arm": "PD1E1", "start": 2024, "seed": 83, "years": 18}, {"arm": "PD1E1", "start": 2024, "seed": 90, "years": 18}, {"arm": "PD1E1", "start": 2008, "seed": 95, "years": 18}, {"arm": "PD1E1", "start": 2008, "seed": 96, "years": 18}, {"arm": "PD1E1", "start": 2008, "seed": 97, "years": 18}, {"arm": "PD1E1", "start": 1998, "seed": 101, "years": 6}, {"arm": "PD1E1", "start": 1998, "seed": 102, "years": 6}]}
     env:
       GROWTH_RD_ARM: ${{ matrix.arm }}
       GROWTH_RD_START: ${{ matrix.start }}
@@ -50,8 +50,10 @@ jobs:
           set -euo pipefail
           cp "$STUDY/cloud/pd/developSeason.pd.basketball.ts" src/worker/core/player/developSeason.basketball.ts
           cp "$STUDY/cloud/pd/develop.pd.ts" src/worker/core/player/develop.ts
-          cp "$STUDY/cloud/pd/${{ matrix.arm }}.json" src/worker/core/player/growthPD.basketball.json
-          echo "GROWTH_RD_SPEC=$PWD/$STUDY/cloud/pd/${{ matrix.arm }}.json" >> "$GITHUB_ENV"
+          ARM="${{ matrix.arm }}"; BASE="${ARM%E[0-9]*}"; ENTRY="${ARM#$BASE}"
+          cp "$STUDY/cloud/pd/$BASE.json" src/worker/core/player/growthPD.basketball.json
+          if [ -n "$ENTRY" ]; then cp "$STUDY/cloud/pd/$ENTRY.json" src/worker/core/player/entryPD.basketball.json; else cp "$STUDY/cloud/pd/NONE.json" src/worker/core/player/entryPD.basketball.json; fi
+          echo "GROWTH_RD_SPEC=$PWD/$STUDY/cloud/pd/$BASE.json" >> "$GITHUB_ENV"
       - name: Run the native basketball worker
         shell: bash
         run: |
@@ -59,7 +61,7 @@ jobs:
           mkdir -p "$GROWTH_RD_OUT"
           git rev-parse HEAD HEAD:src > "$GROWTH_RD_OUT/source.txt"
           sha256sum src/worker/core/player/developSeason.basketball.ts src/worker/core/player/develop.ts >> "$GROWTH_RD_OUT/source.txt"
-          if [ -f src/worker/core/player/growthPD.basketball.json ]; then sha256sum src/worker/core/player/growthPD.basketball.json >> "$GROWTH_RD_OUT/source.txt"; fi
+          for f in growthPD entryPD; do if [ -f src/worker/core/player/$f.basketball.json ]; then sha256sum src/worker/core/player/$f.basketball.json >> "$GROWTH_RD_OUT/source.txt"; fi; done
           printf '%s\n' "$GITHUB_RUN_ID" "$GROWTH_RD_ARM" "$GROWTH_RD_START" "$GROWTH_RD_SEED" "$GROWTH_RD_YEARS" > "$GROWTH_RD_OUT/cell.txt"
           node --expose-gc node_modules/vitest/vitest.mjs run --project basketball --maxWorkers=1 --no-file-parallelism \
             "$STUDY/cloud/pd/pd-native.test.ts" 2>&1 | tee "$GROWTH_RD_OUT/vitest.log"
