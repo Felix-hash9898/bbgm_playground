@@ -1,8 +1,9 @@
 {
- "run": 3,
+ "run": 4,
  "arms": [
-  "OLDE1"
+  "PD1b",
+  "PD1bE1"
  ],
  "base": "fb38275a0",
- "note": "rerun OLDE1: OLD.json was gitignored (analysis/.gitignore **/old*.json) in run 47562745864"
+ "note": "PD1b = PD1 + young oiq learning (over-identification study 9); with and without entry probe E1"
 }
