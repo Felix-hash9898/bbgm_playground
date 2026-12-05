@@ -433,7 +433,7 @@ test.runIf(Boolean(process.env.GROWTH_RD_OUT))(
 		const seed = Number(process.env.GROWTH_RD_SEED);
 		const years = Number(process.env.GROWTH_RD_YEARS ?? 0);
 		const arm = process.env.GROWTH_RD_ARM ?? "";
-		expect(["K", "S1", "S2", "S3", "S4", "S5", "S6", "S7", "S6T1", "S6T2", "S8", "S8Y", "S9", "S9Q", "S6T3"].includes(arm)).toBe(true);
+		expect(["K", "S1", "S2", "S3", "S4", "S5", "S6", "S7", "S6T1", "S6T2", "S8", "S8Y", "S9", "S9Q", "S6T3", "S9c", "S10"].includes(arm)).toBe(true);
 		expect(
 			Number.isInteger(start) &&
 				start > 1900 &&

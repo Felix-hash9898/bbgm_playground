@@ -22,7 +22,9 @@ const ages = spec.ages as Record<string, AgeRow>;
 //         latent += m + young + sqrt(1 - f) L z + coaching; shown = floor(latent + sqrt(f / 2) L z'), z' fresh each
 //         season (a one-season transient). Changes made elsewhere (injuries, entry calibration) are absorbed into the
 //         latent. On the first call the latent is the shown rating (+.5 for the floor); no start transient.
-type TC = { f: Record<string, number>; m: Record<string, number[]> };
+//         Optional fp: {develop age: transient fraction} for the four physical ratings (stre spd jmp endu) in place of f.
+type TC = { f: Record<string, number>; m: Record<string, number[]>; fp?: Record<string, number> };
+const PHYSICAL = new Set<string>(["stre", "spd", "jmp", "endu"]);
 const tc = (spec as { tc?: TC }).tc;
 const young = (spec as { young?: Record<string, number[]> }).young;
 type RDRow = PlayerRatings & { rdLat?: number[]; rdShown?: number[]; rdCum?: number[] };
@@ -82,12 +84,14 @@ const developSeason = (
 		}
 		const zt = KEYS.map(() => clip3(realGauss(0, 1)));
 		const fa = tc.f[String(a)]!;
-		const sp = Math.sqrt(1 - fa);
-		const st = Math.sqrt(fa / 2);
+		const fpa = tc.fp?.[String(a)];
 		const m = tc.m[String(a)]!;
 		const nextLat: number[] = [];
 		const shown: number[] = [];
 		KEYS.forEach((key, i) => {
+			const fi = fpa !== undefined && PHYSICAL.has(key) ? fpa : fa;
+			const sp = Math.sqrt(1 - fi);
+			const st = Math.sqrt(fi / 2);
 			let x =
 				lat![i]! +
 				m[i]! +
