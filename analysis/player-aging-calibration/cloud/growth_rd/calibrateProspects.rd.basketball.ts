@@ -30,6 +30,45 @@ const rdOffset = (ratings: PlayerRatings & { rdCum?: number[] }, entryAge: numbe
 	ratings.rdCum = rdKeys.map(() => 0);
 };
 
+// Growth R&D (research only, arms with a "quality" block): a common quality factor at draft entry. Within each generated
+// class, every prospect's skill composite (the OVR formula's linear part without height) moves away from the class mean
+// by (k - 1) times its deviation, added equally to all fourteen non-height ratings, so the class's composite spread grows
+// by k while each prospect's composition (and height) is kept. Real draft classes never pass through here.
+const rdQualityK = (growthSpec as { quality?: { k: number } }).quality?.k;
+const qualityWeights: Partial<Record<keyof PlayerRatings, number>> = {
+	stre: 0.0777,
+	spd: 0.123,
+	jmp: 0.051,
+	endu: 0.0632,
+	ins: 0.0126,
+	dnk: 0.0286,
+	ft: 0.0202,
+	tp: 0.0726,
+	oiq: 0.133,
+	diq: 0.159,
+	drb: 0.059,
+	pss: 0.062,
+	fg: 0.01,
+	reb: 0.01,
+};
+const qualityKeys = Object.keys(qualityWeights) as (keyof PlayerRatings)[];
+const qualitySlope = qualityKeys.reduce((sum, key) => sum + qualityWeights[key]!, 0);
+const rdQuality = (ratingsList: PlayerRatings[]) => {
+	if (rdQualityK === undefined || ratingsList.length < 2) {
+		return;
+	}
+	const composite = ratingsList.map((ratings) =>
+		qualityKeys.reduce((sum, key) => sum + qualityWeights[key]! * (ratings[key] as number), 0),
+	);
+	const mean = composite.reduce((sum, value) => sum + value, 0) / composite.length;
+	ratingsList.forEach((ratings, i) => {
+		const delta = ((rdQualityK - 1) * (composite[i]! - mean)) / qualitySlope;
+		for (const key of qualityKeys) {
+			(ratings as Record<string, number>)[key] = limitRating((ratings[key] as number) + delta + 0.5);
+		}
+	});
+};
+
 const trained = [
 	"ins",
 	"dnk",
@@ -70,7 +109,10 @@ export async function calibrateGeneratedProspects<P extends PlayerWithoutKey>(
 		for (const key of trained) {
 			ratings[key] = limitRating(ratings[key] + points + (profile[key] ?? 0));
 		}
-		rdOffset(ratings, p.draft.year - p.born.year);
+	}
+	rdQuality(players.map((p) => p.ratings.at(-1)! as PlayerRatings));
+	for (const p of players) {
+		rdOffset(p.ratings.at(-1)! as PlayerRatings, p.draft.year - p.born.year);
 		await refresh(p);
 	}
 }
