@@ -1,21 +1,34 @@
 {
- "study": "11 controlled interventions",
+ "study": "20 causal GameSim Jacobian: one rating at a time, young +6 / veterans -6",
  "scenarios": [
-  "V0",
-  "V1",
-  "V2",
-  "V3",
-  "V4",
-  "V5",
-  "V6",
-  "V7",
-  "V8",
-  "Y0",
-  "Y1",
-  "Y2",
-  "Y3",
-  "Y4",
-  "Y5"
+  "JV_stre",
+  "JV_spd",
+  "JV_jmp",
+  "JV_endu",
+  "JV_ins",
+  "JV_dnk",
+  "JV_ft",
+  "JV_fg",
+  "JV_tp",
+  "JV_oiq",
+  "JV_diq",
+  "JV_drb",
+  "JV_pss",
+  "JV_reb",
+  "JY_stre",
+  "JY_spd",
+  "JY_jmp",
+  "JY_endu",
+  "JY_ins",
+  "JY_dnk",
+  "JY_ft",
+  "JY_fg",
+  "JY_tp",
+  "JY_oiq",
+  "JY_diq",
+  "JY_drb",
+  "JY_pss",
+  "JY_reb"
  ],
  "seeds": [
   201,
@@ -27,5 +40,5 @@
   207,
   208
  ],
- "note": "real 2021 opening, one group rating change, 1 season, fb38275a0 source"
+ "zero_reference": "V0/Y0 from run 47568595961 (same seeds, same harness)"
 }
