@@ -1,0 +1,17 @@
+A. star supply ceiling under evidence-compatible correlation (same generated entrants, pure development)
+  OLD                                              peak p90 71 p99 80 share>=65 0.287 >=70 0.127
+  PD5                                              peak p90 64 p99 71 share>=65 0.097 >=70 0.018
+  PD6                                              peak p90 65 p99 71 share>=65 0.114 >=70 0.023
+  PD6 + young rho upper bound (.28, lam .50)       peak p90 65 p99 72 share>=65 0.118 >=70 0.025
+  PD6 + young AND prime rho .28 (lam .50 to 28)    peak p90 66 p99 72 share>=65 0.126 >=70 0.031
+B. veteran OVR decline needed: OLD 30-33 cohort -6.7 OVR over 4 yrs vs PD5 -4.6 -> about -0.5 OVR/yr more (raw ~ -0.45)
+  spd   alone would need -3.7 pts/yr extra; evidence room: 0 (steals channel matched: PD -.037 vs real -.051 -> at most -0.4 spd)
+  diq   alone would need -2.8 pts/yr extra; evidence room: about -0.2/yr (steals gap .014 / .071)
+  oiq   alone would need -3.4 pts/yr extra; evidence room: about -0.5/yr more (TOV gap after PD5; AST already overshoots)
+  stre  alone would need -5.8 pts/yr extra; evidence room: no channel; strength physiology: small loss before 40 (about -0.5..-1/yr in PD already)
+  endu  alone would need -7.1 pts/yr extra; evidence room: no channel; VO2max -0.6..-0.9 %/yr ~ -1..-1.5 pts (PD already -1..-2)
+  drb   alone would need -7.6 pts/yr extra; evidence room: unknown (TOV shared with oiq)
+  pss   alone would need -7.3 pts/yr extra; evidence room: 0 (role-stable AST matched)
+  tp    alone would need -6.2 pts/yr extra; evidence room: 0 (3P% matched)
+  jmp   alone would need -8.8 pts/yr extra; evidence room: 0 (blocks matched or already faster than real)
+  sum of evidence room: spd -0.4*.123 + diq -0.2*.159 + oiq -0.5*.133 = -0.15 raw OVR/yr (needed about -0.45)
