@@ -244,3 +244,13 @@ def PD3():
 # move block / rebound lasting variance and lowered TS lasting variance (GameSim maps jmp negatively to TS).
 def PD3m():
     return PD1(mean=MEAN_PD3, sd=SD, name="PD3m", lam=LAM_PD2)
+
+
+# ---------------------------------------------------------------- PD4 (study 35): PD3m means, PD1 sds, kappa = 0,
+# young yearly common shock raised to the box-calibrated young reading (rating-level rho ~ .18 -> lambda .375 at 19-23),
+# prime .28 kept (not identifiable, physiological rationale only), none for veterans (box reading negative, FT compensation 0).
+LAM_PD4 = [.375, .375, .28, .28, .28, 0, 0, 0, 0, 0]
+
+
+def PD4():
+    return PD1(mean=MEAN_PD3, sd=SD, name="PD4", lam=LAM_PD4, kappa=0.0)
