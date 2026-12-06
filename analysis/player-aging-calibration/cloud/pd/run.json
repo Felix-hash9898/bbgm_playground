@@ -1,9 +1,8 @@
 {
- "round": "study 46 stage A: PD8 growth; PD8G1 selective declaration + real age mix; PD8G2 + pre-draft PD growth",
+ "round": "study 46 stage B: PD8G3 neutral coupling repair (PD pre-draft + base re-anchored to current entry); PD8G4 = G3 + oiq +10 (rookie TOV channel)",
  "arms": [
-  "PD8",
-  "PD8G1",
-  "PD8G2"
+  "PD8G3",
+  "PD8G4"
  ],
  "base": "fb38275a0"
 }
