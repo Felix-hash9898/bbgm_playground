@@ -254,3 +254,21 @@ LAM_PD4 = [.375, .375, .28, .28, .28, 0, 0, 0, 0, 0]
 
 def PD4():
     return PD1(mean=MEAN_PD3, sd=SD, name="PD4", lam=LAM_PD4, kappa=0.0)
+
+
+# ---------------------------------------------------------------- PD5 (study 39): PD4 + faster veteran oiq decline.
+# Role-stable veteran turnover rate (usage change ~0, assist share held) worsens +.04-.06 z/yr at 32-34 and +.12-.15 at 35+
+# in the real NBA vs +.01-.03 in PD4; turnovers' clean rating in GameSim is oiq (-.035 z per point), implied extra decline
+# -1.2 / -3; taken at ~60-70%: -0.35 at 31, -0.75 at 32-34, -1.5 at 36+.
+def _pd5_mean():
+    m = {k: list(v) for k, v in MEAN_PD3.items()}
+    add = {31: -0.35, 32: -0.75, 34: -0.75, 36: -1.5, 40: -1.5}
+    m["oiq"] = [v + add.get(a, 0.0) for v, a in zip(m["oiq"], AGEK)]
+    return m
+
+
+MEAN_PD5 = _pd5_mean()
+
+
+def PD5():
+    return PD1(mean=MEAN_PD5, sd=SD, name="PD5", lam=LAM_PD4, kappa=0.0)

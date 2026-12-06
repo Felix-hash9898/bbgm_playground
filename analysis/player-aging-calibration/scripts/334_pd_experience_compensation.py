@@ -38,8 +38,8 @@ def worlds():
     r = rates(r[r.season >= 1985])
     r["key"], r["pick"] = r.slug, r.draftPick
     W = {"real": r}
-    s = pd.read_parquet(os.path.join(ROOT, "data/rd_perf_rdPDV.parquet"))
-    for arm in ["OLD", "PD1", "PD3m"]:
+    s = pd.read_parquet(os.path.join(ROOT, "data/rd_perf_rdPDU.parquet"))
+    for arm in ["OLD", "PD1", "PD3m", "PD4"]:
         x = rates(s[s.arm == arm])
         x["bpm"] = x.obpm + x.dbpm
         x["key"] = x.league + "/" + x.pid.astype(str)

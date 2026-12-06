@@ -39,8 +39,8 @@ def worlds():
     r = rates(r[r.season >= 1985])
     r["key"] = r.slug
     W = {"real": r}
-    s = pd.read_parquet(os.path.join(ROOT, "data/rd_perf_rdPDV.parquet"))
-    for arm in ["OLD", "PD1", "PD1k0", "PD2", "PD3", "PD3m"]:
+    s = pd.read_parquet(os.path.join(ROOT, "data/rd_perf_rdPDU.parquet"))
+    for arm in ["OLD", "PD1", "PD1k0", "PD2", "PD3", "PD3m", "PD4"]:
         x = rates(s[s.arm == arm])
         x["key"] = x.league + "/" + x.pid.astype(str)
         x["season"] = x.season + x.league.map({l: i * 1000 for i, l in enumerate(sorted(x.league.unique()))})
