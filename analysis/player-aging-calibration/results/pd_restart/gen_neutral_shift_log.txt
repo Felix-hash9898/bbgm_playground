@@ -1,0 +1,2 @@
+age-mix-weighted rating gap OLD-predraft minus PD8-predraft (neutral base shift):
+{'stre': np.float64(-0.2), 'spd': np.float64(-0.6), 'jmp': np.float64(-0.6), 'endu': np.float64(5.5), 'ins': np.float64(-0.5), 'dnk': np.float64(0.2), 'ft': np.float64(-0.5), 'fg': np.float64(-0.9), 'tp': np.float64(-2.5), 'oiq': np.float64(7.6), 'diq': np.float64(8.4), 'drb': np.float64(-0.5), 'pss': np.float64(-0.4), 'reb': np.float64(1.0)}

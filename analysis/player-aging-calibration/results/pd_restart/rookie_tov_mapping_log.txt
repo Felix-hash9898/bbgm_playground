@@ -1,0 +1,9 @@
+rookie TOV z per rating point (PD7 rookies >=500 min, cross-section): {'r_oiq': np.float64(-0.0573), 'r_drb': np.float64(-0.0155), 'r_pss': np.float64(0.0617), 'r_ins': np.float64(0.0389), 'r_tp': np.float64(-0.0115), 'r_dnk': np.float64(-0.0185), 'r_fg': np.float64(-0.0227), 'c': np.float64(0.596)}
+rookie mean ratings by age at draft (PD7, first round, >=500 min):
+           r_oiq  r_diq  r_drb  r_pss  r_endu  r_spd   ovr  z_tov_r
+age_draft                                                          
+19          31.9   29.3   60.7   57.7    29.6   72.7  47.2      1.1
+20          37.9   36.6   55.0   51.9    34.1   63.5  49.2      0.6
+21          41.7   42.7   53.1   49.9    39.9   59.1  51.4      0.5
+22          42.2   44.9   48.6   44.4    42.8   53.8  50.3      0.3
+league 25-30 >=1000 min mean: {'r_oiq': 51.4, 'r_diq': 43.9, 'r_drb': 53.2, 'r_pss': 50.7, 'r_endu': 48.0, 'ovr': 56.2}
