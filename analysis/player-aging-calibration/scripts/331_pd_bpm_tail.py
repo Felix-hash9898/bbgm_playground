@@ -10,7 +10,7 @@ import numpy as np
 import pandas as pd
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ARMS = ["OLD", "PD1", "PD3m", "PD4"]
+ARMS = ["OLD", "PD1", "PD3m", "PD4", "PD5"]
 
 
 def tail(g, nteams):
@@ -43,7 +43,7 @@ def main():
     for s, g in r.groupby("season"):
         n = nt[s] if nt is not None else 30
         rows.append({"world": "real", "k": s, **tail(g, n)})
-    p = pd.read_parquet(os.path.join(ROOT, "data/rd_perf_rdPDU.parquet"))
+    p = pd.read_parquet(os.path.join(ROOT, "data/rd_perf_rdPDT.parquet"))
     p = p[p.arm.isin(ARMS) & (p.start != 1998)].copy()
     p["bpm"] = p.obpm + p.dbpm
     p["k"] = p.season - p.start

@@ -1,0 +1,19 @@
+== A. young skill change t->t+2 on minutes at t (per 1000 min), controlling level(t-1), age, pick band
+  real  ft_pct: n=533  minutes coef -0.0045 ± 0.0044 per 1000 min (= -0.071 sd of the change)
+  real  tp_pct: n=279  minutes coef -0.0079 ± 0.0042 per 1000 min (= -0.181 sd of the change)
+  OLD   ft_pct: n=3394  minutes coef -0.0036 ± 0.0019 per 1000 min (= -0.068 sd of the change)
+  OLD   tp_pct: n=2444  minutes coef +0.0012 ± 0.0020 per 1000 min (= +0.027 sd of the change)
+  PD1   ft_pct: n=2448  minutes coef -0.0050 ± 0.0024 per 1000 min (= -0.091 sd of the change)
+  PD1   tp_pct: n=1839  minutes coef +0.0009 ± 0.0023 per 1000 min (= +0.022 sd of the change)
+  PD3m  ft_pct: n=2374  minutes coef +0.0031 ± 0.0024 per 1000 min (= +0.056 sd of the change)
+  PD3m  tp_pct: n=1817  minutes coef +0.0037 ± 0.0022 per 1000 min (= +0.086 sd of the change)
+== B. veterans 30-36: lasting corr of athletic-index change with skill-index change (negative = compensation)
+  real  r = -0.251 ± 0.067 (n pairs h=1: 2352)
+  OLD   r = +0.677 ± 0.025 (n pairs h=1: 14063)
+  PD1   r = +0.012 ± 0.018 (n pairs h=1: 18596)
+  PD3m  r = -0.004 ± 0.022 (n pairs h=1: 18749)
+== C. veterans: change 29-30 -> 32-33 by anchor quintile (survivors >= 500 min) and presence
+  real: q0: dz +0.16 pres 0.37  q1: dz -0.03 pres 0.54  q2: dz -0.36 pres 0.70  q3: dz -0.60 pres 0.85  q4: dz -0.81 pres 0.91
+  OLD: q0: dz +0.31 pres 0.33  q1: dz +0.04 pres 0.47  q2: dz -0.08 pres 0.57  q3: dz -0.27 pres 0.70  q4: dz -0.64 pres 0.82
+  PD1: q0: dz +0.37 pres 0.48  q1: dz +0.10 pres 0.63  q2: dz -0.12 pres 0.69  q3: dz -0.26 pres 0.74  q4: dz -0.46 pres 0.80
+  PD3m: q0: dz +0.32 pres 0.46  q1: dz +0.03 pres 0.64  q2: dz -0.08 pres 0.69  q3: dz -0.24 pres 0.73  q4: dz -0.46 pres 0.79

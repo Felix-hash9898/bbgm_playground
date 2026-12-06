@@ -1,0 +1,87 @@
+spd-jmp (stl-blk) young
+spd-jmp (stl-blk) prime
+spd-jmp (stl-blk) vet
+ft-tp young
+ft-tp prime
+ft-tp vet
+ft-fg (2P%) young
+ft-fg (2P%) prime
+ft-fg (2P%) vet
+tp-fg (2P%) young
+tp-fg (2P%) prime
+tp-fg (2P%) vet
+pss-oiq (ast,-tov) young
+pss-oiq (ast,-tov) prime
+pss-oiq (ast,-tov) vet
+pss-diq (ast,stl) young
+pss-diq (ast,stl) prime
+pss-diq (ast,stl) vet
+reb-jmp (trb,blk) young
+reb-jmp (trb,blk) prime
+reb-jmp (trb,blk) vet
+ft-pss (shooting-passing) young
+ft-pss (shooting-passing) prime
+ft-pss (shooting-passing) vet
+diq-oiq (stl,-tov) young
+diq-oiq (stl,-tov) prime
+diq-oiq (stl,-tov) vet
+                                box_lasting                   rating_lasting                se
+world                                   OLD   PD1  PD3m  real            OLD   PD1  PD3m  real
+pair                      band                                                                
+diq-oiq (stl,-tov)        prime        0.12 -0.02 -0.10 -0.15           0.77  0.12  0.11  0.05
+                          vet          0.22 -0.02 -0.04 -0.18           0.77  0.12  0.12  0.08
+                          young        0.16 -0.07 -0.07  0.05           0.76  0.07  0.16  0.07
+ft-fg (2P%)               prime        0.53  0.10  0.08  0.05           0.81  0.38  0.33  0.07
+                          vet          0.89  0.13  0.04  0.21           0.82  0.40  0.40  0.13
+                          young        0.56  0.02  0.10 -0.15           0.81  0.35  0.37  0.09
+ft-pss (shooting-passing) prime        0.44 -0.05 -0.02  0.18           0.70  0.01  0.01  0.04
+                          vet          0.54 -0.00  0.01  0.01           0.69  0.04  0.02  0.08
+                          young        0.51 -0.08 -0.04  0.01           0.72  0.01  0.06  0.05
+ft-tp                     prime        1.36  0.32  0.35 -0.24           0.85  0.34  0.36  0.17
+                          vet           NaN  0.20  0.24  0.99           0.87  0.37  0.36  0.62
+                          young        0.65  0.22  0.31   NaN           0.83  0.35  0.40  2.48
+pss-diq (ast,stl)         prime        0.52 -0.04 -0.06  0.17           0.74 -0.01 -0.02  0.04
+                          vet          0.50  0.12  0.08  0.13           0.73 -0.00 -0.01  0.08
+                          young        0.58 -0.01  0.02  0.11           0.77  0.00  0.02  0.07
+pss-oiq (ast,-tov)        prime       -0.23 -0.34 -0.31 -0.41           0.47 -0.05 -0.00  0.03
+                          vet         -0.20 -0.28 -0.28 -0.40           0.44 -0.06 -0.00  0.03
+                          young       -0.09 -0.34 -0.28 -0.41           0.55 -0.00 -0.02  0.04
+reb-jmp (trb,blk)         prime        0.42  0.31  0.34  0.13           0.50  0.06  0.04  0.06
+                          vet          0.36  0.38  0.40  0.01           0.42  0.04  0.09  0.11
+                          young        0.51  0.29  0.40  0.10           0.50  0.11  0.12  0.07
+spd-jmp (stl-blk)         prime        0.23  0.06  0.11 -0.02           0.80  0.56  0.55  0.03
+                          vet          0.24  0.20  0.24  0.00           0.70  0.55  0.56  0.13
+                          young        0.37  0.11  0.18 -0.12           0.87  0.57  0.59  0.05
+tp-fg (2P%)               prime        2.63  0.80  0.78 -0.02           0.74  0.36  0.36  0.12
+                          vet           NaN  0.98  1.60  0.43           0.74  0.38  0.38  0.52
+                          young        1.23  0.64  1.29   NaN           0.76  0.34  0.38  0.13
+                                box_annual                   box_level                  
+world                                  OLD   PD1  PD3m  real       OLD   PD1  PD3m  real
+pair                      band                                                          
+diq-oiq (stl,-tov)        prime       0.03 -0.05 -0.03 -0.02      0.05 -0.07 -0.08 -0.18
+                          vet         0.02 -0.02 -0.04 -0.03     -0.02 -0.09 -0.09 -0.17
+                          young       0.10 -0.04 -0.06 -0.06      0.02 -0.11 -0.13 -0.22
+ft-fg (2P%)               prime       0.03  0.01  0.01  0.01     -0.12 -0.14 -0.15 -0.28
+                          vet         0.02  0.01  0.01 -0.03     -0.15 -0.14 -0.14 -0.23
+                          young       0.07 -0.01  0.01  0.02     -0.13 -0.15 -0.16 -0.29
+ft-pss (shooting-passing) prime       0.09 -0.01 -0.02  0.01      0.29  0.16  0.20  0.32
+                          vet         0.05 -0.01 -0.01 -0.00      0.25  0.11  0.14  0.31
+                          young       0.20 -0.03 -0.01  0.02      0.26  0.17  0.18  0.32
+ft-tp                     prime       0.03  0.00  0.02  0.04      0.30  0.23  0.21  0.27
+                          vet         0.02  0.01  0.04  0.02      0.27  0.20  0.19  0.26
+                          young       0.05  0.00  0.04  0.01      0.28  0.21  0.21  0.28
+pss-diq (ast,stl)         prime       0.22  0.05  0.05  0.05      0.25  0.10  0.12  0.49
+                          vet         0.24  0.06  0.08  0.04      0.17  0.08  0.11  0.44
+                          young       0.30  0.05  0.08  0.06      0.16  0.09  0.11  0.47
+pss-oiq (ast,-tov)        prime      -0.11 -0.21 -0.21 -0.28     -0.12 -0.23 -0.21 -0.36
+                          vet        -0.16 -0.22 -0.23 -0.31     -0.20 -0.25 -0.23 -0.38
+                          young      -0.02 -0.20 -0.21 -0.36     -0.19 -0.31 -0.28 -0.44
+reb-jmp (trb,blk)         prime       0.30  0.25  0.26  0.11      0.63  0.63  0.63  0.64
+                          vet         0.29  0.26  0.27  0.11      0.59  0.62  0.63  0.64
+                          young       0.32  0.26  0.26  0.13      0.59  0.61  0.61  0.64
+spd-jmp (stl-blk)         prime       0.08  0.04  0.04  0.05      0.02 -0.10 -0.10 -0.25
+                          vet         0.08  0.04  0.03  0.06      0.02 -0.10 -0.11 -0.24
+                          young       0.12  0.05  0.04  0.11     -0.04 -0.08 -0.11 -0.23
+tp-fg (2P%)               prime       0.06  0.05  0.04  0.05     -0.00 -0.04 -0.05  0.02
+                          vet         0.09  0.06  0.06  0.04     -0.04 -0.04 -0.05  0.06
+                          young       0.09  0.06  0.02  0.02     -0.02 -0.04 -0.06  0.03

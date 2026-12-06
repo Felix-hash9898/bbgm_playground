@@ -8,11 +8,11 @@ import numpy as np
 import pandas as pd
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ARMS = ["OLD", "PD1", "PD1k0", "PD3m", "PD4"]
+ARMS = ["OLD", "PD1", "PD3m", "PD4", "PD5"]
 
 
 def main():
-    p = pd.read_parquet(os.path.join(ROOT, "data/rd_perf_rdPDU.parquet"))
+    p = pd.read_parquet(os.path.join(ROOT, "data/rd_perf_rdPDT.parquet"))
     p = p[p.arm.isin(ARMS) & (p.start != 1998) & (p["min"] > 0)].copy()
     p["k"] = p.season - p.start
     rows = []

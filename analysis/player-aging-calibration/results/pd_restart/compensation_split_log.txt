@@ -1,0 +1,12 @@
+stl36+blk36+ftr  vs ft_pct  vet  : real +0.01±0.13  OLD +0.91±0.06  PD1 -0.14±0.03  PD3m -0.16±0.02
+stl36+blk36+ftr  vs ft_pct  young: real +0.04±0.08  OLD +0.73±0.02  PD1 -0.22±0.02  PD3m -0.22±0.03
+stl36+blk36      vs ft_pct  vet  : real +0.02±0.09  OLD +0.82±0.07  PD1 +0.01±0.02  PD3m -0.01±0.02
+stl36+blk36      vs ft_pct  young: real -0.15±0.06  OLD +0.72±0.03  PD1 -0.07±0.02  PD3m -0.08±0.02
+stl36+blk36+ftr  vs ntov    vet  : real -0.15±0.07  OLD +0.29±0.03  PD1 -0.00±0.02  PD3m +0.04±0.03
+stl36+blk36+ftr  vs ntov    young: real -0.03±0.06  OLD +0.34±0.02  PD1 -0.07±0.02  PD3m -0.05±0.03
+stl36+blk36      vs ntov    vet  : real -0.07±0.08  OLD +0.24±0.02  PD1 -0.04±0.02  PD3m -0.02±0.02
+stl36+blk36      vs ntov    young: real +0.13±0.04  OLD +0.30±0.02  PD1 -0.10±0.02  PD3m -0.09±0.02
+stl36+blk36+ftr  vs astpu   vet  : real -0.16±0.11  OLD +0.25±0.02  PD1 +0.13±0.03  PD3m +0.09±0.03
+stl36+blk36+ftr  vs astpu   young: real -0.09±0.04  OLD +0.38±0.02  PD1 +0.07±0.01  PD3m +0.06±0.01
+stl36+blk36      vs astpu   vet  : real +0.01±0.07  OLD +0.26±0.02  PD1 +0.04±0.02  PD3m +0.01±0.02
+stl36+blk36      vs astpu   young: real -0.05±0.06  OLD +0.35±0.02  PD1 -0.05±0.01  PD3m -0.04±0.02
