@@ -153,7 +153,7 @@ function formulaSelfTest(arm: string) {
 		const expCorr: number | undefined = spec.selftest.corrMean;
 		ok =
 			(expCorr === undefined || Math.abs(corrMean - expCorr) < 0.03) &&
-			spec.name === arm.replace(/E\d+$/, "") &&
+			spec.name === arm.replace(/[EG]\d+/g, "") &&
 			cols.every((c) => c >= 0) &&
 			dMean < 0.4 &&
 			dSd < 0.08 &&
@@ -456,7 +456,7 @@ test.runIf(Boolean(process.env.GROWTH_RD_OUT))(
 		const seed = Number(process.env.GROWTH_RD_SEED);
 		const years = Number(process.env.GROWTH_RD_YEARS ?? 0);
 		const arm = process.env.GROWTH_RD_ARM ?? "";
-		expect(["OLD", "PD1", "OLDE1", "PD1E1", "PD1b", "PD1bE1", "PD1k0", "PD2", "PD3", "PD3m", "PD4", "PD5", "PD6", "PD7", "PD7x"].includes(arm)).toBe(true);
+		expect(["OLD", "PD1", "OLDE1", "PD1E1", "PD1b", "PD1bE1", "PD1k0", "PD2", "PD3", "PD3m", "PD4", "PD5", "PD6", "PD7", "PD7x", "PD8", "PD8G1", "PD8G2", "PD8G3", "PD8G4", "OLDG1", "OLDG2", "OLDG3", "OLDG4"].includes(arm)).toBe(true);
 		expect(
 			Number.isInteger(start) &&
 				start > 1900 &&

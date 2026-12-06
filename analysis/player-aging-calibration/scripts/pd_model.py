@@ -331,3 +331,23 @@ MEAN_PD7X = _pd7x_mean()
 
 def PD7x():
     return PD1(mean=MEAN_PD7X, sd=SD, name="PD7x", lam=LAM_PD4, kappa=0.0)
+
+
+# ---------------------------------------------------------------- PD8 (study 46): final growth after the PD7 audit.
+# PD7 audit: stre extra (-1.0..-1.7/yr at 34-40) exceeded the stated physiology range (-0.15..-0.8) -> reverted to PD5;
+# spd -0.4 / diq -0.2 rested on a steals gap with opposite sign at 32-34 and 35+ (pooled ~0) -> reverted to PD5.
+# Kept: veteran oiq of PD7 (over-identified: role-stable TOV, FTA, BPM agree; AST slightly over; a drb source would
+# overshoot AST 3x) and endu -1 extra at 31-34 (clean channel: role-stable starters' minutes per game at fixed BPM,
+# real 28+ -.67 +- .10, PD7 -.64), capped at -2.3/yr at 36+ (VO2max upper bound with reduced training).
+def _pd8_mean():
+    m = {k: list(v) for k, v in MEAN_PD5.items()}
+    m["oiq"] = list(MEAN_PD7["oiq"])
+    m["endu"] = [3.0, 3.0, 1.0, 0.5, 0.0, -1.8, -2.0, -2.2, -2.3, -2.3]
+    return m
+
+
+MEAN_PD8 = _pd8_mean()
+
+
+def PD8():
+    return PD1(mean=MEAN_PD8, sd=SD, name="PD8", lam=LAM_PD4, kappa=0.0)

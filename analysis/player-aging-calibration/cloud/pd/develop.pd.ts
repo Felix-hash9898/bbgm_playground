@@ -13,6 +13,9 @@ import limitRatingPD from "./limitRating.ts";
 // the first in-league development of a generated player after his draft, by overall-pick band (scripts/312_pd_entry.py).
 // Empty spec ({}) for arms without an entry probe. Real players (srID) are never touched.
 import entrySpec from "./entryPD.basketball.json";
+// study 46: generator spec; predraft "PD" develops prospects with the arm's own growth (default: fb38275a0 formula)
+import genSpec from "./genPD.basketball.json";
+const GEN = genSpec as { predraft?: string };
 const PD_ENTRY = entrySpec as {
 	keys?: string[];
 	edges?: number[];
@@ -187,7 +190,7 @@ const develop = async (
 		}
 
 		if (!ratings.locked) {
-			setPreDraft(p.tid === PLAYER.UNDRAFTED);
+			setPreDraft(p.tid === PLAYER.UNDRAFTED && GEN.predraft !== "PD");
 			try {
 				await developSeason(ratings, age, p.srID, coachingLevel, false);
 			} finally {
