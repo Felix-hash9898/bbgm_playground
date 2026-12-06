@@ -315,3 +315,19 @@ MEAN_PD7 = _pd7_mean()
 
 def PD7():
     return PD1(mean=MEAN_PD7, sd=SD, name="PD7", lam=LAM_PD4, kappa=0.0)
+
+
+# ---------------------------------------------------------------- PD7x (study 44): dose-response ORACLE, not a candidate.
+# PD7 + endurance -6/yr extra at 31+ (raw OVR about -0.38/yr).  endu has no box channel in the causal GameSim Jacobian, so
+# this isolates "veteran OVR decline -> frozen rotation/retirement -> league age".  Violates physiology (about +4 %/yr VO2max).
+def _pd7x_mean():
+    m = {k: list(v) for k, v in MEAN_PD7.items()}
+    m["endu"] = [round(v + (-6.0 if a >= 31 else 0.0), 3) for v, a in zip(m["endu"], AGEK)]
+    return m
+
+
+MEAN_PD7X = _pd7x_mean()
+
+
+def PD7x():
+    return PD1(mean=MEAN_PD7X, sd=SD, name="PD7x", lam=LAM_PD4, kappa=0.0)

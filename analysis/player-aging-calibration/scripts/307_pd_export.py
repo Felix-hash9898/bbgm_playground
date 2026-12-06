@@ -49,7 +49,7 @@ def main(name):
     if name == "OLD":
         spec = {"name": "OLD"}
     else:
-        model = {"PD1": M.PD1, "PD1b": M.PD1b, "PD1k0": lambda: M.PD1(kappa=0.0, name="PD1k0"), "PD2": M.PD2, "PD3": M.PD3, "PD3m": M.PD3m, "PD4": M.PD4, "PD5": M.PD5, "PD6": M.PD6, "PD7": M.PD7}[name]()
+        model = {"PD1": M.PD1, "PD1b": M.PD1b, "PD1k0": lambda: M.PD1(kappa=0.0, name="PD1k0"), "PD2": M.PD2, "PD3": M.PD3, "PD3m": M.PD3m, "PD4": M.PD4, "PD5": M.PD5, "PD6": M.PD6, "PD7": M.PD7, "PD7x": M.PD7x}[name]()
         spec = spec_of(model, name)
         spec["selftest"] = port_selftest(spec)
         # cross-check the port against the Python model's own step (same parameters, independent code path)

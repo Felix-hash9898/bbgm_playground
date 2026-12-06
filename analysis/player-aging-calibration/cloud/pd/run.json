@@ -1,7 +1,7 @@
 {
- "round": "PD7 (PD5 + all evidence-room veteran declines at upper bound; study 43)",
+ "round": "PD7x oracle (PD7 + endu -6/yr at 31+; dose-response for league age; study 44)",
  "arms": [
-  "PD7"
+  "PD7x"
  ],
  "base": "fb38275a0"
 }
