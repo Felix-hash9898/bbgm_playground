@@ -52,6 +52,7 @@ def world_real():
     r = rates(r)
     r = zs(r, "season")
     r["hgt_in"] = r.height
+    r["draftPick"] = (r.draftRound - 1) * 30 + r.draftPick       # source pick is within round
     dr = r[(r.draftYear.between(1995, 2019)) & r.draftPick.between(1, 60)]
     first = dr[dr.season == dr.draftYear + 1].copy()
     # class roster: every drafted player of the class, even with no NBA minutes in the rookie season
@@ -66,7 +67,7 @@ def world_real():
 
 
 def world_sim(arm):
-    s = pd.read_parquet(os.path.join(ROOT, "data/rd_perf_rdPDQ.parquet"))
+    s = pd.read_parquet(os.path.join(ROOT, f"data/rd_perf_rd{os.environ.get('PANEL', 'PDQ')}.parquet"))
     s = s[(s.arm == arm) & (s.start != 1998)].copy()
     s = rates(s)
     s = zs(s, ["league", "season"])
@@ -117,10 +118,10 @@ def by_age(name, c):
 def main():
     W = {"real": world_real()}
     W["real06"] = W["real"][W["real"].draftYear >= 2006]
-    for a in ["OLD", "PD5", "PD7"]:
+    for a in os.environ.get("ARMS", "OLD,PD5,PD7").split(","):
         W[a] = world_sim(a)
     T = pd.DataFrame(sum((summarise(k, v) for k, v in W.items()), []))
-    T.to_csv(os.path.join(ROOT, "results/pd_restart/draft_entry.csv"), index=False)
+    T.to_csv(os.path.join(ROOT, f"results/pd_restart/draft_entry{os.environ.get('TAG', '')}.csv"), index=False)
     pd.set_option("display.width", 250)
     pd.set_option("display.max_columns", 40)
     for b in ["1-5", "6-14", "15-30", "31-60"]:
@@ -130,7 +131,7 @@ def main():
     print(pd.DataFrame([level_corr(k, v) for k, v in W.items()]).round(3).to_string(index=False))
     print("== first round, by age at draft")
     A = pd.DataFrame(sum((by_age(k, v) for k, v in W.items()), []))
-    A.to_csv(os.path.join(ROOT, "results/pd_restart/draft_entry_age.csv"), index=False)
+    A.to_csv(os.path.join(ROOT, f"results/pd_restart/draft_entry_age{os.environ.get('TAG', '')}.csv"), index=False)
     print(A.round(3).to_string(index=False))
     print("== age at draft distribution (share)")
     print(pd.DataFrame({k: v.age_draft.clip(18, 24).value_counts(normalize=True).sort_index() for k, v in W.items()}).round(3).to_string())

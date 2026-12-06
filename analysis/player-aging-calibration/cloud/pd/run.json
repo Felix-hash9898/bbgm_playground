@@ -1,8 +1,8 @@
 {
- "round": "study 46 stage B: PD8G3 neutral coupling repair (PD pre-draft + base re-anchored to current entry); PD8G4 = G3 + oiq +10 (rookie TOV channel)",
+ "round": "study 48 ablation: OLDG1 (declaration/age mix under OLD growth); PD8G5 = G4 with oiq +14.4 (rookie TOV fine calibration)",
  "arms": [
-  "PD8G3",
-  "PD8G4"
+  "OLDG1",
+  "PD8G5"
  ],
  "base": "fb38275a0"
 }

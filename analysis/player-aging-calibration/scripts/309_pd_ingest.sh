@@ -15,9 +15,10 @@ d, oldsha, arms = sys.argv[1], sys.argv[2], sys.argv[3:]
 bad = []
 for arm in arms:
     import re
-    base = re.sub(r"E\d+$", "", arm); entry = arm[len(base):]
+    base = re.sub(r"[EG]\d+", "", arm)
+    entry = "".join(re.findall(r"E\d+", arm[len(base):])); gen = "".join(re.findall(r"G\d+", arm[len(base):]))
     h = lambda f: hashlib.sha256(open(f"cloud/pd/{f}.json", "rb").read()).hexdigest()
-    wants = [oldsha] if arm == "OLD" else [h(base)] + ([h(entry)] if entry else [])
+    wants = [oldsha] if arm == "OLD" else [h(base)] + ([h(entry)] if entry else []) + ([h(gen)] if gen else [])
     cells = sorted(glob.glob(f"{d}/cells/{arm}__*"))
     for c in cells:
         st = json.load(open(f"{c}/selftest.json"))
