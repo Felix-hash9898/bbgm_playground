@@ -292,3 +292,26 @@ MEAN_PD6 = _pd6_mean()
 
 def PD6():
     return PD1(mean=MEAN_PD6, sd=SD, name="PD6", lam=LAM_PD4, kappa=0.0)
+
+
+# ---------------------------------------------------------------- PD7 (study 43): empirical test of the sec. 42 bound.
+# PD5 plus every veteran decline that still has evidence room, each at its upper bound:
+#   spd  -0.4 (31+)  steals channel gap;  diq -0.2 (31+) steals gap;  oiq -0.5 more (32+, -0.25 at 31) role-stable TOV gap;
+#   endu -1.0 (31+)  VO2max -0.6..-1.5 %/yr in trained men (rating sd 15.3 ~ 10 % VO2max -> 0.65 %/pt);
+#   stre -0.5 (32+)  trained-lifter strength -0.2..-1 %/yr at 35-40 (rating sd 13.1 ~ 17 % -> 1.3 %/pt).
+# About -0.25 raw OVR/yr extra.  If league age and retention still stay near PD5, the bound is confirmed by simulation.
+def _pd7_mean():
+    m = {k: list(v) for k, v in MEAN_PD5.items()}
+    add = {"spd": {31: -.4, 32: -.4, 34: -.4, 36: -.4, 40: -.4}, "diq": {31: -.2, 32: -.2, 34: -.2, 36: -.2, 40: -.2},
+           "oiq": {31: -.25, 32: -.5, 34: -.5, 36: -.5, 40: -.5}, "endu": {31: -1., 32: -1., 34: -1., 36: -1., 40: -1.},
+           "stre": {32: -.5, 34: -.5, 36: -.5, 40: -.5}}
+    for k, d in add.items():
+        m[k] = [round(v + d.get(a, 0.0), 3) for v, a in zip(m[k], AGEK)]
+    return m
+
+
+MEAN_PD7 = _pd7_mean()
+
+
+def PD7():
+    return PD1(mean=MEAN_PD7, sd=SD, name="PD7", lam=LAM_PD4, kappa=0.0)

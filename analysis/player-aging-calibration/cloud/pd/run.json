@@ -1,7 +1,7 @@
 {
- "round": "PD6 (PD5 + kappa mean contribution folded into means; study 41)",
+ "round": "PD7 (PD5 + all evidence-room veteran declines at upper bound; study 43)",
  "arms": [
-  "PD6"
+  "PD7"
  ],
  "base": "fb38275a0"
 }
