@@ -24,7 +24,7 @@ import numpy as np
 import pandas as pd
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-RUNS = {"OLD": "47479971348", "PD1": "47479971348", "PD4": "47586157038", "PD5": "47588787868"}
+RUNS = {"OLD": "47479971348", "PD1": "47479971348", "PD4": "47586157038", "PD5": "47588787868", "PD7": "47595152351"}
 OUT = os.path.join(ROOT, "results/pd_restart")
 
 
@@ -109,7 +109,7 @@ def main():
     D.to_parquet(os.path.join(ROOT, "data/pd_cohort_r4.parquet"))
     pd.set_option("display.width", 260)
     pd.set_option("display.max_rows", 400)
-    arms = ["OLD", "PD1", "PD4", "PD5"]
+    arms = ["OLD", "PD1", "PD4", "PD5", "PD7"]
     # A: initial cohort by starting age
     I = D[D.cohort == "init"].copy()
     I["ageg"] = pd.cut(I.age0, [0, 24, 29, 33, 50], labels=["<=24", "25-29", "30-33", "34+"])
