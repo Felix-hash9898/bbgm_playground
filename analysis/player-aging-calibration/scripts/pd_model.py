@@ -272,3 +272,23 @@ MEAN_PD5 = _pd5_mean()
 
 def PD5():
     return PD1(mean=MEAN_PD5, sd=SD, name="PD5", lam=LAM_PD4, kappa=0.0)
+
+
+# ---------------------------------------------------------------- PD6 (study 41): PD5 with kappa's population-average
+# contribution folded back into the means.  PD1's technical means reproduced the measured age curves WITH kappa .02, whose
+# average term kappa*(REF - r) adds +0.1..+0.4/yr to young technical ratings (players are below REF); kappa = 0 removed that
+# too, slowing young learning below the measured curves (young FT%, role-stable TOV).  PD6 keeps kappa = 0 (no level
+# dependence) and restores the mean age curve (results/pd_restart/kappa_mean_contrib.csv, PD3m world).
+def _pd6_mean():
+    import os as _os
+    import pandas as _pd
+    c = _pd.read_csv(_os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))),
+                                   "results/pd_restart/kappa_mean_contrib.csv"), index_col=0)
+    return {k: [round(v + float(c.loc[a, k]), 3) for v, a in zip(MEAN_PD5[k], AGEK)] for k in KEYS}
+
+
+MEAN_PD6 = _pd6_mean()
+
+
+def PD6():
+    return PD1(mean=MEAN_PD6, sd=SD, name="PD6", lam=LAM_PD4, kappa=0.0)

@@ -1,7 +1,7 @@
 {
- "round": "PD5 (PD4 + role-stable-TOV veteran oiq decline; study 39)",
+ "round": "PD6 (PD5 + kappa mean contribution folded into means; study 41)",
  "arms": [
-  "PD5"
+  "PD6"
  ],
  "base": "fb38275a0"
 }
