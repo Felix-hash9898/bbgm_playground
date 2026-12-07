@@ -1,0 +1,218 @@
+Giannis Antetokounmpo (born 1994)
+  2016 age 22 OVR 64 POT 71 oiq  51 pss  66 tp  36 ft  43 spd  62 reb  59 | 82 gp  17.5 ppg  4.2 apg bpm  +3.9
+  2017 age 23 OVR 67 POT 71 oiq  58 pss  68 tp  39 ft  42 spd  63 reb  58 | 63 gp  17.0 ppg  6.9 apg bpm  +8.1
+  2018 age 24 OVR 68 POT 72 oiq  64 pss  69 tp  41 ft  44 spd  63 reb  56 | 59 gp  16.6 ppg  7.5 apg bpm  +8.1
+  2019 age 25 OVR 68 POT 71 oiq  58 pss  67 tp  43 ft  53 spd  64 reb  55 | 64 gp  19.9 ppg  7.3 apg bpm  +7.9
+  2020 age 26 OVR 69 POT 72 oiq  62 pss  68 tp  43 ft  54 spd  64 reb  56 | 75 gp  20.1 ppg  7.5 apg bpm  +8.6
+  2021 age 27 OVR 69 POT 70 oiq  65 pss  69 tp  42 ft  53 spd  64 reb  56 | 66 gp  19.7 ppg  6.1 apg bpm  +6.7
+  2022 age 28 OVR 68 POT 68 oiq  63 pss  70 tp  44 ft  51 spd  63 reb  57 | 68 gp  17.7 ppg  7.8 apg bpm  +7.8
+  2023 age 29 OVR 66 POT 66 oiq  60 pss  70 tp  40 ft  48 spd  63 reb  56 | 76 gp  17.9 ppg  7.4 apg bpm  +6.4
+  2024 age 30 OVR 65 POT 65 oiq  56 pss  68 tp  40 ft  53 spd  62 reb  56 | 64 gp  16.5 ppg  6.6 apg bpm  +3.3
+  2025 age 31 OVR 64 POT 64 oiq  56 pss  64 tp  41 ft  57 spd  62 reb  56 | 72 gp  14.6 ppg  5.6 apg bpm  +1.3
+  2026 age 32 OVR 63 POT 63 oiq  51 pss  59 tp  39 ft  56 spd  61 reb  55
+Jimmy Butler (born 1989)
+  2016 age 27 OVR 69 POT 70 oiq  68 pss  64 tp  38 ft  60 spd  78 reb  56 | 61 gp  21.5 ppg  7.0 apg bpm +11.0
+  2017 age 28 OVR 69 POT 70 oiq  70 pss  60 tp  37 ft  58 spd  77 reb  56 | 75 gp  20.8 ppg  6.4 apg bpm +10.9
+  2018 age 29 OVR 69 POT 69 oiq  71 pss  63 tp  35 ft  56 spd  75 reb  56 | 71 gp  17.5 ppg  6.7 apg bpm +10.6
+  2019 age 30 OVR 69 POT 69 oiq  72 pss  63 tp  32 ft  55 spd  74 reb  55 | 76 gp  19.6 ppg  7.4 apg bpm +10.8
+  2020 age 31 OVR 70 POT 70 oiq  74 pss  62 tp  32 ft  58 spd  75 reb  53 | 63 gp  19.0 ppg  7.5 apg bpm +11.1
+  2021 age 32 OVR 70 POT 70 oiq  70 pss  63 tp  31 ft  57 spd  75 reb  50 | 64 gp  17.1 ppg  7.3 apg bpm  +9.5
+  2022 age 33 OVR 69 POT 69 oiq  67 pss  62 tp  28 ft  52 spd  73 reb  47 | 73 gp  17.8 ppg  7.3 apg bpm  +8.1
+  2023 age 34 OVR 68 POT 68 oiq  66 pss  62 tp  30 ft  56 spd  70 reb  46 | 70 gp  18.0 ppg  7.7 apg bpm  +7.6
+  2024 age 35 OVR 66 POT 66 oiq  61 pss  65 tp  27 ft  51 spd  69 reb  45 | 66 gp  14.9 ppg  6.9 apg bpm  +5.8
+  2025 age 36 OVR 65 POT 65 oiq  56 pss  64 tp  26 ft  44 spd  68 reb  41 | 72 gp  15.8 ppg  5.9 apg bpm  +3.6
+  2026 age 37 OVR 62 POT 62 oiq  53 pss  65 tp  25 ft  42 spd  64 reb  35
+Stephen Curry (born 1988)
+  2016 age 28 OVR 78 POT 78 oiq  68 pss  90 tp  79 ft  77 spd  76 reb  59 | 69 gp  35.7 ppg  9.8 apg bpm +20.0
+  2017 age 29 OVR 77 POT 77 oiq  66 pss  93 tp  78 ft  76 spd  76 reb  56 | 51 gp  32.9 ppg 10.3 apg bpm +19.1
+  2018 age 30 OVR 77 POT 77 oiq  63 pss  89 tp  79 ft  80 spd  75 reb  56 | 59 gp  30.0 ppg  9.7 apg bpm +17.9
+  2019 age 31 OVR 76 POT 76 oiq  62 pss  91 tp  78 ft  76 spd  74 reb  55 | 68 gp  28.5 ppg 11.3 apg bpm +14.9
+  2019 age 31 OVR 74 POT 74 oiq  62 pss  91 tp  78 ft  76 spd  67 reb  55 | 68 gp  28.5 ppg 11.3 apg bpm +14.9
+  2020 age 32 OVR 73 POT 73 oiq  60 pss  92 tp  80 ft  79 spd  66 reb  54 | 74 gp  30.9 ppg 10.6 apg bpm +15.5
+  2021 age 33 OVR 72 POT 72 oiq  58 pss  90 tp  78 ft  80 spd  66 reb  52 | 65 gp  26.7 ppg 10.5 apg bpm +14.4
+  2022 age 34 OVR 72 POT 72 oiq  52 pss  90 tp  75 ft  80 spd  66 reb  51 | 59 gp  31.9 ppg 10.1 apg bpm +14.9
+  2023 age 35 OVR 71 POT 71 oiq  47 pss  89 tp  76 ft  81 spd  64 reb  49 | 67 gp  28.6 ppg 10.1 apg bpm +10.5
+  2024 age 36 OVR 68 POT 68 oiq  42 pss  85 tp  72 ft  73 spd  62 reb  45 | 75 gp  24.2 ppg  8.9 apg bpm  +8.3
+  2025 age 37 OVR 67 POT 67 oiq  41 pss  84 tp  68 ft  69 spd  61 reb  43 | 73 gp  23.2 ppg  8.8 apg bpm  +6.5
+  2026 age 38 OVR 66 POT 66 oiq  38 pss  84 tp  68 ft  70 spd  58 reb  42
+Tim Duncan (born 1976)
+  2016 age 40 OVR 53 POT 53 oiq  44 pss  64 tp  37 ft  43 spd  29 reb  66 | 73 gp   8.0 ppg  1.8 apg bpm  -0.1
+  2017 age 41 OVR 51 POT 51 oiq  41 pss  61 tp  36 ft  40 spd  28 reb  67 | 77 gp   9.1 ppg  2.4 apg bpm  +2.2
+  2018 age 42 OVR 48 POT 48 oiq  37 pss  57 tp  33 ft  37 spd  27 reb  64 | 78 gp   3.1 ppg  0.4 apg bpm  -3.0
+Kevin Durant (born 1988)
+  2016 age 28 OVR 74 POT 75 oiq  59 pss  82 tp  53 ft  75 spd  78 reb  66 | 72 gp  30.0 ppg  6.8 apg bpm +12.9
+  2017 age 29 OVR 75 POT 75 oiq  57 pss  81 tp  55 ft  75 spd  79 reb  70 | 66 gp  32.8 ppg  8.7 apg bpm +17.8
+  2018 age 30 OVR 74 POT 74 oiq  55 pss  76 tp  57 ft  76 spd  79 reb  69 | 50 gp  31.3 ppg 10.0 apg bpm +18.0
+  2019 age 31 OVR 72 POT 72 oiq  53 pss  77 tp  53 ft  64 spd  77 reb  69 | 78 gp  29.8 ppg  9.2 apg bpm +16.3
+  2020 age 32 OVR 71 POT 71 oiq  50 pss  74 tp  51 ft  66 spd  75 reb  67 | 59 gp  31.7 ppg  6.7 apg bpm +13.7
+  2021 age 33 OVR 70 POT 70 oiq  51 pss  75 tp  49 ft  61 spd  70 reb  67 | 67 gp  29.5 ppg  6.0 apg bpm +11.3
+  2022 age 34 OVR 68 POT 68 oiq  50 pss  73 tp  47 ft  64 spd  67 reb  68 | 48 gp  29.5 ppg  5.2 apg bpm  +8.7
+  2023 age 35 OVR 66 POT 66 oiq  46 pss  70 tp  40 ft  59 spd  67 reb  69 | 65 gp  27.3 ppg  5.0 apg bpm  +6.6
+  2024 age 36 OVR 64 POT 64 oiq  46 pss  70 tp  32 ft  59 spd  63 reb  67 | 66 gp  25.0 ppg  6.6 apg bpm  +5.6
+  2025 age 37 OVR 62 POT 62 oiq  43 pss  71 tp  28 ft  61 spd  64 reb  63 | 75 gp  21.9 ppg  6.3 apg bpm  +4.3
+  2026 age 38 OVR 59 POT 59 oiq  42 pss  71 tp  26 ft  61 spd  58 reb  62
+Kevin Garnett (born 1976)
+  2016 age 40 OVR 39 POT 39 oiq  46 pss  56 tp  35 ft  38 spd  12 reb  59 |  5 gp   0.8 ppg  0.4 apg bpm  +8.6
+Rudy Gobert (born 1992)
+  2016 age 24 OVR 55 POT 59 oiq  46 pss  53 tp  10 ft  20 spd  49 reb  78 | 70 gp   9.4 ppg  2.2 apg bpm  -0.7
+  2017 age 25 OVR 56 POT 58 oiq  47 pss  52 tp  12 ft  24 spd  49 reb  80 | 80 gp   9.1 ppg  2.1 apg bpm  +1.8
+  2018 age 26 OVR 57 POT 59 oiq  48 pss  55 tp  10 ft  29 spd  49 reb  79 | 79 gp  10.7 ppg  3.2 apg bpm  +1.3
+  2019 age 27 OVR 57 POT 58 oiq  44 pss  56 tp  14 ft  35 spd  49 reb  77 | 85 gp  10.7 ppg  2.5 apg bpm  +0.8
+  2020 age 28 OVR 57 POT 57 oiq  40 pss  58 tp  15 ft  35 spd  51 reb  77 | 66 gp   9.2 ppg  1.9 apg bpm  -0.2
+  2021 age 29 OVR 58 POT 58 oiq  43 pss  56 tp  18 ft  32 spd  51 reb  77 | 50 gp  11.1 ppg  1.8 apg bpm  -1.1
+  2022 age 30 OVR 57 POT 57 oiq  47 pss  55 tp  15 ft  36 spd  50 reb  74 | 67 gp  11.6 ppg  1.7 apg bpm  -0.7
+  2023 age 31 OVR 56 POT 56 oiq  41 pss  56 tp  17 ft  28 spd  49 reb  73 | 64 gp   8.8 ppg  2.1 apg bpm  -2.0
+  2024 age 32 OVR 54 POT 54 oiq  38 pss  57 tp  12 ft  25 spd  47 reb  73 | 71 gp   7.9 ppg  2.0 apg bpm  +1.1
+  2025 age 33 OVR 54 POT 54 oiq  34 pss  57 tp  13 ft  22 spd  48 reb  72 | 73 gp   5.9 ppg  1.8 apg bpm  -1.1
+  2026 age 34 OVR 50 POT 50 oiq  32 pss  58 tp  14 ft  21 spd  45 reb  68
+Draymond Green (born 1990)
+  2016 age 26 OVR 67 POT 69 oiq  43 pss  90 tp  47 ft  38 spd  67 reb  65 | 78 gp  11.6 ppg  7.6 apg bpm  +6.0
+  2017 age 27 OVR 68 POT 69 oiq  46 pss  91 tp  45 ft  39 spd  66 reb  65 | 65 gp  13.9 ppg  7.8 apg bpm  +8.1
+  2018 age 28 OVR 67 POT 67 oiq  44 pss  93 tp  40 ft  34 spd  65 reb  66 | 74 gp  11.3 ppg  7.9 apg bpm  +7.2
+  2019 age 29 OVR 65 POT 65 oiq  48 pss  90 tp  37 ft  29 spd  63 reb  64 | 67 gp  11.5 ppg  8.8 apg bpm  +8.1
+  2020 age 30 OVR 65 POT 65 oiq  44 pss  91 tp  37 ft  27 spd  62 reb  64 | 64 gp  10.5 ppg  7.3 apg bpm  +5.2
+  2021 age 31 OVR 63 POT 63 oiq  43 pss  87 tp  34 ft  25 spd  60 reb  67 | 65 gp   9.7 ppg  7.4 apg bpm  +5.8
+  2022 age 32 OVR 61 POT 61 oiq  43 pss  85 tp  27 ft  23 spd  59 reb  65 | 72 gp   8.2 ppg  7.8 apg bpm  +5.1
+  2023 age 33 OVR 61 POT 61 oiq  42 pss  82 tp  29 ft  22 spd  59 reb  65 | 53 gp   6.9 ppg  7.9 apg bpm  +4.9
+  2024 age 34 OVR 58 POT 58 oiq  39 pss  83 tp  26 ft  17 spd  58 reb  62 | 76 gp   7.8 ppg  6.9 apg bpm  +3.5
+  2025 age 35 OVR 59 POT 59 oiq  35 pss  80 tp  26 ft  21 spd  61 reb  61 | 76 gp   6.8 ppg  5.7 apg bpm  +2.4
+  2026 age 36 OVR 56 POT 56 oiq  34 pss  78 tp  23 ft  19 spd  58 reb  60
+James Harden (born 1989)
+  2016 age 27 OVR 76 POT 77 oiq  63 pss  89 tp  47 ft  67 spd  77 reb  59 | 74 gp  31.7 ppg 11.5 apg bpm +19.9
+  2017 age 28 OVR 77 POT 77 oiq  67 pss  90 tp  44 ft  67 spd  79 reb  60 | 65 gp  35.5 ppg 10.2 apg bpm +21.1
+  2018 age 29 OVR 76 POT 76 oiq  68 pss  83 tp  42 ft  71 spd  78 reb  56 | 35 gp  34.0 ppg 10.3 apg bpm +18.8
+  2019 age 30 OVR 75 POT 75 oiq  64 pss  83 tp  38 ft  72 spd  78 reb  56 | 36 gp  32.4 ppg 10.6 apg bpm +17.9
+  2020 age 31 OVR 74 POT 74 oiq  64 pss  83 tp  35 ft  68 spd  77 reb  56 | 77 gp  30.6 ppg  9.3 apg bpm +15.8
+  2020 age 31 OVR 73 POT 73 oiq  64 pss  83 tp  35 ft  68 spd  75 reb  56 | 77 gp  30.6 ppg  9.3 apg bpm +15.8
+  2021 age 32 OVR 72 POT 72 oiq  61 pss  81 tp  36 ft  69 spd  73 reb  55 | 66 gp  28.2 ppg  7.8 apg bpm +13.1
+  2022 age 33 OVR 70 POT 70 oiq  64 pss  79 tp  30 ft  73 spd  70 reb  52 | 68 gp  24.2 ppg  9.1 apg bpm +10.3
+  2023 age 34 OVR 68 POT 68 oiq  61 pss  81 tp  28 ft  72 spd  68 reb  49 | 69 gp  20.5 ppg  8.7 apg bpm  +7.3
+  2024 age 35 OVR 66 POT 66 oiq  60 pss  79 tp  29 ft  77 spd  64 reb  48 | 70 gp  18.6 ppg  8.4 apg bpm  +5.1
+  2025 age 36 OVR 65 POT 65 oiq  58 pss  78 tp  28 ft  84 spd  63 reb  48 | 74 gp  18.0 ppg  8.5 apg bpm  +6.3
+  2026 age 37 OVR 63 POT 63 oiq  53 pss  78 tp  24 ft  86 spd  60 reb  46
+LeBron James (born 1984)
+  2016 age 32 OVR 70 POT 70 oiq  63 pss  77 tp  38 ft  45 spd  63 reb  69 | 39 gp  24.0 ppg  7.5 apg bpm +10.8
+  2017 age 33 OVR 69 POT 69 oiq  60 pss  77 tp  34 ft  43 spd  62 reb  69 | 53 gp  26.8 ppg  8.4 apg bpm +11.0
+  2018 age 34 OVR 69 POT 69 oiq  56 pss  76 tp  35 ft  43 spd  60 reb  67 |  1 gp  14.0 ppg  7.0 apg bpm -11.9
+  2018 age 34 OVR 67 POT 67 oiq  56 pss  76 tp  35 ft  43 spd  50 reb  67 |  1 gp  14.0 ppg  7.0 apg bpm -11.9
+  2019 age 35 OVR 65 POT 65 oiq  52 pss  74 tp  27 ft  37 spd  48 reb  67 | 14 gp  21.6 ppg  4.6 apg bpm  +5.4
+  2020 age 36 OVR 63 POT 63 oiq  50 pss  74 tp  22 ft  36 spd  47 reb  67 | 68 gp  21.1 ppg  5.3 apg bpm  +1.9
+  2021 age 37 OVR 61 POT 61 oiq  46 pss  67 tp  18 ft  31 spd  45 reb  65 | 55 gp  17.7 ppg  4.6 apg bpm  +1.0
+  2022 age 38 OVR 60 POT 60 oiq  47 pss  68 tp  17 ft  28 spd  41 reb  65 | 69 gp  17.0 ppg  7.2 apg bpm  +4.4
+  2023 age 39 OVR 59 POT 59 oiq  40 pss  67 tp  19 ft  27 spd  39 reb  66
+  2024 age 40 OVR 57 POT 57 oiq  35 pss  64 tp  21 ft  28 spd  37 reb  62 | 38 gp  13.3 ppg  1.7 apg bpm  -4.5
+  2025 age 41 OVR 56 POT 56 oiq  33 pss  64 tp  21 ft  32 spd  35 reb  58 | 73 gp   9.3 ppg  2.6 apg bpm  -3.0
+Nikola Jokić (born 1995)
+  2016 age 21 OVR 59 POT 67 oiq  55 pss  58 tp  39 ft  51 spd  39 reb  72 | 82 gp  14.5 ppg  3.4 apg bpm  +3.6
+  2017 age 22 OVR 58 POT 66 oiq  50 pss  56 tp  42 ft  49 spd  39 reb  73 | 62 gp  13.3 ppg  2.2 apg bpm  +0.2
+  2018 age 23 OVR 60 POT 64 oiq  53 pss  59 tp  46 ft  48 spd  40 reb  75 | 81 gp  14.7 ppg  2.6 apg bpm  +1.4
+  2019 age 24 OVR 63 POT 66 oiq  62 pss  60 tp  48 ft  54 spd  40 reb  78 | 59 gp  17.0 ppg  3.2 apg bpm  +1.7
+  2020 age 25 OVR 64 POT 66 oiq  64 pss  64 tp  47 ft  67 spd  40 reb  79 | 82 gp  20.6 ppg  5.0 apg bpm  +6.1
+  2021 age 26 OVR 63 POT 65 oiq  61 pss  62 tp  44 ft  62 spd  40 reb  76 | 75 gp  15.9 ppg  4.6 apg bpm  +3.0
+  2022 age 27 OVR 63 POT 64 oiq  59 pss  65 tp  45 ft  59 spd  39 reb  75
+  2023 age 28 OVR 64 POT 64 oiq  63 pss  63 tp  47 ft  61 spd  40 reb  74 | 54 gp  13.3 ppg  5.1 apg bpm  +1.0
+  2024 age 29 OVR 63 POT 63 oiq  66 pss  63 tp  44 ft  64 spd  39 reb  70 | 57 gp  14.6 ppg  5.1 apg bpm  +3.3
+  2025 age 30 OVR 63 POT 63 oiq  66 pss  61 tp  45 ft  58 spd  38 reb  70 | 38 gp  13.5 ppg  5.2 apg bpm  +1.3
+  2025 age 30 OVR 61 POT 61 oiq  66 pss  61 tp  45 ft  58 spd  28 reb  70 | 38 gp  13.5 ppg  5.2 apg bpm  +1.3
+  2026 age 31 OVR 59 POT 59 oiq  69 pss  59 tp  41 ft  53 spd  26 reb  69
+Kawhi Leonard (born 1991)
+  2016 age 25 OVR 70 POT 73 oiq  63 pss  57 tp  48 ft  68 spd  73 reb  58 | 72 gp  23.6 ppg  3.6 apg bpm  +7.8
+  2017 age 26 OVR 72 POT 74 oiq  65 pss  60 tp  50 ft  62 spd  74 reb  60 | 55 gp  25.2 ppg  6.1 apg bpm +13.6
+  2018 age 27 OVR 73 POT 74 oiq  64 pss  59 tp  52 ft  63 spd  75 reb  61 | 82 gp  24.8 ppg  5.9 apg bpm +11.9
+  2019 age 28 OVR 71 POT 71 oiq  62 pss  58 tp  47 ft  60 spd  74 reb  63 | 51 gp  24.3 ppg  6.1 apg bpm  +8.1
+  2020 age 29 OVR 71 POT 71 oiq  62 pss  60 tp  46 ft  57 spd  73 reb  63 | 57 gp  23.5 ppg  5.7 apg bpm  +9.2
+  2021 age 30 OVR 70 POT 70 oiq  60 pss  58 tp  46 ft  57 spd  73 reb  62 | 70 gp  22.3 ppg  5.4 apg bpm +10.7
+  2022 age 31 OVR 70 POT 70 oiq  60 pss  60 tp  45 ft  60 spd  71 reb  56 | 63 gp  22.0 ppg  5.6 apg bpm  +9.4
+  2023 age 32 OVR 68 POT 68 oiq  60 pss  62 tp  37 ft  51 spd  72 reb  56 | 56 gp  18.8 ppg  4.9 apg bpm  +6.7
+  2024 age 33 OVR 67 POT 67 oiq  58 pss  59 tp  40 ft  50 spd  71 reb  53 | 78 gp  16.5 ppg  3.2 apg bpm  +2.7
+  2025 age 34 OVR 68 POT 68 oiq  59 pss  57 tp  43 ft  56 spd  71 reb  54 | 58 gp  17.4 ppg  3.2 apg bpm  +2.7
+  2026 age 35 OVR 65 POT 65 oiq  54 pss  58 tp  44 ft  59 spd  68 reb  54
+Dirk Nowitzki (born 1978)
+  2016 age 38 OVR 58 POT 58 oiq  59 pss  49 tp  51 ft  73 spd  40 reb  54 | 21 gp  18.7 ppg  1.3 apg bpm  +1.0
+  2017 age 39 OVR 55 POT 55 oiq  57 pss  47 tp  51 ft  71 spd  36 reb  51 | 51 gp  14.4 ppg  1.3 apg bpm  -0.8
+  2018 age 40 OVR 54 POT 54 oiq  52 pss  42 tp  50 ft  66 spd  37 reb  51 | 61 gp  16.3 ppg  1.1 apg bpm  -0.2
+  2019 age 41 OVR 52 POT 52 oiq  49 pss  42 tp  48 ft  70 spd  36 reb  48 | 81 gp  11.7 ppg  0.9 apg bpm  -0.9
+  2020 age 42 OVR 47 POT 47 oiq  44 pss  38 tp  44 ft  69 spd  35 reb  46
+  2021 age 43 OVR 42 POT 42 oiq  40 pss  36 tp  44 ft  66 spd  32 reb  44
+Chris Paul (born 1985)
+  2016 age 31 OVR 67 POT 67 oiq  67 pss  86 tp  45 ft  73 spd  56 reb  42 | 80 gp  19.2 ppg 11.7 apg bpm  +8.7
+  2017 age 32 OVR 66 POT 66 oiq  67 pss  86 tp  41 ft  72 spd  54 reb  43 | 49 gp  18.1 ppg 12.4 apg bpm  +8.5
+  2018 age 33 OVR 65 POT 65 oiq  65 pss  86 tp  41 ft  69 spd  50 reb  41 | 61 gp  19.1 ppg 10.2 apg bpm  +6.9
+  2019 age 34 OVR 65 POT 65 oiq  62 pss  85 tp  39 ft  69 spd  50 reb  40
+  2020 age 35 OVR 63 POT 63 oiq  61 pss  84 tp  36 ft  70 spd  47 reb  42 | 69 gp  18.7 ppg  9.7 apg bpm  +4.0
+  2021 age 36 OVR 62 POT 62 oiq  58 pss  84 tp  34 ft  67 spd  47 reb  38 | 77 gp  18.7 ppg 10.8 apg bpm  +6.9
+  2022 age 37 OVR 58 POT 58 oiq  54 pss  81 tp  30 ft  61 spd  44 reb  36 | 74 gp  15.7 ppg  8.9 apg bpm  +1.6
+  2023 age 38 OVR 56 POT 56 oiq  52 pss  78 tp  28 ft  57 spd  43 reb  36 | 76 gp  14.2 ppg  7.8 apg bpm  +1.0
+  2024 age 39 OVR 56 POT 56 oiq  49 pss  80 tp  27 ft  61 spd  43 reb  34 | 66 gp  10.6 ppg  6.8 apg bpm  +1.5
+  2025 age 40 OVR 55 POT 55 oiq  47 pss  78 tp  24 ft  61 spd  44 reb  33 | 78 gp   9.7 ppg  5.2 apg bpm  -0.8
+  2026 age 41 OVR 52 POT 52 oiq  46 pss  77 tp  18 ft  57 spd  42 reb  33
+Jalen Brunson (born 1996)
+  2018 age 22 OVR 46 POT 55 oiq  46 pss  61 tp  45 ft  46 spd  59 reb  49
+  2019 age 23 OVR 50 POT 57 oiq  44 pss  64 tp  51 ft  49 spd  60 reb  49 | 15 gp   0.9 ppg  0.3 apg bpm  -4.3
+  2020 age 24 OVR 49 POT 55 oiq  46 pss  63 tp  49 ft  48 spd  59 reb  47 | 33 gp   1.4 ppg  0.5 apg bpm  +9.9
+  2021 age 25 OVR 50 POT 55 oiq  44 pss  63 tp  54 ft  53 spd  59 reb  49 | 37 gp   0.8 ppg  0.2 apg bpm  -5.0
+  2022 age 26 OVR 51 POT 54 oiq  52 pss  63 tp  50 ft  52 spd  58 reb  51 | 55 gp   1.3 ppg  0.6 apg bpm  +3.2
+  2023 age 27 OVR 52 POT 54 oiq  54 pss  64 tp  50 ft  53 spd  58 reb  55 | 70 gp   3.7 ppg  1.8 apg bpm  +7.2
+  2024 age 28 OVR 52 POT 53 oiq  56 pss  63 tp  52 ft  55 spd  56 reb  53 | 63 gp   3.7 ppg  1.7 apg bpm  -0.5
+  2025 age 29 OVR 50 POT 50 oiq  57 pss  59 tp  50 ft  56 spd  56 reb  50 | 17 gp   0.8 ppg  0.1 apg bpm  +2.4
+  2026 age 30 OVR 48 POT 48 oiq  56 pss  58 tp  48 ft  50 spd  57 reb  48
+Luka Dončić (born 1999)
+  2018 age 19 OVR 64 POT 76 oiq  56 pss  75 tp  45 ft  39 spd  62 reb  79
+  2019 age 20 OVR 66 POT 76 oiq  62 pss  76 tp  49 ft  44 spd  61 reb  82 | 68 gp  18.9 ppg 10.7 apg bpm +11.3
+  2020 age 21 OVR 67 POT 74 oiq  60 pss  76 tp  52 ft  48 spd  61 reb  85 | 82 gp  22.8 ppg 10.5 apg bpm +12.4
+  2021 age 22 OVR 69 POT 76 oiq  64 pss  77 tp  55 ft  50 spd  63 reb  86 | 15 gp  20.0 ppg 10.6 apg bpm +11.2
+  2021 age 22 OVR 67 POT 74 oiq  64 pss  77 tp  55 ft  50 spd  58 reb  86 | 15 gp  20.0 ppg 10.6 apg bpm +11.2
+  2022 age 23 OVR 70 POT 75 oiq  68 pss  81 tp  58 ft  55 spd  59 reb  88 | 54 gp  22.2 ppg 10.6 apg bpm +14.2
+  2023 age 24 OVR 72 POT 75 oiq  74 pss  79 tp  58 ft  51 spd  60 reb  86 | 79 gp  24.9 ppg 10.9 apg bpm +14.6
+  2024 age 25 OVR 73 POT 77 oiq  74 pss  81 tp  59 ft  50 spd  62 reb  84 | 70 gp  27.4 ppg 10.1 apg bpm +15.4
+  2025 age 26 OVR 73 POT 75 oiq  71 pss  85 tp  62 ft  51 spd  62 reb  85 | 69 gp  29.3 ppg 11.4 apg bpm +17.3
+  2026 age 27 OVR 75 POT 76 oiq  76 pss  85 tp  62 ft  45 spd  63 reb  85
+Shai Gilgeous-Alexander (born 1998)
+  2018 age 20 OVR 55 POT 67 oiq  37 pss  62 tp  38 ft  51 spd  74 reb  42
+  2019 age 21 OVR 57 POT 67 oiq  38 pss  66 tp  42 ft  54 spd  76 reb  41 | 69 gp  12.0 ppg  4.1 apg bpm  -1.9
+  2020 age 22 OVR 57 POT 62 oiq  37 pss  72 tp  39 ft  49 spd  75 reb  42 | 71 gp  12.0 ppg  3.0 apg bpm  -3.1
+  2021 age 23 OVR 59 POT 63 oiq  42 pss  75 tp  43 ft  48 spd  75 reb  38 | 73 gp  14.2 ppg  3.6 apg bpm  -0.3
+  2022 age 24 OVR 58 POT 62 oiq  36 pss  74 tp  42 ft  51 spd  74 reb  37 | 70 gp  15.1 ppg  3.8 apg bpm  -0.1
+  2023 age 25 OVR 59 POT 62 oiq  37 pss  73 tp  46 ft  56 spd  73 reb  38 | 66 gp  15.8 ppg  4.3 apg bpm  -0.3
+  2024 age 26 OVR 58 POT 60 oiq  35 pss  71 tp  45 ft  56 spd  73 reb  40 | 69 gp  16.4 ppg  3.4 apg bpm  -2.2
+  2025 age 27 OVR 58 POT 59 oiq  32 pss  70 tp  52 ft  56 spd  73 reb  39 | 76 gp  16.1 ppg  3.1 apg bpm  -2.9
+  2026 age 28 OVR 60 POT 60 oiq  35 pss  74 tp  51 ft  62 spd  73 reb  39
+Donovan Mitchell (born 1996)
+  2017 age 21 OVR 59 POT 68 oiq  48 pss  61 tp  53 ft  55 spd  63 reb  48
+  2018 age 22 OVR 62 POT 69 oiq  48 pss  63 tp  59 ft  60 spd  65 reb  51 | 79 gp  20.0 ppg  5.5 apg bpm  +3.5
+  2019 age 23 OVR 64 POT 69 oiq  50 pss  65 tp  62 ft  62 spd  66 reb  53 | 75 gp  20.7 ppg  7.5 apg bpm  +5.2
+  2020 age 24 OVR 65 POT 69 oiq  48 pss  65 tp  64 ft  63 spd  68 reb  55 | 61 gp  22.3 ppg  6.5 apg bpm  +6.1
+  2021 age 25 OVR 65 POT 68 oiq  53 pss  64 tp  64 ft  69 spd  67 reb  51 | 79 gp  23.7 ppg  7.1 apg bpm  +7.6
+  2022 age 26 OVR 65 POT 67 oiq  55 pss  66 tp  59 ft  59 spd  68 reb  51 | 53 gp  23.0 ppg  6.4 apg bpm  +7.3
+  2023 age 27 OVR 63 POT 64 oiq  50 pss  67 tp  58 ft  60 spd  67 reb  55 | 73 gp  20.9 ppg  6.5 apg bpm  +3.9
+  2024 age 28 OVR 63 POT 64 oiq  52 pss  66 tp  56 ft  58 spd  66 reb  57 | 77 gp  18.7 ppg  5.9 apg bpm  +1.4
+  2025 age 29 OVR 62 POT 62 oiq  52 pss  65 tp  55 ft  54 spd  65 reb  56 | 61 gp  18.2 ppg  4.9 apg bpm  -1.6
+  2026 age 30 OVR 62 POT 62 oiq  50 pss  65 tp  57 ft  53 spd  62 reb  58
+Pascal Siakam (born 1994)
+  2016 age 22 OVR 37 POT 46 oiq  26 pss  31 tp  31 ft  32 spd  47 reb  46
+  2017 age 23 OVR 41 POT 47 oiq  25 pss  32 tp  36 ft  36 spd  48 reb  48 |  3 gp   3.3 ppg  0.0 apg bpm +18.4
+  2018 age 24 OVR 40 POT 47 oiq  23 pss  30 tp  37 ft  29 spd  50 reb  49 |  5 gp   1.2 ppg  0.2 apg bpm  +2.6
+  2019 age 25 OVR 41 POT 46 oiq  21 pss  29 tp  44 ft  29 spd  52 reb  46 |  8 gp   1.4 ppg  0.1 apg bpm  -2.6
+  2020 age 26 OVR 42 POT 45 oiq  23 pss  29 tp  43 ft  36 spd  52 reb  48
+  2021 age 27 OVR 43 POT 46 oiq  29 pss  35 tp  42 ft  38 spd  53 reb  49
+Jayson Tatum (born 1998)
+  2017 age 19 OVR 58 POT 69 oiq  44 pss  48 tp  47 ft  56 spd  69 reb  50
+  2018 age 20 OVR 59 POT 69 oiq  47 pss  51 tp  50 ft  55 spd  68 reb  50 | 74 gp  14.1 ppg  1.4 apg bpm  -3.0
+  2019 age 21 OVR 58 POT 65 oiq  45 pss  52 tp  54 ft  56 spd  67 reb  51 | 81 gp  16.0 ppg  1.4 apg bpm  -3.0
+  2020 age 22 OVR 59 POT 65 oiq  43 pss  50 tp  59 ft  51 spd  67 reb  49 | 79 gp  15.5 ppg  1.8 apg bpm  -3.2
+  2021 age 23 OVR 61 POT 66 oiq  46 pss  50 tp  64 ft  47 spd  67 reb  52 | 66 gp  17.2 ppg  1.1 apg bpm  -0.5
+  2022 age 24 OVR 62 POT 66 oiq  48 pss  50 tp  62 ft  51 spd  67 reb  55 | 75 gp  15.2 ppg  1.5 apg bpm  -1.9
+  2023 age 25 OVR 62 POT 65 oiq  49 pss  49 tp  62 ft  54 spd  66 reb  55 | 59 gp  14.7 ppg  1.7 apg bpm  -2.0
+  2024 age 26 OVR 62 POT 65 oiq  50 pss  51 tp  62 ft  60 spd  66 reb  56 | 68 gp  15.7 ppg  1.8 apg bpm  -1.0
+  2025 age 27 OVR 62 POT 63 oiq  46 pss  54 tp  57 ft  57 spd  67 reb  55 | 67 gp  16.8 ppg  1.4 apg bpm  -2.2
+  2026 age 28 OVR 62 POT 62 oiq  43 pss  54 tp  57 ft  62 spd  67 reb  56
+Trae Young (born 1998)
+  2018 age 20 OVR 59 POT 68 oiq  45 pss  86 tp  45 ft  58 spd  70 reb  61
+  2019 age 21 OVR 60 POT 69 oiq  43 pss  84 tp  47 ft  61 spd  71 reb  63 | 81 gp  18.7 ppg  8.5 apg bpm  +5.2
+  2020 age 22 OVR 61 POT 69 oiq  43 pss  90 tp  48 ft  60 spd  71 reb  65 | 64 gp  19.3 ppg 10.5 apg bpm  +6.4
+  2021 age 23 OVR 59 POT 64 oiq  31 pss  89 tp  48 ft  55 spd  71 reb  61 | 77 gp  16.1 ppg  9.8 apg bpm  +0.2
+  2022 age 24 OVR 56 POT 60 oiq  26 pss  83 tp  49 ft  55 spd  70 reb  60 | 74 gp  14.6 ppg  7.9 apg bpm  +0.5
+  2023 age 25 OVR 55 POT 57 oiq  24 pss  83 tp  43 ft  51 spd  70 reb  59 | 79 gp  11.2 ppg  6.5 apg bpm  +1.3
+  2024 age 26 OVR 55 POT 57 oiq  24 pss  87 tp  40 ft  54 spd  69 reb  59 | 82 gp   9.3 ppg  7.3 apg bpm  +0.3
+  2025 age 27 OVR 58 POT 58 oiq  28 pss  90 tp  43 ft  61 spd  70 reb  59 | 71 gp  13.1 ppg  9.7 apg bpm  +0.9
+  2026 age 28 OVR 57 POT 58 oiq  31 pss  91 tp  37 ft  56 spd  69 reb  61
