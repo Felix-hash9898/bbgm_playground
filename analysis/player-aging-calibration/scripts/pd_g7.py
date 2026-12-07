@@ -1,4 +1,5 @@
-"""Growth round 7 candidates (results/g7/ACCEPTANCE.md, EVIDENCE_R7.md). Same formula and native code as PD9U
+"""Growth round 7 candidates (arm and spec names R7A = G7A, R7B = G7B: the native self-test strips E<n> / G<n>
+from arm names, so "G7B" would read as "B") (results/g7/ACCEPTANCE.md, EVIDENCE_R7.md). Same formula and native code as PD9U
 (cloud/pd/developSeason.pd.basketball.ts reads any knot list); only the tables and the correlation matrix change.
 
 Yearly knots 19..40 so that every profile is smooth (PD9U's 27 -> 28 sd step came from multiplying only the first
@@ -126,15 +127,15 @@ def PD9U_y():
 
 def G7A():
     m, s, lam = g7a_tables()
-    return G7Model(m, s, M.corr_matrix(), lam, "G7A")
+    return G7Model(m, s, M.corr_matrix(), lam, "R7A")
 
 
 def G7B():
     m, s, lam = g7b_tables()
-    return G7Model(m, s, block_R(), lam, "G7B")
+    return G7Model(m, s, block_R(), lam, "R7B")
 
 
-CANDIDATES = {"PD9Uy": PD9U_y, "G7A": G7A, "G7B": G7B}
+CANDIDATES = {"PD9Uy": PD9U_y, "R7A": G7A, "R7B": G7B}
 
 
 def spec_of(model):

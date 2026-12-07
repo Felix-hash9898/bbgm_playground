@@ -1,6 +1,6 @@
 """Export the G7 candidates to cloud/pd/<name>.json for cloud/pd/developSeason.pd.basketball.ts (yearly knots),
 with the age-21 self-test moments from the Python port of the TS formula (script 307) and a cross-check against the
-offline model's own step.  usage: 709_g7_export.py G7A G7B
+offline model's own step.  usage: 709_g7_export.py R7A R7B
 """
 import json
 import os
