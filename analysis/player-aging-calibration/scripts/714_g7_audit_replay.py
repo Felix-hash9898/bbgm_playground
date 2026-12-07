@@ -17,6 +17,7 @@ output is relabelled back to X afterwards. The PD9U pair reruns the audit itself
 audit's published tables (printed at the end) before any candidate result is read.
 OLD / PD9U payloads: results/pd9u_independent/native/run_47738518202; candidate payloads: R7_RUN_DIR.
 Output: results/g7/audit_replay/<X>/
+Pooled development + held-out: G7_CELLS=all G7_RUNS=<dir>:<dir>:... G7_REPLAY_OUT=results/g7/audit_replay_pooled
 Held-out seeds: G7_CELLS=holdout G7_BASE_RUN=<holdout run dir> G7_REPLAY_OUT=results/g7/audit_replay_holdout
   714_g7_audit_replay.py <holdout run dir> PD9U X ...   (OLD and PD9U then come from the held-out run itself)
 """
@@ -45,8 +46,17 @@ import basketball_evidence as E  # noqa: E402
 AUDIT_RUN = AUD / "native/run_47738518202"
 DEV = [(2011, 201111), (2011, 201129), (2016, 201611), (2016, 201629), (2018, 201811), (2018, 201829)]
 HOLDOUT = [(2011, 201147), (2011, 201163), (2016, 201647), (2016, 201663), (2018, 201847), (2018, 201863)]
-CELLS = HOLDOUT if os.environ.get("G7_CELLS") == "holdout" else DEV
+CELLS = {"holdout": HOLDOUT, "all": DEV + HOLDOUT}.get(os.environ.get("G7_CELLS", ""), DEV)
 BASE_RUN = Path(os.environ["G7_BASE_RUN"]) if os.environ.get("G7_BASE_RUN") else AUDIT_RUN
+# pooled replay (G7_CELLS=all): every run directory to search for a cell, ':'-separated
+SEARCH = [Path(x) for x in os.environ.get("G7_RUNS", "").split(":") if x]
+
+
+def find_root(default, arm, start, seed):
+    for root in [default] + SEARCH:
+        if (root / f"shared__{arm}__{start}__{seed}").is_dir():
+            return root
+    raise FileNotFoundError(f"no cell shared__{arm}__{start}__{seed} in {[default] + SEARCH}")
 OUT = ROOT / os.environ.get("G7_REPLAY_OUT", "results/g7/audit_replay")
 
 
@@ -86,7 +96,7 @@ def run_pair(r7_root, x):
     audits = {}
     for start, seed in CELLS:
         for arm in ("OLD", x):
-            p = load_cell(BASE_RUN if arm in ("OLD", "PD9U") else r7_root, arm, start, seed)
+            p = load_cell(find_root(BASE_RUN if arm in ("OLD", "PD9U") else r7_root, arm, start, seed), arm, start, seed)
             p["arm"] = "OLD" if arm == "OLD" else "PD9U"
             audits[(start, seed, p["arm"])] = p
     study = ROOT

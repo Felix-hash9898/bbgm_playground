@@ -160,3 +160,12 @@
   Linear screen (708): R7C = R7A within .02 everywhere; R7D BPM <= 27 .85 (R7C .83).
 - Native development run 47902189922 (dispatch; the delayed push duplicate 47903719223 was cancelled).
   Held-out seeds for OLD / PD9U / R7A pushed in eeae6291b; the final candidate is chosen on development seeds only.
+
+### D7. Status when the session's usage limit was reached (2026-12-07)
+- R7C chosen on development seeds (EVIDENCE_R7 section 7). Held-out runs in flight: 47905072036 (OLD/PD9U/R7A),
+  47906332365 (R7C). Pipeline ready: 710 (G7_INGEST_OUT, G7_NO_BASE=1), 714 (G7_CELLS=holdout|all, G7_BASE_RUN,
+  G7_RUNS, G7_REPLAY_OUT), 701/702/704/711/712/713 (G7_NATIVE=1 G7_PANEL G7_SUFFIX G7_ARMS), 715, 716.
+- New finding (EVIDENCE_R7 section 8): same real draftees rise +12.0 BPM percentile points from year 2 to 5 in
+  reality, +7.6 in R7C (PD9U +8.5). The sim's BPM spread is 1.35x real and persistent, so raw-matched growth means
+  give ~60% of the real rank rise. This reopens R6 section 69: the young/mid-career mean slope in relative units
+  is the first thing to study next, before declaring R7C final.
