@@ -1,0 +1,20 @@
+{
+  "model": "Codex independent BBGM Growth v3",
+  "model_file": "independentGrowthV3.ts",
+  "adapter_file": "independentGrowthV3Adapter.ts",
+  "recorded_utc": "2026-12-07T19:19:58+00:00",
+  "engine_commit": "fb38275a0620da10cad5aef1955cf86ce4e45931",
+  "engine_src_tree": "e57386bdde1509a7427c5c4033beb61aa24a6a7b",
+  "parent_candidate_commit": "d2d93b30781ffd30afe6c0389b69c0e8b2e7608e",
+  "calibration_run": "47898259477",
+  "reserved_native_start": 2016,
+  "sha256": {
+    "analysis/player-aging-calibration/independent-growth-codex/independentGrowthV3.ts": "81bb402b647ade3ee31515d92040d1d95cfb9ed09870e188cbe8b3c38f2d339a",
+    "analysis/player-aging-calibration/independent-growth-codex/independentGrowthV3.test.mjs": "fb59a649c6d2c9505e48058fc64aa61a7ed438ac9aa521aae7da14bfc51cd96d",
+    "analysis/player-aging-calibration/independent-growth-codex/V2_READOUT.md": "401ee40f39e572982ffc907065cbd4b2538c2716be7938926ea5d586a57862f0",
+    "analysis/player-aging-calibration/independent-growth-codex/cloud/independentGrowthV3Adapter.ts": "d626f0dd9e350c2adeb294edbb105fbe9df258a6bee93a371f4e37422e108442",
+    "analysis/player-aging-calibration/independent-growth-codex/results/v2/verified_cells.csv": "d87a526917adf71d9cd2ec011fc8ea0345e3a77228a1b1708c235939b1e05bcc",
+    "analysis/player-aging-calibration/independent-growth-codex/results/v2/draft_exposure_same_years.csv": "ffb7f6b67f7124c5bcb90c9e04bdcfe7c60481b6164c1cf41087bb068fc990a8",
+    "analysis/player-aging-calibration/independent-growth-codex/results/v2/development/multiyear_readout.csv": "92a4a15a3fb5c43670bf2e6fb8da23815380b262d3e7e56460e0dd933da053ac"
+  }
+}

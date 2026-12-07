@@ -587,7 +587,7 @@ test.runIf(Boolean(process.env.GROWTH_RD_OUT))(
 		const seed = Number(process.env.GROWTH_RD_SEED);
 		const years = Number(process.env.GROWTH_RD_YEARS ?? 0);
 		const arm = process.env.GROWTH_RD_ARM ?? "";
-		expect(["CODEX_V1", "CODEX_V2"]).toContain(arm);
+		expect(["CODEX_V1", "CODEX_V2", "CODEX_V3"]).toContain(arm);
 		expect(
 			Number.isInteger(start) &&
 				start > 1900 &&

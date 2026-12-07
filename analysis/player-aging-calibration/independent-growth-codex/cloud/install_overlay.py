@@ -12,7 +12,7 @@ SEASON = Path("src/worker/core/player/developSeason.ts")
 
 
 def manifest_name(arm):
-    for valid in ("CODEX_V1", "CODEX_V2"):
+    for valid in ("CODEX_V1", "CODEX_V2", "CODEX_V3"):
         if arm == valid:
             return f"{valid.removeprefix('CODEX_')}_FREEZE.json"
     raise ValueError(f"Unknown candidate {arm}")
@@ -28,7 +28,7 @@ def swap(source, old, new):
     return source.replace(old, new)
 
 
-def overlays(repo):
+def overlays(repo, arm="CODEX_V1"):
     dev = git(repo, "show", f"HEAD:{DEVELOP}").decode()
     season = git(repo, "show", f"HEAD:{SEASON}").decode()
     dev = swap(dev, 'import developSeason from "./developSeason.ts";\n',
@@ -53,6 +53,15 @@ def overlays(repo):
     season = swap(season, "\tforPot: boolean,\n", "\tforPot: boolean,\n\tbasketballGrowth?: () => void,\n")
     season = swap(season, "basketball: developSeasonBasketball(ratings as any, age, coachingLevel),",
                   "basketball: basketballGrowth ? basketballGrowth() : developSeasonBasketball(ratings as any, age, coachingLevel),")
+    if arm == "CODEX_V3":
+        dev = swap(dev, "candidateEnabled, createForecast, developCareer }", "candidateEnabled, createForecast, developCareer, professionalYear }")
+        dev = swap(dev, "\tnumActiveTeams,\n}: {", "\tnumActiveTeams,\n\tyearsPro,\n}: {")
+        dev = swap(dev, "\tnumActiveTeams?: number;\n}): Promise<number>",
+                   "\tnumActiveTeams?: number;\n\tyearsPro?: number;\n}): Promise<number>")
+        dev = swap(dev, "createForecast(copiedRatings)", "createForecast(copiedRatings, age, yearsPro)")
+        dev = swap(dev, "\t\t\t\t\tnumActiveTeams: context?.numActiveTeams,\n\t\t\t\t});",
+                   "\t\t\t\t\tnumActiveTeams: context?.numActiveTeams,\n"
+                   "\t\t\t\t\tyearsPro: professionalYear(p, ratings),\n\t\t\t\t});")
     return {DEVELOP: dev, SEASON: season}
 
 
@@ -67,7 +76,7 @@ def main():
     freeze = json.loads((study / manifest_name(args.arm)).read_text())
     current_tree = git(repo, "rev-parse", "HEAD:src").decode().strip()
     assert current_tree == freeze["engine_src_tree"], "Mismatched production engine"
-    patches = overlays(repo)
+    patches = overlays(repo, args.arm)
     for p in patches:
         assert (repo / p).read_bytes() == git(repo, "show", f"HEAD:{p}"), f"Unexpected working tree at {p}"
     filename = freeze.get("model_file", "independentGrowth.ts")
@@ -82,8 +91,8 @@ def main():
     for path, updated in patches.items():
         (repo / path).write_text(updated)
     (repo / DEVELOP.parent / "independentGrowth.ts").write_bytes(model)
-    adapter = study / "cloud/independentGrowthAdapter.ts"
-    (repo / DEVELOP.parent / adapter.name).write_bytes(adapter.read_bytes())
+    adapter = study / "cloud" / freeze.get("adapter_file", "independentGrowthAdapter.ts")
+    (repo / DEVELOP.parent / "independentGrowthAdapter.ts").write_bytes(adapter.read_bytes())
 
 
 if __name__ == "__main__":

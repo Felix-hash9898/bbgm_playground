@@ -21,13 +21,14 @@ jobs:
     timeout-minutes: 55
     strategy:
       fail-fast: false
-      max-parallel: 2
+      max-parallel: 3
       matrix:
         include:
           - { start: 2011, seed: 201111 }
           - { start: 2018, seed: 201811 }
+          - { start: 2016, seed: 201611 }
     env:
-      GROWTH_RD_ARM: CODEX_V2
+      GROWTH_RD_ARM: CODEX_V3
       GROWTH_RD_START: ${{ matrix.start }}
       GROWTH_RD_SEED: ${{ matrix.seed }}
       GROWTH_RD_YEARS: 10
@@ -44,7 +45,7 @@ jobs:
         with:
           node-version: "24.14.0"
       - name: Check the frozen isolated model
-        run: node --test "$STUDY/independentGrowthV2.test.mjs"
+        run: node --test "$STUDY/independentGrowthV3.test.mjs"
       - name: Prepare worker and transient Growth overlay
         run: |
           pnpm install --frozen-lockfile

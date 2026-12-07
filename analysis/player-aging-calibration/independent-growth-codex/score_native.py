@@ -53,7 +53,7 @@ def candidate_sources(folder, repo, commit, arm):
     values = hash_lines(checksums)
     names = {
         "src/worker/core/player/developSeason.basketball.ts": "src/worker/core/player/developSeason.basketball.ts",
-        "src/worker/core/player/independentGrowthAdapter.ts": STUDY + "/cloud/independentGrowthAdapter.ts",
+        "src/worker/core/player/independentGrowthAdapter.ts": STUDY + "/cloud/" + freeze.get("adapter_file", "independentGrowthAdapter.ts"),
         "src/worker/core/player/independentGrowth.ts": STUDY + "/" + freeze.get("model_file", "independentGrowth.ts"),
         STUDY + "/cloud/nativeGrowth.test.ts": STUDY + "/cloud/nativeGrowth.test.ts",
         STUDY + "/cloud/expected_openings.json": STUDY + "/cloud/expected_openings.json",
@@ -63,14 +63,16 @@ def candidate_sources(folder, repo, commit, arm):
                 f"Candidate receipt has incorrect {compiled}")
     model = "src/worker/core/player/independentGrowth.ts"
     require(values[model] == freeze["sha256"][names[model]], "Unexpected frozen model revision")
-    for compiled, text in overlays(repo).items():
+    for compiled, text in overlays(repo, arm).items():
         require(values[str(compiled)] == sha(text.encode()), f"Unexpected native hook in {compiled}")
     return tree
 
 
-def matched_cells(native, repo, commit, previous, model_arm):
+def matched_cells(native, repo, commit, previous, model_arm, starts):
     baseline_root = AUDIT / "native/run_47738518202"
     cells = sorted(native.glob(f"shared__{model_arm}__*/source.txt"))
+    if starts:
+        cells = [path for path in cells if int(path.parent.name.split("__")[2]) in starts]
     require(cells, f"No completed {model_arm} artifacts in {native}")
     for path in cells:
         candidate, run = audited_payload(path.parent)
@@ -158,6 +160,18 @@ def personal_screen(frame, out):
         start[f"net_{key}"] = totals[:, i]
         start[f"max_move_{key}"] = np.abs(steps[:, :, i]).max(axis=1)
     start.to_parquet(out / "individual_four_year_skills.parquet", index=False)
+    cols = ["net_" + k for k in ABILITY]
+    rows = []
+    for (arm, band), a in start.groupby(["arm", "age_band"], observed=True):
+        if len(a) < 30:
+            continue
+        skill_change = a[cols] - a.groupby("age")[cols].transform("mean")
+        correlations = skill_change.corr()
+        for i, left in enumerate(cols):
+            for right in cols[i + 1:]:
+                rows.append({"arm": arm, "age_band": band, "ability_a": left[4:], "ability_b": right[4:],
+                             "n": len(a), "r": correlations.loc[left, right]})
+    write_table(pd.DataFrame(rows), out / "pairwise_skill_growth.csv")
 
 
 def incumbent_paths(frame, out):
@@ -206,6 +220,36 @@ def game_outputs(frame, nba, out, sample):
         all_outcomes = pd.concat(rows, ignore_index=True)
         all_outcomes.to_parquet(sample_dir / f"{label}_game_paths.parquet", index=False)
         quick_summary(all_outcomes, sample_dir / f"{label}_readout.csv", label)
+    link_rating_changes(frame, all_outcomes, sample_dir / "multiyear_role_and_rating_links.csv")
+
+
+def link_rating_changes(frame, games, output):
+    channels = {
+        "usage_proxy": "usage", "three36": "shootingThreePointer", "mid_pct": "shootingMidRange",
+        "free_throw_pct": "shootingFT", "ast36": "passing", "blk36": "blocking", "orb36": "offensiveRebounding",
+        "fta36": "drawingFouls",
+    }
+    id_cols = ["arm", "start", "seed", "slug", "season"]
+    ratings = frame[frame.season_complete & frame.regular_record][
+        ["arm", "start", "seed", "pid", "season", *["g_" + k for k in channels.values()]]
+    ].assign(slug=lambda x: x.pid.astype(str)).drop(columns="pid")
+    subject = games[games.arm.ne("NBA") & games.metric.isin(channels) & games.same_team & games.min_mp82.ge(400)]
+    rows = []
+    for metric, channel in channels.items():
+        col = "g_" + channel
+        base = ratings[id_cols + [col]].rename(columns={col: "rating_0"})
+        x = subject[subject.metric.eq(metric)].merge(base, on=id_cols, validate="one_to_one")
+        for offset in (1, 3, 4):
+            y = base.assign(season=base.season - offset).rename(columns={"rating_0": f"rating_{offset}"})
+            x = x.merge(y, on=id_cols, validate="one_to_one")
+        x["rating_change"] = (x.rating_3 + x.rating_4 - x.rating_0 - x.rating_1) / 2
+        for (arm, band), a in x.groupby(["arm", "age_band"], observed=True):
+            valid = a[["rating_change", "adjusted_change"]].dropna()
+            if len(valid) >= 12:
+                rows.append({"arm": arm, "age_band": band, "metric": metric, "channel": channel, "n": len(valid),
+                             "r": valid.rating_change.corr(valid.adjusted_change), "rating_sd": valid.rating_change.std(),
+                             "game_sd": valid.adjusted_change.std()})
+    write_table(pd.DataFrame(rows), output)
 
 
 def quick_summary(windows, filename, label):
@@ -238,13 +282,14 @@ def main():
     cli.add_argument("--commit", required=True)
     cli.add_argument("--git", type=Path, required=True)
     cli.add_argument("--baseline-git", type=Path, required=True)
-    cli.add_argument("--arm", choices=["CODEX_V1", "CODEX_V2"], default="CODEX_V1")
+    cli.add_argument("--arm", choices=["CODEX_V1", "CODEX_V2", "CODEX_V3"], default="CODEX_V1")
+    cli.add_argument("--starts", type=int, nargs="+")
     cli.add_argument("--out", type=Path, required=True)
     cli.add_argument("--nba-sample", choices=["development", "validation"], default="development")
     args = cli.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     rows, players, receipts = [], [], []
-    for matched, run in matched_cells(args.native, args.git, args.commit, args.baseline_git, args.arm):
+    for matched, run in matched_cells(args.native, args.git, args.commit, args.baseline_git, args.arm, args.starts):
         for payload in matched:
             years, index, trace_count = reconstruct(payload)
             rows.extend(years)
