@@ -331,6 +331,8 @@
   - 已尝试的来源：出版社（FIT，收费）、RePEc、EconPapers、ResearchGate、Semantic Scholar（403），作者主页存档 suu.edu/faculty/berri/IJSF4-2CoachingPaper.pdf（现已 404），网页存档（拒绝自动访问）。
   - 一篇博客（Lewellen 2014）的二手转述：设计是观察球员换到另一位教练后个人产出的变化，控制年龄、位置、队友质量和阵容稳定性；“most of the coaches in our data set did not have a statistically significant impact on player performance”；最好与最差教练的 95% 置信区间相互重叠。
   - 另一条搜索摘要称 62 名教练中有 14 名显著为正。这个数字未能对照原文核实，不作为证据使用。
+  - OpenAlex 开放获取索引（W 记录 “The Role of Managers in Team Performance”，2009）标注为 closed，任何仓储都没有全文（any_repository_has_fulltext = false）。所以在公开渠道无法获得全文，只能由用户提供 PDF 后补读。
+  - **对结论的影响**：本研究不依赖它的效应大小。教练效应保持代码现有的小幅预算效应（§57 已用正确单位核对），并由本研究的原始数据检验支撑。
 
 ## 68. 伤病、退役与失败样本的统一口径（脚本 368；`results/g6/exit_rates.csv`）[实测]
 
