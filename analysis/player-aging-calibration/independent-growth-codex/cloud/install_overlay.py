@@ -9,6 +9,15 @@ import subprocess
 
 DEVELOP = Path("src/worker/core/player/develop.ts")
 SEASON = Path("src/worker/core/player/developSeason.ts")
+
+
+def manifest_name(arm):
+    for valid in ("CODEX_V1", "CODEX_V2"):
+        if arm == valid:
+            return f"{valid.removeprefix('CODEX_')}_FREEZE.json"
+    raise ValueError(f"Unknown candidate {arm}")
+
+
 def git(repo, *command):
     return subprocess.check_output(["git", "-C", str(repo), *command])
 
@@ -50,19 +59,21 @@ def overlays(repo):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repo", required=True, type=Path)
+    parser.add_argument("--arm", default=os.environ.get("GROWTH_RD_ARM", "CODEX_V1"))
     parser.add_argument("--check", action="store_true", help="Verify without changing the checkout")
     args = parser.parse_args()
     repo = args.repo.resolve()
     study = Path(__file__).resolve().parents[1]
-    freeze = json.loads((study / "V1_FREEZE.json").read_text())
+    freeze = json.loads((study / manifest_name(args.arm)).read_text())
     current_tree = git(repo, "rev-parse", "HEAD:src").decode().strip()
     assert current_tree == freeze["engine_src_tree"], "Mismatched production engine"
     patches = overlays(repo)
     for p in patches:
         assert (repo / p).read_bytes() == git(repo, "show", f"HEAD:{p}"), f"Unexpected working tree at {p}"
-    model = (study / "independentGrowth.ts").read_bytes()
-    rel = "analysis/player-aging-calibration/independent-growth-codex/independentGrowth.ts"
-    assert sha256(model).hexdigest() == freeze["sha256"][rel], "Wrong independently frozen v1 model"
+    filename = freeze.get("model_file", "independentGrowth.ts")
+    model = (study / filename).read_bytes()
+    rel = "analysis/player-aging-calibration/independent-growth-codex/" + filename
+    assert sha256(model).hexdigest() == freeze["sha256"][rel], f"Wrong frozen model for {args.arm}"
     if args.check:
         print(f"Verified frozen model and {len(patches)} native hooks.")
         return

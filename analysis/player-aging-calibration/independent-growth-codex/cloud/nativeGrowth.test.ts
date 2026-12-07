@@ -25,7 +25,7 @@ import createStreamFromLeagueObject from "../../../../src/worker/core/league/cre
 import { Cache, connectLeague, idb } from "../../../../src/worker/db/index.ts";
 import { g, helpers, local, lock } from "../../../../src/worker/util/index.ts";
 import { getDefaultSettings } from "../../../../src/worker/views/newLeague.ts";
-import { createGrowthState, developRatings, type GrowthRatings } from "../independentGrowth.ts";
+import { createGrowthState, developRatings, type GrowthRatings } from "../../../../src/worker/core/player/independentGrowth.ts";
 import type { CareerSubject } from "./independentGrowthAdapter.ts";
 
 const skills = [
@@ -106,7 +106,7 @@ const settingsKeys = [
 const digest = (value: unknown) =>
 	createHash("sha256").update(JSON.stringify(value)).digest("hex");
 
-function formulaSelfTest() {
+function formulaSelfTest(arm: string) {
 	const initial = Object.fromEntries(skills.map(key => [key, 48])) as GrowthRatings;
 	const seed = 826944;
 	const state = createGrowthState(initial, seed);
@@ -115,7 +115,7 @@ function formulaSelfTest() {
 		&& development.ratings[key] >= 0 && development.ratings[key] <= 100)
 		&& development.ratings.hgt === initial.hgt
 		&& initial.ft === 48;
-	return { ok, model: "independent-v1", seed };
+	return { ok, model: arm, seed };
 }
 
 function pairedRandom(seed: number) {
@@ -587,7 +587,7 @@ test.runIf(Boolean(process.env.GROWTH_RD_OUT))(
 		const seed = Number(process.env.GROWTH_RD_SEED);
 		const years = Number(process.env.GROWTH_RD_YEARS ?? 0);
 		const arm = process.env.GROWTH_RD_ARM ?? "";
-		expect(arm).toBe("CODEX_V1");
+		expect(["CODEX_V1", "CODEX_V2"]).toContain(arm);
 		expect(
 			Number.isInteger(start) &&
 				start > 1900 &&
@@ -621,7 +621,7 @@ test.runIf(Boolean(process.env.GROWTH_RD_OUT))(
 		let pruneTimer: ReturnType<typeof setInterval> | undefined;
 		let traceSpy: ReturnType<typeof withDevelopmentTrace> | undefined;
 		try {
-			const selfTest = formulaSelfTest();
+			const selfTest = formulaSelfTest(arm);
 			writeFileSync(join(out, "selftest.json"), JSON.stringify(selfTest));
 			expect(selfTest.ok).toBe(true);
 			Math.random = pairedRandom(1000 + seed);

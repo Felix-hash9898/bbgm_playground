@@ -1,0 +1,17 @@
+{
+  "model": "Codex independent BBGM Growth v2",
+  "model_file": "independentGrowthV2.ts",
+  "recorded_utc": "2026-12-07T19:04:51+00:00",
+  "engine_commit": "fb38275a0620da10cad5aef1955cf86ce4e45931",
+  "engine_src_tree": "e57386bdde1509a7427c5c4033beb61aa24a6a7b",
+  "parent_design_commit": "6f606af12f597bc29aad3ab91f67587f0e2800fd",
+  "calibration_run": "47895525858",
+  "sha256": {
+    "analysis/player-aging-calibration/independent-growth-codex/independentGrowthV2.ts": "5bddee8ccf54733846d5d3b1265f5006954b674329000e6d0b1d2c6c4f04a60a",
+    "analysis/player-aging-calibration/independent-growth-codex/independentGrowthV2.test.mjs": "313669097148836a687f52e0afd398076a123de3a366ac431e251e86ca391496",
+    "analysis/player-aging-calibration/independent-growth-codex/V1_READOUT.md": "7674b7c9e352dbb75fa2097cf61bcaa74659d39a4a1b3093b4d15d6a79857ffc",
+    "analysis/player-aging-calibration/independent-growth-codex/results/v1/verified_cells.csv": "7b74df55ce40ddb76905d51a2d3ace1e13ab265104a765b9f75c653888626936",
+    "analysis/player-aging-calibration/independent-growth-codex/results/v1/draft_exposure_same_years.csv": "144d11057154e5a9e67d91dbf7bb1524fbccba9a67897a7e4fd7b95be1d465a7",
+    "analysis/player-aging-calibration/independent-growth-codex/results/v1/development/multiyear_readout.csv": "4c5080f96fc64f5464fbecd382206ea006b5ebf0974727dd22fee9c7e38d5fcd"
+  }
+}
