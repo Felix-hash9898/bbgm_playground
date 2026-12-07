@@ -12,7 +12,7 @@ SEASON = Path("src/worker/core/player/developSeason.ts")
 
 
 def manifest_name(arm):
-    for valid in ("CODEX_V1", "CODEX_V2", "CODEX_V3", "CODEX_V4"):
+    for valid in ("CODEX_V1", "CODEX_V2", "CODEX_V3", "CODEX_V4", "CODEX_V5"):
         if arm == valid:
             return f"{valid.removeprefix('CODEX_')}_FREEZE.json"
     raise ValueError(f"Unknown candidate {arm}")
@@ -53,7 +53,7 @@ def overlays(repo, arm="CODEX_V1"):
     season = swap(season, "\tforPot: boolean,\n", "\tforPot: boolean,\n\tbasketballGrowth?: () => void,\n")
     season = swap(season, "basketball: developSeasonBasketball(ratings as any, age, coachingLevel),",
                   "basketball: basketballGrowth ? basketballGrowth() : developSeasonBasketball(ratings as any, age, coachingLevel),")
-    if arm in ("CODEX_V3", "CODEX_V4"):
+    if arm in ("CODEX_V3", "CODEX_V4", "CODEX_V5"):
         dev = swap(dev, "candidateEnabled, createForecast, developCareer }", "candidateEnabled, createForecast, developCareer, professionalYear }")
         dev = swap(dev, "\tnumActiveTeams,\n}: {", "\tnumActiveTeams,\n\tyearsPro,\n}: {")
         dev = swap(dev, "\tnumActiveTeams?: number;\n}): Promise<number>",
@@ -83,6 +83,13 @@ def main():
     model = (study / filename).read_bytes()
     rel = "analysis/player-aging-calibration/independent-growth-codex/" + filename
     assert sha256(model).hexdigest() == freeze["sha256"][rel], f"Wrong frozen model for {args.arm}"
+    adapter = study / "cloud" / freeze.get("adapter_file", "independentGrowthAdapter.ts")
+    adapter_key = str(Path(rel).parent / "cloud" / adapter.name)
+    if not adapter.exists():
+        adapter = adapter.with_suffix(".ts.in")
+    adapter_bytes = adapter.read_bytes()
+    if adapter_key in freeze["sha256"]:
+        assert sha256(adapter_bytes).hexdigest() == freeze["sha256"][adapter_key], f"Wrong frozen adapter for {args.arm}"
     if args.check:
         print(f"Verified frozen model and {len(patches)} native hooks.")
         return
@@ -91,8 +98,7 @@ def main():
     for path, updated in patches.items():
         (repo / path).write_text(updated)
     (repo / DEVELOP.parent / "independentGrowth.ts").write_bytes(model)
-    adapter = study / "cloud" / freeze.get("adapter_file", "independentGrowthAdapter.ts")
-    (repo / DEVELOP.parent / "independentGrowthAdapter.ts").write_bytes(adapter.read_bytes())
+    (repo / DEVELOP.parent / "independentGrowthAdapter.ts").write_bytes(adapter_bytes)
 
 
 if __name__ == "__main__":

@@ -7,14 +7,21 @@ base <- file.path(root, "results", "v1")
 candidate <- file.path(root, "results", candidate_folder)
 
 read_csv <- function(dir, file) read.csv(file.path(dir, file), check.names = FALSE)
-palette <- c("#6C7186", "#A96136", "#B8CDDE", "#205A82", "#26816A")
-labels <- c("OLD", "PD9U", "V1", sub("CODEX_", "", candidate_arm), "NBA")
-arms <- c("OLD", "PD9U", "CODEX_V1", candidate_arm, "NBA")
+intermediate <- if (candidate_arm == "CODEX_V4") "CODEX_V3" else character()
+arms <- c("OLD", "PD9U", "CODEX_V1", intermediate, candidate_arm, "NBA")
+labels <- sub("CODEX_", "", arms)
+colors <- c(OLD = "#6C7186", PD9U = "#A96136", CODEX_V1 = "#BFCDDB", CODEX_V2 = "#497496",
+            CODEX_V3 = "#75A4C2", CODEX_V4 = "#205A82", NBA = "#26816A")
+palette <- colors[arms]
 ink <- "#1F3546"
 
 combine <- function(file) {
   a <- read_csv(base, file)
   b <- read_csv(candidate, file)
+  if (length(intermediate)) {
+    c <- read_csv(file.path(root, "results", "v3"), file)
+    a <- rbind(a, c[c$arm == intermediate, , drop = FALSE])
+  }
   rbind(a, b[b$arm == candidate_arm, , drop = FALSE])
 }
 
@@ -48,7 +55,7 @@ par(mfrow = c(1, 3), oma = c(2.8, 0.5, 2.1, 0.5), mar = c(4.0, 3.8, 4.2, 1.2),
     mgp = c(2.5, 0.60, 0), col.axis = ink, col.lab = ink, fg = ink, col = ink, las = 1)
 
 draw(rookie, c("2011 opening", "2018 opening"), "First-round rookie minutes",
-     "Five-season cohorts with the same draft years", "Median in the rookie season", c(0, 1240),
+     "Same draft years within each league opening", "Median in the rookie season", c(0, 1240),
      seq(0, 1200, 300), 0)
 draw(matrix(get_metric("usage_proxy", "21–23", "sd"), ncol = 1), "Ages 21–23", "Young players' offensive roles",
      "Change between two multi-season blocks", "SD of possessions ended / 36", c(0, 3.3), seq(0, 3, 1), 2)

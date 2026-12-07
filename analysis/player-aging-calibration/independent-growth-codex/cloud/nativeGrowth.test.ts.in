@@ -26,7 +26,7 @@ import { Cache, connectLeague, idb } from "../../../../src/worker/db/index.ts";
 import { g, helpers, local, lock } from "../../../../src/worker/util/index.ts";
 import { getDefaultSettings } from "../../../../src/worker/views/newLeague.ts";
 import { createGrowthState, developRatings, type GrowthRatings } from "../../../../src/worker/core/player/independentGrowth.ts";
-import type { CareerSubject } from "./independentGrowthAdapter.ts";
+import type { CareerSubject } from "../../../../src/worker/core/player/independentGrowthAdapter.ts";
 
 const skills = [
 	"hgt",
@@ -587,7 +587,7 @@ test.runIf(Boolean(process.env.GROWTH_RD_OUT))(
 		const seed = Number(process.env.GROWTH_RD_SEED);
 		const years = Number(process.env.GROWTH_RD_YEARS ?? 0);
 		const arm = process.env.GROWTH_RD_ARM ?? "";
-	expect(["CODEX_V1", "CODEX_V2", "CODEX_V3", "CODEX_V4"]).toContain(arm);
+	expect(["CODEX_V1", "CODEX_V2", "CODEX_V3", "CODEX_V4", "CODEX_V5"]).toContain(arm);
 		expect(
 			Number.isInteger(start) &&
 				start > 1900 &&

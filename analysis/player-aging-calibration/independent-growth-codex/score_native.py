@@ -10,7 +10,7 @@ import sys
 import numpy as np
 import pandas as pd
 
-from nba_evidence import HERE, DATA, age_group, describe_windows, nba_panel, observed_windows, write_table
+from nba_evidence import HERE, DATA, age_group, describe_windows, joints, nba_panel, observed_windows, total, write_table
 from cloud.install_overlay import manifest_name, overlays
 
 AUDIT = HERE.parent / "results/pd9u_independent"
@@ -52,11 +52,14 @@ def candidate_sources(folder, repo, commit, arm):
     require(source == commit and tree == freeze["engine_src_tree"], f"Candidate commit/tree mismatch at {folder}")
     values = hash_lines(checksums)
     runner = STUDY + "/cloud/nativeGrowth.test.ts"
-    fixture = STUDY + "/cloud/nativeGrowth.fixture.ts"
-    stored_runner = fixture if git(repo, "ls-tree", "--name-only", commit, "--", fixture).strip() else runner
+    adapter = STUDY + "/cloud/" + freeze.get("adapter_file", "independentGrowthAdapter.ts")
+    stored = git(repo, "ls-tree", "--name-only", f"{commit}:{STUDY}/cloud").decode().splitlines()
+    files = {f"{STUDY}/cloud/{name}" for name in stored}
+    stored_runner = next(name for name in (runner + ".in", STUDY + "/cloud/nativeGrowth.fixture.ts", runner)
+                         if name in files)
     names = {
         "src/worker/core/player/developSeason.basketball.ts": "src/worker/core/player/developSeason.basketball.ts",
-        "src/worker/core/player/independentGrowthAdapter.ts": STUDY + "/cloud/" + freeze.get("adapter_file", "independentGrowthAdapter.ts"),
+        "src/worker/core/player/independentGrowthAdapter.ts": adapter + ".in" if adapter + ".in" in files else adapter,
         "src/worker/core/player/independentGrowth.ts": STUDY + "/" + freeze.get("model_file", "independentGrowth.ts"),
         runner: stored_runner,
         STUDY + "/cloud/expected_openings.json": STUDY + "/cloud/expected_openings.json",
@@ -143,6 +146,21 @@ def draft_outcomes(timelines, players, out, sample):
         )
         same_calendar.append(paired.assign(last_draft_year=stop))
     write_table(pd.concat(same_calendar, ignore_index=True), out / "draft_exposure_same_years.csv")
+
+
+def first_round_depth(frame, out):
+    team = ["arm", "start", "seed", "season", "team_pre"]
+    active = frame[frame.growth & frame.active_pre.eq("team") & frame.season_complete]
+    ranked = active.sort_values("ovr", ascending=False).groupby(team)
+    ninth = ranked.nth(8)[team + ["ovr"]].rename(columns={"ovr": "ninth_ovr"})
+    rookies = active[active.season.eq(active.draft_year + 1) & active["round"].eq(1)]
+    measured = rookies.merge(ninth, on=team, how="inner", validate="many_to_one")
+    measured["gap"] = measured.ninth_ovr - measured.ovr
+    measured["below_ninth"] = measured.gap.gt(0)
+    measured["phase"] = np.where(measured.draft_year.eq(measured.start), "opening_class", "later_class")
+    stats = measured.groupby(["arm", "start", "seed", "phase"], as_index=False).agg(
+        n=("pid", "size"), gap=("gap", "median"), below_ninth=("below_ninth", "mean"), minutes=("mp82", "median"))
+    write_table(stats, out / "first_round_depth.csv")
 
 
 def rotation_age(frame, out):
@@ -232,12 +250,39 @@ def engine_stat_input(frame):
     return x
 
 
+def shot_role_decomposition(components, out):
+    rows = []
+    for arm, start, seed, box in components:
+        x = joints(box, [1, 3, 4], ["age", "mp82", "min", "fga", "tpa"])
+        minimum_minutes = x[["mp82", "mp82_1", "mp82_3", "mp82_4"]].min(axis=1)
+        x = x[minimum_minutes.ge(400)].copy()
+        early_shots = total(x, "fga", [0, 1])
+        late_shots = total(x, "fga", [3, 4])
+        volume_before = 36 * early_shots / total(x, "min", [0, 1])
+        volume_after = 36 * late_shots / total(x, "min", [3, 4])
+        share_before = total(x, "tpa", [0, 1]).div(early_shots.where(early_shots.gt(0)))
+        share_after = total(x, "tpa", [3, 4]).div(late_shots.where(late_shots.gt(0)))
+        # Symmetric decomposition of 3PA/36 = FGA/36 × 3PA/FGA.
+        x = x.assign(age_band=age_group(x.age), volume_before=volume_before, volume_after=volume_after,
+                     share_before=share_before, share_after=share_after,
+                     volume_effect=(volume_after - volume_before) * (share_before + share_after) / 2,
+                     mix_effect=(share_after - share_before) * (volume_before + volume_after) / 2)
+        x = x.dropna(subset=["volume_effect", "mix_effect"])
+        summary = x.groupby("age_band", as_index=False, observed=True).agg(
+            windows=("slug", "size"), players=("slug", "nunique"),
+            **{key: (key, "mean") for key in ("volume_before", "volume_after", "share_before", "share_after",
+                                              "volume_effect", "mix_effect")})
+        rows.append(summary.assign(arm=arm, start=start, seed=seed))
+    write_table(pd.concat(rows, ignore_index=True), out / "shot_role_decomposition.csv")
+
+
 def game_outputs(frame, nba, out, sample):
     components = [("NBA", 0, 0, nba[nba.develop.eq(sample == "development")])]
     for (arm, start, seed), league in engine_stat_input(frame).groupby(["arm", "start", "seed"]):
         components.append((arm, start, seed, league))
     sample_dir = out / sample
     sample_dir.mkdir(parents=True, exist_ok=True)
+    shot_role_decomposition(components, sample_dir)
     for label, early, late in [("annual", [0], [1]), ("multiyear", [0, 1], [3, 4])]:
         rows = []
         for arm, start, seed, box in components:
@@ -311,7 +356,7 @@ def main():
     cli.add_argument("--commit", required=True)
     cli.add_argument("--git", type=Path, required=True)
     cli.add_argument("--baseline-git", type=Path, required=True)
-    cli.add_argument("--arm", choices=["CODEX_V1", "CODEX_V2", "CODEX_V3", "CODEX_V4"], default="CODEX_V1")
+    cli.add_argument("--arm", choices=["CODEX_V1", "CODEX_V2", "CODEX_V3", "CODEX_V4", "CODEX_V5"], default="CODEX_V1")
     cli.add_argument("--starts", type=int, nargs="+")
     cli.add_argument("--out", type=Path, required=True)
     cli.add_argument("--nba-sample", choices=["development", "validation"], default="development")
@@ -333,6 +378,7 @@ def main():
     annual_creation_boundary(frame, args.out, "native")
     personal_screen(frame, args.out)
     draft_outcomes(frame, pd.DataFrame(players), args.out, args.nba_sample)
+    first_round_depth(frame, args.out)
     rotation_age(frame, args.out)
     incumbent_paths(frame, args.out)
     nba = nba_panel(DATA)

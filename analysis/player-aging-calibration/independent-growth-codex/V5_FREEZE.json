@@ -1,0 +1,24 @@
+{
+  "model": "Codex independent BBGM Growth v5",
+  "model_file": "independentGrowthV5.ts",
+  "adapter_file": "independentGrowthV3Adapter.ts.in",
+  "recorded_utc": "2026-12-07T23:42:13+00:00",
+  "engine_commit": "fb38275a0620da10cad5aef1955cf86ce4e45931",
+  "engine_src_tree": "e57386bdde1509a7427c5c4033beb61aa24a6a7b",
+  "parent_candidate_commit": "728cfd1067e1d80f3fa3a7807c0149f51c0d563f",
+  "calibration_run": "47904456317",
+  "reserved_native_start": 2016,
+  "reserved_new_seed": 201629,
+  "sha256": {
+    "analysis/player-aging-calibration/independent-growth-codex/independentGrowthV5.ts": "31af3c3a523f17f9ffd7414ff89067d493ab139eab2c1141927a58e7cecd45e4",
+    "analysis/player-aging-calibration/independent-growth-codex/independentGrowthV5.test.mjs": "def8fbaeda28fffed3e74d261be2d58418e136ab38ba19bc30e1b8ccc7857970",
+    "analysis/player-aging-calibration/independent-growth-codex/cloud/independentGrowthV3Adapter.ts.in": "d626f0dd9e350c2adeb294edbb105fbe9df258a6bee93a371f4e37422e108442",
+    "analysis/player-aging-calibration/independent-growth-codex/V4_CALIBRATION.md": "1e60a79ee8d929c96e1eead8fba223025965b597623d30e37e3eedf64bdc9339",
+    "analysis/player-aging-calibration/independent-growth-codex/V4_VALIDATION.md": "cb1791e5098be7629e5d1b2326b476ffdb736ee4977c6e45d686bbc69f7850ef",
+    "analysis/player-aging-calibration/independent-growth-codex/results/v4/development/shot_role_decomposition.csv": "e9b3eae1853b88367197d50bfdc449f71335fef1fe523efab2e1c021703549d9",
+    "analysis/player-aging-calibration/independent-growth-codex/results/v4/first_round_depth.csv": "b826b7049dc576e9c26ef5c108bf7ed0ee76b298fac595a07e05b50e8a6d595a",
+    "analysis/player-aging-calibration/independent-growth-codex/results/v4-validation/validation/shot_role_decomposition.csv": "96c54a6eb2012ce3dc85a1a16f78496fa4af74bb4c79629d8fc70b42849ffe7a",
+    "analysis/player-aging-calibration/independent-growth-codex/results/v4-validation/first_round_depth.csv": "4cdfa2c8661c7ff316c62a1d2ada301b814d83f6d7629c4536a256a65abdfec2",
+    "analysis/player-aging-calibration/independent-growth-codex/results/v4-validation/verified_cells.csv": "1adaf54e09f2381a8977c570c26fa92054e85c871530802dc5fbe0784e4bf258"
+  }
+}
