@@ -395,3 +395,13 @@ def PD9C():
 
 def PD9R():
     return PD9(False, False, True, "PD9R")
+
+
+def PD9U():
+    """Falsification arm (round 6, EVIDENCE §71): PD9 + young lasting sd x1.5 (ages 19-27 knots) on the creation
+    ratings without a clean box channel (ins, dnk, fg, drb).  Tests whether the missing young usage / scoring
+    dispersion can be produced by growth without breaking the efficiency channels (TS, BPM net of usage)."""
+    m, s = _pd9_tables(True, True, True)
+    for k in ["ins", "dnk", "fg", "drb"]:
+        s[k] = [x * 1.5 for x in s[k][:4]] + s[k][4:]
+    return PD1(mean=m, sd=s, name="PD9U", lam=LAM_PD4, kappa=0.0)
