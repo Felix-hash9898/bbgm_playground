@@ -17,6 +17,7 @@ import {
 	game,
 	league,
 	phase,
+	player,
 	realRosters,
 } from "../../../../src/worker/core/index.ts";
 import createStreamFromLeagueObject from "../../../../src/worker/core/league/create/createStreamFromLeagueObject.ts";
@@ -404,6 +405,56 @@ function mapStatRow(s: any) {
 	};
 }
 
+const withDevelopmentTrace = (trace: unknown[][]) => {
+	const develop = player.develop;
+	return vi.spyOn(player, "develop").mockImplementation(async (...args) => {
+		const [p, years, newPlayer, coaching] = args;
+		const rating = p.ratings.at(-1);
+		if (
+			years !== 1 || newPlayer !== false || !rating ||
+			p.tid < PLAYER.FREE_AGENT || rating.season !== g.get("season") ||
+			!("pid" in p) || typeof p.pid !== "number"
+		) {
+			return develop(...args);
+		}
+		const before = rating as PlayerRatings;
+		const start = skills.map((key) => before[key]);
+		const [basisOvr, basisPot] = [before.ovr, before.pot];
+		const priorRows = p.ratings.filter((r) => r.season === before.season - 1);
+		const firstPriorRatings = priorRows[0] as PlayerRatings | undefined;
+		const result = await develop(...args);
+		const after = p.ratings.at(-1)! as PlayerRatings;
+		trace.push([
+			p.pid, p.srID ?? null, p.tid, after.season, after.season - p.born.year,
+			coaching ?? null, !!before.locked, basisOvr, basisPot, after.ovr, after.pot,
+			firstPriorRatings ? skills.map((key) => firstPriorRatings[key]) : null,
+			start, skills.map((key) => after[key]),
+		]);
+		return result;
+	});
+};
+
+const developmentTraceKeys = [
+	"pid", "srID", "tid", "season", "age", "coaching", "locked",
+	"beforeOvr", "beforePot", "afterOvr", "afterPot",
+	"firstPriorRatings", "before", "after",
+] as const;
+
+async function openingAbility() {
+	return (await idb.cache.players.getAll())
+		.filter((p) => p.tid >= PLAYER.UNDRAFTED)
+		.sort((a, b) => a.pid - b.pid)
+		.map((p) => {
+			const r = p.ratings.at(-1)! as PlayerRatings;
+			return [p.pid, p.srID ?? null, p.tid, p.born.year, p.draft.year, r.season,
+				r.pos, r.ovr, r.pot, r.fuzz, skills.map((key) => r[key])];
+		});
+}
+
+const openingAbilityKeys = [
+	"pid", "srID", "tid", "born", "draftYear", "season", "pos", "ovr", "pot", "fuzz", "ratings",
+] as const;
+
 async function exportLeagueAudit(
 	start: number,
 	arm: string,
@@ -415,6 +466,10 @@ async function exportLeagueAudit(
 	snapshots: Awaited<ReturnType<typeof snapshot>>[],
 	draftClasses: Awaited<ReturnType<typeof snapshotDraftClass>>[],
 	timings: { season: number; seconds: number }[],
+	extra?: {
+		openingAbility: Awaited<ReturnType<typeof openingAbility>>;
+		developmentTrace: unknown[][];
+	},
 ) {
 	await idb.cache.flush();
 	const rawPlayers = await idb.league.getAll("players");
@@ -500,6 +555,7 @@ async function exportLeagueAudit(
 		years,
 		opening,
 		openingMarket,
+		...(extra ? { ...extra, ratingKeys: skills, openingAbilityKeys, developmentTraceKeys } : {}),
 		snapshots,
 		draftClasses,
 		timings,
@@ -621,14 +677,23 @@ test.runIf(Boolean(process.env.GROWTH_RD_OUT))(
 				),
 			);
 		let pruneTimer: ReturnType<typeof setInterval> | undefined;
+		let traceSpy: ReturnType<typeof withDevelopmentTrace> | undefined;
 		try {
 			const selfTest = formulaSelfTest(arm);
 			writeFileSync(join(out, "selftest.json"), JSON.stringify(selfTest));
 			expect(selfTest.ok).toBe(true);
 			Math.random = pairedRandom(1000 + seed);
-			await open(start, 791001);
+			if (process.env.GROWTH_AUDIT_OPENING === "shared") {
+				process.env.GROWTH_AUDIT_OPENING_MODEL = "OLD";
+			}
+			try {
+				await open(start, 791001);
+			} finally {
+				delete process.env.GROWTH_AUDIT_OPENING_MODEL;
+			}
 			const opening = await openingReceipt();
 			const openingMarket = (await snapshot()).market;
+			const openingRows = process.env.GROWTH_AUDIT_OPENING ? await openingAbility() : undefined;
 			beat("opened", { opening });
 			Math.random = pairedRandom(2000 + seed);
 			if (years === 0) {
@@ -644,6 +709,7 @@ test.runIf(Boolean(process.env.GROWTH_RD_OUT))(
 						arm,
 						opening,
 						games: games.length,
+						...(openingRows ? { openingAbility: openingRows, openingAbilityKeys, ratingKeys: skills } : {}),
 					}),
 					{ flag: "wx" },
 				);
@@ -661,6 +727,8 @@ test.runIf(Boolean(process.env.GROWTH_RD_OUT))(
 			prune();
 			pruneTimer = setInterval(prune, 2000);
 
+			const developmentTrace: unknown[][] = [];
+			if (openingRows) traceSpy = withDevelopmentTrace(developmentTrace);
 			const snapshots = [];
 			const draftClasses = [await snapshotDraftClass(start)];
 			const timings = [];
@@ -668,7 +736,9 @@ test.runIf(Boolean(process.env.GROWTH_RD_OUT))(
 				const target = start + i;
 				beat("start", { target });
 				const time = Date.now();
+				const firstTrace = developmentTrace.length;
 				await advance(target, beat);
+				if (traceSpy) expect(developmentTrace.length - firstTrace).toBeGreaterThan(300);
 				snapshots.push(await snapshot());
 				draftClasses.push(await snapshotDraftClass(target));
 				timings.push({ season: target, seconds: (Date.now() - time) / 1000 });
@@ -697,6 +767,7 @@ test.runIf(Boolean(process.env.GROWTH_RD_OUT))(
 				snapshots,
 				draftClasses,
 				timings,
+				openingRows ? { openingAbility: openingRows, developmentTrace } : undefined,
 			);
 
 			writeFileSync(
@@ -710,6 +781,7 @@ test.runIf(Boolean(process.env.GROWTH_RD_OUT))(
 			});
 			throw error;
 		} finally {
+			traceSpy?.mockRestore();
 			clearInterval(pruneTimer);
 			local.autoPlayUntil = undefined;
 			idb.cache?.stopAutoFlush();
