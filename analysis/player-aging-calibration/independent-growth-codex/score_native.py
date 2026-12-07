@@ -112,6 +112,16 @@ def draft_outcomes(timelines, players, out, sample):
     )
     write_table(y, out / "draft_exposure.csv")
     write_table(x, out / "draft_player_paths.csv")
+    inputs = timelines[timelines.season.eq(timelines.draft_year + 1) & timelines.growth].copy()
+    measure = ["age", "ovr", "pot", "pre_endu", "r_endu", "d_oiq", "d_diq", "d_endu"]
+    detailed = x.merge(inputs[[*KEY, *measure]], on=KEY, how="left", validate="one_to_one")
+    categories = ["arm", "start", "seed", "draft_year", "round"]
+    detail = detailed.groupby(categories, as_index=False).agg(
+        n=("pid", "size"), n_measured=("ovr", "count"), rookie_median=("first_min", "median"),
+        rotation_by_five=("non_rotation", lambda a: 1 - a.mean()),
+        **{f"median_{name}": (name, "median") for name in measure},
+    )
+    write_table(detail, out / "draft_exposure_by_class.csv")
     real_cohorts = pd.read_csv(HERE / "nba" / sample / "draft_player_outcomes.csv")
     same_calendar = []
     for start in x.start.unique():
@@ -143,6 +153,18 @@ def rotation_age(frame, out):
     slots = slots.merge(age[group + ["total_mins", "weighted_age"]], on=group, validate="many_to_one")
     slots["share_minutes"] = slots.mins / slots.total_mins
     write_table(slots, out / "rotation_age.csv")
+
+
+def nba_rotation_age(nba, out):
+    playing = nba[nba.mp82.gt(0)].copy()
+    playing["age_band"] = age_group(playing.age)
+    playing["age_minutes"] = playing.age * playing.mp82
+    average = playing.groupby("season").age_minutes.sum() / playing.groupby("season").mp82.sum()
+    age = playing.groupby(["season", "age_band"], as_index=False, observed=True).agg(
+        n=("slug", "size"), minutes=("mp82", "sum"))
+    age["weighted_age"] = age.season.map(average)
+    age["share_minutes"] = age.minutes.div(age.groupby("season").minutes.transform("sum"))
+    write_table(age, out / "nba_rotation_age.csv")
 
 
 def personal_screen(frame, out):
@@ -220,7 +242,8 @@ def game_outputs(frame, nba, out, sample):
         all_outcomes = pd.concat(rows, ignore_index=True)
         all_outcomes.to_parquet(sample_dir / f"{label}_game_paths.parquet", index=False)
         quick_summary(all_outcomes, sample_dir / f"{label}_readout.csv", label)
-    link_rating_changes(frame, all_outcomes, sample_dir / "multiyear_role_and_rating_links.csv")
+        if label == "multiyear":
+            link_rating_changes(frame, all_outcomes, sample_dir / "multiyear_role_and_rating_links.csv")
 
 
 def link_rating_changes(frame, games, output):
@@ -306,7 +329,9 @@ def main():
     draft_outcomes(frame, pd.DataFrame(players), args.out, args.nba_sample)
     rotation_age(frame, args.out)
     incumbent_paths(frame, args.out)
-    game_outputs(frame, nba_panel(DATA), args.out, args.nba_sample)
+    nba = nba_panel(DATA)
+    nba_rotation_age(nba, args.out)
+    game_outputs(frame, nba, args.out, args.nba_sample)
     print(f"Verified and compared {len(receipts)} native league files and {len(frame):,} player-season rows.")
 
 

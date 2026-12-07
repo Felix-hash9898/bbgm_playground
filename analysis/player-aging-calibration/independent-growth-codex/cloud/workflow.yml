@@ -5,6 +5,8 @@ on:
     branches: [research/bbgm-codex-growth-20261207]
     paths:
       - .github/workflows/codex-independent-growth.yml
+      - analysis/player-aging-calibration/independent-growth-codex/V3_FREEZE.json
+  workflow_dispatch:
 
 permissions:
   contents: read
