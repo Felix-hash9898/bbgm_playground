@@ -1,0 +1,741 @@
+// Native worker fixture adapted from 2ccd58547d5e2172319d7b066ef379008c0a83f0.
+import "fake-indexeddb/auto";
+import { type IDBPDatabase, unwrap } from "@dumbmatter/idb";
+import { createHash } from "node:crypto";
+import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { setTimeout as delay } from "node:timers/promises";
+import { gzipSync } from "node:zlib";
+import { expect, test, vi } from "vitest";
+import { PHASE, PLAYER } from "../../../../src/common/index.ts";
+import type {
+	GameAttributesLeague,
+	GetLeagueOptionsReal,
+} from "../../../../src/common/types.ts";
+import type { PlayerRatings } from "../../../../src/common/types.basketball.ts";
+import unwrapGameAttribute from "../../../../src/common/unwrapGameAttribute.ts";
+import {
+	game,
+	league,
+	phase,
+	player,
+	realRosters,
+} from "../../../../src/worker/core/index.ts";
+import createStreamFromLeagueObject from "../../../../src/worker/core/league/create/createStreamFromLeagueObject.ts";
+import { Cache, connectLeague, idb } from "../../../../src/worker/db/index.ts";
+import { g, helpers, local, lock } from "../../../../src/worker/util/index.ts";
+import { getDefaultSettings } from "../../../../src/worker/views/newLeague.ts";
+import { createGrowthState, developRatings, type GrowthRatings } from "../independentGrowth.ts";
+import type { CareerSubject } from "./independentGrowthAdapter.ts";
+
+const skills = [
+	"hgt",
+	"stre",
+	"spd",
+	"jmp",
+	"endu",
+	"ins",
+	"dnk",
+	"ft",
+	"fg",
+	"tp",
+	"oiq",
+	"diq",
+	"drb",
+	"pss",
+	"reb",
+] as const;
+
+const statsKeys = [
+	"gp",
+	"gs",
+	"min",
+	"pts",
+	"fg",
+	"fga",
+	"tp",
+	"tpa",
+	"ft",
+	"fta",
+	"orb",
+	"drb",
+	"ast",
+	"tov",
+	"stl",
+	"blk",
+	"ba",
+	"pf",
+	"pm",
+	"fgAtRim",
+	"fgaAtRim",
+	"fgLowPost",
+	"fgaLowPost",
+	"fgMidRange",
+	"fgaMidRange",
+	"per",
+	"ows",
+	"dws",
+	"obpm",
+	"dbpm",
+	"ewa",
+	"vorp",
+	"chN",
+	"ch3",
+] as const;
+
+const settingsKeys = [
+	"salaryCap",
+	"minContract",
+	"maxContract",
+	"luxuryPayroll",
+	"minPayroll",
+	"salaryCapType",
+	"maxRosterSize",
+	"minRosterSize",
+	"numGames",
+	"quarterLength",
+	"threePointTendencyFactor",
+	"threePointAccuracyFactor",
+	"twoPointAccuracyFactor",
+	"ftAccuracyFactor",
+	"injuryRate",
+	"spectator",
+	"realPlayerDeterminism",
+] as const;
+
+const digest = (value: unknown) =>
+	createHash("sha256").update(JSON.stringify(value)).digest("hex");
+
+function formulaSelfTest() {
+	const initial = Object.fromEntries(skills.map(key => [key, 48])) as GrowthRatings;
+	const seed = 826944;
+	const state = createGrowthState(initial, seed);
+	const development = developRatings(initial, 22, state);
+	const ok = skills.every(key => Number.isInteger(development.ratings[key])
+		&& development.ratings[key] >= 0 && development.ratings[key] <= 100)
+		&& development.ratings.hgt === initial.hgt
+		&& initial.ft === 48;
+	return { ok, model: "independent-v1", seed };
+}
+
+function pairedRandom(seed: number) {
+	let state = seed | 0;
+	return () => {
+		state = (state + 0x6d2b79f5) | 0;
+		let n = Math.imul(state ^ (state >>> 15), state | 1);
+		n ^= n + Math.imul(n ^ (n >>> 7), n | 61);
+		return ((n ^ (n >>> 14)) >>> 0) / 4294967296;
+	};
+}
+
+async function open(start: number, lid: number) {
+	const options: GetLeagueOptionsReal = {
+		type: "real",
+		season: start,
+		phase: PHASE.PRESEASON,
+		includePlayers: true,
+		randomDebuts: false,
+		randomDebutsKeepCurrent: false,
+		realDraftRatings: "rookie",
+		realStats: "allActiveHOF",
+	};
+	const input = await realRosters.getLeague(options);
+	const settings = getDefaultSettings();
+	for (const key of Object.keys(settings)) {
+		if (
+			[
+				"noStartingInjuries",
+				"randomization",
+				"realStats",
+				"giveMeWorstRoster",
+			].includes(key)
+		) {
+			continue;
+		}
+		const value = unwrapGameAttribute(
+			input.gameAttributes,
+			key as keyof GameAttributesLeague,
+		);
+		if (value !== undefined) {
+			(settings as Record<string, unknown>)[key] =
+				key === "repeatSeason" ? (value as { type?: string })?.type : value;
+		}
+	}
+	Object.assign(settings, {
+		realStats: "allActiveHOF",
+		realPlayerDeterminism: 0,
+		realDraftRatings: "rookie",
+		spectator: true,
+	});
+	await league.createStream(createStreamFromLeagueObject(input), {
+		conditions: {},
+		confs: input.gameAttributes.confs,
+		divs: input.gameAttributes.divs,
+		fromFile: {
+			gameAttributes: input.gameAttributes,
+			hasRookieContracts: true,
+			maxGid: undefined,
+			startingSeason: input.startingSeason,
+			teams: input.teams,
+			version: input.version,
+		},
+		getLeagueOptions: options,
+		keptKeys: new Set([
+			...Object.keys(input).filter(
+				(key) => key !== "version" && key !== "meta",
+			),
+			"startingSeason",
+			"version",
+		]),
+		lid,
+		name: `Independent Growth ${start}`,
+		setLeagueCreationStatus: () => {},
+		settings,
+		shuffleRosters: false,
+		startingSeasonFromInput: undefined,
+		teamsFromInput: helpers.addPopRank(input.teams),
+		tid: 0,
+	});
+	idb.cache.stopAutoFlush();
+	idb.league.close();
+	helpers.resetG();
+	idb.league = await connectLeague(lid);
+	g.setWithoutSavingToDB("lid", lid);
+	idb.cache = new Cache();
+	await idb.cache.fill();
+	await league.loadGameAttributes();
+	local.leagueLoaded = true;
+	await league.setGameAttributes({
+		spectator: true,
+		realPlayerDeterminism: 0,
+		stopOnInjury: false,
+	});
+}
+
+async function openingReceipt() {
+	const players = (await idb.cache.players.getAll()).sort(
+		(a, b) => a.pid - b.pid,
+	);
+	const env = [
+		"salaryCap",
+		"minContract",
+		"maxContract",
+		"salaryCapType",
+		"numGames",
+		"quarterLength",
+		"threePointTendencyFactor",
+		"twoPointAccuracyFactor",
+		"injuryRate",
+		"spectator",
+		"realPlayerDeterminism",
+	] as const;
+	return {
+		env: Object.fromEntries(env.map((key) => [key, g.get(key)])),
+		teams: digest(
+			(await idb.cache.teams.getAll())
+				.sort((a, b) => a.tid - b.tid)
+				.map((t) => [t.tid, t.cid, t.did, t.abbrev, t.disabled]),
+		),
+		players: digest(
+			players.map((p) => {
+				const r = p.ratings.at(-1)! as PlayerRatings;
+				return [
+					p.pid,
+					p.srID,
+					p.tid,
+					p.born.year,
+					p.draft.year,
+					p.draft.round,
+					p.draft.pick,
+					p.contract.amount,
+					p.contract.exp,
+					p.injury,
+					r.season,
+					r.ovr,
+					r.pos,
+					...skills.map((key) => r[key]),
+				];
+			}),
+		),
+		potential: digest(players.map((p) => [p.pid, p.ratings.at(-1)!.pot])),
+		playerCount: players.length,
+	};
+}
+
+async function snapshot() {
+	const season = g.get("season");
+	const teams = await idb.cache.teamSeasons.indexGetAll(
+		"teamSeasonsBySeasonTid",
+		[
+			[season - 1, -Infinity],
+			[season - 1, Infinity],
+		],
+	);
+	const players = (await idb.cache.players.getAll())
+		.filter((p) => p.tid >= PLAYER.FREE_AGENT)
+		.sort((a, b) => a.pid - b.pid);
+	return {
+		season,
+		cap: g.get("salaryCap"),
+		teamRecords: teams.map((t) => [
+			t.tid,
+			t.won,
+			t.lost,
+			t.tied ?? 0,
+			t.playoffRoundsWon,
+		]),
+		market: players.map((p) => [
+			p.pid,
+			p.tid,
+			p.contract.amount,
+			p.contract.exp,
+			p.injury.gamesRemaining,
+		]),
+	};
+}
+
+async function snapshotDraftClass(draftYear: number) {
+	const undrafted = (
+		await idb.cache.players.indexGetAll("playersByTid", PLAYER.UNDRAFTED)
+	)
+		.filter((p) => p.draft.year === draftYear)
+		.sort((a, b) => a.pid - b.pid);
+	return {
+		season: draftYear,
+		prospects: undrafted.map((p) => {
+			const r = p.ratings.at(-1)! as PlayerRatings;
+			return {
+				pid: p.pid,
+				firstName: p.firstName,
+				lastName: p.lastName,
+				srID: p.srID ?? null,
+				real: !!p.real,
+				born: p.born.year,
+				hgt: p.hgt,
+				weight: p.weight,
+				college: p.college,
+				draft: {
+					year: p.draft.year,
+					ovr: p.draft.ovr,
+					pot: p.draft.pot,
+					skills: p.draft.skills ?? [],
+				},
+				ratings: {
+					season: r.season,
+					ovr: r.ovr,
+					pot: r.pot,
+					pos: r.pos,
+					fuzz: r.fuzz,
+					skills: r.skills ?? [],
+					...Object.fromEntries(skills.map((key) => [key, r[key]])),
+				},
+			};
+		}),
+	};
+}
+
+function mapStatRow(s: any) {
+	return {
+		season: s.season,
+		tid: s.tid,
+		playoffs: !!s.playoffs,
+		...Object.fromEntries(statsKeys.map((key) => [key, s[key] ?? 0])),
+	};
+}
+
+const withDevelopmentTrace = (trace: unknown[][]) => {
+	const develop = player.develop;
+	return vi.spyOn(player, "develop").mockImplementation(async (...args) => {
+		const [p, years, newPlayer, coaching] = args;
+		const rating = p.ratings.at(-1);
+		if (
+			years !== 1 || newPlayer !== false || !rating ||
+			p.tid < PLAYER.FREE_AGENT || rating.season !== g.get("season") ||
+			!("pid" in p) || typeof p.pid !== "number"
+		) {
+			return develop(...args);
+		}
+		const before = rating as PlayerRatings;
+		const start = skills.map((key) => before[key]);
+		const [basisOvr, basisPot] = [before.ovr, before.pot];
+		const priorRows = p.ratings.filter((r) => r.season === before.season - 1);
+		const firstPriorRatings = priorRows[0] as PlayerRatings | undefined;
+		const result = await develop(...args);
+		const after = p.ratings.at(-1)! as PlayerRatings;
+		const subject = p as CareerSubject;
+		if (!before.locked && subject.independentGrowth?.season !== after.season) {
+			throw new Error(`Growth overlay was skipped for ${p.pid} in ${after.season}`);
+		}
+		trace.push([
+			p.pid, p.srID ?? null, p.tid, after.season, after.season - p.born.year,
+			coaching ?? null, !!before.locked, basisOvr, basisPot, after.ovr, after.pot,
+			firstPriorRatings ? skills.map((key) => firstPriorRatings[key]) : null,
+			start, skills.map((key) => after[key]),
+		]);
+		return result;
+	});
+};
+
+const developmentTraceKeys = [
+	"pid", "srID", "tid", "season", "age", "coaching", "locked",
+	"beforeOvr", "beforePot", "afterOvr", "afterPot",
+	"firstPriorRatings", "before", "after",
+] as const;
+
+async function openingAbility() {
+	return (await idb.cache.players.getAll())
+		.filter((p) => p.tid >= PLAYER.UNDRAFTED)
+		.sort((a, b) => a.pid - b.pid)
+		.map((p) => {
+			const r = p.ratings.at(-1)! as PlayerRatings;
+			return [p.pid, p.srID ?? null, p.tid, p.born.year, p.draft.year, r.season,
+				r.pos, r.ovr, r.pot, r.fuzz, skills.map((key) => r[key])];
+		});
+}
+
+const openingAbilityKeys = [
+	"pid", "srID", "tid", "born", "draftYear", "season", "pos", "ovr", "pot", "fuzz", "ratings",
+] as const;
+
+async function exportLeagueAudit(
+	start: number,
+	arm: string,
+	selfTest: ReturnType<typeof formulaSelfTest>,
+	seed: number,
+	years: number,
+	opening: Awaited<ReturnType<typeof openingReceipt>>,
+	openingMarket: Awaited<ReturnType<typeof snapshot>>["market"],
+	snapshots: Awaited<ReturnType<typeof snapshot>>[],
+	draftClasses: Awaited<ReturnType<typeof snapshotDraftClass>>[],
+	timings: { season: number; seconds: number }[],
+	extra?: {
+		openingAbility: Awaited<ReturnType<typeof openingAbility>>;
+		developmentTrace: unknown[][];
+	},
+) {
+	await idb.cache.flush();
+	const rawPlayers = await idb.league.getAll("players");
+	const teams = await idb.league.getAll("teams");
+	const teamSeasons = await idb.league.getAll("teamSeasons");
+	const teamStats = await idb.league.getAll("teamStats");
+	const awards = await idb.league.getAll("awards");
+	const draftLotteryResults = await idb.league.getAll("draftLotteryResults");
+	const playoffSeries = await idb.league.getAll("playoffSeries");
+
+	const players = rawPlayers.map((p) => ({
+		pid: p.pid,
+		firstName: p.firstName,
+		lastName: p.lastName,
+		srID: p.srID ?? null,
+		real: !!p.real,
+		born: p.born.year,
+		hgt: p.hgt,
+		weight: p.weight,
+		college: p.college,
+		tid: p.tid,
+		retiredYear: p.retiredYear ?? null,
+		diedYear: p.diedYear ?? null,
+		hof: (p as any).hof ?? false,
+		contract: p.contract,
+		salaries: p.salaries.length,
+		draft: {
+			year: p.draft.year,
+			pick: p.draft.pick,
+			round: p.draft.round,
+			tid: p.draft.tid,
+			originalTid: p.draft.originalTid,
+			ovr: p.draft.ovr,
+			pot: p.draft.pot,
+			skills: p.draft.skills ?? [],
+		},
+		awards: p.awards ?? [],
+		ratings: p.ratings.map((r) => ({
+			season: r.season,
+			ovr: r.ovr,
+			pot: r.pot,
+			pos: r.pos,
+			fuzz: r.fuzz,
+			locked: !!r.locked,
+			injuryIndex: (r as any).injuryIndex ?? null,
+			skills: r.skills ?? [],
+			...Object.fromEntries(
+				skills.map((key) => [key, (r as PlayerRatings)[key]]),
+			),
+		})),
+		stats: p.stats.filter((s) => !s.playoffs).map(mapStatRow),
+		playoffs: p.stats
+			.filter((s) => s.playoffs && s.season >= start)
+			.map(mapStatRow),
+		injuries: (p.injuries ?? []).map((i) => ({
+			season: i.season,
+			type: i.type,
+			games: i.games,
+			ovrDrop: i.ovrDrop ?? 0,
+			potDrop: (i as any).potDrop ?? 0,
+		})),
+		transactions: (p.transactions ?? []).map((t) => ({
+			season: t.season,
+			phase: t.phase,
+			tid: t.tid,
+			type: t.type,
+			...(t.type === "trade" ? { fromTid: t.fromTid } : {}),
+			...(t.type === "draft" ? { pickNum: (t as any).pickNum } : {}),
+		})),
+		firstNBAContract: p.firstNBAContract ?? null,
+		salaryHistory: p.salaries,
+	}));
+
+	const settingsUsed = Object.fromEntries(
+		settingsKeys.map((key) => [key, g.get(key)]),
+	);
+
+	return {
+		arm,
+		selfTest,
+		start,
+		seed,
+		years,
+		opening,
+		openingMarket,
+		...(extra ? { ...extra, ratingKeys: skills, openingAbilityKeys, developmentTraceKeys } : {}),
+		snapshots,
+		draftClasses,
+		timings,
+		settingsUsed,
+		teams: teams.map((t) => ({
+			tid: t.tid,
+			cid: t.cid,
+			did: t.did,
+			region: t.region,
+			name: t.name,
+			abbrev: t.abbrev,
+			disabled: !!t.disabled,
+			pop: t.pop,
+		})),
+		teamSeasons,
+		teamStats,
+		awards,
+		draftLotteryResults,
+		playoffSeries,
+		players,
+	};
+}
+
+async function advance(
+	target: number,
+	beat: (event: string, details?: object) => void,
+) {
+	let error: unknown;
+	const began = Date.now();
+	let lastBeat = began;
+	let idleSince = began;
+	local.autoPlayUntil = {
+		season: target,
+		phase: PHASE.PRESEASON,
+		start: began,
+	};
+	const reportError = vi
+		.spyOn(console, "error")
+		.mockImplementation((...args) => {
+			const failure = args.find((arg): arg is Error => arg instanceof Error);
+			if (failure) {
+				error ??= failure;
+				beat("error", { error: failure.stack ?? failure.message });
+			}
+		});
+	try {
+		void league.autoPlay({}).catch((failure) => {
+			error = failure;
+		});
+		while (true) {
+			if (error) {
+				throw error;
+			}
+			const active =
+				lock.get("newPhase") || lock.get("gameSim") || lock.get("drafting");
+			if (
+				g.get("season") === target &&
+				g.get("phase") === PHASE.PRESEASON &&
+				!active &&
+				!local.autoPlayUntil
+			) {
+				return;
+			}
+			const now = Date.now();
+			if (active) {
+				idleSince = now;
+			}
+			if (now - lastBeat >= 60_000) {
+				beat("running", { target, active });
+				lastBeat = now;
+			}
+			if (now - idleSince >= 120_000 || now - began >= 80 * 60_000) {
+				throw new Error(`Auto Play stopped before preseason ${target}`);
+			}
+			await delay(200);
+		}
+	} finally {
+		reportError.mockRestore();
+	}
+}
+
+test.runIf(Boolean(process.env.GROWTH_RD_OUT))(
+	"advances the native basketball worker and exports full audit data",
+	async () => {
+		const out = process.env.GROWTH_RD_OUT!;
+		const start = Number(process.env.GROWTH_RD_START);
+		const seed = Number(process.env.GROWTH_RD_SEED);
+		const years = Number(process.env.GROWTH_RD_YEARS ?? 0);
+		const arm = process.env.GROWTH_RD_ARM ?? "";
+		expect(arm).toBe("CODEX_V1");
+		expect(
+			Number.isInteger(start) &&
+				start > 1900 &&
+				Number.isInteger(seed) &&
+				seed > 0,
+		).toBe(true);
+		expect([0, 10].includes(years)).toBe(true);
+		if (years > 0) {
+			expect(
+				process.platform === "linux" && process.env.GITHUB_ACTIONS === "true",
+			).toBe(true);
+		}
+		mkdirSync(out, { recursive: true });
+		const beat = (event: string, details = {}) =>
+			appendFileSync(
+				join(out, "heartbeat.jsonl"),
+				`${JSON.stringify({ event, season: g.get("season"), phase: g.get("phase"), ...details })}\n`,
+			);
+		const originalRandom = Math.random;
+		const originalFetch = globalThis.fetch;
+		const fetchFixture = vi
+			.spyOn(globalThis, "fetch")
+			.mockImplementation((url, options) =>
+				originalFetch(
+					url === "/gen/real-player-stats.json"
+						? "/gen/real-player-stats.basketball.json"
+						: url,
+					options,
+				),
+			);
+		let pruneTimer: ReturnType<typeof setInterval> | undefined;
+		let traceSpy: ReturnType<typeof withDevelopmentTrace> | undefined;
+		try {
+			const selfTest = formulaSelfTest();
+			writeFileSync(join(out, "selftest.json"), JSON.stringify(selfTest));
+			expect(selfTest.ok).toBe(true);
+			Math.random = pairedRandom(1000 + seed);
+			delete process.env.CODEX_GROWTH_ACTIVE;
+			await open(start, 791001);
+			const opening = await openingReceipt();
+			const baseline = JSON.parse(readFileSync(new URL("./expected_openings.json", import.meta.url), "utf8"));
+			expect(opening).toEqual(baseline[`${start}-${seed}`]);
+			process.env.CODEX_GROWTH_ACTIVE = "1";
+			const openingMarket = (await snapshot()).market;
+			const openingRows = process.env.GROWTH_AUDIT_OPENING ? await openingAbility() : undefined;
+			beat("opened", { opening });
+			Math.random = pairedRandom(2000 + seed);
+			if (years === 0) {
+				await phase.newPhase(PHASE.REGULAR_SEASON, {});
+				await game.play(1, {});
+				const games = await idb.cache.games.getAll();
+				expect(games.length).toBeGreaterThan(0);
+				writeFileSync(
+					join(out, "probe.json"),
+					JSON.stringify({
+						start,
+						seed,
+						arm,
+						opening,
+						games: games.length,
+						...(openingRows ? { openingAbility: openingRows, openingAbilityKeys, ratingKeys: skills } : {}),
+					}),
+					{ flag: "wx" },
+				);
+				return;
+			}
+
+			const db = unwrap(idb.league as unknown as IDBPDatabase) as unknown as {
+				_rawDatabase: { transactions: { _state: string }[] };
+			};
+			const prune = () => {
+				db._rawDatabase.transactions = db._rawDatabase.transactions.filter(
+					(transaction) => transaction._state !== "finished",
+				);
+			};
+			prune();
+			pruneTimer = setInterval(prune, 2000);
+
+			const developmentTrace: unknown[][] = [];
+			if (openingRows) traceSpy = withDevelopmentTrace(developmentTrace);
+			const snapshots = [];
+			const draftClasses = [await snapshotDraftClass(start)];
+			const timings = [];
+			for (let i = 1; i <= years; i++) {
+				const target = start + i;
+				beat("start", { target });
+				const time = Date.now();
+				const firstTrace = developmentTrace.length;
+				await advance(target, beat);
+				if (traceSpy) expect(developmentTrace.length - firstTrace).toBeGreaterThan(300);
+				snapshots.push(await snapshot());
+				draftClasses.push(await snapshotDraftClass(target));
+				timings.push({ season: target, seconds: (Date.now() - time) / 1000 });
+				beat("completed", timings.at(-1));
+				const stores = ["games", "events", "playerFeats", "messages"] as const;
+				for (const store of stores) {
+					await idb.cache[store].clear();
+				}
+				await idb.cache.flush();
+				if (i === 1) {
+					const firstActive = developmentTrace.slice(firstTrace).find(row => !row[6]);
+					expect(firstActive).toBeDefined();
+					const playerKey = firstActive![0] as number;
+					const persisted = (await idb.league.get("players", playerKey)) as CareerSubject;
+					expect(persisted.independentGrowth?.season).toBe(target);
+				}
+				const tx = idb.league.transaction(stores, "readwrite");
+				for (const store of stores) {
+					await tx.objectStore(store).clear();
+				}
+				await tx.done;
+				prune();
+			}
+
+			const payload = await exportLeagueAudit(
+				start,
+				arm,
+				selfTest,
+				seed,
+				years,
+				opening,
+				openingMarket,
+				snapshots,
+				draftClasses,
+				timings,
+				openingRows ? { openingAbility: openingRows, developmentTrace } : undefined,
+			);
+
+			writeFileSync(
+				join(out, `full__${start}__${arm}__${seed}.json.gz`),
+				gzipSync(JSON.stringify(payload)),
+				{ flag: "wx" },
+			);
+		} catch (error) {
+			beat("failed", {
+				error: error instanceof Error ? error.stack : String(error),
+			});
+			throw error;
+		} finally {
+			traceSpy?.mockRestore();
+			clearInterval(pruneTimer);
+			local.autoPlayUntil = undefined;
+			idb.cache?.stopAutoFlush();
+			idb.league?.close();
+			Math.random = originalRandom;
+			delete process.env.CODEX_GROWTH_ACTIVE;
+			fetchFixture.mockRestore();
+		}
+	},
+	6 * 3_600_000,
+);

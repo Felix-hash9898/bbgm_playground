@@ -1,0 +1,116 @@
+{
+  "2011-201111": {
+    "env": {
+      "salaryCap": 58050,
+      "minContract": 500,
+      "maxContract": 19350,
+      "salaryCapType": "soft",
+      "numGames": 82,
+      "quarterLength": 12,
+      "threePointTendencyFactor": 0.577,
+      "twoPointAccuracyFactor": 0.999,
+      "injuryRate": 0.00018,
+      "spectator": true,
+      "realPlayerDeterminism": 0
+    },
+    "teams": "228be833119b33d19cd4fda8b3e856d82419b2a7fe8bcafd239aaf7d8ceefd76",
+    "players": "eb965a1292600667511a2c0ccaf1f004da1bd881431fc51b10eafd178697dc71",
+    "potential": "218ec5d76a96f53b84c398381879ebbfa060747dd2865740f15de92f89004f16",
+    "playerCount": 2303
+  },
+  "2011-201129": {
+    "env": {
+      "salaryCap": 58050,
+      "minContract": 500,
+      "maxContract": 19350,
+      "salaryCapType": "soft",
+      "numGames": 82,
+      "quarterLength": 12,
+      "threePointTendencyFactor": 0.577,
+      "twoPointAccuracyFactor": 0.999,
+      "injuryRate": 0.00018,
+      "spectator": true,
+      "realPlayerDeterminism": 0
+    },
+    "teams": "228be833119b33d19cd4fda8b3e856d82419b2a7fe8bcafd239aaf7d8ceefd76",
+    "players": "143ab001d69f5c0bb676a09f623ed8c374fc1030fdd7b0eee1ad17c24fd8f866",
+    "potential": "08bb4a219ad65bb88c802c0e94230c3d1ccbfe1f5d4f1ae4bdbf67ba2ca2627e",
+    "playerCount": 2303
+  },
+  "2016-201611": {
+    "env": {
+      "salaryCap": 70000,
+      "minContract": 600,
+      "maxContract": 23350,
+      "salaryCapType": "soft",
+      "numGames": 82,
+      "quarterLength": 12,
+      "threePointTendencyFactor": 0.744,
+      "twoPointAccuracyFactor": 1,
+      "injuryRate": 0.00018,
+      "spectator": true,
+      "realPlayerDeterminism": 0
+    },
+    "teams": "7b211955ef3c4b60003f61d9aedb563d17feb58bffc48fec095a26957079d580",
+    "players": "f094b905489075e02ff8eedd8bbf17c5e36d414590033c6a1663ccb8761e9129",
+    "potential": "fddd97bbc8f2fd410bfe29ee8488747a22dd3fc1cf0bdc27f26f0bdcdebaa0d9",
+    "playerCount": 1937
+  },
+  "2016-201629": {
+    "env": {
+      "salaryCap": 70000,
+      "minContract": 600,
+      "maxContract": 23350,
+      "salaryCapType": "soft",
+      "numGames": 82,
+      "quarterLength": 12,
+      "threePointTendencyFactor": 0.744,
+      "twoPointAccuracyFactor": 1,
+      "injuryRate": 0.00018,
+      "spectator": true,
+      "realPlayerDeterminism": 0
+    },
+    "teams": "7b211955ef3c4b60003f61d9aedb563d17feb58bffc48fec095a26957079d580",
+    "players": "0b7811c166541371a6fdc600fdb84e1d1dd84190d21db0cc968e603c95b532d0",
+    "potential": "60d94505c7cd5f9b8cba6f3de3959582c481670cf084746ca1371e18c933f0da",
+    "playerCount": 1937
+  },
+  "2018-201811": {
+    "env": {
+      "salaryCap": 99100,
+      "minContract": 850,
+      "maxContract": 33050,
+      "salaryCapType": "soft",
+      "numGames": 82,
+      "quarterLength": 12,
+      "threePointTendencyFactor": 0.881,
+      "twoPointAccuracyFactor": 1,
+      "injuryRate": 0.00018,
+      "spectator": true,
+      "realPlayerDeterminism": 0
+    },
+    "teams": "7b211955ef3c4b60003f61d9aedb563d17feb58bffc48fec095a26957079d580",
+    "players": "d6907e2c53017805f1e01d81e237598b0545b079e24cd2e320f57ec376f72915",
+    "potential": "ee7122c2862dd4fe3f47c79dc709cdbe54e64598c6025e34d91f1cbf1f6130a4",
+    "playerCount": 1792
+  },
+  "2018-201829": {
+    "env": {
+      "salaryCap": 99100,
+      "minContract": 850,
+      "maxContract": 33050,
+      "salaryCapType": "soft",
+      "numGames": 82,
+      "quarterLength": 12,
+      "threePointTendencyFactor": 0.881,
+      "twoPointAccuracyFactor": 1,
+      "injuryRate": 0.00018,
+      "spectator": true,
+      "realPlayerDeterminism": 0
+    },
+    "teams": "7b211955ef3c4b60003f61d9aedb563d17feb58bffc48fec095a26957079d580",
+    "players": "d9f027747703b58daab0bbb5bf3d47fe756d9ca49ef8c033175c741eea0fc908",
+    "potential": "88853d61cd4834dfd79404594269b71b1878758c8da0b7f4762a96e28fb6b79a",
+    "playerCount": 1792
+  }
+}

@@ -1,0 +1,72 @@
+name: Codex independent basketball growth
+
+on:
+  push:
+    branches: [research/bbgm-codex-growth-20261207]
+    paths:
+      - .github/workflows/codex-independent-growth.yml
+
+permissions:
+  contents: read
+
+env:
+  HUSKY: "0"
+  STUDY: analysis/player-aging-calibration/independent-growth-codex
+  PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+
+jobs:
+  league:
+    if: ${{ github.event.repository.private == false }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        include:
+          - { start: 2011, seed: 201111 }
+          - { start: 2018, seed: 201811 }
+    env:
+      GROWTH_RD_ARM: CODEX_V1
+      GROWTH_RD_START: ${{ matrix.start }}
+      GROWTH_RD_SEED: ${{ matrix.seed }}
+      GROWTH_RD_YEARS: 10
+      GROWTH_AUDIT_OPENING: shared
+      GROWTH_RD_OUT: ${{ github.workspace }}/league-result
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.33.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24.14.0"
+      - name: Check the frozen isolated model
+        run: node --test "$STUDY/independentGrowth.test.mjs"
+      - name: Prepare worker and transient Growth overlay
+        run: |
+          pnpm install --frozen-lockfile
+          node --run pre-test
+          python3 "$STUDY/cloud/install_overlay.py" --repo "$GITHUB_WORKSPACE"
+      - name: Run the native basketball worker
+        run: |
+          set -euo pipefail
+          mkdir -p "$GROWTH_RD_OUT"
+          git rev-parse HEAD HEAD:src > "$GROWTH_RD_OUT/source.txt"
+          sha256sum "$STUDY/cloud/nativeGrowth.test.ts" "$STUDY/cloud/expected_openings.json" \
+            src/worker/core/player/{develop,developSeason,developSeason.basketball,independentGrowth,independentGrowthAdapter}.ts \
+            >> "$GROWTH_RD_OUT/source.txt"
+          printf '%s\n' "$GITHUB_RUN_ID" "$GROWTH_RD_ARM" "$GROWTH_RD_START" "$GROWTH_RD_SEED" \
+            "$GROWTH_RD_YEARS" "$GROWTH_AUDIT_OPENING" > "$GROWTH_RD_OUT/cell.txt"
+          node --expose-gc node_modules/vitest/vitest.mjs run --project basketball --maxWorkers=1 --no-file-parallelism \
+            "$STUDY/cloud/nativeGrowth.test.ts" 2>&1 | tee "$GROWTH_RD_OUT/vitest.log"
+          cd "$GROWTH_RD_OUT"
+          sha256sum full__*.json.gz selftest.json > sha256.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shared__${{ env.GROWTH_RD_ARM }}__${{ matrix.start }}__${{ matrix.seed }}
+          path: league-result
+          retention-days: 20
