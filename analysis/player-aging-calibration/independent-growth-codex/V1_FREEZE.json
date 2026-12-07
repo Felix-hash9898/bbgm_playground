@@ -1,0 +1,40 @@
+{
+  "model": "Codex independent BBGM Growth v1",
+  "recorded_utc": "2026-12-07T18:46:32+00:00",
+  "engine_commit": "fb38275a0620da10cad5aef1955cf86ce4e45931",
+  "engine_src_tree": "e57386bdde1509a7427c5c4033beb61aa24a6a7b",
+  "nba_identity_training_rule": "First SHA256 byte of bbgm-codex-growth-2026/<slug> < 192",
+  "references": [
+    "production basketball mappings and lifecycle interfaces",
+    "NBA draft and observed stat lines",
+    "published NBA aging, physical tracking, and role evidence"
+  ],
+  "checks": [
+    "6 Node unit tests",
+    "standalone strict TypeScript check",
+    "NBA development split and draft reconciliation"
+  ],
+  "sha256": {
+    "analysis/player-aging-calibration/data/nba_player_seasons.parquet": "07ef82ac51d4a0a2b067c62dcc22f16dc23c596fd0a1a359d609cce8e299a28c",
+    "analysis/player-aging-calibration/data/nba_shot_zones.parquet": "eeffd58f7ddb86197da3e38af458da90d1e911758fb9bf4214b1490ce535f7cb",
+    "analysis/player-aging-calibration/data/nba_shot_zones_hist.parquet": "8d56051fcd38e73f896395a81cc0c4f6001719fde403ac7ef3b287805e2282a5",
+    "analysis/player-aging-calibration/independent-growth-codex/DESIGN_V1.md": "94f26fe5bb8278b474afdc4960aab3eb76571386a45e2051e7132364948bc86b",
+    "analysis/player-aging-calibration/independent-growth-codex/import_draft.py": "50964a43e22202a38d5a1389488ff70350eeee0059e5a56f9289d641f0d1e5b6",
+    "analysis/player-aging-calibration/independent-growth-codex/independentGrowth.test.mjs": "fff5e23753f4986aa328efebecef412caa49bd7bea98d875f81b6ce3e313c5bb",
+    "analysis/player-aging-calibration/independent-growth-codex/independentGrowth.ts": "69533141c307601e6758418e289be015c959a3d4419696582630339750438bd0",
+    "analysis/player-aging-calibration/independent-growth-codex/nba/development/annual_observed_changes.csv": "6a9dff63a344bfd71ef3306c18a50e613710fe72b3afd3864cdb4d7bc040fd9b",
+    "analysis/player-aging-calibration/independent-growth-codex/nba/development/coverage.json": "8361c05f3db073bccdb7da599e53cb0dfb6e491229d27d34f91cf6f3c150c6ed",
+    "analysis/player-aging-calibration/independent-growth-codex/nba/development/draft_bio_coverage.csv": "8c6a16e9705d2be9b376fc8d7f3ca4105a8ccf20ee5bfd2de0f1db83599a5324",
+    "analysis/player-aging-calibration/independent-growth-codex/nba/development/draft_exposure.csv": "f507a86f409dcb3ebb350ba912c53a3607d4146815bd2725dae7e0a5b0d5beb8",
+    "analysis/player-aging-calibration/independent-growth-codex/nba/development/draft_player_outcomes.csv": "dd20579ed572b7ea805f55f9a093862529ac9e776041a46cb076812317ca0b5d",
+    "analysis/player-aging-calibration/independent-growth-codex/nba/development/durable_role_changes.csv": "ef3c23d2fe622c11425d5e38fa3f0d33fddf63ff08eb23027132a0a2f056f45b",
+    "analysis/player-aging-calibration/independent-growth-codex/nba/development/independent_growth_persistence.csv": "37444bcc48496138c0f4fd22b7db67f4931c2885798b1f415766123d4effb52d",
+    "analysis/player-aging-calibration/independent-growth-codex/nba/development/multiyear_observed_changes.csv": "498e5793bb926e1cc05a67c690f6f250c3fc2d258e0d904375d17685a5871cbc",
+    "analysis/player-aging-calibration/independent-growth-codex/nba/development/real_skill_co_movement.csv": "d03fb205d06261f4210b8e05ee2b59b137bbe714a6ea2d33df58c1d719987d0e",
+    "analysis/player-aging-calibration/independent-growth-codex/nba/development/rotation_exit_players.csv": "d9a13a21b02ff9151f09f59dd933ca7da7f9a7f908224c304e3b09a7f95d1fe1",
+    "analysis/player-aging-calibration/independent-growth-codex/nba/draft_slots.csv": "32c009e7d01718814b76a3b2d4e53775f3b984536a71207c091a8755b8a2c29e",
+    "analysis/player-aging-calibration/independent-growth-codex/nba/draft_sources.json": "ef87bbb52951f849302280a2c632592d98e186431b4a827dee7a27e5dc5b7f76",
+    "analysis/player-aging-calibration/independent-growth-codex/nba_evidence.py": "9d3de973f7b91ef61ee8b0cf5b196b29fa3aa9ed4795c0867bcce3ae833cbac2",
+    "data/real-player-data.basketball.json": "84a09e141b006fea4f6abd8a41b6bd8670cfcdb75624c82287b6c01402e55885"
+  }
+}

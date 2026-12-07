@@ -1,0 +1,146 @@
+[
+  {
+    "draft_year": 1997,
+    "url": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_draft/draft_1998.csv",
+    "picks": 57,
+    "sha256": "0331e4f55b67d0bb7d839dad10cd54ebd48c5c49b823c8b4081d3c04be631f69"
+  },
+  {
+    "draft_year": 1998,
+    "url": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_draft/draft_1999.csv",
+    "picks": 58,
+    "sha256": "9adc4cc4becc81cb62db882ae11a0064f4f508e552d2ba0b2880f095ffc47957"
+  },
+  {
+    "draft_year": 1999,
+    "url": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_draft/draft_2000.csv",
+    "picks": 58,
+    "sha256": "8ca2b8beb938ef25951ec92a353c06e96e82e4bb7397641c42f249f28124b0f6"
+  },
+  {
+    "draft_year": 2000,
+    "url": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_draft/draft_2001.csv",
+    "picks": 58,
+    "sha256": "f2b2e04a8a633bc1153742aaf6c9310f91c40dea5de95d1e6dba4d8e15db1649"
+  },
+  {
+    "draft_year": 2001,
+    "url": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_draft/draft_2002.csv",
+    "picks": 57,
+    "sha256": "f4fb2b6d4ae1d48daf2f67ff9bfd5c2f15d862ddca7fa4f39929cf480c52abe9"
+  },
+  {
+    "draft_year": 2002,
+    "url": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_draft/draft_2003.csv",
+    "picks": 57,
+    "sha256": "8bdb8a1c100375e9beac13e76546baa64f1e804e03ae9f57464c99990b9a6b6a"
+  },
+  {
+    "draft_year": 2003,
+    "url": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_draft/draft_2004.csv",
+    "picks": 58,
+    "sha256": "7fbe3a5adbcadf0e64bba8b93002c74ea1cbeb173c0ef78851b511b274cc600e"
+  },
+  {
+    "draft_year": 2004,
+    "url": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_draft/draft_2005.csv",
+    "picks": 59,
+    "sha256": "a8a05e50c57c2653dc069d2ecb56164610ec4d6a5498508a9cca874930d893a6"
+  },
+  {
+    "draft_year": 2005,
+    "url": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_draft/draft_2006.csv",
+    "picks": 60,
+    "sha256": "c417e14f52b83b99a4caba4f389a992c267c4eab30c926bac80fe0d2c2c3c314"
+  },
+  {
+    "draft_year": 2006,
+    "url": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_draft/draft_2007.csv",
+    "picks": 60,
+    "sha256": "f39e2a344920191247ce6dfd00908d2c93f82d559c62d8fb2c999ed9c876f80b"
+  },
+  {
+    "draft_year": 2007,
+    "url": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_draft/draft_2008.csv",
+    "picks": 60,
+    "sha256": "38d62e70c5904e00b3a51e98c8c98b3f786999dadab7975f82356f6261e52132"
+  },
+  {
+    "draft_year": 2008,
+    "url": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_draft/draft_2009.csv",
+    "picks": 60,
+    "sha256": "07088a5765921d594574cf69fc834763af598ff6dad82f0622e20e3f0ab07f8e"
+  },
+  {
+    "draft_year": 2009,
+    "url": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_draft/draft_2010.csv",
+    "picks": 60,
+    "sha256": "a3f493b3547439f630a0ef6bbfc6b6cc58329ee607b2e6f7271b3d162d40a58e"
+  },
+  {
+    "draft_year": 2010,
+    "url": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_draft/draft_2011.csv",
+    "picks": 60,
+    "sha256": "ed4ee434c56b65cc05b7cbb357c5be3f8d1b7225bd841466dd08b5cee9d68e35"
+  },
+  {
+    "draft_year": 2011,
+    "url": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_draft/draft_2012.csv",
+    "picks": 60,
+    "sha256": "dfa811c02471f1a0f784b6fa6dd868b83cd51868509902e5bad5c9066b672611"
+  },
+  {
+    "draft_year": 2012,
+    "url": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_draft/draft_2013.csv",
+    "picks": 60,
+    "sha256": "c977b7bc4663302f4824e122333094af391528795a9b18106a45fd41f429ea7f"
+  },
+  {
+    "draft_year": 2013,
+    "url": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_draft/draft_2014.csv",
+    "picks": 60,
+    "sha256": "bedfae3d9e4c68f5e2f696c6f4653a015e0e17445bf9cc80c7f36428d1eb4824"
+  },
+  {
+    "draft_year": 2014,
+    "url": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_draft/draft_2015.csv",
+    "picks": 60,
+    "sha256": "4ca90c750ec94fbf78629b1fc96eed48fae09a0b593bb1a3c08157a38a219def"
+  },
+  {
+    "draft_year": 2015,
+    "url": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_draft/draft_2016.csv",
+    "picks": 60,
+    "sha256": "c111ee4457dadacb135723dc03fe90c0899100690223a61cf6b0a11c7b3a7073"
+  },
+  {
+    "draft_year": 2016,
+    "url": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_draft/draft_2017.csv",
+    "picks": 60,
+    "sha256": "88ad50797a5fe847dc1c8210342915db90d542f536403dca3b33ae64d8031044"
+  },
+  {
+    "draft_year": 2017,
+    "url": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_draft/draft_2018.csv",
+    "picks": 60,
+    "sha256": "4c6e048ca42d2913db3d590dcb66f39ba7ddf7c3b0bfd868f94942f1afc7b631"
+  },
+  {
+    "draft_year": 2018,
+    "url": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_draft/draft_2019.csv",
+    "picks": 60,
+    "sha256": "08185edd54e3f77e137d72816716aa86abaa554b4d4fc3cdeda9dfa930a36f98"
+  },
+  {
+    "draft_year": 2019,
+    "url": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_draft/draft_2020.csv",
+    "picks": 60,
+    "sha256": "2df247fdc84afa3841c08144b120bd38762c3d41b208012a5b755c513f163f83"
+  },
+  {
+    "draft_year": 2020,
+    "url": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_draft/draft_2021.csv",
+    "picks": 60,
+    "sha256": "3f1411fca75a9b6bf3c3c7cb7ee21b4044ecdbd9cead70f3ca9b87526f4fc3e5"
+  }
+]

@@ -1,0 +1,11 @@
+{
+  "sample": "development",
+  "nba_player_years": 10409,
+  "unique_players": 2069,
+  "seasons": [
+    1997,
+    2025
+  ],
+  "minutes_400_years": 7623,
+  "shot_zone_years": 5867
+}
