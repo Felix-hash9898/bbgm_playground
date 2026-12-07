@@ -59,7 +59,7 @@ def main():
     P["top14"] = False
     pr = P.kind == "prospect"
     P.loc[pr, "top14"] = P[pr].groupby(["league", "class"]).ovr0.rank(ascending=False, method="first") <= 14
-    models = {"OLD": M.OLD, "PD8": M.PD8, "PD9": M.PD9, "PD9A": M.PD9A, "PD9C": M.PD9C, "PD9R": M.PD9R}
+    models = {"OLD": M.OLD, "PD8": M.PD8, "PD9": M.PD9, "PD9A": M.PD9A, "PD9C": M.PD9C, "PD9R": M.PD9R, "PD9U": M.PD9U}
     out = []
     for name, mk in models.items():
         model = mk()
@@ -101,7 +101,7 @@ def main():
     S = T.drop(columns="rep").groupby("model").mean().T
     pd.set_option("display.width", 200)
     print("players:", P.kind.value_counts().to_dict(), "young:", int((P.age <= 22).sum()))
-    print(S[["OLD", "PD8", "PD9A", "PD9C", "PD9R", "PD9"]].round(3).to_string())
+    print(S[["OLD", "PD8", "PD9A", "PD9C", "PD9R", "PD9", "PD9U"]].round(3).to_string())
 
 
 if __name__ == "__main__":
