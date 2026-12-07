@@ -90,7 +90,7 @@ def main():
                             "mean_pp": 100 * (z.adj4 - z.adj).mean(),
                             "share_still": ((z.raw4 >= .80) if lab == ">=.80" else (z.raw4 < .70)).mean()})
     T = pd.DataFrame(out)
-    T.to_csv(os.path.join(ROOT, "results/g7/vet_ft.csv"), index=False)
+    T.to_csv(os.path.join(ROOT, "results/g7/vet_ft" + ("_native" if os.environ.get("G7_NATIVE") else "") + ".csv"), index=False)
     pd.set_option("display.width", 250)
     pd.set_option("display.max_rows", 200)
     T["v"] = T.mean_pp.round(2).astype(str) + " (" + T.se_pp.round(2).astype(str) + ") n" + T.n.astype(str)

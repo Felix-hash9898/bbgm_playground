@@ -50,7 +50,10 @@ def real_panel():
 
 
 def sim_panel(file="native_player_years.parquet", tag=""):
-    s = pd.read_parquet(os.path.join(TAB, file))
+    path = os.path.join(TAB, file)
+    if file == "native_player_years.parquet" and os.environ.get("G7_NATIVE"):
+        path = os.path.join(ROOT, "results/g7/native_player_years_g7.parquet")  # audit OLD / PD9U + R7 candidates
+    s = pd.read_parquet(path)
     s = s[s.gp > 0].copy()
     s["arm"] = s.arm + tag
     s["key"] = s.arm + "/" + s.start.astype(str) + "/" + s.seed.astype(str) + "/" + s.pid.astype(str)
@@ -176,7 +179,7 @@ def main():
                     rows.append({"grp": grp, "channel": name, **r})
     rows += rating_check(sim)  # the archive has no direct-growth flag, so only the native sims are checked
     T = pd.DataFrame(rows)
-    T.to_csv(os.path.join(ROOT, "results/g7/change_persistence.csv"), index=False)
+    T.to_csv(os.path.join(ROOT, "results/g7/change_persistence" + ("_native" if os.environ.get("G7_NATIVE") else "") + ".csv"), index=False)
     pd.set_option("display.width", 250)
     pd.set_option("display.max_rows", 400)
     box = T[~T.channel.str.startswith("rating_")]

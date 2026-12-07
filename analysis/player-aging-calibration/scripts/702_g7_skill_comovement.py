@@ -96,7 +96,7 @@ def main():
                     rows.append({"grp": grp, "band": name, "pair": f"{a}~{b}", "perm_corr": R.loc[a, b],
                                  "se": np.std([B.loc[a, b] for B in boot]), "n": len(x[x.h == 3])})
     T = pd.DataFrame(rows)
-    T.to_csv(os.path.join(ROOT, "results/g7/skill_comovement.csv"), index=False)
+    T.to_csv(os.path.join(ROOT, "results/g7/skill_comovement" + ("_native" if os.environ.get("G7_NATIVE") else "") + ".csv"), index=False)
     pd.set_option("display.width", 250)
     T["v"] = T.perm_corr.round(2).astype(str) + " (" + T.se.round(2).astype(str) + ")"
     print(T.pivot_table(index=["pair"], columns=["band", "grp"], values="v", aggfunc="first").to_string())

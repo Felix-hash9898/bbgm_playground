@@ -1,0 +1,110 @@
+[
+ {
+  "run": "47898296548",
+  "arm": "R7A",
+  "start": 2011,
+  "seed": 201111,
+  "commit": "25358e947452f2df24973d4b8bcb775ab9322fd1",
+  "rows": 11317,
+  "direct_growth_rows": 6928
+ },
+ {
+  "run": "47898296548",
+  "arm": "R7A",
+  "start": 2011,
+  "seed": 201129,
+  "commit": "25358e947452f2df24973d4b8bcb775ab9322fd1",
+  "rows": 11337,
+  "direct_growth_rows": 6886
+ },
+ {
+  "run": "47898296548",
+  "arm": "R7A",
+  "start": 2016,
+  "seed": 201611,
+  "commit": "25358e947452f2df24973d4b8bcb775ab9322fd1",
+  "rows": 13089,
+  "direct_growth_rows": 7794
+ },
+ {
+  "run": "47898296548",
+  "arm": "R7A",
+  "start": 2016,
+  "seed": 201629,
+  "commit": "25358e947452f2df24973d4b8bcb775ab9322fd1",
+  "rows": 13089,
+  "direct_growth_rows": 7774
+ },
+ {
+  "run": "47898296548",
+  "arm": "R7A",
+  "start": 2018,
+  "seed": 201811,
+  "commit": "25358e947452f2df24973d4b8bcb775ab9322fd1",
+  "rows": 13812,
+  "direct_growth_rows": 7960
+ },
+ {
+  "run": "47898296548",
+  "arm": "R7A",
+  "start": 2018,
+  "seed": 201829,
+  "commit": "25358e947452f2df24973d4b8bcb775ab9322fd1",
+  "rows": 13812,
+  "direct_growth_rows": 8006
+ },
+ {
+  "run": "47898296548",
+  "arm": "R7B",
+  "start": 2011,
+  "seed": 201111,
+  "commit": "25358e947452f2df24973d4b8bcb775ab9322fd1",
+  "rows": 11297,
+  "direct_growth_rows": 6913
+ },
+ {
+  "run": "47898296548",
+  "arm": "R7B",
+  "start": 2011,
+  "seed": 201129,
+  "commit": "25358e947452f2df24973d4b8bcb775ab9322fd1",
+  "rows": 11337,
+  "direct_growth_rows": 6875
+ },
+ {
+  "run": "47898296548",
+  "arm": "R7B",
+  "start": 2016,
+  "seed": 201611,
+  "commit": "25358e947452f2df24973d4b8bcb775ab9322fd1",
+  "rows": 13089,
+  "direct_growth_rows": 7798
+ },
+ {
+  "run": "47898296548",
+  "arm": "R7B",
+  "start": 2016,
+  "seed": 201629,
+  "commit": "25358e947452f2df24973d4b8bcb775ab9322fd1",
+  "rows": 13089,
+  "direct_growth_rows": 7780
+ },
+ {
+  "run": "47898296548",
+  "arm": "R7B",
+  "start": 2018,
+  "seed": 201811,
+  "commit": "25358e947452f2df24973d4b8bcb775ab9322fd1",
+  "rows": 13812,
+  "direct_growth_rows": 7973
+ },
+ {
+  "run": "47898296548",
+  "arm": "R7B",
+  "start": 2018,
+  "seed": 201829,
+  "commit": "25358e947452f2df24973d4b8bcb775ab9322fd1",
+  "rows": 13812,
+  "direct_growth_rows": 7969
+ }
+]

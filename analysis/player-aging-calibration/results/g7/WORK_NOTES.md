@@ -109,3 +109,18 @@
 - The sim has no creation block in R (only physical, inside ins/dnk/fg and the ft/fg/tp trio), so creation
   load is spread over independent big moves; tp is tied to ft/fg, which makes threes rise with mid-range shots.
 - orb~drb .82 comes from the single reb rating (GameSim): not Growth's to fix.
+
+
+### D5. Candidates (scripts/pd_g7.py; arm names R7A = G7A, R7B = G7B because the native self-test strips G<n>)
+- R7A: PD9U + smooth sd taper (ins/dnk/fg/drb young level to 23, geometric to PD9 level at 31; strength 23-26),
+  vet ft mean ~40% of PD9U from 32, vet ft sd 3.4 -> 2.4 (27-32), vet tp mean x .55 from 28,
+  vet sd x .8 from 31 (dnk, tp, oiq, drb).
+- R7B: R7A + playmaking (drb~pss .5), creator (drb~ins .3, drb~dnk .3), oiq~pss/drb .15; young sd
+  dnk x .8, tp x .8, oiq x .85, pss x .9 fading out by 30.
+- Offline (study 707, REPS 3-8): any technical |d| >= 8 at 24-27: PD9U .382, R7A .275, R7B .230;
+  27/28 ratio PD9U 3.8, R7A 1.37, R7B 1.33; max adjacent-age sd ratio <= 1.22 (PD9U 1.50-1.65);
+  young 6-yr OVR mean 8.4 and sd 4.7-4.9 unchanged; top-14 failure .10-.11; vet 6-yr ft -2.4 (PD9U -5.0),
+  tp -5.3 (PD9U -9.4); vet cross-seed spread ft 4.7 (6.4), dnk 4.3 (5.4), tp 4.3 (5.3).
+- Linear box screen (708): R7A = PD9U on all channels except vet FT 1.37 -> 1.08 of target;
+  R7B young usage .92, creation correlations ast~tov .22 / fta~tov .38 / ast~fta .28 (PD9U .15/.26/.19).
+- Native development run: 47898296548 (first push 47897853181 failed the self-test on the arm name).

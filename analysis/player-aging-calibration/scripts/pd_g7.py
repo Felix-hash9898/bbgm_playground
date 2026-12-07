@@ -77,7 +77,7 @@ def pd9u_tables():
     return resample(m), resample(s), [float(np.interp(a, M.AGEK, M.LAM_PD4)) for a in KN]
 
 
-def g7a_tables():
+def g7a_tables(tp_vet=.55, vet_sd=(("dnk", .8), ("tp", .8), ("oiq", .8), ("drb", .8))):
     m, s, lam = pd9u_tables()
     _, s9 = M._pd9_tables(True, True, True)
     s9 = resample(s9)
@@ -91,11 +91,31 @@ def g7a_tables():
     m["ft"] = [m["ft"][i] if a < 28 else float(np.interp(a, list(ftm), list(ftm.values()))) for i, a in enumerate(KN)]
     # c. veteran ft sd
     s["ft"] = [s["ft"][i] if a <= 27 else ramp(a, 27, s["ft"][KN.index(27)], 32, 2.4) for i, a in enumerate(KN)]
-    # d. veteran tp mean (~55% of PD9U from 28)
-    m["tp"] = [m["tp"][i] if a < 28 else .55 * m["tp"][i] for i, a in enumerate(KN)]
-    # e. veteran sd x .8 from 31 (ramped over 29-31) for dnk tp oiq drb
-    for k in ["dnk", "tp", "oiq", "drb"]:
-        s[k] = [x * ramp(a, 29, 1.0, 31, .8) for x, a in zip(s[k], KN)]
+    # d. veteran tp mean (R7A: ~55% of PD9U from 28)
+    m["tp"] = [m["tp"][i] if a < 28 else tp_vet * m["tp"][i] for i, a in enumerate(KN)]
+    # e. veteran sd cut from 31 (ramped over 29-31); R7A: dnk tp oiq drb x .8
+    for k, f in vet_sd:
+        s[k] = [x * ramp(a, 29, 1.0, 31, f) for x, a in zip(s[k], KN)]
+    return m, s, lam
+
+
+def g7c_tables():
+    """R7C = R7A after the native development run (EVIDENCE_R7 section 6):
+    - no veteran sd cut for dnk / oiq / drb: in R7A the league-relative permanent dispersion of BPM fell from .91 to
+      .79 of real at 28-31 (OBPM .81 -> .72, TS% .73 -> .59), and these channels were already below real under PD9U;
+    - veteran tp mean at 30% of PD9U from 28 (shooting touch at fixed difficulty is kept: FT; R7A's tp path alone
+      still cut the three-point branch by 2.1-2.8 points over three years at 32-34, OLD 0.1-0.9, NBA share rises);
+    - veteran tp sd x .85 from 31 (3PA share and 3P% permanent dispersion at 32+ above real under PD9U, at or
+      below real with x .8)."""
+    return g7a_tables(tp_vet=.3, vet_sd=(("tp", .85),))
+
+
+def g7d_tables():
+    """R7D = R7C + offensive-IQ development dispersion x 1.2 at 24-31 (ramped in over 23-24 and out over 31-33): tests
+    whether the mid-career OBPM / TS% dispersion shortfall (.72-.87 of real in every PD arm) is closed by oiq, the
+    rating that enters every shooting composite but hardly moves usage."""
+    m, s, lam = g7c_tables()
+    s["oiq"] = [x * (ramp(a, 23, 1.0, 24, 1.2) if a <= 24 else ramp(a, 31, 1.2, 33, 1.0)) for x, a in zip(s["oiq"], KN)]
     return m, s, lam
 
 
@@ -135,7 +155,17 @@ def G7B():
     return G7Model(m, s, block_R(), lam, "R7B")
 
 
-CANDIDATES = {"PD9Uy": PD9U_y, "R7A": G7A, "R7B": G7B}
+def R7C():
+    m, s, lam = g7c_tables()
+    return G7Model(m, s, M.corr_matrix(), lam, "R7C")
+
+
+def R7D():
+    m, s, lam = g7d_tables()
+    return G7Model(m, s, M.corr_matrix(), lam, "R7D")
+
+
+CANDIDATES = {"PD9Uy": PD9U_y, "R7A": G7A, "R7B": G7B, "R7C": R7C, "R7D": R7D}
 
 
 def spec_of(model):
