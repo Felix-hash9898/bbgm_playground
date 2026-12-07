@@ -27,12 +27,18 @@ jobs:
       max-parallel: 20
       matrix:
         include:
-          - { arm: "PD9U", start: 2011, seed: 101, years: 10 }
-          - { arm: "PD9U", start: 2011, seed: 102, years: 10 }
-          - { arm: "PD9U", start: 2016, seed: 201, years: 10 }
-          - { arm: "PD9U", start: 2016, seed: 202, years: 10 }
-          - { arm: "PD9U", start: 2018, seed: 301, years: 10 }
-          - { arm: "PD9U", start: 2018, seed: 302, years: 10 }
+          - { arm: "PD9U", start: 2011, seed: 103, years: 10 }
+          - { arm: "PD9U", start: 2011, seed: 104, years: 10 }
+          - { arm: "PD9U", start: 2016, seed: 203, years: 10 }
+          - { arm: "PD9U", start: 2016, seed: 204, years: 10 }
+          - { arm: "PD9U", start: 2018, seed: 303, years: 10 }
+          - { arm: "PD9U", start: 2018, seed: 304, years: 10 }
+          - { arm: "PD9", start: 2011, seed: 103, years: 10 }
+          - { arm: "PD9", start: 2011, seed: 104, years: 10 }
+          - { arm: "PD9", start: 2016, seed: 203, years: 10 }
+          - { arm: "PD9", start: 2016, seed: 204, years: 10 }
+          - { arm: "PD9", start: 2018, seed: 303, years: 10 }
+          - { arm: "PD9", start: 2018, seed: 304, years: 10 }
     env:
       GROWTH_RD_ARM: ${{ matrix.arm }}
       GROWTH_RD_START: ${{ matrix.start }}
