@@ -12,7 +12,7 @@ SEASON = Path("src/worker/core/player/developSeason.ts")
 
 
 def manifest_name(arm):
-    for valid in ("CODEX_V1", "CODEX_V2", "CODEX_V3"):
+    for valid in ("CODEX_V1", "CODEX_V2", "CODEX_V3", "CODEX_V4"):
         if arm == valid:
             return f"{valid.removeprefix('CODEX_')}_FREEZE.json"
     raise ValueError(f"Unknown candidate {arm}")
@@ -53,7 +53,7 @@ def overlays(repo, arm="CODEX_V1"):
     season = swap(season, "\tforPot: boolean,\n", "\tforPot: boolean,\n\tbasketballGrowth?: () => void,\n")
     season = swap(season, "basketball: developSeasonBasketball(ratings as any, age, coachingLevel),",
                   "basketball: basketballGrowth ? basketballGrowth() : developSeasonBasketball(ratings as any, age, coachingLevel),")
-    if arm == "CODEX_V3":
+    if arm in ("CODEX_V3", "CODEX_V4"):
         dev = swap(dev, "candidateEnabled, createForecast, developCareer }", "candidateEnabled, createForecast, developCareer, professionalYear }")
         dev = swap(dev, "\tnumActiveTeams,\n}: {", "\tnumActiveTeams,\n\tyearsPro,\n}: {")
         dev = swap(dev, "\tnumActiveTeams?: number;\n}): Promise<number>",

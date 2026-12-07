@@ -5,7 +5,7 @@ on:
     branches: [research/bbgm-codex-growth-20261207]
     paths:
       - .github/workflows/codex-independent-growth.yml
-      - analysis/player-aging-calibration/independent-growth-codex/V3_FREEZE.json
+      - analysis/player-aging-calibration/independent-growth-codex/V4_FREEZE.json
   workflow_dispatch:
 
 permissions:
@@ -30,7 +30,7 @@ jobs:
           - { start: 2018, seed: 201811 }
           - { start: 2016, seed: 201611 }
     env:
-      GROWTH_RD_ARM: CODEX_V3
+      GROWTH_RD_ARM: CODEX_V4
       GROWTH_RD_START: ${{ matrix.start }}
       GROWTH_RD_SEED: ${{ matrix.seed }}
       GROWTH_RD_YEARS: 10
@@ -47,12 +47,13 @@ jobs:
         with:
           node-version: "24.14.0"
       - name: Check the frozen isolated model
-        run: node --test "$STUDY/independentGrowthV3.test.mjs"
+        run: node --test "$STUDY/independentGrowthV4.test.mjs"
       - name: Prepare worker and transient Growth overlay
         run: |
           pnpm install --frozen-lockfile
           node --run pre-test
           python3 "$STUDY/cloud/install_overlay.py" --repo "$GITHUB_WORKSPACE"
+          cp "$STUDY/cloud/nativeGrowth.fixture.ts" "$STUDY/cloud/nativeGrowth.test.ts"
       - name: Run the native basketball worker
         run: |
           set -euo pipefail

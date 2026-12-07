@@ -51,11 +51,14 @@ def candidate_sources(folder, repo, commit, arm):
     freeze = json.loads(git(repo, "show", f"{commit}:{STUDY}/{manifest_name(arm)}"))
     require(source == commit and tree == freeze["engine_src_tree"], f"Candidate commit/tree mismatch at {folder}")
     values = hash_lines(checksums)
+    runner = STUDY + "/cloud/nativeGrowth.test.ts"
+    fixture = STUDY + "/cloud/nativeGrowth.fixture.ts"
+    stored_runner = fixture if git(repo, "ls-tree", "--name-only", commit, "--", fixture).strip() else runner
     names = {
         "src/worker/core/player/developSeason.basketball.ts": "src/worker/core/player/developSeason.basketball.ts",
         "src/worker/core/player/independentGrowthAdapter.ts": STUDY + "/cloud/" + freeze.get("adapter_file", "independentGrowthAdapter.ts"),
         "src/worker/core/player/independentGrowth.ts": STUDY + "/" + freeze.get("model_file", "independentGrowth.ts"),
-        STUDY + "/cloud/nativeGrowth.test.ts": STUDY + "/cloud/nativeGrowth.test.ts",
+        runner: stored_runner,
         STUDY + "/cloud/expected_openings.json": STUDY + "/cloud/expected_openings.json",
     }
     for compiled, stored in names.items():
@@ -73,11 +76,14 @@ def matched_cells(native, repo, commit, previous, model_arm, starts):
     cells = sorted(native.glob(f"shared__{model_arm}__*/source.txt"))
     if starts:
         cells = [path for path in cells if int(path.parent.name.split("__")[2]) in starts]
+        found = {int(path.parent.name.split("__")[2]) for path in cells}
+        require(found == set(starts), f"Missing requested native opening years: {sorted(set(starts) - found)}")
     require(cells, f"No completed {model_arm} artifacts in {native}")
     for path in cells:
         candidate, run = audited_payload(path.parent)
         tree = candidate_sources(path.parent, repo, commit, model_arm)
         start, seed = candidate["start"], candidate["seed"]
+        require(path.parent.name == f"shared__{model_arm}__{start}__{seed}", f"Mismatched native receipt at {path.parent}")
         group = [candidate]
         for arm in BASELINE_ARMS:
             b = baseline_root / f"shared__{arm}__{start}__{seed}"
@@ -305,7 +311,7 @@ def main():
     cli.add_argument("--commit", required=True)
     cli.add_argument("--git", type=Path, required=True)
     cli.add_argument("--baseline-git", type=Path, required=True)
-    cli.add_argument("--arm", choices=["CODEX_V1", "CODEX_V2", "CODEX_V3"], default="CODEX_V1")
+    cli.add_argument("--arm", choices=["CODEX_V1", "CODEX_V2", "CODEX_V3", "CODEX_V4"], default="CODEX_V1")
     cli.add_argument("--starts", type=int, nargs="+")
     cli.add_argument("--out", type=Path, required=True)
     cli.add_argument("--nba-sample", choices=["development", "validation"], default="development")
