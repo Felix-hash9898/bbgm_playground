@@ -1,6 +1,8 @@
 """Growth round 7, study 10: ingest native candidate runs into the independent audit's player-year format.
 
 usage: 710_g7_ingest.py RUN_DIR [RUN_DIR ...]
+       G7_INGEST_OUT=results/g7/holdout_player_years.parquet G7_NO_BASE=1 710_g7_ingest.py HOLDOUT_RUN_DIR
+         (held-out seeds: OLD and PD9U come from the same run, so the audit's rows are not appended)
 Each RUN_DIR holds the downloaded artifacts <opening>__<arm>__<start>__<seed>/ of one workflow run. Checks per cell:
 sha256 receipts, Vitest '1 passed', no error heartbeat, self-test ok, ten consecutive target seasons, source commit
 recorded. Rows are rebuilt with the audit's own reconstruct() and rates_and_positions() (player_paths/build_paths.py),
@@ -49,10 +51,12 @@ def main(dirs):
             print(rec, len(r), used)
     new = B.rates_and_positions(rows)
     base = pd.read_parquet(PP / "tables/native_player_years.parquet")
-    out = pd.concat([base, new[base.columns.intersection(new.columns)]], ignore_index=True)
+    new = new[base.columns.intersection(new.columns)]
+    out = new if os.environ.get("G7_NO_BASE") else pd.concat([base, new], ignore_index=True)
     assert not out.duplicated(["arm", "start", "seed", "pid", "season"]).any()
-    out.to_parquet(ROOT / "results/g7/native_player_years_g7.parquet", index=False)
-    json.dump(receipts, open(ROOT / "results/g7/native_receipts.json", "w"), indent=1)
+    dest = Path(os.environ.get("G7_INGEST_OUT") or ROOT / "results/g7/native_player_years_g7.parquet")
+    out.to_parquet(dest, index=False)
+    json.dump(receipts, open(dest.with_name(dest.stem.replace("player_years", "receipts") + ".json"), "w"), indent=1)
     print(out.groupby("arm").size().to_dict())
 
 

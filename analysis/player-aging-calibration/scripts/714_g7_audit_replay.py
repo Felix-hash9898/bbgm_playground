@@ -17,7 +17,10 @@ output is relabelled back to X afterwards. The PD9U pair reruns the audit itself
 audit's published tables (printed at the end) before any candidate result is read.
 OLD / PD9U payloads: results/pd9u_independent/native/run_47738518202; candidate payloads: R7_RUN_DIR.
 Output: results/g7/audit_replay/<X>/
+Held-out seeds: G7_CELLS=holdout G7_BASE_RUN=<holdout run dir> G7_REPLAY_OUT=results/g7/audit_replay_holdout
+  714_g7_audit_replay.py <holdout run dir> PD9U X ...   (OLD and PD9U then come from the held-out run itself)
 """
+import os
 import hashlib
 import json
 import sys
@@ -40,8 +43,11 @@ import screen_paths as S  # noqa: E402
 import basketball_evidence as E  # noqa: E402
 
 AUDIT_RUN = AUD / "native/run_47738518202"
-CELLS = [(2011, 201111), (2011, 201129), (2016, 201611), (2016, 201629), (2018, 201811), (2018, 201829)]
-OUT = ROOT / "results/g7/audit_replay"
+DEV = [(2011, 201111), (2011, 201129), (2016, 201611), (2016, 201629), (2018, 201811), (2018, 201829)]
+HOLDOUT = [(2011, 201147), (2011, 201163), (2016, 201647), (2016, 201663), (2018, 201847), (2018, 201863)]
+CELLS = HOLDOUT if os.environ.get("G7_CELLS") == "holdout" else DEV
+BASE_RUN = Path(os.environ["G7_BASE_RUN"]) if os.environ.get("G7_BASE_RUN") else AUDIT_RUN
+OUT = ROOT / os.environ.get("G7_REPLAY_OUT", "results/g7/audit_replay")
 
 
 def load_cell(root, arm, start, seed):
@@ -80,7 +86,7 @@ def run_pair(r7_root, x):
     audits = {}
     for start, seed in CELLS:
         for arm in ("OLD", x):
-            p = load_cell(AUDIT_RUN if arm in ("OLD", "PD9U") else r7_root, arm, start, seed)
+            p = load_cell(BASE_RUN if arm in ("OLD", "PD9U") else r7_root, arm, start, seed)
             p["arm"] = "OLD" if arm == "OLD" else "PD9U"
             audits[(start, seed, p["arm"])] = p
     study = ROOT
@@ -174,5 +180,5 @@ if __name__ == "__main__":
     r7 = Path(sys.argv[1])
     for x in sys.argv[2:]:
         run_pair(r7, x)
-    if "PD9U" in sys.argv[2:]:
+    if "PD9U" in sys.argv[2:] and CELLS == DEV and BASE_RUN == AUDIT_RUN:
         check_against_audit()

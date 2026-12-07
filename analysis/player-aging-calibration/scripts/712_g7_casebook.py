@@ -14,11 +14,10 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 CASES = ROOT / "results/pd9u_independent/player_paths/cases"
-OUT = ROOT / "results/g7/casebook"
+OUT = ROOT / ("results/g7/casebook" + os.environ.get("G7_SUFFIX", ""))
 SHOW = ["ins", "dnk", "fg", "tp", "ft", "oiq", "diq", "drb", "pss", "reb", "spd", "jmp"]
 TECH = ["ins", "dnk", "ft", "fg", "tp", "oiq", "diq", "drb", "pss", "reb"]
-SEEDS = {2011: (201111, 201129), 2016: (201611, 201629), 2018: (201811, 201829)}
-ARMS = ["OLD", "PD9U", "R7A", "R7B"]
+ARMS = os.environ.get("G7_ARMS", "OLD,PD9U,R7A,R7B").split(",")
 
 
 def md(df, index=True):
@@ -33,14 +32,15 @@ def md(df, index=True):
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    d = pd.read_parquet(ROOT / "results/g7/native_player_years_g7.parquet")
+    d = pd.read_parquet(os.environ.get("G7_PANEL") or ROOT / "results/g7/native_player_years_g7.parquet")
+    d = d[d.arm.isin(ARMS)]
     d = d[d.real.fillna(False).astype(bool)] if "real" in d else d
     summary = []
     for f in sorted(CASES.glob("20*.md")):
         start, slug = f.stem.split("-", 1)
         start = int(start)
         lines = [f"# {slug} ({start} opening)\n"]
-        for seed in SEEDS[start]:
+        for seed in sorted(d.loc[d.start == start, "seed"].unique()):
             lines.append(f"\n## seed {seed}\n")
             for arm in ARMS:
                 x = d[(d.arm == arm) & (d.start == start) & (d.seed == seed) & (d.slug == slug)].sort_values("season")
@@ -66,7 +66,7 @@ def main():
     S = pd.DataFrame(summary)
     S.to_csv(OUT / "summary.csv", index=False)
     agg = S.groupby("arm")[["moves_ge8", "max_move", "ft_change", "fg_change"]].agg(["mean", "median"]).round(2)
-    (OUT / "SUMMARY.md").write_text("# Casebook summary (30 audit players x 2 seeds)\n\n" + md(agg) + "\n")
+    (OUT / "SUMMARY.md").write_text("# Casebook summary (30 audit players x every seed of their opening)\n\n" + md(agg) + "\n")
     print(agg.to_string())
 
 

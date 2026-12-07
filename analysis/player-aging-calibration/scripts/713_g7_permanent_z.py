@@ -18,7 +18,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 spec = importlib.util.spec_from_file_location("m701", os.path.join(ROOT, "scripts/701_g7_change_persistence.py"))
 m = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(m)
-SUF = "_native" if os.environ.get("G7_NATIVE") else ""
+SUF = os.environ.get("G7_SUFFIX", "_native" if os.environ.get("G7_NATIVE") else "")
 CHANNELS = ["bpm", "plays36", "ast36", "tov36", "ft_pct", "tpar", "drb36", "orb36", "blk36", "stl36", "rim_share",
             "mid_share", "ftr", "tp_pct"]
 

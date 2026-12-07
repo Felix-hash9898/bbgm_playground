@@ -24,7 +24,7 @@ CREATION = ["ins", "dnk", "fg", "drb", "oiq", "tp", "ft"]
 
 
 def load():
-    d = pd.read_parquet(os.path.join(ROOT, "results/g7/native_player_years_g7.parquet"))
+    d = pd.read_parquet(os.environ.get("G7_PANEL") or os.path.join(ROOT, "results/g7/native_player_years_g7.parquet"))
     d["cell"] = d.arm + "/" + d.start.astype(str) + "/" + d.seed.astype(str)
     d["key"] = d.cell + "/" + d.pid.astype(str)
     return d
@@ -125,7 +125,7 @@ def real_rows():
 def main():
     d = load()
     T = pd.DataFrame(rating_checks(d) + veteran_checks(d) + veteran_checks(real_rows()) + gm_checks(d) + ecology(d))
-    T.to_csv(os.path.join(ROOT, "results/g7/native_checks.csv"), index=False)
+    T.to_csv(os.path.join(ROOT, "results/g7/native_checks" + os.environ.get("G7_SUFFIX", "") + ".csv"), index=False)
     pd.set_option("display.width", 250)
     pd.set_option("display.max_rows", 300)
     print(T.pivot_table(index=["check", "group"], columns="arm", values="value").round(4).to_string())

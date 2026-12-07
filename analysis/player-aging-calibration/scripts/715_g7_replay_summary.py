@@ -4,6 +4,7 @@ Reads results/g7/audit_replay/<X>/ (study 714). Every number uses the independen
 six development cells (OLD and NBA rows come from the PD9U pair; the OLD rows of other pairs are identical runs).
 Output: results/g7/replay_summary.md (markdown tables) and printed.
 """
+import os
 import sys
 from pathlib import Path
 
@@ -11,7 +12,7 @@ import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
-REP = ROOT / "results/g7/audit_replay"
+REP = ROOT / os.environ.get("G7_REPLAY_OUT", "results/g7/audit_replay")
 
 
 def md(df, index=True):
@@ -143,7 +144,7 @@ def main(arms):
     out += ["\n## S1  same player, two 2-season blocks three years apart: sd of change (500+ minutes)\n",
             table(pp, ["metric", "age_band"], "sd", arms, "{:.2f}")]
     text = "\n".join(out) + "\n"
-    (ROOT / "results/g7/replay_summary.md").write_text(text)
+    (ROOT / ("results/g7/replay_summary" + os.environ.get("G7_SUFFIX", "") + ".md")).write_text(text)
     print(text)
 
 

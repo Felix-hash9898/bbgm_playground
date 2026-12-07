@@ -124,3 +124,39 @@
 - Linear box screen (708): R7A = PD9U on all channels except vet FT 1.37 -> 1.08 of target;
   R7B young usage .92, creation correlations ast~tov .22 / fta~tov .38 / ast~fta .28 (PD9U .15/.26/.19).
 - Native development run: 47898296548 (first push 47897853181 failed the self-test on the arm name).
+
+### D6. Native R7A / R7B read-out (run 47898296548; scripts 710-716) and what it changed
+- Audit replay (714) reproduces the audit's own tables exactly for the PD9U pair (5/5 MATCH), then runs the same
+  estimators on OLD + R7A and OLD + R7B. Summary: results/g7/replay_summary.md; acceptance: results/g7/acceptance_native.md.
+- R7A fixes the 28 cliff (any of ins/dnk/fg/drb >= 8: 27 .168 / 28 .132; PD9U .335 / .061), cuts 24-27 churn 23%
+  (stable sample), halves strict reversals, and brings veteran FT block falls at 28-31 to 1.18x real (PD9U 1.94x).
+- Still open in R7A: mid-career BPM permanent dispersion .77 / .79 (24-27 / 28-31, z units; PD9U .81 / .91);
+  FT blocks at 31-34 2.0x real; FT >= .80 shooters kept .71 (line .74); veteran 3PA share -1.2 pp/yr vs real +.4.
+- R7B's creation blocks: ast~tov .15 -> .21 only (real .70) while young style dispersion falls (tpar 24-27 .78).
+  GameSim's turnover composite rises with ins and pss but falls with oiq, while oiq raises assists: independent
+  ratings cannot reproduce the real creation co-movement without collapsing style dispersion. R7B dropped.
+- BPM scale check (opening season, real players, sim BPM on real BPM, previous real season as instrument):
+  IV slope 1.15 (OBPM 1.06, DBPM .55, usage .72, ast 1.20, TS .54). The 1.31 cross-sectional ratio is mostly
+  sim-specific spread, not a gain on real differences. With the 1.15 gain, mid-career BPM dispersion is
+  .88 / .90 (R7A) and .92 / 1.04 (PD9U). B1 keeps the stricter z units; both are reported.
+- OBPM, TS% and 2P% carry the mid-career shortfall (R7A OBPM z .76 / .72, TS .85 / .59); DBPM is close to real.
+  R7A's veteran sd cuts (oiq, dnk, drb x .8 from 31) lowered 28-31 OBPM / TS: they are removed in R7C.
+- A5 estimator: study 701's rating channels pool each age band's mean, so the physical ratings at 28-31
+  (spd .16, endu .15) carry the age trend of the mean. On the growth draws themselves with the age-specific mean
+  removed, the largest lag-1 / lag-2 correlation is .036 (R7A) and .037 (PD9U): no inertia, no reversion.
+- Veteran technical rises (3-year windows from 38+): mean technical rating up 6.5% (OLD 5.6%, PD9U 5.6%); ins/dnk/fg
+  mean up >= 4: 3.2% (PD9U 4.2%, OLD 0%). The Nash R7A path (ins/dnk/fg +5-8 at 38-43, BPM 5.6 at 42) is this tail
+  plus pss 100 and the frozen retirement rule, not a systematic defect.
+- Veteran FT at 35+ (all pairs): R7A -.78 vs real -.35, but R7B, with identical veteran ft tables, gives -.53 and the
+  block estimator gives -.43 / -.42 (real -.30): treated as sampling noise, rechecked on held-out seeds.
+- FT blocks at 31-34 and shooter retention are survivor measures: real players who leave within three years lose
+  1.2-1.65 pp/yr of FT%, stayers about .1; in the sim exits are not FT-selected (R7A exits +.14, stayers -.42).
+  Matching both the population pairs (C1) and the survivor blocks (C2) needs FT-selected exits (frozen modules).
+- Veteran 3PA role: in GameSim only tp and oiq set the three-point branch, so the real veteran shift toward threes
+  (+.4 pp/yr relative to the league at 32-34 while 3P% falls .4 pp/yr) can only be bought with a rising tp, which
+  also raises 3P%. R7C takes the middle: veteran tp mean at 30% of PD9U.
+- R7C / R7D (scripts/pd_g7.py): R7C = R7A without the dnk/oiq/drb veteran sd cuts, veteran tp mean x .3 of PD9U,
+  veteran tp sd x .85 from 31. R7D = R7C + oiq sd x 1.2 at 24-31 (ablation for the OBPM shortfall).
+  Linear screen (708): R7C = R7A within .02 everywhere; R7D BPM <= 27 .85 (R7C .83).
+- Native development run 47902189922 (dispatch; the delayed push duplicate 47903719223 was cancelled).
+  Held-out seeds for OLD / PD9U / R7A pushed in eeae6291b; the final candidate is chosen on development seeds only.

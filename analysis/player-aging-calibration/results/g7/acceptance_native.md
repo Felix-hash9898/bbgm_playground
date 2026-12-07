@@ -1,0 +1,50 @@
+# Acceptance check_native
+
+| item | measure | value | line | verdict |
+|---|---|---|---|---|
+| A1 | R7A: max |mean - PD9U| per year, all ratings except veteran ft/tp (28+) | max 0.00 | <= 0.3 | PASS |
+| A1 | R7C: max |mean - PD9U| per year, all ratings except veteran ft/tp (28+) | max 0.00 | <= 0.3 | PASS |
+| A1 | R7D: max |mean - PD9U| per year, all ratings except veteran ft/tp (28+) | max 0.00 | <= 0.3 | PASS |
+| A2a | largest adjacent-age sd ratio, any rating, 20-38 (spec) | PD9U 1.667 / R7A 1.222 / R7C 1.222 / R7D 1.206 | <= 1.25 | PD9U:FAIL, R7A:PASS, R7C:PASS, R7D:PASS |
+| A2b | share any technical |d|>=8 at 27 / at 28 | PD9U 3.72 / R7A 1.31 / R7C 1.52 / R7D 1.48 | 0.75-1.33 | PD9U:FAIL, R7A:PASS, R7C:FAIL, R7D:FAIL |
+| A3 | stable (same team, healthy, steady minutes) any technical |d|>=8 at 24-27: PD9U 0.371 / R7A 0.286 / R7C 0.308 / R7D 0.304 | R7A 0.23 / R7C 0.17 / R7D 0.18 reduction vs PD9U | >= 0.20 | R7A:PASS, R7C:FAIL, R7D:FAIL |
+| A4 | same-team healthy reversal >=8 then >=8 back, worst rating | PD9U 0.0045 / R7A 0.0040 / R7C 0.0045 / R7D 0.0035 | <= 0.005 | PD9U:PASS, R7A:PASS, R7C:PASS, R7D:PASS |
+| A4' | audit strict estimator (three seasons, 750+ each, low injury), worst rating | OLD 0.0000 / PD9U 0.0109 / R7A 0.0050 / R7C 0.0085 / R7D 0.0052 | <= 0.005 | PD9U:FAIL, R7A:FAIL, R7C:FAIL, R7D:FAIL |
+| A5' | study 701 rating channels (regulars, band-pooled mean): largest |lag-1 / lag-2 autocorrelation|; the physical ratings at 28-31 carry the within-band age trend of the mean | PD9U 0.174 / R7A 0.161 / R7C 0.153 / R7D 0.139 | report | REPORT |
+| A5 | growth draws themselves (direct offseason steps, age-specific mean removed): largest |lag-1 / lag-2 corr| over 14 ratings x 4 age bands | PD9U 0.037 / R7A 0.036 / R7C 0.034 / R7D 0.027 | <= 0.05 | PD9U:PASS, R7A:PASS, R7C:PASS, R7D:PASS |
+| B1 | PD9U: permanent dispersion z ratio outside .85-1.15 (18/24 inside) | bpm 24-27 0.81; ft_pct 28-31 1.39; ft_pct 32+ 1.54; tpar 28-31 1.19; tpar 32+ 1.23; tpar <=23 1.17 | PD9U failures enter, passes stay | no regressions |
+| B1 | R7A: permanent dispersion z ratio outside .85-1.15 (21/24 inside) | ast36 32+ 1.16; bpm 24-27 0.77; bpm 28-31 0.79 | PD9U failures enter, passes stay | REGRESS ast36 32+, bpm 28-31 | entered: ft_pct 28-31, ft_pct 32+, tpar 28-31, tpar 32+, tpar <=23 |
+| B1 | R7C: permanent dispersion z ratio outside .85-1.15 (18/24 inside) | ast36 32+ 1.24; bpm 24-27 0.82; bpm 32+ 1.21; ft_pct 28-31 1.15; ft_pct 32+ 1.20; tpar <=23 1.30 | PD9U failures enter, passes stay | REGRESS ast36 32+, bpm 32+ | entered: tpar 28-31, tpar 32+ |
+| B1 | R7D: permanent dispersion z ratio outside .85-1.15 (18/24 inside) | bpm 24-27 0.66; bpm 28-31 0.83; bpm <=23 0.79; ft_pct 28-31 1.16; tpar 32+ 0.83; tpar <=23 1.20 | PD9U failures enter, passes stay | REGRESS bpm 28-31, bpm <=23 | entered: ft_pct 32+, tpar 28-31 |
+| B2 | permanent corr ast36~tov36 <=27: NBA 0.70; PD9U 0.16 / R7A 0.15 / R7C 0.16 / R7D 0.18 | |gap| PD9U 0.53 / R7A 0.54 / R7C 0.53 / R7D 0.51 | gap < PD9U gap | R7A:FAIL, R7C:FAIL, R7D:FAIL |
+| B2 | permanent corr ast36~tov36 28+: NBA 0.70; PD9U 0.27 / R7A 0.32 / R7C 0.27 / R7D 0.23 | |gap| PD9U 0.44 / R7A 0.38 / R7C 0.43 / R7D 0.47 | gap < PD9U gap | R7A:PASS, R7C:FAIL, R7D:FAIL |
+| B3 | rank mobility r_given_survival: NBA 0.657; PD9U 0.586 / R7A 0.619 / R7C 0.686 / R7D 0.626 | |gap| PD9U 0.072 / R7A 0.038 / R7C 0.028 / R7D 0.031 | <= 0.05 | PD9U:FAIL, R7A:PASS, R7C:PASS, R7D:PASS |
+| B3 | rank mobility young_top_decile_kept: NBA 0.500; PD9U 0.506 / R7A 0.517 / R7C 0.511 / R7D 0.483 | |gap| PD9U 0.006 / R7A 0.017 / R7C 0.011 / R7D 0.017 | <= 0.05 | PD9U:PASS, R7A:PASS, R7C:PASS, R7D:PASS |
+| B3 | rank mobility peak_top_from_below_80pct: NBA 0.300; PD9U 0.322 / R7A 0.292 / R7C 0.389 / R7D 0.311 | |gap| PD9U 0.022 / R7A 0.008 / R7C 0.089 / R7D 0.011 | <= 0.05 | PD9U:PASS, R7A:PASS, R7C:FAIL (regress), R7D:PASS |
+| B4 | technical rises >= 8 at 21-27: share keeping >= half after 2 years | OLD 0.951 / PD9U 0.866 / R7A 0.877 / R7C 0.877 / R7D 0.866 | >= 0.80 | PD9U:PASS, R7A:PASS, R7C:PASS, R7D:PASS |
+| B5 | ever elite (top 5% BPM, 1500+ min) by real pick band: 1-5: NBA 0.107 PD9U 0.143 / R7A 0.152 / R7C 0.152 / R7D 0.125; 15-30: NBA 0.017 PD9U 0.006 / R7A 0.009 / R7C 0.000 / R7D 0.003; 31-60: NBA 0.013 PD9U 0.004 / R7A 0.004 / R7C 0.002 / R7D 0.002; 6-14: NBA 0.051 PD9U 0.061 / R7A 0.051 / R7C 0.051 / R7D 0.030 | RMS gap OLD 0.052 / PD9U 0.020 / R7A 0.023 / R7C 0.025 / R7D 0.016 | <= PD9U gap | R7A:PASS, R7C:PASS, R7D:PASS |
+| B5 | top-14 failure (no 1000-min season at k >= 3): 1-5: NBA 0.089 PD9U 0.107 / R7A 0.134 / R7C 0.116 / R7D 0.107; 6-14: NBA 0.182 PD9U 0.253 / R7A 0.253 / R7C 0.258 / R7D 0.232 | RMS gap OLD 0.074 / PD9U 0.052 / R7A 0.059 / R7C 0.057 / R7D 0.038 | <= PD9U gap | R7A:PASS, R7C:PASS, R7D:PASS |
+| C1 | FT% pp/yr, all pairs >=100 FTA, 29-31: NBA -0.12; PD9U -0.22 / R7A -0.17 / R7C -0.16 / R7D -0.13 | |gap| PD9U 0.10 / R7A 0.06 / R7C 0.04 / R7D 0.01 | <= 0.25 | PD9U:PASS, R7A:PASS, R7C:PASS, R7D:PASS |
+| C1 | FT% pp/yr, all pairs >=100 FTA, 32-34: NBA -0.32; PD9U -0.78 / R7A -0.23 / R7C -0.33 / R7D -0.36 | |gap| PD9U 0.46 / R7A 0.10 / R7C 0.00 / R7D 0.04 | <= 0.25 | PD9U:FAIL, R7A:PASS, R7C:PASS, R7D:PASS |
+| C1 | FT% pp/yr, all pairs >=100 FTA, 35+: NBA -0.35; PD9U -0.59 / R7A -0.78 / R7C -0.66 / R7D -0.53 | |gap| PD9U 0.24 / R7A 0.43 / R7C 0.30 / R7D 0.18 | <= 0.25 | PD9U:PASS, R7A:FAIL (regress), R7C:FAIL (regress), R7D:PASS |
+| C2 | FT 2+2-season blocks (250 FTA) falling >= 5pp, ages (28, 31]: NBA 0.121; PD9U 0.234 / R7A 0.142 / R7C 0.145 / R7D 0.127 | ratio to NBA PD9U 1.94 / R7A 1.18 / R7C 1.20 / R7D 1.05 | <= 1.4 | PD9U:FAIL, R7A:PASS, R7C:PASS, R7D:PASS |
+| C2 | FT 2+2-season blocks (250 FTA) falling >= 5pp, ages (31, 34]: NBA 0.094; PD9U 0.249 / R7A 0.189 / R7C 0.156 / R7D 0.116 | ratio to NBA PD9U 2.66 / R7A 2.01 / R7C 1.67 / R7D 1.23 | <= 1.4 | PD9U:FAIL, R7A:FAIL, R7C:FAIL, R7D:PASS |
+| C3 | FT >= .80 shooters at 29-31 still >= .80 four years later: NBA 0.804 | PD9U 0.662 / R7A 0.712 / R7C 0.739 / R7D 0.706 | >= 0.74 | PD9U:FAIL, R7A:FAIL, R7C:FAIL, R7D:FAIL |
+| C4 | bpm yearly change 32–34 (750+ both): NBA -0.513; OLD -0.562 / PD9U -0.497 / R7A -0.450 / R7C -0.472 / R7D -0.427 | |gap| PD9U 0.016 / R7A 0.063 / R7C 0.041 / R7D 0.087 | <= 0.15 | PD9U:PASS, R7A:PASS, R7C:PASS, R7D:PASS |
+| C4 | bpm yearly change 35–37 (750+ both): NBA -0.500; OLD -0.563 / PD9U -0.612 / R7A -0.604 / R7C -0.502 / R7D -0.569 | |gap| PD9U 0.112 / R7A 0.104 / R7C 0.002 / R7D 0.069 | <= 0.15 | PD9U:PASS, R7A:PASS, R7C:PASS, R7D:PASS |
+| C4 | mpg yearly change 35–37 (750+ both): NBA -2.682; OLD -3.815 / PD9U -2.692 / R7A -2.712 / R7C -2.677 / R7D -2.918 | |gap| PD9U 0.010 / R7A 0.029 / R7C 0.005 / R7D 0.235 | <= 0.6 | PD9U:PASS, R7A:PASS, R7C:PASS, R7D:PASS |
+| C5 | 3PA share yearly change 32–34 (pp): NBA 0.42; OLD -0.82 / PD9U -1.80 / R7A -1.21 / R7C -1.03 / R7D -0.97 | |gap| PD9U 2.22 / R7A 1.63 / R7C 1.45 / R7D 1.39 | gap <= PD9U gap | R7A:PASS, R7C:PASS, R7D:PASS |
+| C5 | 3PA share yearly change 35–37 (pp): NBA 1.38; OLD -1.14 / PD9U -2.14 / R7A -1.54 / R7C -1.12 / R7D -1.10 | |gap| PD9U 3.52 / R7A 2.93 / R7C 2.50 / R7D 2.48 | gap <= PD9U gap | R7A:PASS, R7C:PASS, R7D:PASS |
+| C6 | physical rating single-year drop >= 7 (worst of spd/jmp/endu/stre) | OLD 0.0704 / PD9U 0.0030 / R7A 0.0028 / R7C 0.0031 / R7D 0.0037 | <= PD9U | R7A:PASS, R7C:PASS, R7D:PASS |
+| C7 | veterans 33-38 at the opening, same arm, two seeds: mean |technical rating difference| after 5 seasons | OLD 5.00 / PD9U 5.64 / R7A 5.36 / R7C 6.12 / R7D 5.64 | report (not larger than PD9U) | REPORT |
+| D1 | bpm: RMS over age bands of (arm - NBA) mean yearly change, in SE units | OLD 2.80 / PD9U 2.15 / R7A 2.40 / R7C 2.40 / R7D 2.58 | <= PD9U + 1 | R7A:PASS, R7C:PASS, R7D:PASS |
+| D1 | plays36: RMS over age bands of (arm - NBA) mean yearly change, in SE units | OLD 6.29 / PD9U 5.35 / R7A 5.58 / R7C 6.37 / R7D 5.65 | <= PD9U + 1 | R7A:PASS, R7C:FAIL, R7D:PASS |
+| D1 | tpar: RMS over age bands of (arm - NBA) mean yearly change, in SE units | OLD 8.37 / PD9U 11.50 / R7A 9.49 / R7C 8.74 / R7D 8.73 | <= PD9U + 1 | R7A:PASS, R7C:PASS, R7D:PASS |
+| D1 | ft_pct: RMS over age bands of (arm - NBA) mean yearly change, in SE units | OLD 1.93 / PD9U 1.47 / R7A 1.34 / R7C 1.57 / R7D 1.43 | <= PD9U + 1 | R7A:PASS, R7C:PASS, R7D:PASS |
+| D1 | ast36: RMS over age bands of (arm - NBA) mean yearly change, in SE units | OLD 4.78 / PD9U 2.51 / R7A 2.26 / R7C 2.27 / R7D 2.74 | <= PD9U + 1 | R7A:PASS, R7C:PASS, R7D:PASS |
+| D1 | blk36: RMS over age bands of (arm - NBA) mean yearly change, in SE units | OLD 5.07 / PD9U 1.72 / R7A 2.12 / R7C 2.02 / R7D 1.83 | <= PD9U + 1 | R7A:PASS, R7C:PASS, R7D:PASS |
+| D1 | mpg: RMS over age bands of (arm - NBA) mean yearly change, in SE units | OLD 6.40 / PD9U 2.37 / R7A 2.22 / R7C 2.16 / R7D 1.97 | <= PD9U + 1 | R7A:PASS, R7C:PASS, R7D:PASS |
+| E1 | first POT at 19-22 exceeded by 29 (survivors) | OLD 0.269 / PD9U 0.266 / R7A 0.240 / R7C 0.207 / R7D 0.249 | within 0.05 of 0.27 | PD9U:PASS, R7A:PASS, R7C:FAIL (regress), R7D:PASS |
+| E2 | corr(rating at 22, rating at 27) fg: OLD 0.81 / PD9U 0.67 / R7A 0.74 / R7C 0.73 / R7D 0.72; ft: OLD 0.85 / PD9U 0.82 / R7A 0.83 / R7C 0.83 / R7D 0.82; ins: OLD 0.87 / PD9U 0.76 / R7A 0.79 / R7C 0.79 / R7D 0.80; oiq: OLD 0.80 / PD9U 0.72 / R7A 0.75 / R7C 0.72 / R7D 0.67; ovr: OLD 0.63 / PD9U 0.85 / R7A 0.87 / R7C 0.86 / R7D 0.85; tp: OLD 0.85 / PD9U 0.87 / R7A 0.87 / R7C 0.88 / R7D 0.87 |  | report | REPORT |
+| F | regulars (1000+ min) per league-season by age: 24-26: OLD 79.9 / PD9U 60.3 / R7A 57.6 / R7C 58.6 / R7D 57.8; 27-30: OLD 86.2 / PD9U 90.1 / R7A 89.6 / R7C 88.0 / R7D 90.3; 31-34: OLD 42.8 / PD9U 62.0 / R7A 63.9 / R7C 63.1 / R7D 62.7; 35+: OLD 13.0 / PD9U 22.0 / R7A 24.2 / R7C 24.1 / R7D 24.9; <=23: OLD 49.1 / PD9U 38.1 / R7A 36.8 / R7C 37.1 / R7D 35.9 |  | report | REPORT |
+| F | minutes share <=22 / 35+ (seasons 6-10): NBA 0.131/0.057; OLD 0.112/0.047; PD9U 0.085/0.076; R7A 0.082/0.084; R7C 0.083/0.085; R7D 0.083/0.086 |  | report | REPORT |
