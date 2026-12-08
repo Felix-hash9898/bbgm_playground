@@ -1,0 +1,22 @@
+{
+  "engine_src_tree": "e57386bdde1509a7427c5c4033beb61aa24a6a7b",
+  "baseline_commit": "d3b35adddaf0279a42b79b5cd4e59331bb1a1af4",
+  "baseline_run": "47946996674",
+  "recorded_utc": "2026-12-08T00:50:43+00:00",
+  "sha256": {
+    "analysis/player-aging-calibration/independent-growth-codex/independentGrowthV5.ts": "31af3c3a523f17f9ffd7414ff89067d493ab139eab2c1141927a58e7cecd45e4",
+    "src/worker/core/player/ovr.basketball.ts": "6d2faa34bbebc7844b252017c80b468784731348884f7e057fa784bd062c854f",
+    "analysis/player-aging-calibration/independent-growth-codex/next/README.md": "bae812ad5f048662c3f097f0c80d106d08a7042f97da97740a6dcf47ec8c2806",
+    "analysis/player-aging-calibration/independent-growth-codex/next/diagnose_careers.py": "8e752ae508a353b9044fd3444fb4b010601ce6f21705bfc4486a4ecef522f32b",
+    "analysis/player-aging-calibration/independent-growth-codex/next/export_profiles.py": "7dfad620277b7e4bfd5277a6a48083b12f1d96dec23420757a4edd771584a41a",
+    "analysis/player-aging-calibration/independent-growth-codex/next/fixed_profiles.json": "53cb3088840636e48cf94c16b65b163c852fe9b6eb38901cbc3921b378007057",
+    "analysis/player-aging-calibration/independent-growth-codex/next/continuousGrowth.ts": "c519d1dde9033387c5e2615a8f371a0e830643701d02af857818336411fea7bf",
+    "analysis/player-aging-calibration/independent-growth-codex/next/continuousGrowth.test.mjs": "009d62ca9ac0c3f57acc2b05b18065a9ff08c4d8fad9327da00434e089508273",
+    "analysis/player-aging-calibration/independent-growth-codex/next/fixed_players.mjs": "37437797a1f00206a4d1c8bd399069fd0bc4c9637b2bd02fbd9303e7eb749850",
+    "analysis/player-aging-calibration/independent-growth-codex/next/fixed-workflow.yml": "4d5c9022deb50075ea1eb75804173e1094e7870f43e4122e78d098b53102eb54",
+    "analysis/player-aging-calibration/independent-growth-codex/next/results/baseline-development/career_exit.csv": "a1dd8d3507d83270354917361c9fce9e75789117e844161e06a7d80f6dc4fabb",
+    "analysis/player-aging-calibration/independent-growth-codex/next/results/baseline-development/rookie_depth.csv": "c3f343eff84529756022c1ca8804426f6bcb53cc7f3179c99c108c483e296d39",
+    "analysis/player-aging-calibration/independent-growth-codex/next/results/baseline-development/pot_by_recent_development.csv": "6f31c7998f5e350abb6c7dfefbc2e8c1d09794895d8bc75fd4990d4f2be2716e",
+    "analysis/player-aging-calibration/independent-growth-codex/next/results/baseline-development/same_team_skill_covariance.csv": "d1efdf4feaa3625b6042ae46141e2d77f0c195795ebab3d71d6701115d84318f"
+  }
+}
