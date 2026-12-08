@@ -16,18 +16,21 @@ sys.path.insert(0, str(STUDY))
 import score_native as legacy
 from cloud.install_adaptive import ATTRIBUTION, generated as adaptive_files
 from cloud.install_continuous import generated as continuous_files
+from cloud.install_entry import generated as entry_files
 from cloud.install_role import generated as role_files
 
 STUDY_PATH = Path("analysis/player-aging-calibration/independent-growth-codex")
 V5_COMMIT = "d3b35adddaf0279a42b79b5cd4e59331bb1a1af4"
 CONTINUOUS_COMMIT = "9fc07d2c73c46c303c13c60afe7b2980a4576079"
 ADAPTIVE_COMMIT = "11ce5b6957df970d052da2b6525125afe4758c35"
+ROLE_COMMIT = "1696fe5c1fb2214fcb24e7d04bac592ef62d98c7"
 V5_DIR = STUDY / "native/run_47946996674"
 OLD_DIR = STUDY.parent / "results/pd9u_independent/native/run_47738518202"
 CANDIDATES = {
     "CONTINUOUS": ("NATIVE_FREEZE.json", "continuousGrowth.ts", continuous_files),
     "ADAPTIVE": ("ADAPTIVE_NATIVE_FREEZE.json", "adaptiveGrowth.ts", adaptive_files),
     "ROLE": ("ROLE_NATIVE_FREEZE.json", "roleGrowth.ts", role_files),
+    "ENTRY": ("ENTRY_NATIVE_FREEZE.json", "entryGrowth.ts", entry_files),
 }
 
 
@@ -49,8 +52,10 @@ def verify_candidate(folder, repo, commit, arm):
     else:
         expected_files["src/worker/core/player/continuousGrowth.ts"] = STUDY_PATH / "next/continuousGrowth.ts"
         generated.pop(ATTRIBUTION)
-    if arm == "ROLE":
+    if arm in ("ROLE", "ENTRY"):
         expected_files["src/worker/core/player/adaptiveGrowth.ts"] = STUDY_PATH / "next/adaptiveGrowth.ts"
+    if arm == "ENTRY":
+        expected_files["src/worker/core/player/roleGrowth.ts"] = STUDY_PATH / "next/roleGrowth.ts"
     for target, name in expected_files.items():
         file_hash = legacy.sha(legacy.git(repo, "show", f"{commit}:{name}"))
         assert receipts[target] == file_hash, (folder, target)
@@ -125,6 +130,7 @@ def main():
     cli.add_argument("--arm", choices=list(CANDIDATES), default="CONTINUOUS")
     cli.add_argument("--continuous", type=Path)
     cli.add_argument("--adaptive", type=Path)
+    cli.add_argument("--role", type=Path)
     cli.add_argument("--cells", nargs="+", required=True)
     cli.add_argument("--sample", choices=["development", "validation"], default="development")
     cli.add_argument("--v5", type=Path, default=V5_DIR)
@@ -133,11 +139,13 @@ def main():
     args = cli.parse_args()
     keys = [tuple(map(int, cell.split("/"))) for cell in args.cells]
     assert len(set(keys)) == len(keys)
-    assert args.continuous is None or args.arm in ("ADAPTIVE", "ROLE")
-    assert args.adaptive is None or args.arm == "ROLE"
+    assert args.continuous is None or args.arm != "CONTINUOUS"
+    assert args.adaptive is None or args.arm in ("ROLE", "ENTRY")
+    assert args.role is None or args.arm == "ENTRY"
     development_controls = [(name, path, revision) for name, path, revision in (
         ("CONTINUOUS", args.continuous, CONTINUOUS_COMMIT),
         ("ADAPTIVE", args.adaptive, ADAPTIVE_COMMIT),
+        ("ROLE", args.role, ROLE_COMMIT),
     ) if path is not None]
     args.out.mkdir(parents=True, exist_ok=True)
     rows, people, receipts, teams = [], [], [], []
