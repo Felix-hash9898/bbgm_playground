@@ -1,0 +1,36 @@
+{
+  "engine_src_tree": "e57386bdde1509a7427c5c4033beb61aa24a6a7b",
+  "baseline_commit": "d3b35adddaf0279a42b79b5cd4e59331bb1a1af4",
+  "role_commit": "1696fe5c1fb2214fcb24e7d04bac592ef62d98c7",
+  "role_native_run": "48182916210",
+  "reserved_cells": [
+    "2011/201129",
+    "2018/201829"
+  ],
+  "recorded_utc": "2026-12-08T23:17:04+00:00",
+  "sha256": {
+    "analysis/player-aging-calibration/independent-growth-codex/independentGrowthV5.ts": "31af3c3a523f17f9ffd7414ff89067d493ab139eab2c1141927a58e7cecd45e4",
+    "src/worker/core/player/ovr.basketball.ts": "6d2faa34bbebc7844b252017c80b468784731348884f7e057fa784bd062c854f",
+    "analysis/player-aging-calibration/independent-growth-codex/next/ENTRY_HYPOTHESES.md": "132d09a8a16d90fbb488a73449f354b9cf125619dc9ef54b49fdbf14d91e0044",
+    "analysis/player-aging-calibration/independent-growth-codex/next/continuousGrowth.ts": "c519d1dde9033387c5e2615a8f371a0e830643701d02af857818336411fea7bf",
+    "analysis/player-aging-calibration/independent-growth-codex/next/adaptiveGrowth.ts": "b6f1532ca0267c5e245c1db09168810dd8cfa7b7b14b03e16dc7b74b1fccc8aa",
+    "analysis/player-aging-calibration/independent-growth-codex/next/roleGrowth.ts": "b10a1276d5db3896b0383507027c25626b25ad109b0f041b7f1238edc2c67e92",
+    "analysis/player-aging-calibration/independent-growth-codex/next/entryGrowth.ts": "507a7e79c80c56e0e2c956128ebb59d475ee07b0e7d11289dd1c067a78e36c43",
+    "analysis/player-aging-calibration/independent-growth-codex/next/continuousGrowth.test.mjs": "009d62ca9ac0c3f57acc2b05b18065a9ff08c4d8fad9327da00434e089508273",
+    "analysis/player-aging-calibration/independent-growth-codex/next/adaptiveGrowth.test.mjs": "745e0b940376169fb21e123f3b80f3863ea7667a32a8fd0251d70c8ab916b48a",
+    "analysis/player-aging-calibration/independent-growth-codex/next/roleGrowth.test.mjs": "b41c975b6073056fa9ac7e11c2701dde4bade2b23da20ffe77f82ca708631b48",
+    "analysis/player-aging-calibration/independent-growth-codex/next/entryGrowth.test.mjs": "d2ffbde2d012c4e85c0f725b42f1ff0f99ffd47c77a2bda453de08d689f4040d",
+    "analysis/player-aging-calibration/independent-growth-codex/next/fixed_profiles.json": "53cb3088840636e48cf94c16b65b163c852fe9b6eb38901cbc3921b378007057",
+    "analysis/player-aging-calibration/independent-growth-codex/next/entry_profiles.json": "8e62bdb47c3510c421a1d3ff42e777e2e59c2d7fdaab379f71fc674ede13e7cd",
+    "analysis/player-aging-calibration/independent-growth-codex/next/fixed_players.mjs": "492f49381f5c569aa4ff52554fa7124eb1049f15a1310c029861e15a43ede4db",
+    "analysis/player-aging-calibration/independent-growth-codex/next/score_fixed.py": "e1e185db523502b77ca2c37de43a31b9caf0810588ef3bb109b7c0ccf69acd14",
+    "analysis/player-aging-calibration/independent-growth-codex/next/cloud/entry-fixed-workflow.yml": "ab6a67b68cc7743496d5833810cb14658d0a90a235d57ced495d695bebd76b6d",
+    "analysis/player-aging-calibration/independent-growth-codex/next/score_entry_timing.py": "cc1f1b9315febaf4aec0b75535293f1901045327dd144e6cbd7c098d430949a1",
+    "analysis/player-aging-calibration/independent-growth-codex/next/grade_entry_timing.mjs": "f32eb25174179569d15e00f0ed854dd3f0f5e573ffcb49a88f6d548c3710cc24",
+    "analysis/player-aging-calibration/independent-growth-codex/next/results/c3-calibration/verified_cells.csv": "388eca7c4ffeac6c16372a61d417840bcef95ee936f02336561c8f9ecdf46248",
+    "analysis/player-aging-calibration/independent-growth-codex/next/results/c3-calibration/accelerated_entry_timing.csv": "fe1cbe9d37b1d8436388244679b949dcaa1c9dec55d66a814a52714262a139a4",
+    "analysis/player-aging-calibration/independent-growth-codex/next/results/c3-calibration/rookie_age_by_pick.csv": "b61169465b0c9f287d8194a9827943d3e2b76d1de4475775f778803f2db75b78",
+    "analysis/player-aging-calibration/independent-growth-codex/next/results/c3-calibration/performance_tails.csv": "9622aaf6005beee95406fc53b232e6ca68507aa5ebc3cd8fa60827e1b0263f0c",
+    "analysis/player-aging-calibration/independent-growth-codex/next/results/c3-calibration/career_exit.csv": "53e07d3b272fb3c4d71ce8528880f3c70b10cb97af263b3058b105c14b2a2617"
+  }
+}

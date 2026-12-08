@@ -9,13 +9,16 @@ import * as v5 from "../independentGrowthV5.ts";
 import * as continuous from "./continuousGrowth.ts";
 import * as adaptive from "./adaptiveGrowth.ts";
 import * as role from "./roleGrowth.ts";
+import * as entry from "./entryGrowth.ts";
 
 const output = process.env.GROWTH_FIXED_OUT;
 if (!output || process.env.GITHUB_ACTIONS !== "true") {
 	throw new Error("Run the fixed multi-season experiment in the isolated cloud workflow.");
 }
-const input = readFileSync(new URL("./fixed_profiles.json", import.meta.url), "utf8");
-const profiles = JSON.parse(input);
+const variant = process.env.GROWTH_FIXED_VARIANT ?? "continuous";
+const sources = variant === "entry" ? ["fixed_profiles.json", "entry_profiles.json"] : ["fixed_profiles.json"];
+const inputs = sources.map(file => readFileSync(new URL(file, import.meta.url), "utf8"));
+const profiles = inputs.flatMap(contents => JSON.parse(contents));
 const replications = 48;
 const draws = 20;
 const continuousArms = [
@@ -41,8 +44,13 @@ const experiments = {
 		{ name: "NO_NEWCOMER_FIT", model: role, ablation: "no-newcomer-fit" },
 		{ name: "NO_LATE_ROLE_SHIFT", model: role, ablation: "no-late-role-shift" },
 	],
+	entry: [
+		{ name: "CODEX_V5", model: v5 },
+		{ name: "ROLE", model: role },
+		{ name: "ENTRY", model: entry },
+	],
 };
-const candidates = experiments[process.env.GROWTH_FIXED_VARIANT ?? "continuous"];
+const candidates = experiments[variant];
 assert.ok(candidates, "Unknown fixed experimental design");
 
 const stableSeed = (...context) => createHash("sha256").update(context.join("/")).digest().readUInt32LE();
@@ -119,5 +127,6 @@ for (const [name, data] of [["fixed_paths", careers], ["fixed_forecasts", foreca
 writeFileSync(join(output, "design.json"), JSON.stringify({
 	replications, draws, profiles: profiles.length, arms: candidates.map(candidate => candidate.name),
 	careers: careers.length, forecasts: forecasts.length,
-	profilesSha256: createHash("sha256").update(input).digest("hex"),
+	profileSources: sources,
+	profilesSha256: createHash("sha256").update(inputs.join("")).digest("hex"),
 }, null, 2) + "\n");

@@ -30,13 +30,32 @@ def verify_artifact(artifact, commit):
         found.add(filename)
     assert expected == found
     design = json.loads((artifact / "design.json").read_text())
-    assert design["profilesSha256"] == sha256((HERE / "fixed_profiles.json").read_bytes()).hexdigest()
+    sources = design.get("profileSources", ["fixed_profiles.json"])
+    assert sources in (["fixed_profiles.json"], ["fixed_profiles.json", "entry_profiles.json"])
+    inputs = [(HERE / name).read_bytes() for name in sources]
+    assert design["profilesSha256"] == sha256(b"".join(inputs)).hexdigest()
+    profiles = [profile for data in inputs for profile in json.loads(data)]
+    assert len(profiles) == design["profiles"]
     paths = pd.read_json(artifact / "fixed_paths.jsonl.gz", lines=True)
     forecasts = pd.read_json(artifact / "fixed_forecasts.jsonl.gz", lines=True)
     assert (len(paths), len(forecasts)) == (design["careers"], design["forecasts"])
     assert not paths.duplicated(GROUP + ["age"]).any()
     assert paths[MEASURES].ge(0).all().all() and paths[MEASURES].le(100).all().all()
     assert paths.groupby(["arm", "profile", "age"]).replicate.nunique().eq(design["replications"]).all()
+    assert paths.arm.nunique() == len(design["arms"]) and set(paths.arm) == set(design["arms"])
+    assert set(paths.profile) == {x["id"] for x in profiles}
+    for profile in profiles:
+        selected = paths[paths.profile.eq(profile["id"])]
+        assert selected.age.min() == profile["startAge"]
+        first = selected[selected.age.eq(profile["startAge"])]
+        assert len(first) == len(design["arms"]) * design["replications"]
+        for key, value in profile["ratings"].items():
+            assert first[key].eq(value).all(), (profile["id"], key)
+        assert first.ovr.eq(profile["initialOVR"]).all(), profile["id"]
+    keys = [*GROUP, "age", "useHistory"]
+    assert not forecasts.duplicated(keys).any()
+    paired = forecasts.groupby(keys[:-1])
+    assert paired[["actual", "ovr", "recentGain"]].nunique().eq(1).all().all()
     assert forecasts.pot.ge(forecasts.ovr).all() and forecasts.actual.ge(forecasts.ovr).all()
     return paths, forecasts
 
@@ -82,6 +101,36 @@ def joint_paths(paths, out):
     write(pd.DataFrame(output), out / "four_year_covariance.csv")
 
 
+def skill_change_timing(paths, out):
+    ordered = paths.sort_values(GROUP + ["age"])
+    steps = ordered.groupby(GROUP)[["ins", "dnk", "fg", "tp"]].diff()
+    change = ordered[GROUP + ["age"]].assign(
+        toward_rim=.58 * steps.ins + .42 * steps.dnk,
+        toward_range=.36 * steps.fg + .64 * steps.tp,
+    ).dropna()
+    change["rim_minus_range"] = change.toward_rim - change.toward_range
+    measures = ["toward_rim", "toward_range", "rim_minus_range"]
+    change[measures] -= change.groupby(["arm", "profile", "age"])[measures].transform("mean")
+    history = []
+    for years in (1, 2, 4):
+        later = change.assign(age=change.age - years)
+        pairs = change.merge(later, on=GROUP + ["age"], suffixes=("", "_later"), validate="one_to_one")
+        for band, subset in (("20–23", pairs[pairs.age.between(20, 23)]),
+                             ("27–30", pairs[pairs.age.between(27, 30)]),
+                             ("33–36", pairs[pairs.age.between(33, 36)])):
+            for arm, rows in subset.groupby("arm"):
+                for metric in measures:
+                    before = rows[metric]
+                    after = rows[f"{metric}_later"]
+                    clear = before.abs().ge(2) & after.abs().ge(2)
+                    history.append({
+                        "arm": arm, "age": band, "metric": metric, "lag": years, "n": len(rows),
+                        "r": before.corr(after), "clear_changes": int(clear.sum()),
+                        "changed_direction": before[clear].mul(after[clear]).lt(0).mean(),
+                    })
+    write(pd.DataFrame(history), out / "skill_change_timing.csv")
+
+
 def pot_summary(forecasts, out):
     x = forecasts.copy()
     x["trend"] = x.recentGain - x.groupby(["arm", "useHistory", "profile", "age"]).recentGain.transform("median")
@@ -112,6 +161,7 @@ def main():
     args.out.mkdir(parents=True, exist_ok=True)
     career_summary(paths, args.out)
     joint_paths(paths, args.out)
+    skill_change_timing(paths, args.out)
     pot_summary(forecasts, args.out)
     print(f"Checked {len(paths):,} fixed player seasons and {len(forecasts):,} forecasts.")
 

@@ -175,6 +175,32 @@ def game_covariance(path):
     return pd.DataFrame(rows)
 
 
+def performance_tails(path):
+    metrics = ["usage_proxy", "three36", "three_pct", "free_throw_pct", "ast36", "fta36"]
+    x = pd.read_parquet(path)
+    x = x[x.min_mp82.ge(400) & x.metric.isin(metrics)].copy()
+    qualified = x[["n_early", "n_late"]].min(axis=1).ge(250)
+    x = x[~x.metric.eq("free_throw_pct") | qualified]
+    thresholds = {"usage_proxy": 3, "three36": 1.25, "three_pct": .05,
+                  "free_throw_pct": .05, "ast36": 1.5, "fta36": 1.5}
+    limit = x.metric.map(thresholds)
+    x["gain"] = x.adjusted_change.ge(limit)
+    x["loss"] = x.adjusted_change.le(-limit)
+    results = []
+    for scope, rows in (("all", x), ("same team", x[x.same_team]), ("team changed", x[~x.same_team])):
+        for group in ("pooled", "position"):
+            keys = [*CELL, "age_band", "metric"]
+            working = rows.assign(position=rows.pos_group.fillna("unknown") if group == "position" else "all")
+            stats = working.groupby([*keys, "position"], as_index=False, observed=True).agg(
+                windows=("slug", "size"), players=("slug", "nunique"),
+                mean=("adjusted_change", "mean"), sd=("adjusted_change", "std"),
+                p10=("adjusted_change", lambda s: s.quantile(.1)), p90=("adjusted_change", lambda s: s.quantile(.9)),
+                gains=("gain", "mean"), losses=("loss", "mean"),
+            )
+            results.append(stats.assign(scope=scope))
+    return pd.concat(results, ignore_index=True)
+
+
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--result", type=Path, action="append", required=True)
