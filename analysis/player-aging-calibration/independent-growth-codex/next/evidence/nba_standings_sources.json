@@ -1,0 +1,82 @@
+[
+  {
+    "season": 2011,
+    "url": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nba_standings/standings_2011.csv",
+    "sha256": "79f16f9a5def7e35aaa448b48037918ff22593b2fe652a1af65bf53e078aff59"
+  },
+  {
+    "season": 2012,
+    "url": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nba_standings/standings_2012.csv",
+    "sha256": "a408330423938eebe548658448c05e8c7d3f3dcc98ce797af6aefc01d33c58d0"
+  },
+  {
+    "season": 2013,
+    "url": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nba_standings/standings_2013.csv",
+    "sha256": "242e17eb5e10f9e87da1f8c6ce569b4f1246f283caf5c935d59ae7db6992c4e9"
+  },
+  {
+    "season": 2014,
+    "url": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nba_standings/standings_2014.csv",
+    "sha256": "cc9682cc3ded032aacb19f1709686cedea151afa6ec1c94a1f7a1432a23aefd8"
+  },
+  {
+    "season": 2015,
+    "url": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nba_standings/standings_2015.csv",
+    "sha256": "ded8a4284390d3d4508e632772a973495b9c25fbaf90f653e597f6a6a573f762"
+  },
+  {
+    "season": 2016,
+    "url": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nba_standings/standings_2016.csv",
+    "sha256": "8d8c8e03d747488ef8848315927ae48fedbe1607bca07a9d616f1d1641f1d9d5"
+  },
+  {
+    "season": 2017,
+    "url": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nba_standings/standings_2017.csv",
+    "sha256": "06cd6dc09d8542594f1dcd355c68a712ff8fd23a9e19f37a061b733aae99c745"
+  },
+  {
+    "season": 2018,
+    "url": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nba_standings/standings_2018.csv",
+    "sha256": "0d31459cb871a924ae16515d47b64fccab377acc37fe50085f16cbfa594dfd1e"
+  },
+  {
+    "season": 2019,
+    "url": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nba_standings/standings_2019.csv",
+    "sha256": "7cb3cdefe3b3d8afc75bee4daa539ea6811603977764fb8e476bcbf93d771976"
+  },
+  {
+    "season": 2020,
+    "url": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nba_standings/standings_2020.csv",
+    "sha256": "680f512f32af7143b9734d1700aa881ff20612e2591bd07c2bb29fe691395521"
+  },
+  {
+    "season": 2021,
+    "url": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nba_standings/standings_2021.csv",
+    "sha256": "3e0326f56da915d5f30fead85ee0d107be778008e9288152579639787babbbd0"
+  },
+  {
+    "season": 2022,
+    "url": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nba_standings/standings_2022.csv",
+    "sha256": "acaf20edf4601576d8f8f9e0610bc9ba9fe38100a372b4e1efab908871e968f5"
+  },
+  {
+    "season": 2023,
+    "url": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nba_standings/standings_2023.csv",
+    "sha256": "6be292587a2626f25cdf7d170d44f131c496d846b86b48a4a9ff134291734ae8"
+  },
+  {
+    "season": 2024,
+    "url": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nba_standings/standings_2024.csv",
+    "sha256": "fc0e51b2155385fd308840030bc6b1f7b33b36650bfc1cc1ca09813332fbc913"
+  },
+  {
+    "season": 2025,
+    "url": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nba_standings/standings_2025.csv",
+    "sha256": "d323b9eac0031187294ae333ca987b33d815b010d8e82d77a3ffad55233728fc"
+  },
+  {
+    "season": 2026,
+    "url": "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nba_standings/standings_2026.csv",
+    "sha256": "3bc4c3e776f05ae5421633a335d605dd82a89e2e815a90631a949a839e3fcb11"
+  }
+]

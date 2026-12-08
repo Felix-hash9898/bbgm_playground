@@ -11,9 +11,10 @@
     "analysis/player-aging-calibration/independent-growth-codex/next/cloud/continuousAdapter.ts.in": "d39817bac4cd4f6e0ccb1e0f1ced10ecf4a500402756676f9c8d98eb43fba7e1",
     "analysis/player-aging-calibration/independent-growth-codex/next/cloud/install_continuous.py": "6ccf2bae4f6555c22f995b7152cf3f1926dbc949c1707b81d987e5fd692f2332",
     "analysis/player-aging-calibration/independent-growth-codex/next/cloud/attribution.test.ts.in": "fdf999b4b0cfaf840b8a837f572ad2fdc27660fe24568424cdce90abcb2fe29f",
-    "analysis/player-aging-calibration/independent-growth-codex/next/cloud/native-workflow.yml": "975594714ea690f7419f4022b2f3225fa364ba670dc4e3c1b8b63833094d66bf",
+    "analysis/player-aging-calibration/independent-growth-codex/next/cloud/native-workflow.yml": "fcc04297cf3c79292ce243f324dac8518a8b22d71c9a6b3d44e4d71d6da30f8f",
     "analysis/player-aging-calibration/independent-growth-codex/cloud/install_overlay.py": "49eb481d6f9e22e17221ccea601dca1c7fb6b8528f8e2977e493826d69514293",
     "analysis/player-aging-calibration/independent-growth-codex/cloud/nativeGrowth.test.ts.in": "873bd7662a392a4c548393bf46201df2444a7eb34436b4a0dc4b08c488a18fd2",
     "analysis/player-aging-calibration/independent-growth-codex/cloud/expected_openings.json": "c6eb81be501de28f95079b512620705507a713f3f850855692e7b4d0cc70479e"
-  }
+  },
+  "mechanism_run": "47958630237"
 }

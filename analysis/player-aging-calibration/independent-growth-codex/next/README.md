@@ -5,9 +5,9 @@
 ## 复查 V5
 
 - **同一类进攻指标被绑得太紧。** 用 2018 V5 同队窗口，剔除年龄均值后，21–23 岁每 36 分钟三分与罚球出手变化的相关系数为 0.71，NBA 开发样本为 0.15。三分与助攻变化为 0.54 对 0.05。三项既会被整体球权联动，也取决于场上职责，需用固定阵容进一步区分。 [同队变化](results/baseline-development/same_team_skill_covariance.csv)
-- **老将短板集中在退出和转型。** 在 2018 开档对应年代，33–35 岁基线打过 1,800 分钟的 V5 球员三年后仍有出场的比例为 56.8%，NBA 开发样本为 82.9%；基线 750–1,799 分钟分别为 14.9% 和 31.8%。2016 开档覆盖时期同方向。仍有足量出场的老将并未显示总出手一律降得过快，V5 的外线转型幅度更一致地偏低。用每三年仍出场、仍有 750 分钟、条件出手和包含退出者的分钟共同看。高龄按基线出场水平切分，窗口可重复同一球员。 [职业续航](results/baseline-development/career_exit.csv)
+- **老将短板集中在退出和转型。** 同一完整赛季范围内，2018 开档的 33–35 岁 V5 球员中，基线打过 1,800 分钟者三年后仍有出场的比例为 55.8%，NBA 开发样本为 82.9%。基线 750–1,799 分钟分别为 12.3% 和 31.8%。2016 开档覆盖时期同方向。仍有足量出场的老将并未显示总出手一律降得过快，V5 的外线转型幅度更一致地偏低。早期计算把最终季前误计成完整赛季，并混入了缺少真实对照的后续赛季，已按双方最近的共同完整赛季截断。高龄按基线出场水平切分，窗口可重复同一球员。 [校正后职业续航](results/baseline-completed-seasons/career_exit.csv)
 - **首年机会随同队位置明显变化。** 2018 开档后续届 240 名有季前球队的首轮秀中，155 人 OVR 排名第 13 或以后。该组首年分钟中位数 16，没有球员到 750。排第 9–10 的一组中位数为 792。OVR 名次是相对能力代理。实际轮换用近期赛果、位置与当前价值，POT 不参加自动排序。 [逐人名单](results/baseline-development/rookie_depth_players.csv) · [轮换排序](../../../../src/worker/core/team/rosterAutoSort.basketball.ts)
-- **POT 忽略近期成长方向。** 2018 V5 年龄 23–26 的两个先前赛季成长低于同龄中位数至少 3 点时，平均 POT 还给 6.54 点上涨空间，实际最高 OVR 只涨 1.77。同期成长较快组平均预测 3.94，实际 3.75。每个窗口对照同一位球员到 29 岁的峰值。已有水平、健康和剩余余量也会影响该关联。 [潜力回读](results/baseline-development/pot_by_recent_development.csv)
+- **POT 忽略近期成长方向。** 2018 V5 年龄 23–26 的两个先前赛季成长低于同龄中位数至少 3 点时，平均 POT 还给 6.54 点上涨空间，实际最高 OVR 只涨 1.79。同期成长较快组平均预测 3.94，实际 3.79。每个窗口对照同一位球员截至 29 岁的季前最高评分，包含已观察到的最终季前评分。已有水平、健康和剩余余量也会影响该关联。 [校正后潜力回读](results/baseline-completed-seasons/pot_by_recent_development.csv)
 
 职业纵向研究给出前后阶段速度不同、个体差异和位置差异的方向。NBA 追踪观察支持高龄移动下降，不能直接决定游戏评分每季要掉多少。联合多项比赛表现的研究动机支持共享学习方向和互补工具。关于选秀顺位和分钟，不同实证方法得出不同结论，首先检查现有球员能力与轮换机会。 [Vaci 等](https://link.springer.com/article/10.3758/s13428-018-1183-8) · [Kalén 等](https://doi.org/10.1080/15438627.2020.1809411) · [联合发展轨迹预印本](https://arxiv.org/abs/2609.33752) · [顺位断点研究](https://docs.iza.org/dp7801.pdf) · [出场机会研究](https://academic.oup.com/jleo/article/34/4/579/5090538)
 
@@ -32,5 +32,5 @@ POT 分支用已兑现的变动状态及当前能力起步，再换一条独立�
 study=analysis/player-aging-calibration/independent-growth-codex
 python "$study/next/diagnose_careers.py" \
   --result "$study/results/v5" --result "$study/results/v5-validation" \
-  --out "$study/next/results/baseline-development"
+  --out "$study/next/results/baseline-completed-seasons"
 ```

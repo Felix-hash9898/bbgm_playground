@@ -20,10 +20,6 @@ ROW = [*PERSON, "season"]
 MEASURES = ["usage_proxy", "three36", "free_throw_pct", "ast36", "orb36", "blk36", "drb36", "fta36"]
 
 
-def season_window(frame, start_offset, end_offset):
-    return frame[frame.season.between(frame.start + start_offset, frame.start + end_offset)]
-
-
 def nba_seasons(sample):
     fields = ["slug", "season", "bornYear", "min", "team_games", "pos_group", "fga", "tpa", "pts", "ast", "fta", "tov"]
     nba = pd.read_parquet(DATA / "nba_player_seasons.parquet", columns=fields)
@@ -37,18 +33,22 @@ def nba_seasons(sample):
 def career_exit(native, nba):
     keep = ["pid", "season", "age", "min", "mp82", "pos_group", "fga", "tpa", "pts", "ast", "fta", "tov"]
     played = native[native.season_complete & native.regular_record & native["min"].gt(0)].copy()
-    groups = [(keys, season_window(frame, 0, 10)[keep]) for keys, frame in played.groupby(CELL)]
+    last_full = played.groupby(["start", "seed"]).season.max().clip(upper=nba.season.max())
+    groups = []
+    for (arm, start, seed), frame in played.groupby(CELL):
+        horizon = last_full.loc[start, seed]
+        groups.append(((arm, start, seed), frame[frame.season.between(start, horizon)][keep], horizon))
     for start, seed in native[["start", "seed"]].drop_duplicates().itertuples(index=False, name=None):
-        groups.append((("NBA", start, seed), nba[nba.season.between(start, start + 10)][keep]))
+        horizon = last_full.loc[start, seed]
+        groups.append((("NBA", start, seed), nba[nba.season.between(start, horizon)][keep], horizon))
 
     summaries = []
-    for (arm, start, seed), frame in groups:
+    for (arm, start, seed), frame, last_season in groups:
         frame = frame.sort_values(["pid", "season"])
         frame["share3"] = frame.tpa.div(frame.fga.where(frame.fga.gt(0)))
         frame["usage36"] = (frame.fga + .44 * frame.fta + frame.tov).mul(36).div(frame["min"])
         frame["shot36"] = frame.fga.mul(36).div(frame["min"])
         frame["three36"] = frame.tpa.mul(36).div(frame["min"])
-        max_year = min(start + 10, 2025) if arm == "NBA" else start + 10
         older = frame[frame.age.ge(27) & frame.mp82.ge(750)].copy()
         older["age_band"] = age_group(older.age)
         older["role"] = older.pos_group.fillna("unknown")
@@ -57,7 +57,7 @@ def career_exit(native, nba):
         base = ["pid", "season"]
         past = frame[base + ["mp82", "usage36", "shot36", "three36", "tpa", "fga", "share3"]]
         for horizon in (1, 3):
-            eligible = older[older.season.le(max_year - horizon)]
+            eligible = older[older.season.le(last_season - horizon)]
             next_year = past.assign(season=past.season - horizon)
             paired = eligible.merge(next_year, on=base, how="left", suffixes=("", "_next"), validate="one_to_one")
             paired["played"] = paired.mp82_next.gt(0)
@@ -75,7 +75,8 @@ def career_exit(native, nba):
                     minutes_before=("mp82", "mean"), minutes_after=("mins_after", "mean"),
                     **{f"d_{key}": (f"d_{key}", "mean") for key in ("usage36", "shot36", "three36", "share3")},
                 )
-                summaries.append(result.assign(arm=arm, start=start, seed=seed, horizon=horizon, stratify=level))
+                summaries.append(result.assign(arm=arm, start=start, seed=seed, horizon=horizon,
+                                               last_season=last_season, stratify=level))
     return pd.concat(summaries, ignore_index=True)
 
 
@@ -101,12 +102,14 @@ def rookie_depth(native):
 
 
 def forecast_readback(native):
-    steps = native[native.growth & native.season_complete & native.age.le(29)].copy()
+    steps = native[native.growth & native.age.le(29)].copy()
+    complete = steps[steps.season_complete]
+    through = native.groupby(CELL, as_index=False).season.max().rename(columns={"season": "preseason_through"})
     past = steps[ROW + ["ovr"]]
-    windows = steps.merge(past.assign(season=past.season + 2), on=ROW, how="left",
-                          suffixes=("", "_ago"), validate="one_to_one")
+    windows = complete.merge(past.assign(season=past.season + 2), on=ROW, how="left",
+                             suffixes=("", "_ago"), validate="one_to_one").merge(through, on=CELL, validate="many_to_one")
     windows = windows[windows.age.between(21, 27) & windows.ovr_ago.notna() &
-                      windows.season.add(29 - windows.age).le(windows.start + 10)].copy()
+                      windows.season.add(29 - windows.age).le(windows.preseason_through)].copy()
     future = steps.sort_values([*PERSON, "season"], ascending=[True] * len(PERSON) + [False]).copy()
     future["future_peak"] = future.groupby(PERSON).ovr.cummax()
     windows = windows.merge(future[ROW + ["future_peak"]], on=ROW, validate="one_to_one")
