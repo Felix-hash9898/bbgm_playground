@@ -15,7 +15,50 @@ import limitRatingPD from "./limitRating.ts";
 import entrySpec from "./entryPD.basketball.json";
 // study 46: generator spec; predraft "PD" develops prospects with the arm's own growth (default: fb38275a0 formula)
 import genSpec from "./genPD.basketball.json";
+// Growth R8 (results/g7/EVIDENCE_R7.md section 9): NBA adaptation. Real players gain BPM in their first two NBA seasons
+// beyond what same-age veterans gain (+.5 then +.35 at ages 22-26, mostly fewer turnovers), whatever their age. Arms
+// whose spec has `exp` add exp.add[n-1] to exp.keys after the yearly step that follows the n-th completed NBA season
+// with games played (n = 1, 2). Specs without `exp` are unchanged.
+import growthSpec from "./growthPD.basketball.json";
+const EXP = (growthSpec as { exp?: { keys: string[]; add: number[][] } }).exp;
 const GEN = genSpec as { predraft?: string };
+// Number of completed regular seasons with games played since the draft, or 0 when the step should not apply:
+// the season just finished must have games, and the player must be within four seasons of his draft class.
+export const experienceStep = (
+	p: { draft?: { year?: number }; stats?: { season: number; gp: number; playoffs?: boolean }[] },
+	season: number,
+) => {
+	const draftYear = p.draft?.year;
+	if (draftYear === undefined || season - 1 - draftYear > 4) {
+		return 0;
+	}
+	const played = new Set<number>();
+	for (const row of p.stats ?? []) {
+		if (!row.playoffs && row.gp > 0 && row.season > draftYear && row.season <= season - 1) {
+			played.add(row.season);
+		}
+	}
+	if (!played.has(season - 1)) {
+		return 0;
+	}
+	return played.size <= 2 ? played.size : 0;
+};
+const applyExperience = (p: any, ratings: any) => {
+	if (
+		!EXP ||
+		p.tid < PLAYER.FREE_AGENT ||
+		(typeof process !== "undefined" && process.env.GROWTH_AUDIT_OPENING_MODEL === "OLD")
+	) {
+		return;
+	}
+	const n = experienceStep(p, g.get("season"));
+	if (n === 0) {
+		return;
+	}
+	EXP.keys.forEach((k, i) => {
+		ratings[k] = limitRatingPD(Math.floor(ratings[k] + EXP.add[n - 1]![i]! + Math.random()));
+	});
+};
 const PD_ENTRY = entrySpec as {
 	keys?: string[];
 	edges?: number[];
@@ -197,6 +240,9 @@ const develop = async (
 				setPreDraft(false);
 			}
 		}
+	}
+	if (years === 1 && !newPlayer && !ratings.locked) {
+		applyExperience(p, ratings);
 	}
 
 	// years===0 condition is so editing locked player in God Mode will update ovr and pot

@@ -1,4 +1,4 @@
-name: Growth R7 native candidates (development seeds)
+name: Growth R8 native candidates (development seeds; NBA adaptation step R8E, half dose R8H)
 
 on:
   push:
@@ -25,18 +25,18 @@ jobs:
       max-parallel: 15
       matrix:
         include:
-          - { arm: R7C, start: 2011, seed: 201111, years: 10, opening: shared }
-          - { arm: R7D, start: 2011, seed: 201111, years: 10, opening: shared }
-          - { arm: R7C, start: 2011, seed: 201129, years: 10, opening: shared }
-          - { arm: R7D, start: 2011, seed: 201129, years: 10, opening: shared }
-          - { arm: R7C, start: 2016, seed: 201611, years: 10, opening: shared }
-          - { arm: R7D, start: 2016, seed: 201611, years: 10, opening: shared }
-          - { arm: R7C, start: 2016, seed: 201629, years: 10, opening: shared }
-          - { arm: R7D, start: 2016, seed: 201629, years: 10, opening: shared }
-          - { arm: R7C, start: 2018, seed: 201811, years: 10, opening: shared }
-          - { arm: R7D, start: 2018, seed: 201811, years: 10, opening: shared }
-          - { arm: R7C, start: 2018, seed: 201829, years: 10, opening: shared }
-          - { arm: R7D, start: 2018, seed: 201829, years: 10, opening: shared }
+          - { arm: R8E, start: 2011, seed: 201111, years: 10, opening: shared }
+          - { arm: R8H, start: 2011, seed: 201111, years: 10, opening: shared }
+          - { arm: R8E, start: 2011, seed: 201129, years: 10, opening: shared }
+          - { arm: R8H, start: 2011, seed: 201129, years: 10, opening: shared }
+          - { arm: R8E, start: 2016, seed: 201611, years: 10, opening: shared }
+          - { arm: R8H, start: 2016, seed: 201611, years: 10, opening: shared }
+          - { arm: R8E, start: 2016, seed: 201629, years: 10, opening: shared }
+          - { arm: R8H, start: 2016, seed: 201629, years: 10, opening: shared }
+          - { arm: R8E, start: 2018, seed: 201811, years: 10, opening: shared }
+          - { arm: R8H, start: 2018, seed: 201811, years: 10, opening: shared }
+          - { arm: R8E, start: 2018, seed: 201829, years: 10, opening: shared }
+          - { arm: R8H, start: 2018, seed: 201829, years: 10, opening: shared }
     env:
       GROWTH_RD_ARM: ${{ matrix.arm }}
       GROWTH_RD_START: ${{ matrix.start }}

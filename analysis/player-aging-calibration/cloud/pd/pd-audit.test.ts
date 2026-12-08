@@ -645,7 +645,7 @@ test.runIf(Boolean(process.env.GROWTH_RD_OUT))(
 		const seed = Number(process.env.GROWTH_RD_SEED);
 		const years = Number(process.env.GROWTH_RD_YEARS ?? 0);
 		const arm = process.env.GROWTH_RD_ARM ?? "";
-		expect(["OLD", "PD8", "PD8G4", "PD9", "PD9A", "PD9C", "PD9R", "PD9U", "R7A", "R7B", "R7C", "R7D"].includes(arm)).toBe(true);
+		expect(["OLD", "PD8", "PD8G4", "PD9", "PD9A", "PD9C", "PD9R", "PD9U", "R7A", "R7B", "R7C", "R7D", "R8E", "R8H"].includes(arm)).toBe(true);
 		expect(
 			Number.isInteger(start) &&
 				start > 1900 &&
@@ -682,6 +682,22 @@ test.runIf(Boolean(process.env.GROWTH_RD_OUT))(
 			const selfTest = formulaSelfTest(arm);
 			writeFileSync(join(out, "selftest.json"), JSON.stringify(selfTest));
 			expect(selfTest.ok).toBe(true);
+			if (arm.startsWith("R8")) {
+				// NBA-adaptation step: counts completed seasons with games since the draft (see develop.pd.ts)
+				const { experienceStep } = await import("../../../../src/worker/core/player/develop.ts");
+				const row = (season: number, gp: number, playoffs = false) => ({ season, gp, playoffs });
+				const cases: [unknown, number, number][] = [
+					[{ draft: { year: 2010 }, stats: [row(2011, 50)] }, 2012, 1],
+					[{ draft: { year: 2010 }, stats: [row(2011, 50), row(2011, 5, true), row(2012, 3)] }, 2013, 2],
+					[{ draft: { year: 2010 }, stats: [row(2011, 50), row(2012, 3), row(2013, 60)] }, 2014, 0],
+					[{ draft: { year: 2010 }, stats: [row(2011, 0), row(2012, 40)] }, 2013, 1],
+					[{ draft: { year: 2010 }, stats: [row(2011, 50)] }, 2013, 0],
+					[{ draft: { year: 2004 }, stats: [row(2011, 50)] }, 2012, 0],
+				];
+				const got = cases.map(([pl, season]) => experienceStep(pl as never, season));
+				writeFileSync(join(out, "experience_selftest.json"), JSON.stringify(got));
+				expect(got).toEqual(cases.map((c) => c[2]));
+			}
 			Math.random = pairedRandom(1000 + seed);
 			if (process.env.GROWTH_AUDIT_OPENING === "shared") {
 				process.env.GROWTH_AUDIT_OPENING_MODEL = "OLD";
