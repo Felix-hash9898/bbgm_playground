@@ -237,11 +237,22 @@ def main(arms):
 
 def growth_autocorr(arms):
     """Lag-1 / lag-2 correlation of the same player's consecutive direct growth steps, age-specific mean removed."""
-    cols = ["arm", "league", "pid", "season", "age", "source"] + [f"d_{k}" for k in KEYS]
+    cols = ["arm", "league", "pid", "season", "age", "source", "draft_year", "gp"] + [f"d_{k}" for k in KEYS]
     d = pd.read_parquet(PANEL, columns=cols)
-    d = d[d.source.eq("direct") & d.arm.isin(arms)].copy()
+    d = d[d.arm.isin(arms)].copy()
+    # R8 adaptation step: a fixed mean after the n-th completed NBA season with games (n = 1, 2), the same rule as
+    # experienceStep in develop.pd.ts. It is a deterministic mean, not a random draw, so it is removed with the age mean.
+    played = d[d.gp > 0][["arm", "league", "pid", "season"]]
+    rows = d[["arm", "league", "pid", "season", "draft_year"]].merge(played.rename(columns={"season": "ps"}),
+                                                                         on=["arm", "league", "pid"])
+    rows = rows[(rows.ps > rows.draft_year) & (rows.ps <= rows.season - 1)]
+    cnt = rows.groupby(["arm", "league", "pid", "season"]).ps.agg(["size", "max"]).reset_index()
+    d = d.merge(cnt, on=["arm", "league", "pid", "season"], how="left")
+    ok = (d["max"] == d.season - 1) & (d.season - 1 - d.draft_year <= 4) & (d["size"] <= 2)
+    d["n_exp"] = np.where(ok, d["size"], 0)
+    d = d[d.source.eq("direct")].copy()
     for k in KEYS:
-        d[k] = d[f"d_{k}"] - d.groupby(["arm", "age"])[f"d_{k}"].transform("mean")
+        d[k] = d[f"d_{k}"] - d.groupby(["arm", "age", "n_exp"])[f"d_{k}"].transform("mean")
     base = d[["arm", "league", "pid", "season", "age"] + KEYS]
     res = {}
     for lag in (1, 2):
