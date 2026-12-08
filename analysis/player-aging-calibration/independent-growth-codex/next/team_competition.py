@@ -69,7 +69,11 @@ def annual_competition(native, real):
             spread=("win_pct", "std"), high=("high_wins", "sum"), low=("low_wins", "sum"),
             max_wins_pct=("win_pct", "max"), bottom=("win_pct", "min"),
             native_playoff_teams=("actual_playoff", lambda v: v.sum(min_count=1)),
+            ovr_spread=("ovrStart", "std"),
         )
+        if arm != "NBA":
+            overall["r_preseason_ovr_to_wins"] = overall.season.map(
+                x.groupby("season").apply(lambda g: g.ovrStart.corr(g.win_pct), include_groups=False))
         lookup = x.set_index(["team", "season"])
         for horizon in (1, 3):
             future = x.assign(season=x.season - horizon).set_index(["team", "season"])
@@ -82,6 +86,12 @@ def annual_competition(native, real):
             for name in ("top_five", "top_eight_conference"):
                 retention = linked[linked[f"{name}_before"].eq(True)].groupby("season")[f"{name}_after"].mean()
                 overall[f"{name}_retained_{horizon}"] = overall.season.map(retention)
+            rebuilding = linked[linked.win_pct_before.le(.30)].assign(
+                winning=lambda g: g.win_pct_after.ge(.50), still_low=lambda g: g.win_pct_after.le(.30),
+            ).groupby("season")
+            overall[f"bottom_n_{horizon}"] = overall.season.map(rebuilding.winning.size())
+            overall[f"bottom_to_winning_{horizon}"] = overall.season.map(rebuilding.winning.mean())
+            overall[f"bottom_stays_bottom_{horizon}"] = overall.season.map(rebuilding.still_low.mean())
         regimes = {}
         for year in sorted(x.season.unique()):
             window = x[x.season.between(year - 4, year)]

@@ -108,6 +108,39 @@ def native_exit_routes(native, nba_last_season):
     return pd.concat(statistics, ignore_index=True)
 
 
+def matched_veteran_survival(native, candidate, nba_last_season):
+    horizon = 3
+    identity = ["start", "seed", "slug", "season"]
+    experienced = native[native.season_complete & native.real & native.slug.notna()]
+    experienced = experienced[[*CELL, "slug", "season", "age", "mp82"]]
+    last = experienced.groupby(CELL).season.transform("max").clip(upper=nba_last_season)
+    anchors = experienced[experienced.age.ge(27) & experienced.mp82.ge(750) &
+                           experienced.season.add(horizon).le(last)]
+    later = experienced[[*CELL, "slug", "season", "mp82"]].assign(season=lambda x: x.season - horizon)
+    links = anchors.merge(later, on=[*CELL, "slug", "season"], how="left", suffixes=("", "_later"),
+                          validate="one_to_one")
+    links["played"] = links.mp82_later.gt(0)
+    links["rotated"] = links.mp82_later.ge(750)
+    links["exposure"] = links.mp82.ge(1800).map({True: "1800+", False: "750–1799"})
+    left = links[links.arm.eq(candidate)].drop(columns="arm")
+    others = []
+    for arm in sorted((set(links.arm) & {"CODEX_V5", "ROLE"}) - {candidate}):
+        right = links[links.arm.eq(arm)].drop(columns="arm")
+        same = left.merge(right, on=[*identity, "age", "exposure"], how="inner",
+                          suffixes=("_candidate", "_control"), validate="one_to_one")
+        same["age_band"] = age_group(same.age)
+        same["only_candidate"] = same.played_candidate & ~same.played_control
+        same["only_control"] = same.played_control & ~same.played_candidate
+        summary = same.groupby(["start", "seed", "age_band", "exposure"], as_index=False, observed=True).agg(
+            n=("slug", "size"), players=("slug", "nunique"), candidate_played=("played_candidate", "mean"),
+            control_played=("played_control", "mean"), candidate_rotated=("rotated_candidate", "mean"),
+            control_rotated=("rotated_control", "mean"), only_candidate=("only_candidate", "sum"),
+            only_control=("only_control", "sum"),
+        )
+        others.append(summary.assign(candidate=candidate, control=arm))
+    return pd.concat(others, ignore_index=True)
+
+
 def rookie_depth(native):
     players = native[native.growth & native.active_pre.eq("team") & native.season_complete].copy()
     team_keys = [*CELL, "season", "team_pre"]

@@ -1,0 +1,36 @@
+{
+  "engine_src_tree": "e57386bdde1509a7427c5c4033beb61aa24a6a7b",
+  "selected_arm": "ENTRY",
+  "candidate_calibration_commit": "b4ff9f384268d5cce5971295f01e06e16375c1b9",
+  "candidate_calibration_run": "48185614177",
+  "baseline_holdout_commit": "2f429a3c93c7c46b7395b9535c474eaed3d27195",
+  "baseline_holdout_run": "48180090267",
+  "held_out_cells": [
+    "2011/201129",
+    "2018/201829"
+  ],
+  "recorded_utc": "2026-12-08T23:32:28+00:00",
+  "sha256": {
+    "analysis/player-aging-calibration/independent-growth-codex/next/HOLDOUT_SELECTION.md": "39a05af52aa3e0f5f0b79937585e3920c363af259532264ca76c955f36908d08",
+    "analysis/player-aging-calibration/independent-growth-codex/next/HOLDOUT_PROTOCOL.md": "1f5bd428fefaa93a71c1ece7007f0bda7f2024eb9921561a5e9801a55a111965",
+    "analysis/player-aging-calibration/independent-growth-codex/next/ENTRY_NATIVE_FREEZE.json": "7934222363c67b2906f7ded94af49c492ffa51bc49fd77f658cee983b3f00779",
+    "analysis/player-aging-calibration/independent-growth-codex/next/continuousGrowth.ts": "c519d1dde9033387c5e2615a8f371a0e830643701d02af857818336411fea7bf",
+    "analysis/player-aging-calibration/independent-growth-codex/next/adaptiveGrowth.ts": "b6f1532ca0267c5e245c1db09168810dd8cfa7b7b14b03e16dc7b74b1fccc8aa",
+    "analysis/player-aging-calibration/independent-growth-codex/next/roleGrowth.ts": "b10a1276d5db3896b0383507027c25626b25ad109b0f041b7f1238edc2c67e92",
+    "analysis/player-aging-calibration/independent-growth-codex/next/entryGrowth.ts": "507a7e79c80c56e0e2c956128ebb59d475ee07b0e7d11289dd1c067a78e36c43",
+    "analysis/player-aging-calibration/independent-growth-codex/next/score_continuous.py": "43182c57de58f231f423f289994d10060e841015141671210a7ca36504de0954",
+    "analysis/player-aging-calibration/independent-growth-codex/next/diagnose_careers.py": "8d13d65280f848bda7a041866ca5de44fc3d38ae3c9981c1d4c3d860c9522429",
+    "analysis/player-aging-calibration/independent-growth-codex/next/team_competition.py": "de96c065ff85606e5d960c5d062773dfca597245e48061f6fa53493779578ba9",
+    "analysis/player-aging-calibration/independent-growth-codex/next/score_recent_nba.py": "8c7ae7faa145bc63316d21d284eb83f51eb5504b195bc7a05fb479fc3f1e4b05",
+    "analysis/player-aging-calibration/independent-growth-codex/next/cloud/selected-holdout-workflow.yml": "ebae377cfd6821a9f99ada192c3d9bc7c05d25c4dded6066da5ca8e071055f70",
+    "analysis/player-aging-calibration/independent-growth-codex/next/evidence/nba_2026_sources.json": "35055d2c319646b97d1497313f2c7fca80137677b1419ed42e8c1d35694ecf24",
+    "analysis/player-aging-calibration/independent-growth-codex/next/results/c4-calibration/verified_cells.csv": "3bc4ea9639ef8be51b88454ececf5fb529d7da4e66508daf1110f83819ebc43b",
+    "analysis/player-aging-calibration/independent-growth-codex/next/results/c4-calibration/rookie_age_by_pick.csv": "2a7bfb726f315cd4f3a1e6d487b07d78cdaf9425f37e9f8f4760ae9b5e8e1f28",
+    "analysis/player-aging-calibration/independent-growth-codex/next/results/c4-calibration/matched_veteran_survival.csv": "8128fd0df815f5467f35d77e557b1e7ea125833a347ac436e557cdd5797ff70d",
+    "analysis/player-aging-calibration/independent-growth-codex/next/results/c4-calibration/career_exit.csv": "95b0bb755b4bec73a8284a5b6626f798abe3a1f2365b0dbe9fcbaf7139f41ece",
+    "analysis/player-aging-calibration/independent-growth-codex/next/results/c4-calibration/performance_tails.csv": "d89d8494f98ab4e6386f9e287c7602e7656d0a2234139252af0b7bb322c5d70b",
+    "analysis/player-aging-calibration/independent-growth-codex/next/results/c4-calibration/league_competition.csv": "f75b06c9cce5da7513b5fb981893a576cc315b8f1d54af45c42caedf6f928cd7",
+    "analysis/player-aging-calibration/independent-growth-codex/next/results/c4-calibration/same_team_skill_covariance.csv": "cdd683bf012f1763cc6a307f76adb79ec7d3b8108a2e4e69d9e3f5fc18471354",
+    "analysis/player-aging-calibration/independent-growth-codex/next/results/c4-calibration/native_technical_by_age.csv": "0cb85834cf7b180b3fb6d1cf34ee95c598d95816d2a935a8bb3ddf45ce1fbd01"
+  }
+}

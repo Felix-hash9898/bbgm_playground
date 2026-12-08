@@ -21,11 +21,15 @@ def main():
     real = nba_paths(STUDY.parent)
     baseline_profiles = json.loads((HERE / "fixed_profiles.json").read_text())
     paths = profiles(frame, args.arm)
+    active = frame[frame.arm.eq(args.arm) & frame.real & frame.slug.notna() & frame.source.ne("missing")]
+    first_observed = active.groupby(["start", "seed", "slug"], as_index=False).age.min()
     chosen = {}
     for profile in baseline_profiles:
-        match = paths[paths.slug.eq(profile["id"])].copy()
-        match["age_gap"] = (match.start_age - profile["startAge"]).abs()
-        for row in match.sort_values(["age_gap", "start", "seed"]).head(1).itertuples():
+        match = first_observed[first_observed.slug.eq(profile["id"])].copy()
+        match["age_gap"] = (match.age - profile["startAge"]).abs()
+        opening = profile["opening"]
+        match["alternate_opening"] = ~match.start.eq(opening["start"]) | ~match.seed.eq(opening["seed"])
+        for row in match.sort_values(["alternate_opening", "age_gap", "start", "seed"]).head(1).itertuples():
             chosen[(row.start, row.seed, row.slug)] = "固定输入选中的画像"
     for label, row in choose_cases(paths):
         key = (row.start, row.seed, row.slug)
