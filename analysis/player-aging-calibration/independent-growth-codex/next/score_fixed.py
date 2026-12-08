@@ -42,14 +42,19 @@ def verify_artifact(artifact, commit):
 
 
 def career_summary(paths, out):
+    # Match the eight skills in basketball's usage composite.
+    usage = (1.5 * paths.ins + paths.dnk + paths.fg + paths.tp
+             + .5 * (paths.spd + paths.hgt + paths.drb + paths.oiq)) / 6.5
+    paths = paths.assign(usage_rating=usage)
+    measures = [*MEASURES, "usage_rating"]
     first_age = paths.groupby(GROUP).age.transform("min")
     paths = paths.assign(elapsed=paths.age - first_age)
-    initial = paths[paths.elapsed.eq(0)][GROUP + MEASURES]
+    initial = paths[paths.elapsed.eq(0)][GROUP + measures]
     paths = paths.merge(initial, on=GROUP, suffixes=("", "_initial"), validate="many_to_one")
-    for metric in MEASURES:
+    for metric in measures:
         paths[f"d_{metric}"] = paths[metric] - paths[f"{metric}_initial"]
-    fields = [f"d_{metric}" for metric in MEASURES]
-    grouped = paths[paths.elapsed.isin([1, 3, 5, 8])].melt(
+    fields = [f"d_{metric}" for metric in measures]
+    grouped = paths[paths.elapsed.isin([1, 2, 3, 4, 5, 8])].melt(
         id_vars=["arm", "profile", "elapsed"], value_vars=fields, var_name="skill", value_name="change",
     ).groupby(["arm", "profile", "elapsed", "skill"], as_index=False)
     summary = grouped.agg(

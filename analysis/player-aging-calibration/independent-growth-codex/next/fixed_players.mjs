@@ -8,6 +8,7 @@ import ovr from "../../../../src/worker/core/player/ovr.basketball.ts";
 import * as v5 from "../independentGrowthV5.ts";
 import * as continuous from "./continuousGrowth.ts";
 import * as adaptive from "./adaptiveGrowth.ts";
+import * as role from "./roleGrowth.ts";
 
 const output = process.env.GROWTH_FIXED_OUT;
 if (!output || process.env.GITHUB_ACTIONS !== "true") {
@@ -24,15 +25,25 @@ const continuousArms = [
 	{ name: "FIXED_COVARIANCE", model: continuous, ablation: "constant-covariance" },
 	{ name: "NO_VETERAN_TRANSFER", model: continuous, ablation: "no-veteran-transfer" },
 ];
-const candidates = process.env.GROWTH_FIXED_VARIANT === "adaptive"
-	? [
-		...continuousArms.slice(0, 2),
-		{ name: "ADAPTIVE", model: adaptive },
+const common = [...continuousArms.slice(0, 2), { name: "ADAPTIVE", model: adaptive }];
+const experiments = {
+	continuous: continuousArms,
+	adaptive: [
+		...common,
 		{ name: "UNIFORM_PRACTICE", model: adaptive, ablation: "uniform-practice" },
 		{ name: "NO_ENTRY_CONVERSION", model: adaptive, ablation: "no-entry-conversion" },
 		{ name: "UNIFORM_RECOVERY", model: adaptive, ablation: "uniform-recovery" },
-	]
-	: continuousArms;
+	],
+	role: [
+		...common,
+		{ name: "ROLE", model: role },
+		{ name: "NO_SCORING_RESPONSE", model: role, ablation: "no-scoring-response" },
+		{ name: "NO_NEWCOMER_FIT", model: role, ablation: "no-newcomer-fit" },
+		{ name: "NO_LATE_ROLE_SHIFT", model: role, ablation: "no-late-role-shift" },
+	],
+};
+const candidates = experiments[process.env.GROWTH_FIXED_VARIANT ?? "continuous"];
+assert.ok(candidates, "Unknown fixed experimental design");
 
 const stableSeed = (...context) => createHash("sha256").update(context.join("/")).digest().readUInt32LE();
 const initialState = (model, ratings, seed) => model === v5 ? model.createGrowthState(ratings, seed) : model.createGrowthState(seed);

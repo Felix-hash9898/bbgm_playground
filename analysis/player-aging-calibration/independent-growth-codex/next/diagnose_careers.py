@@ -30,7 +30,7 @@ def nba_seasons(sample):
     return nba.rename(columns={"slug": "pid"})
 
 
-def career_exit(native, nba):
+def career_exit(native, nba, anchor_years=None):
     keep = ["pid", "season", "age", "min", "mp82", "pos_group", "fga", "tpa", "pts", "ast", "fta", "tov"]
     played = native[native.season_complete & native.regular_record & native["min"].gt(0)].copy()
     last_full = played.groupby(["start", "seed"]).season.max().clip(upper=nba.season.max())
@@ -50,6 +50,8 @@ def career_exit(native, nba):
         frame["shot36"] = frame.fga.mul(36).div(frame["min"])
         frame["three36"] = frame.tpa.mul(36).div(frame["min"])
         older = frame[frame.age.ge(27) & frame.mp82.ge(750)].copy()
+        if anchor_years is not None:
+            older = older[older.season.isin(anchor_years)]
         older["age_band"] = age_group(older.age)
         older["role"] = older.pos_group.fillna("unknown")
         older["exposure"] = np.where(older.mp82.ge(1800), "1800+", "750–1799")
@@ -78,6 +80,32 @@ def career_exit(native, nba):
                 summaries.append(result.assign(arm=arm, start=start, seed=seed, horizon=horizon,
                                                last_season=last_season, stratify=level))
     return pd.concat(summaries, ignore_index=True)
+
+
+def native_exit_routes(native, nba_last_season):
+    complete = native[native.season_complete]
+    last = complete.groupby(CELL, as_index=False).season.max().rename(columns={"season": "last_season"})
+    anchors = complete[complete.age.ge(27) & complete.mp82.ge(750)][ROW + ["age", "mp82", "retired"]]
+    anchors = anchors.merge(last, on=CELL, validate="many_to_one")
+    anchors["last_season"] = anchors.last_season.clip(upper=nba_last_season)
+    anchors["exposure"] = np.where(anchors.mp82.ge(1800), "1800+", "750–1799")
+    anchors["age_band"] = age_group(anchors.age)
+    statistics = []
+    future = complete[ROW + ["mp82", "active_pre"]]
+    for horizon in (1, 3):
+        base = anchors[anchors.season.add(horizon).le(anchors.last_season)]
+        later = future.assign(season=future.season - horizon)
+        links = base.merge(later, on=ROW, how="left", suffixes=("", "_later"), validate="one_to_one")
+        links["outcome"] = np.select(
+            [links.mp82_later.ge(750), links.mp82_later.gt(0),
+             links.retired.le(links.season + horizon), links.active_pre.eq("team")],
+            ["rotation", "limited minutes", "retired", "rostered without minutes"],
+            default="no minutes or preseason team",
+        )
+        count = links.groupby([*CELL, "age_band", "exposure", "outcome"], as_index=False, observed=True).size()
+        denominator = count.groupby([*CELL, "age_band", "exposure"], observed=True)["size"].transform("sum")
+        statistics.append(count.assign(horizon=horizon, share=count["size"].div(denominator), total=denominator))
+    return pd.concat(statistics, ignore_index=True)
 
 
 def rookie_depth(native):
@@ -121,10 +149,11 @@ def forecast_readback(native):
     windows["projected_upside"] = windows.pot - windows.ovr
     error = windows.future_peak - windows.pot
     windows["exceeded"] = error.gt(0)
+    windows["tied"] = error.eq(0)
     windows["pinball"] = .75 * error.clip(lower=0) - .25 * error.clip(upper=0)
     return windows.groupby([*CELL, "age", "trend_band"], as_index=False, observed=True).agg(
         n=("pid", "size"), forecast=("projected_upside", "mean"), actual=("real_upside", "mean"),
-        exceeded=("exceeded", "mean"), loss=("pinball", "mean"),
+        exceeded=("exceeded", "mean"), tied=("tied", "mean"), loss=("pinball", "mean"),
     )
 
 
@@ -155,7 +184,9 @@ def main():
     args.out.mkdir(parents=True, exist_ok=True)
     panels = pd.concat([pd.read_parquet(result / "native_ratings_and_stats.parquet") for result in args.result],
                        ignore_index=True).drop_duplicates(ROW)
-    write_table(career_exit(panels, nba_seasons(args.sample)), args.out / "career_exit.csv")
+    nba = nba_seasons(args.sample)
+    write_table(career_exit(panels, nba), args.out / "career_exit.csv")
+    write_table(native_exit_routes(panels, nba.season.max()), args.out / "native_exit_routes.csv")
     rookie_summary, rookies = rookie_depth(panels)
     write_table(rookie_summary, args.out / "rookie_depth.csv")
     write_table(rookies[ROW + ["draft_year", "round", "pick", "team_pre", "age", "pos_group", "pre_endu",
