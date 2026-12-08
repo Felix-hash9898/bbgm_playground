@@ -645,7 +645,7 @@ test.runIf(Boolean(process.env.GROWTH_RD_OUT))(
 		const seed = Number(process.env.GROWTH_RD_SEED);
 		const years = Number(process.env.GROWTH_RD_YEARS ?? 0);
 		const arm = process.env.GROWTH_RD_ARM ?? "";
-		expect(["OLD", "PD8", "PD8G4", "PD9", "PD9A", "PD9C", "PD9R", "PD9U", "R7A", "R7B", "R7C", "R7D", "R8E", "R8H", "R8F"].includes(arm)).toBe(true);
+		expect(["OLD", "PD8", "PD8G4", "PD9", "PD9A", "PD9C", "PD9R", "PD9U", "R7A", "R7B", "R7C", "R7D", "R8E", "R8H", "R8F", "R8P"].includes(arm)).toBe(true);
 		expect(
 			Number.isInteger(start) &&
 				start > 1900 &&
@@ -697,6 +697,10 @@ test.runIf(Boolean(process.env.GROWTH_RD_OUT))(
 				const got = cases.map(([pl, season]) => experienceStep(pl as never, season));
 				writeFileSync(join(out, "experience_selftest.json"), JSON.stringify(got));
 				expect(got).toEqual(cases.map((c) => c[2]));
+				const { experienceDone } = await import("../../../../src/worker/core/player/develop.ts");
+				const done = cases.map(([pl, season]) => experienceDone(pl as never, season));
+				writeFileSync(join(out, "experience_done_selftest.json"), JSON.stringify(done));
+				expect(done).toEqual([1, 2, 2, 1, 1, 2]);
 			}
 			Math.random = pairedRandom(1000 + seed);
 			if (process.env.GROWTH_AUDIT_OPENING === "shared") {

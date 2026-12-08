@@ -43,6 +43,27 @@ export const experienceStep = (
 	}
 	return played.size <= 2 ? played.size : 0;
 };
+// Adaptation steps already taken by the start of `season` (for the potential projection): 0 for prospects and players
+// before their first completed NBA season, 2 when the window is over.
+export const experienceDone = (
+	p: { draft?: { year?: number }; stats?: { season: number; gp: number; playoffs?: boolean }[] },
+	season: number,
+) => {
+	if (!EXP || (typeof process !== "undefined" && process.env.GROWTH_AUDIT_OPENING_MODEL === "OLD")) {
+		return undefined;
+	}
+	const draftYear = p.draft?.year;
+	if (draftYear === undefined || season - 1 - draftYear > 4) {
+		return 2;
+	}
+	const played = new Set<number>();
+	for (const row of p.stats ?? []) {
+		if (!row.playoffs && row.gp > 0 && row.season > draftYear && row.season <= season - 1) {
+			played.add(row.season);
+		}
+	}
+	return Math.min(2, played.size);
+};
 const applyExperience = (p: any, ratings: any) => {
 	if (
 		!EXP ||
@@ -118,6 +139,7 @@ export const monteCarloPot = async ({
 	pos,
 	usePotEstimator,
 	numActiveTeams,
+	expDone,
 }: {
 	ratings: MinimalPlayerRatings;
 	age: number;
@@ -125,6 +147,7 @@ export const monteCarloPot = async ({
 	pos?: string;
 	usePotEstimator?: boolean;
 	numActiveTeams?: number;
+	expDone?: number; // R8: adaptation steps already taken (0-2); the projection adds the remaining ones
 }): Promise<number> => {
 	if (age >= 29) {
 		return pos ? ratings.ovrs[pos] : ratings.ovr;
@@ -172,6 +195,14 @@ export const monteCarloPot = async ({
 
 		for (let ageTemp = age + 1; ageTemp < 30; ageTemp++) {
 			await developSeason(copiedRatings, ageTemp, srID, DEFAULT_LEVEL, true);
+			const n = expDone === undefined || !EXP ? 3 : expDone + (ageTemp - age);
+			if (n <= 2) {
+				EXP!.keys.forEach((k, j) => {
+					(copiedRatings as any)[k] = limitRatingPD(
+						Math.floor((copiedRatings as any)[k] + EXP!.add[n - 1]![j]! + Math.random()),
+					);
+				});
+			}
 
 			const currentOvr = ovr(copiedRatings, pos);
 
@@ -257,6 +288,7 @@ const develop = async (
 					age,
 					srID: p.srID,
 					numActiveTeams: context?.numActiveTeams,
+					expDone: experienceDone(p, g.get("season")),
 				});
 			}
 
