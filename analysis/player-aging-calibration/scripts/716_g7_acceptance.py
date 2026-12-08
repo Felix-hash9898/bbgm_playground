@@ -153,6 +153,13 @@ def main(arms):
             gap = {a: abs(m.loc[a, c] - m.loc["NBA", c]) for a in arms if a in m.index}
             out("B3", f"rank mobility {c}: NBA {m.loc['NBA', c]:.3f}; " + fmt({a: m.loc[a, c] for a in arms if a in m.index}),
                 "|gap| " + fmt(gap), "<= 0.05", verdicts(gap, lambda v: v <= .05, arms))
+        ref = b3_reference()
+        se_sim = rm[rm.arm != "NBA"].groupby("arm")[list(m.columns)].agg(lambda x: x.std() / np.sqrt(len(x)))
+        for c in m.columns:
+            mu, se = ref[c]
+            z = {a: (m.loc[a, c] - mu) / np.hypot(se, se_sim.loc[a, c]) for a in arms if a in m.index}
+            out("B3'", f"rank mobility {c}, powered NBA reference (sim-cell-shaped windows 1994-2014, n >= 23 each): NBA {mu:.3f} (se {se:.3f}); "
+                + fmt({a: m.loc[a, c] for a in arms if a in m.index}), "z " + fmt(z, 2), "|z| <= 2", verdicts(z, lambda v: abs(v) <= 2, arms))
     ef = replay("episode_followthrough.csv", arms)
     if len(ef):
         e = ef[(ef.direction == "rise") & ef.age_band.isin(["21–23", "24–27"]) & ef.skill.isin(["ins", "dnk", "fg", "tp", "ft", "oiq", "drb", "pss"])]
@@ -160,10 +167,14 @@ def main(arms):
         out("B4", "technical rises >= 8 at 21-27: share keeping >= half after 2 years", fmt({a: v[a] for a in ["OLD"] + arms if a in v}),
             ">= 0.80", verdicts(v, lambda x: x >= .8, arms))
     b5(arms)
+    b6(arms)
     # ---------------- C. veterans
     vf = pd.read_csv(G7 / f"vet_ft{SUF}.csv")
     a_ = vf[vf.est == "A_pairs_100"].pivot_table(index="band", columns="grp", values="mean_pp")
+    se_ = vf[vf.est == "A_pairs_100"].pivot_table(index="band", columns="grp", values="se_pp")
     for band in ["29-31", "32-34", "35+"]:
+        zz = {a: (a_.loc[band, a] - a_.loc[band, "NBA"]) / np.hypot(se_.loc[band, a], se_.loc[band, "NBA"]) for a in arms}
+        out("C1'", f"FT% pp/yr {band}, gap in combined standard errors (NBA se {se_.loc[band, 'NBA']:.2f})", "z " + fmt(zz, 2), "|z| <= 2", verdicts(zz, lambda v: abs(v) <= 2, arms))
         gap = {a: abs(a_.loc[band, a] - a_.loc[band, "NBA"]) for a in arms}
         out("C1", f"FT% pp/yr, all pairs >=100 FTA, {band}: NBA {a_.loc[band, 'NBA']:.2f}; " + fmt({a: a_.loc[band, a] for a in arms}, 2),
             "|gap| " + fmt(gap, 2), "<= 0.25", verdicts(gap, lambda v: v <= .25, arms))
@@ -314,6 +325,102 @@ def b5(arms):
         dist = {a: float(np.sqrt(((t[a] - t["NBA"]) ** 2).mean())) for a in ["OLD"] + arms if a in t}
         out("B5", name + ": " + "; ".join(f"{b}: NBA {t.loc[b, 'NBA']:.3f} " + fmt({a: t.loc[b, a] for a in arms if a in t}) for b in t.index),
             "RMS gap " + fmt(dist), "<= PD9U gap", verdicts(dist, lambda v, p=dist["PD9U"]: v <= p + .01, [a for a in arms if a != "PD9U"]))
+    R = b5_reference()
+    for name, col, bands in (("ever elite", "elite", ["1-5", "6-14", "15-30", "31-60"]), ("top-14 failure", "fail", ["1-5", "6-14"])):
+        zs, desc = {}, []
+        for a in ["OLD"] + arms:
+            x = T[(T.world == a) & T.band.isin(bands)]
+            if x.empty:
+                continue
+            g = x.groupby("band")[col].agg(["mean", "size"])
+            z = [(g.loc[bd, "mean"] - R.loc[bd, col]) / np.sqrt(R.loc[bd, col] * (1 - R.loc[bd, col]) * (1 / R.loc[bd, "n"] + 1 / g.loc[bd, "size"])) for bd in bands if bd in g.index]
+            zs[a] = float(np.max(np.abs(z)))
+            desc.append(f"{a} " + ",".join(f"{g.loc[bd, 'mean']:.3f}" for bd in bands if bd in g.index))
+        if col == "elite":
+            late = {}
+            for a in ["OLD"] + arms:
+                x = T[(T.world == a) & T.band.isin(["15-30", "31-60"])]
+                if len(x):
+                    pr = (R.loc["15-30", "elite"] * R.loc["15-30", "n"] + R.loc["31-60", "elite"] * R.loc["31-60", "n"]) / (R.loc["15-30", "n"] + R.loc["31-60", "n"])
+                    nr = R.loc["15-30", "n"] + R.loc["31-60", "n"]
+                    late[a] = (x.elite.mean() - pr) / np.sqrt(pr * (1 - pr) * (1 / nr + 1 / len(x)))
+            out("B5'", f"late picks (15-60) ever elite, powered NBA reference {pr:.3f} (draftees 1988-2018, n {nr:.0f}): " + fmt({a: T[(T.world == a) & T.band.isin(['15-30', '31-60'])].elite.mean() for a in late}),
+                "z " + fmt(late, 2), "|z| <= 2", verdicts(late, lambda v: abs(v) <= 2, arms))
+        out("B5'", f"{name} by pick band {bands}, powered NBA reference " + ",".join(f"{R.loc[bd, col]:.3f}" for bd in bands) + "; " + "; ".join(desc),
+            "max |z| " + fmt(zs, 2), "max |z| <= 2", verdicts(zs, lambda v: v <= 2, arms))
+
+
+def b3_reference():
+    """The audit's rank-mobility estimator on real windows shaped like a sim cell (young at 21-22 in seasons S..S+3, peak 26-28 within S..S+10)."""
+    r = pd.read_parquet(ROOT / "data/nba_player_seasons.parquet", columns=["slug", "season", "age", "min", "bpm", "team_games"])
+    r = r.groupby(["slug", "season"], as_index=False).agg(age=("age", "first"), min=("min", "sum"), bpm=("bpm", "mean"), team_games=("team_games", "max"))
+    r["mp82"] = r["min"] * 82 / r.groupby("season").team_games.transform("max")
+    d = r[(r.mp82 >= 1000) & r.bpm.notna()].copy()
+    g = d.groupby("season").bpm
+    d["z"] = (d.bpm - g.transform("mean")) / g.transform("std")
+    rows = []
+    for S in range(1994, 2015, 4):
+        x = d[d.season.between(S, S + 10)]
+        young = x[x.age.between(21, 22) & (x.season <= S + 3)]
+        peak = x[x.age.between(26, 28)].groupby("slug").z.max()
+        c = young.groupby("slug").z.mean().to_frame("initial").join(peak.rename("peak")).dropna()
+        rk = c.initial.rank(pct=True)
+        up = c.peak.rank(pct=True) > .9
+        rows.append({"r_given_survival": c.initial.corr(c.peak), "young_top_decile_kept": up[rk > .9].mean(), "peak_top_from_below_80pct": (rk[up] <= .8).mean()})
+    T = pd.DataFrame(rows)
+    return {c: (T[c].mean(), T[c].std() / np.sqrt(len(T))) for c in T.columns}
+
+
+def b5_reference():
+    """Real draftees 1988-2018, same definitions as b5 (first 7 seasons; failure = no 1000-min season from k = 3)."""
+    real = pd.read_parquet(ROOT / "data/nba_player_seasons.parquet")
+    real = real[real.season >= 1985].copy()
+    real["gscale"] = (real.team_games / 82).clip(.5, 1).fillna(1)
+    real["rdpick"] = np.where((real.draftPick > 0) & (real.draftRound > 0), (real.draftRound - 1) * 30 + real.draftPick, np.nan)
+    dy = real.dropna(subset=["rdpick"]).groupby("slug").agg(pick=("rdpick", "first"), dyear=("draftYear", "first"))
+    big = real["min"] >= 1500 * real.gscale
+    q = real[big].groupby("season").bpm.quantile(.95)
+    real["elite"] = big & (real.bpm >= real.season.map(q))
+    real["reg"] = real["min"] >= 1000 * real.gscale
+    rows = []
+    for slug, p in real[real.slug.isin(dy.index)].groupby("slug"):
+        D, pb = dy.loc[slug, "dyear"], dy.loc[slug, "pick"]
+        if not (1988 <= D <= 2018):
+            continue
+        ks = p[p.season.between(D + 1, D + 7)]
+        band = "1-5" if pb <= 5 else "6-14" if pb <= 14 else "15-30" if pb <= 30 else "31-60"
+        rows.append({"band": band, "elite": bool(ks.elite.any()), "fail": not bool(ks[ks.season >= D + 4].reg.any())})
+    return pd.DataFrame(rows).groupby("band").agg(n=("elite", "size"), elite=("elite", "mean"), fail=("fail", "mean"))
+
+
+def b6(arms):
+    """Long-run individual divergence: variance of the k-season change of season-standardized BPM (1000+ min both), ratio to NBA 1985-2025."""
+    sim = pd.read_parquet(PANEL, columns=["arm", "start", "seed", "pid", "season", "age", "min", "bpm"])
+    sim = sim[sim.arm.isin(["OLD"] + arms)].copy()
+    sim["key"] = sim.arm + sim.start.astype(str) + sim.seed.astype(str) + "_" + sim.pid.astype(str)
+    sim["lg"] = sim.arm + sim.start.astype(str) + sim.seed.astype(str)
+    sim["mp82"] = sim["min"]
+    r = pd.read_parquet(ROOT / "data/nba_player_seasons.parquet", columns=["slug", "season", "age", "min", "bpm", "team_games"])
+    r = r[r.season >= 1985].groupby(["slug", "season"], as_index=False).agg(age=("age", "first"), min=("min", "sum"), bpm=("bpm", "mean"), team_games=("team_games", "max"))
+    r["mp82"] = r["min"] * 82 / r.groupby("season").team_games.transform("max")
+    r["key"], r["arm"], r["lg"] = r.slug, "NBA", "NBA"
+    res = {}
+    for d in (r, sim):
+        d = d[(d.mp82 >= 1000) & d.bpm.notna()].copy()
+        g = d.groupby(["lg", "season"]).bpm
+        d["z"] = (d.bpm - g.transform("mean")) / g.transform("std")
+        z = d.set_index(["key", "season"]).z
+        for k in (1, 4):
+            n = d[["key", "season", "age", "arm", "z"]].copy()
+            n["dz"] = z.reindex(list(zip(n.key, n.season + k))).values - n.z
+            n = n.dropna()
+            for (arm, band), x in n.groupby(["arm", pd.cut(n.age, [18, 23, 27, 31], labels=["<=23", "24-27", "28-31"])], observed=True):
+                res[(arm, str(band), k)] = x.dz.var()
+    for band in ["<=23", "24-27", "28-31"]:
+        for k in (1, 4):
+            v = {a: res.get((a, band, k), np.nan) / res[("NBA", band, k)] for a in ["OLD"] + arms}
+            out("B6", f"variance of the {k}-season change of standardized BPM, age {band}, ratio to NBA ({res[('NBA', band, k)]:.3f})", fmt(v, 2),
+                "0.85-1.15" if k == 4 else "report", verdicts(v, lambda x: .85 <= x <= 1.15, arms) if k == 4 else "REPORT")
 
 
 def c7(arms):
