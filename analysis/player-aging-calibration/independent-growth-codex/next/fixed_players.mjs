@@ -7,6 +7,7 @@ import { gzipSync } from "node:zlib";
 import ovr from "../../../../src/worker/core/player/ovr.basketball.ts";
 import * as v5 from "../independentGrowthV5.ts";
 import * as continuous from "./continuousGrowth.ts";
+import * as adaptive from "./adaptiveGrowth.ts";
 
 const output = process.env.GROWTH_FIXED_OUT;
 if (!output || process.env.GITHUB_ACTIONS !== "true") {
@@ -16,13 +17,22 @@ const input = readFileSync(new URL("./fixed_profiles.json", import.meta.url), "u
 const profiles = JSON.parse(input);
 const replications = 48;
 const draws = 20;
-const candidates = [
+const continuousArms = [
 	{ name: "CODEX_V5", model: v5 },
 	{ name: "CONTINUOUS", model: continuous },
 	{ name: "NO_MEMORY", model: continuous, ablation: "memoryless" },
 	{ name: "FIXED_COVARIANCE", model: continuous, ablation: "constant-covariance" },
 	{ name: "NO_VETERAN_TRANSFER", model: continuous, ablation: "no-veteran-transfer" },
 ];
+const candidates = process.env.GROWTH_FIXED_VARIANT === "adaptive"
+	? [
+		...continuousArms.slice(0, 2),
+		{ name: "ADAPTIVE", model: adaptive },
+		{ name: "UNIFORM_PRACTICE", model: adaptive, ablation: "uniform-practice" },
+		{ name: "NO_ENTRY_CONVERSION", model: adaptive, ablation: "no-entry-conversion" },
+		{ name: "UNIFORM_RECOVERY", model: adaptive, ablation: "uniform-recovery" },
+	]
+	: continuousArms;
 
 const stableSeed = (...context) => createHash("sha256").update(context.join("/")).digest().readUInt32LE();
 const initialState = (model, ratings, seed) => model === v5 ? model.createGrowthState(ratings, seed) : model.createGrowthState(seed);
@@ -35,7 +45,7 @@ function forecast(model, observed, profile, age, replicate, useHistory) {
 	for (let draw = 0; draw < draws; draw++) {
 		const seed = stableSeed("projection", profile.id, age, replicate, draw);
 		let ratings = observed.ratings;
-		let state = model === continuous && useHistory
+		let state = model !== v5 && useHistory
 			? model.forkGrowthState(seed, observed.state)
 			: initialState(model, ratings, seed);
 		let peak = grade(ratings);

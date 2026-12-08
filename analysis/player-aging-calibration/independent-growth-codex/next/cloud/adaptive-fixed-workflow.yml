@@ -1,0 +1,45 @@
+name: Codex adaptive Growth fixed players
+
+on:
+  push:
+    branches: [research/bbgm-codex-growth-next-20261207]
+    paths:
+      - .github/workflows/codex-growth-adaptive-fixed.yml
+      - analysis/player-aging-calibration/independent-growth-codex/next/ADAPTIVE_FIXED_FREEZE.json
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  STUDY: analysis/player-aging-calibration/independent-growth-codex
+  GROWTH_FIXED_OUT: ${{ github.workspace }}/fixed-result
+  GROWTH_FIXED_VARIANT: adaptive
+
+jobs:
+  fixed-players:
+    if: ${{ github.event.repository.private == false }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24.14.0"
+      - name: Validate the frozen inputs
+        run: |
+          python3 -c 'import hashlib,json,sys; from pathlib import Path; d=json.load(open(sys.argv[1])); assert all(hashlib.sha256(Path(p).read_bytes()).hexdigest() == h for p,h in d["sha256"].items())' "$STUDY/next/ADAPTIVE_FIXED_FREEZE.json"
+          node --test --test-concurrency=1 "$STUDY/next/continuousGrowth.test.mjs" "$STUDY/next/adaptiveGrowth.test.mjs"
+      - name: Measure adaptation, attrition and forecast calibration
+        run: |
+          node "$STUDY/next/fixed_players.mjs"
+          git rev-parse HEAD HEAD:src > "$GROWTH_FIXED_OUT/source.txt"
+          cd "$GROWTH_FIXED_OUT"
+          sha256sum fixed_paths.jsonl.gz fixed_forecasts.jsonl.gz design.json > sha256.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: adaptive-growth-fixed-players
+          path: fixed-result
+          retention-days: 20

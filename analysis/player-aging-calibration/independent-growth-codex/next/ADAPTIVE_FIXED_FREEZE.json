@@ -1,0 +1,25 @@
+{
+  "engine_src_tree": "e57386bdde1509a7427c5c4033beb61aa24a6a7b",
+  "baseline_commit": "d3b35adddaf0279a42b79b5cd4e59331bb1a1af4",
+  "continuous_commit": "9fc07d2c73c46c303c13c60afe7b2980a4576079",
+  "continuous_run": "47959530617",
+  "fixed_v1_run": "47957430959",
+  "recorded_utc": "2026-12-08T21:31:37+00:00",
+  "sha256": {
+    "analysis/player-aging-calibration/independent-growth-codex/independentGrowthV5.ts": "31af3c3a523f17f9ffd7414ff89067d493ab139eab2c1141927a58e7cecd45e4",
+    "src/worker/core/player/ovr.basketball.ts": "6d2faa34bbebc7844b252017c80b468784731348884f7e057fa784bd062c854f",
+    "analysis/player-aging-calibration/independent-growth-codex/next/ADAPTIVE_HYPOTHESES.md": "1cca7b05de1101036ae0780ac9e874acf20863163e42c38d0a0bb14f32af3799",
+    "analysis/player-aging-calibration/independent-growth-codex/next/adaptiveGrowth.ts": "b6f1532ca0267c5e245c1db09168810dd8cfa7b7b14b03e16dc7b74b1fccc8aa",
+    "analysis/player-aging-calibration/independent-growth-codex/next/adaptiveGrowth.test.mjs": "745e0b940376169fb21e123f3b80f3863ea7667a32a8fd0251d70c8ab916b48a",
+    "analysis/player-aging-calibration/independent-growth-codex/next/continuousGrowth.ts": "c519d1dde9033387c5e2615a8f371a0e830643701d02af857818336411fea7bf",
+    "analysis/player-aging-calibration/independent-growth-codex/next/continuousGrowth.test.mjs": "009d62ca9ac0c3f57acc2b05b18065a9ff08c4d8fad9327da00434e089508273",
+    "analysis/player-aging-calibration/independent-growth-codex/next/fixed_players.mjs": "181a814e7b187ed91f0d78a301abbaa379f52111ac03aa98c7be355e29ee9b44",
+    "analysis/player-aging-calibration/independent-growth-codex/next/fixed_profiles.json": "53cb3088840636e48cf94c16b65b163c852fe9b6eb38901cbc3921b378007057",
+    "analysis/player-aging-calibration/independent-growth-codex/next/score_fixed.py": "fcffb4bba7d83dfc1c73d6b34f2a20be09c6a3bd65bfe889c98e499d525d6b26",
+    "analysis/player-aging-calibration/independent-growth-codex/next/cloud/adaptive-fixed-workflow.yml": "6f6c76e2813db8ae0fb2260507009cca8f929902db14507ec031a84bb331a79d",
+    "analysis/player-aging-calibration/independent-growth-codex/next/FIXED_READOUT.md": "560b1eee2a8774f6c25d9728fbdee34301754de1c7d8b90e51980c90aef3d01c",
+    "analysis/player-aging-calibration/independent-growth-codex/next/results/baseline-completed-seasons/rookie_age_by_pick.csv": "61b23b741623651e705bb64677ce106b553921645ab587af944acac253a3b7d2",
+    "analysis/player-aging-calibration/independent-growth-codex/next/results/c1-calibration/verified_cells.csv": "939bfa544380b8735bc4a0b766030698ed6ba9ea1c68a5cd6151d7df9f9240f3",
+    "analysis/player-aging-calibration/independent-growth-codex/next/results/c1-calibration/draft_exposure_same_years.csv": "d492d2c7268c5e44665fc85640ac011ae1d21c800a583a16017730ff6aa4c196"
+  }
+}
