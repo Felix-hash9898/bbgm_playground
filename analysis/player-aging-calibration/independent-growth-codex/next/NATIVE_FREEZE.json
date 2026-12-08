@@ -1,0 +1,19 @@
+{
+  "engine_src_tree": "e57386bdde1509a7427c5c4033beb61aa24a6a7b",
+  "baseline_commit": "d3b35adddaf0279a42b79b5cd4e59331bb1a1af4",
+  "fixed_commit": "1b0020c44f5a608ba344eae1848136db60f19c07",
+  "fixed_run": "47957430959",
+  "recorded_utc": "2026-12-08T00:58:50+00:00",
+  "sha256": {
+    "analysis/player-aging-calibration/independent-growth-codex/next/FIXED_FREEZE.json": "095a6e834026c17739f466c43061d2bf455249f232f2eeb82656299f31ef2da8",
+    "analysis/player-aging-calibration/independent-growth-codex/next/continuousGrowth.ts": "c519d1dde9033387c5e2615a8f371a0e830643701d02af857818336411fea7bf",
+    "analysis/player-aging-calibration/independent-growth-codex/next/fixed_profiles.json": "53cb3088840636e48cf94c16b65b163c852fe9b6eb38901cbc3921b378007057",
+    "analysis/player-aging-calibration/independent-growth-codex/next/cloud/continuousAdapter.ts.in": "d39817bac4cd4f6e0ccb1e0f1ced10ecf4a500402756676f9c8d98eb43fba7e1",
+    "analysis/player-aging-calibration/independent-growth-codex/next/cloud/install_continuous.py": "6ccf2bae4f6555c22f995b7152cf3f1926dbc949c1707b81d987e5fd692f2332",
+    "analysis/player-aging-calibration/independent-growth-codex/next/cloud/attribution.test.ts.in": "fdf999b4b0cfaf840b8a837f572ad2fdc27660fe24568424cdce90abcb2fe29f",
+    "analysis/player-aging-calibration/independent-growth-codex/next/cloud/native-workflow.yml": "975594714ea690f7419f4022b2f3225fa364ba670dc4e3c1b8b63833094d66bf",
+    "analysis/player-aging-calibration/independent-growth-codex/cloud/install_overlay.py": "49eb481d6f9e22e17221ccea601dca1c7fb6b8528f8e2977e493826d69514293",
+    "analysis/player-aging-calibration/independent-growth-codex/cloud/nativeGrowth.test.ts.in": "873bd7662a392a4c548393bf46201df2444a7eb34436b4a0dc4b08c488a18fd2",
+    "analysis/player-aging-calibration/independent-growth-codex/cloud/expected_openings.json": "c6eb81be501de28f95079b512620705507a713f3f850855692e7b4d0cc70479e"
+  }
+}

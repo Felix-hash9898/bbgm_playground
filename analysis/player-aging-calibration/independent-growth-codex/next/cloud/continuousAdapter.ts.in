@@ -1,0 +1,67 @@
+// Compiled as independentGrowthAdapter.ts in the research runner only.
+import { coachingEffect } from "../../../common/budgetLevels.ts";
+import type { MinimalPlayerRatings } from "../../../common/types.ts";
+import { createGrowthState, developRatings, forkGrowthState, ratingKeys } from "./independentGrowth.ts";
+import type { GrowthRatings, GrowthState } from "./independentGrowth.ts";
+export type { GrowthState } from "./independentGrowth.ts";
+
+export type CareerSubject = {
+	pid?: number;
+	draft?: { year?: number };
+	independentGrowth?: { season: number; version: "continuous-1"; state: GrowthState };
+};
+
+export const candidateEnabled = () => process.env.CODEX_GROWTH_ACTIVE === "1";
+
+export function professionalYear(subject: CareerSubject, ratings: MinimalPlayerRatings) {
+	const draft = subject.draft?.year;
+	return draft !== undefined && draft > 0 ? ratings.season - draft : undefined;
+}
+
+export function observedGrowth(subject: CareerSubject, season: number) {
+	const observed = subject.independentGrowth;
+	return observed?.version === "continuous-1" && observed.season === season ? observed.state : undefined;
+}
+
+function update(ratings: MinimalPlayerRatings, age: number, state: GrowthState, coaching: number, yearsPro?: number) {
+	const r = ratings as MinimalPlayerRatings & GrowthRatings;
+	const next = developRatings(r, age, state, coachingEffect(coaching), yearsPro);
+	for (const key of ratingKeys) {
+		r[key] = next.ratings[key];
+	}
+	return next.state;
+}
+
+export function developCareer(subject: CareerSubject, ratings: MinimalPlayerRatings, age: number, coaching: number) {
+	if (observedGrowth(subject, ratings.season)) {
+		return;
+	}
+	const seed = (Number(process.env.GROWTH_RD_SEED) ^ Math.imul(subject.pid!, 0x9e3779b9)) >>> 0;
+	const state = observedGrowth(subject, ratings.season - 1) ?? createGrowthState(seed);
+	subject.independentGrowth = {
+		season: ratings.season,
+		version: "continuous-1",
+		state: update(ratings, age, state, coaching, professionalYear(subject, ratings)),
+	};
+}
+
+export function createForecast(
+	ratings: MinimalPlayerRatings,
+	currentAge: number,
+	yearsPro: number | undefined,
+	observed: GrowthState | undefined,
+	draw: number,
+) {
+	// Forecast draws use their own stream and can be repeated after a save/reload.
+	const r = ratings as MinimalPlayerRatings & GrowthRatings;
+	let seed = Math.imul(2166136261 ^ currentAge, 16777619) ^ (yearsPro ?? -1);
+	for (const key of ratingKeys) {
+		seed = Math.imul(seed ^ r[key], 16777619);
+	}
+	seed = (seed ^ Math.imul(draw + 1, 0x9e3779b9)) >>> 0;
+	let state = forkGrowthState(seed, observed);
+	return (age: number, coaching: number) => {
+		const futureExperience = yearsPro === undefined ? undefined : yearsPro + age - currentAge;
+		state = update(ratings, age, state, coaching, futureExperience);
+	};
+}

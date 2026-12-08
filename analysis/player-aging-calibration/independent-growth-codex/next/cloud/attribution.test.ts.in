@@ -1,0 +1,239 @@
+import { readFileSync, writeFileSync } from "node:fs";
+import { assert, test } from "vitest";
+import { DEFAULT_LEVEL } from "../../../../src/common/budgetLevels.ts";
+import { PHASE } from "../../../../src/common/index.ts";
+import { resetCache, resetG } from "../../../../src/test/helpers.ts";
+import GameSim from "../../../../src/worker/core/GameSim.basketball/index.ts";
+import loadTeams from "../../../../src/worker/core/game/loadTeams.ts";
+import { player, team } from "../../../../src/worker/core/index.ts";
+import ovr from "../../../../src/worker/core/player/ovr.basketball.ts";
+import shouldRetire from "../../../../src/worker/core/player/shouldRetire.ts";
+import { g, helpers, local } from "../../../../src/worker/util/index.ts";
+import type { PlayerRatings } from "../../../../src/common/types.basketball.ts";
+import * as continuous from "./continuousGrowth.ts";
+import * as v5 from "../independentGrowthV5.ts";
+
+type Profile = {
+	id: string;
+	pos: string;
+	startAge: number;
+	yearsPro: number;
+	ratings: continuous.GrowthRatings;
+};
+type ProbeRating = { label: string; age: number; ratings: continuous.GrowthRatings };
+type RetirementPlayer = Parameters<typeof shouldRetire>[0];
+
+const season = 2025;
+const games = 12;
+const cases = [
+	["brownbr01", 2],
+	["brunsja01", 3],
+	["lopezbr01", 6],
+	["jordade01", 6],
+	["korveky01", 5],
+	["jamesle01", 6],
+] as const;
+const body = new Set(["stre", "spd", "jmp", "endu"]);
+const profiles: Profile[] = JSON.parse(readFileSync(new URL("./fixed_profiles.json", import.meta.url), "utf8"));
+const byId = new Map(profiles.map(p => [p.id, p]));
+const rosterPool = [
+	"youngtr01", "bridgmi01", "thompkl01", "jamesle01", "jordade01", "okafoja01",
+	"lopezbr01", "cartewe01", "vanvlfr01", "brunsja01", "korveky01", "brownbr01",
+];
+const rotationMinutes = [28, 29, 27, 28, 27, 24, 16, 16, 15, 12, 10, 8];
+
+function seedRandom(seed: number) {
+	let next = seed >>> 0;
+	Math.random = () => {
+		next = (Math.imul(next, 1664525) + 1013904223) >>> 0;
+		return next / 2 ** 32;
+	};
+}
+
+function putRatings(subject: RetirementPlayer, values: continuous.GrowthRatings, pos: string) {
+	const target = subject.ratings.at(-1)! as PlayerRatings;
+	Object.assign(target, values, { pos, season, fuzz: 0 });
+	target.ovr = ovr(target);
+	target.pot = target.ovr;
+}
+
+function ratingsVariants(profile: Profile, years: number): ProbeRating[] {
+	let previous = profile.ratings;
+	let next = profile.ratings;
+	let previousState = v5.createGrowthState(profile.ratings, 18426551);
+	let nextState = continuous.createGrowthState(18426551);
+	for (let elapsed = 1; elapsed <= years; elapsed++) {
+		const age = profile.startAge + elapsed;
+		const yearsPro = profile.yearsPro + elapsed;
+		const base = v5.developRatings(previous, age, previousState, 0, yearsPro);
+		const changed = continuous.developRatings(next, age, nextState, 0, yearsPro);
+		previous = base.ratings;
+		previousState = base.state;
+		next = changed.ratings;
+		nextState = changed.state;
+	}
+	const age = profile.startAge + years;
+	const hybrid = (takeBody: boolean) => Object.fromEntries(
+		continuous.ratingKeys.map(k => [k, body.has(k) === takeBody ? next[k] : profile.ratings[k]]),
+	) as continuous.GrowthRatings;
+	return [
+		{ label: "opening", age: profile.startAge, ratings: profile.ratings },
+		{ label: "age only", age, ratings: profile.ratings },
+		{ label: "body only", age, ratings: hybrid(true) },
+		{ label: "skills only", age, ratings: hybrid(false) },
+		{ label: "V5", age, ratings: previous },
+		{ label: "continuous", age, ratings: next },
+	];
+}
+
+function makeRoster(tid: number, subject: Profile, probe: ProbeRating) {
+	const usable = rosterPool.filter(id => id !== subject.id);
+	return [...usable.slice(0, 5), subject.id, ...usable.slice(5)].map((id, i) => {
+		const tested = tid === 0 && i === 5;
+		const base = tested ? subject : byId.get(id)!;
+		const age = tested ? probe.age : base.startAge;
+		const p = player.generate(tid, base.startAge, season - 4, true, DEFAULT_LEVEL);
+		p.pid = 100 * tid + i;
+		p.born.year = season - age;
+		p.rosterOrder = i;
+		putRatings(p, tested ? probe.ratings : base.ratings, base.pos);
+		return p;
+	});
+}
+
+async function simulate(subject: Profile, probe: ProbeRating, mode: "fixed" | "auto", seed: number) {
+	resetG();
+	g.setWithoutSavingToDB("season", season);
+	g.setWithoutSavingToDB("startingSeason", season);
+	g.setWithoutSavingToDB("phase", PHASE.REGULAR_SEASON);
+	g.setWithoutSavingToDB("userTid", 0);
+	g.setWithoutSavingToDB("userTids", [0]);
+	g.setWithoutSavingToDB("spectator", false);
+	g.setWithoutSavingToDB("maxOvertimes", 0);
+	g.setWithoutSavingToDB("shootoutRounds", 0);
+	local.reset();
+	seedRandom(73085);
+	const rosters = [makeRoster(0, subject, probe), makeRoster(1, subject, probe)];
+	const defaults = helpers.getTeamsDefault().slice(0, 2);
+	const teams = defaults.map(team.generate);
+	if (mode === "fixed") {
+		teams[0]!.basketballRotation = {
+			version: 1, mode: "custom", numPlayersOnCourtAtSave: 5,
+			minutesByPid: Object.fromEntries(rosters[0]!.map((p, i) => [p.pid!, rotationMinutes[i]!])),
+		};
+	}
+	await resetCache({
+		players: rosters.flat(), teams,
+		teamSeasons: defaults.map(t => team.genSeasonRow(t)),
+		teamStats: defaults.map(t => team.genStatsRow(t.tid)),
+	});
+	if (mode === "auto") {
+		await team.rosterAutoSort(0);
+	}
+	seedRandom(seed);
+	const loaded = await loadTeams([0, 1], {});
+	assert(loaded[0] && loaded[1]);
+	const entrant = loaded[0].player.find(p => p.id === 5)!;
+	const teamRank = loaded[0].player.findIndex(p => p.id === 5) + 1;
+	const plan = entrant.plannedMinutes;
+	const sim = new GameSim({
+		gid: 1, teams: [loaded[0], loaded[1]], baseInjuryRate: 0, doPlayByPlay: false,
+		homeCourtFactor: 1, allStarGame: false, neutralSite: true,
+	});
+	const result = sim.run();
+	const counts = result.team[0].player.find(p => p.id === 5)!.stat;
+	return {
+		teamRank, plan, min: counts.min, pts: counts.pts, fga: counts.fga,
+		tpa: counts.tpa, fta: counts.fta, ast: counts.ast, tov: counts.tov, trb: counts.orb + counts.drb,
+		won: Number(result.team[0].stat.pts > result.team[1].stat.pts),
+	};
+}
+
+async function fixedRetirement() {
+	resetG();
+	g.setWithoutSavingToDB("season", season);
+	g.setWithoutSavingToDB("forceRetireAge", 0);
+	g.setWithoutSavingToDB("forceRetireSeasons", 0);
+	g.setWithoutSavingToDB("forceRetireRealPlayers", false);
+	g.setWithoutSavingToDB("forceHistoricalRosters", false);
+	const output = [];
+	for (const age of [33, 34, 36, 38]) {
+		for (const [value, wins] of [[40, .6], [47, 2.2], [55, 4.5], [65, 8]]) {
+			seedRandom(563);
+			const p = player.generate(0, age, season - 8, true, DEFAULT_LEVEL);
+			p.born.year = season - age;
+			p.value = value!;
+			p.ratings.at(-1)!.ovr = value!;
+			p.stats = [{ season, playoffs: false, ows: wins!, dws: 0 }] as typeof p.stats;
+			let retired = 0;
+			for (let q = 0; q < 128; q++) {
+				Math.random = () => (q + .5) / 128;
+				retired += Number(await shouldRetire(p));
+			}
+			output.push({ age, value, wins, probability: retired / 128 });
+		}
+	}
+	return output;
+}
+
+test.runIf(process.env.GITHUB_ACTIONS === "true")("the native POT call uses the saved growth trajectory", async () => {
+	resetG();
+	g.setWithoutSavingToDB("season", season);
+	const original = process.env.CODEX_GROWTH_ACTIVE;
+	process.env.CODEX_GROWTH_ACTIVE = "1";
+	try {
+		const profile = byId.get("brunsja01")!;
+		const prepare = (direction: number) => {
+			const subject = player.generate(0, 24, season - 3, true, DEFAULT_LEVEL);
+			subject.born.year = season - 24;
+			putRatings(subject, profile.ratings, profile.pos);
+			const state = continuous.createGrowthState(918);
+			state.momentum = { drb: 4 * direction, pss: 4 * direction, oiq: 4 * direction, diq: 4 * direction };
+			return Object.assign(subject, { independentGrowth: { season, version: "continuous-1" as const, state } });
+		};
+		const higher = prepare(1);
+		const lower = prepare(-1);
+		await player.develop(higher, 0);
+		await player.develop(lower, 0);
+		assert.equal(higher.ratings.at(-1)!.ovr, lower.ratings.at(-1)!.ovr);
+		assert.isAbove(higher.ratings.at(-1)!.pot, lower.ratings.at(-1)!.pot);
+		const projected = higher.ratings.at(-1)!.pot;
+		await player.develop(higher, 0);
+		assert.equal(higher.ratings.at(-1)!.pot, projected);
+		assert.equal(higher.independentGrowth.state.momentum.drb, 4);
+	} finally {
+		if (original === undefined) {
+			delete process.env.CODEX_GROWTH_ACTIVE;
+		} else {
+			process.env.CODEX_GROWTH_ACTIVE = original;
+		}
+	}
+});
+
+test.runIf(process.env.GITHUB_ACTIONS === "true")("measure body, skill and opportunity with the native workers", async () => {
+	const out = process.env.GROWTH_ATTRIBUTION_OUT;
+	assert(out);
+	const rows = [];
+	const random = Math.random;
+	try {
+		for (const [id, years] of cases) {
+			const subject = byId.get(id)!;
+			const variants = ratingsVariants(subject, years);
+			for (const mode of ["fixed", "auto"] as const) {
+				for (let replicate = 0; replicate < games; replicate++) {
+					const seed = 60591 + 763 * replicate;
+					const results = new Map();
+					for (const probe of variants) {
+						const outcome = await simulate(subject, probe, mode, seed);
+						rows.push({ id, mode, replicate, arm: probe.label, age: probe.age, ovr: ovr(probe.ratings as PlayerRatings), ...outcome });
+						results.set(probe.label, outcome);
+					}
+					assert.deepEqual(results.get("opening"), results.get("age only"));
+				}
+			}
+		}
+		writeFileSync(out, JSON.stringify({ rows, retirement: await fixedRetirement() }) + "\n");
+	} finally {
+		Math.random = random;
+	}
+}, 180_000);
