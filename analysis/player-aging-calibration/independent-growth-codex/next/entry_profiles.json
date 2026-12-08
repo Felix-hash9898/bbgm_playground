@@ -1,0 +1,130 @@
+[
+  {
+    "id": "okogijo01",
+    "name": "Josh Okogie",
+    "pos": "SG",
+    "startAge": 20,
+    "yearsPro": 0,
+    "initialOVR": 51,
+    "opening": {
+      "start": 2018,
+      "seed": 201811,
+      "pid": 1559,
+      "source": "predraft",
+      "simulatedPick": 13
+    },
+    "ratings": {
+      "hgt": 42,
+      "stre": 54,
+      "spd": 66,
+      "jmp": 65,
+      "endu": 36,
+      "ins": 34,
+      "dnk": 59,
+      "ft": 44,
+      "fg": 42,
+      "tp": 44,
+      "oiq": 41,
+      "diq": 48,
+      "drb": 51,
+      "pss": 42,
+      "reb": 40
+    }
+  },
+  {
+    "id": "simonan01",
+    "name": "Anfernee Simons",
+    "pos": "SG",
+    "startAge": 19,
+    "yearsPro": 0,
+    "initialOVR": 37,
+    "opening": {
+      "start": 2018,
+      "seed": 201811,
+      "pid": 1686,
+      "source": "predraft",
+      "simulatedPick": 14
+    },
+    "ratings": {
+      "hgt": 40,
+      "stre": 48,
+      "spd": 52,
+      "jmp": 50,
+      "endu": 28,
+      "ins": 47,
+      "dnk": 47,
+      "ft": 41,
+      "fg": 44,
+      "tp": 47,
+      "oiq": 36,
+      "diq": 30,
+      "drb": 52,
+      "pss": 48,
+      "reb": 46
+    }
+  },
+  {
+    "id": "vandeja01",
+    "name": "Jarred Vanderbilt",
+    "pos": "PF",
+    "startAge": 19,
+    "yearsPro": 0,
+    "initialOVR": 37,
+    "opening": {
+      "start": 2018,
+      "seed": 201811,
+      "pid": 1764,
+      "source": "predraft",
+      "simulatedPick": 17
+    },
+    "ratings": {
+      "hgt": 49,
+      "stre": 50,
+      "spd": 37,
+      "jmp": 36,
+      "endu": 28,
+      "ins": 48,
+      "dnk": 47,
+      "ft": 36,
+      "fg": 35,
+      "tp": 37,
+      "oiq": 35,
+      "diq": 45,
+      "drb": 44,
+      "pss": 44,
+      "reb": 56
+    }
+  },
+  {
+    "id": "browntr01",
+    "name": "Troy Brown Jr.",
+    "pos": "SF",
+    "startAge": 19,
+    "yearsPro": 0,
+    "initialOVR": 43,
+    "opening": {
+      "start": 2018,
+      "seed": 201811,
+      "pid": 804,
+      "source": "predraft",
+      "simulatedPick": 19
+    },
+    "ratings": {
+      "hgt": 44,
+      "stre": 48,
+      "spd": 46,
+      "jmp": 45,
+      "endu": 25,
+      "ins": 40,
+      "dnk": 45,
+      "ft": 39,
+      "fg": 43,
+      "tp": 39,
+      "oiq": 46,
+      "diq": 43,
+      "drb": 58,
+      "pss": 52,
+      "reb": 62
+    }
+  }
+]

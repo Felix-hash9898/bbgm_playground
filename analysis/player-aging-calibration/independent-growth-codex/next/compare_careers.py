@@ -15,7 +15,7 @@ from review_cases import ABILITY, ability_rows, choose_cases, nba_paths, nba_per
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("results", type=Path)
-    cli.add_argument("--arm", choices=["CONTINUOUS", "ADAPTIVE"], required=True)
+    cli.add_argument("--arm", choices=["CONTINUOUS", "ADAPTIVE", "ROLE"], required=True)
     args = cli.parse_args()
     frame = pd.read_parquet(args.results / "native_ratings_and_stats.parquet")
     real = nba_paths(STUDY.parent)
@@ -32,7 +32,7 @@ def main():
         chosen[key] = f"{chosen[key]}，{label}" if key in chosen else label
     output = args.results / "cases"
     output.mkdir(exist_ok=True)
-    variants = list(dict.fromkeys([args.arm, "CONTINUOUS", "CODEX_V5", "OLD", "PD9U"]))
+    variants = list(dict.fromkeys([args.arm, "ADAPTIVE", "CONTINUOUS", "CODEX_V5", "OLD", "PD9U"]))
     index = [
         "# 配对职业生涯", "",
         "固定输入画像覆盖在查看赛果前选中的职业阶段。正式案例另按能力、年龄与出场条件选择，包含逐年稳定、突变、退出和没有进入轮换的记录。"

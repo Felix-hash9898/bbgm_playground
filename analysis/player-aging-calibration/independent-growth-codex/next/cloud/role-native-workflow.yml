@@ -1,0 +1,86 @@
+name: Codex role Growth native calibration
+
+on:
+  push:
+    branches: [research/bbgm-codex-growth-next-20261207]
+    paths:
+      - .github/workflows/codex-growth-role-native.yml
+      - analysis/player-aging-calibration/independent-growth-codex/next/ROLE_NATIVE_FREEZE.json
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  HUSKY: "0"
+  STUDY: analysis/player-aging-calibration/independent-growth-codex
+  PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+  GROWTH_RD_ARM: ROLE
+
+jobs:
+  native:
+    if: ${{ github.event.repository.private == false }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        include:
+          - { start: 2018, seed: 201811 }
+          - { start: 2016, seed: 201629 }
+    env:
+      GROWTH_RD_START: ${{ matrix.start }}
+      GROWTH_RD_SEED: ${{ matrix.seed }}
+      GROWTH_RD_YEARS: 10
+      GROWTH_AUDIT_OPENING: shared
+      GROWTH_RD_OUT: ${{ github.workspace }}/league-result
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.33.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24.14.0"
+      - name: Prepare only the transient Growth overlay
+        run: |
+          pnpm install --frozen-lockfile
+          node --run pre-test
+          python3 "$STUDY/next/cloud/install_role.py" --repo "$GITHUB_WORKSPACE"
+      - name: Check career state in native POT and fixed basketball matchups
+        if: ${{ matrix.start == 2018 }}
+        env:
+          GROWTH_ATTRIBUTION_OUT: ${{ github.workspace }}/mechanism-result/attribution.json
+        run: |
+          set -euo pipefail
+          mkdir -p mechanism-result
+          node node_modules/vitest/vitest.mjs run --project basketball --maxWorkers=1 --no-file-parallelism "$STUDY/next/attribution.test.ts" 2>&1 | tee mechanism-result/vitest.log
+          git rev-parse HEAD HEAD:src > mechanism-result/source.txt
+          cd mechanism-result
+          sha256sum attribution.json > sha256.txt
+      - uses: actions/upload-artifact@v4
+        if: ${{ matrix.start == 2018 && always() }}
+        with:
+          name: role-native-mechanism
+          path: mechanism-result
+          retention-days: 20
+      - name: Run and record the native basketball worker
+        run: |
+          set -euo pipefail
+          mkdir -p "$GROWTH_RD_OUT"
+          git rev-parse HEAD HEAD:src > "$GROWTH_RD_OUT/source.txt"
+          engine=(src/worker/core/player/{develop,developSeason,developSeason.basketball,independentGrowth,independentGrowthAdapter,continuousGrowth,adaptiveGrowth}.ts)
+          sha256sum "$STUDY/cloud/nativeGrowth.test.ts" "$STUDY/cloud/expected_openings.json" "${engine[@]}" >> "$GROWTH_RD_OUT/source.txt"
+          printf '%s\n' "$GITHUB_RUN_ID" "$GROWTH_RD_ARM" "$GROWTH_RD_START" "$GROWTH_RD_SEED" "$GROWTH_RD_YEARS" "$GROWTH_AUDIT_OPENING" > "$GROWTH_RD_OUT/cell.txt"
+          node --expose-gc node_modules/vitest/vitest.mjs run --project basketball --maxWorkers=1 --no-file-parallelism "$STUDY/cloud/nativeGrowth.test.ts" 2>&1 | tee "$GROWTH_RD_OUT/vitest.log"
+          cd "$GROWTH_RD_OUT"
+          sha256sum full__*.json.gz selftest.json > sha256.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shared__${{ env.GROWTH_RD_ARM }}__${{ matrix.start }}__${{ matrix.seed }}
+          path: league-result
+          retention-days: 20
