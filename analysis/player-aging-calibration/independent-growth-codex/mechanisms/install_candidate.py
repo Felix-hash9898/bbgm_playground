@@ -25,8 +25,6 @@ ARMS = {
     "PRIME_GAIN": (GAIN, LATER_WINDOW),
     "ENTRY_UNSTACK": (GAIN, NO_FIT),
     "NO_CREATION_LOSS": (NO_CREATION,),
-    "SELECTIVE_GAIN": tuple((ROLE, old, new) for old, new in
-                            json.loads((HERE / "selective-scoring.json").read_text())["edits"]),
 }
 
 
