@@ -22,6 +22,8 @@ const replacements = {
 	"c3 scoring work": [files[2], "scoringWork(ratings, age, scoringResponse)", "{}"],
 	"c3 scoring symmetry": [files[2], "clamp(rating / 40, 0, 1)", "clamp((100 - rating) / 55, 0, 1.2)"],
 	"c3 scoring gains": [files[2], "const added = work[key] ?? 0;", "const added = Math.max(0, work[key] ?? 0);"],
+	"half scoring gains": [files[2], "const added = work[key] ?? 0;", "const added = 0.5 * Math.max(0, work[key] ?? 0);"],
+	"longer scoring window": [files[2], "sigmoid((27.2 - age) / 1.45)", "sigmoid((30.0 - age) / 2.1)"],
 	"c1 scoring drift": [files[0], "const drift = clamp(pressure, -7, 8);", 'const drift = (["ins", "dnk", "drb", "fg", "tp"].includes(key)) ? 0 : clamp(pressure, -7, 8);'],
 	"c1 level noise": [files[0], "const techNoise = noise - (state.levelError[key] ?? 0);", "const techNoise = 0;"],
 	"c2 signed practice": [files[1], "(learned * youth + conversion)", "conversion"],
@@ -35,6 +37,8 @@ const selections = {
 	NO_SCORING: ["c3 scoring work"],
 	SYMMETRIC_SCORING: ["c3 scoring symmetry"],
 	SCORING_GAINS: ["c3 scoring gains"],
+	SCORING_HALF_GAINS: ["half scoring gains"],
+	SCORING_GAINS_EXTENDED: ["c3 scoring gains", "longer scoring window"],
 	NO_SCORING_DRIFT: ["c1 scoring drift"],
 	NO_LEVEL_NOISE: ["c1 level noise"],
 	NO_SIGNED_PRACTICE: ["c2 signed practice"],
@@ -67,7 +71,7 @@ const profileSources = ["../next/fixed_profiles.json", "../next/entry_profiles.j
 const profileContents = profileSources.map(file => readFileSync(new URL(file, import.meta.url), "utf8"));
 const profiles = profileContents.flatMap(contents => JSON.parse(contents));
 const replicates = 48;
-const youngControls = ["NO_SCORING", "SYMMETRIC_SCORING", "SCORING_GAINS", "NO_SCORING_DRIFT", "NO_LEVEL_NOISE", "NO_SIGNED_PRACTICE", "NO_SCORING_OR_DRIFT"];
+const youngControls = ["NO_SCORING", "SYMMETRIC_SCORING", "SCORING_GAINS", "SCORING_HALF_GAINS", "SCORING_GAINS_EXTENDED", "NO_SCORING_DRIFT", "NO_LEVEL_NOISE", "NO_SIGNED_PRACTICE", "NO_SCORING_OR_DRIFT"];
 const oldControls = ["NO_CREATION_LOSS", "NO_VETERAN_TRANSFER", "NO_RECOVERY", "NO_RECOVERY_OR_CREATION_LOSS", "NO_LEVEL_NOISE"];
 
 function ratingsOnly(result) {
@@ -86,15 +90,17 @@ try {
 		assert.deepEqual(Object.keys(profile.ratings), [...c4.ratingKeys]);
 		const finalAge = Math.min(43, Math.max(32, profile.startAge + 9));
 		const entryProfile = profile.yearsPro === 0;
-		const selected = ["C4", ...(profile.startAge <= 29 ? youngControls : []), ...oldControls];
+		const selected = new Set(["C4", ...(profile.startAge <= 29 ? youngControls : []), ...oldControls]);
 		if (entryProfile) {
-			selected.push(...Object.keys(selections).filter(k => k.startsWith("ENTRY_OFF_")));
+			for (const name of Object.keys(selections).filter(k => k.startsWith("ENTRY_OFF_"))) {
+				selected.add(name);
+			}
 		}
 		for (let replicate = 0; replicate < replicates; replicate++) {
 			// The frozen C4 probe used this same seed recipe.
 			const seed = createHash("sha256").update(["career", profile.id, replicate].join("/")).digest().readUInt32LE();
 			const initial = { ratings: profile.ratings, state: c4.createGrowthState(seed) };
-			const outcomes = new Map(selected.map(name => [name, initial]));
+			const outcomes = new Map([...selected].map(name => [name, initial]));
 			for (let age = profile.startAge + 1; age <= finalAge; age++) {
 				const pro = profile.yearsPro + age - profile.startAge;
 				const c4Before = outcomes.get("C4");
