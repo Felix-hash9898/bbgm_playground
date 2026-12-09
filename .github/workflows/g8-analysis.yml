@@ -1,0 +1,65 @@
+name: Growth G8 analysis (player-experience scorecard)
+
+on:
+  push:
+    branches: [research/bbgm-growth-r7-20261207]
+    paths:
+      - .github/workflows/g8-analysis.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+env:
+  STUDY: analysis/player-aging-calibration
+  # run id : arms to take from it (only cells that passed)
+  SOURCES: ""  # baseline arms only (OLD PD9U R8L R8N, C4 C4S V5); G8 runs are added when they finish
+
+jobs:
+  analysis:
+    if: ${{ github.event.repository.private == false }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.15"
+      - name: Install analysis packages (same versions as the local study)
+        run: python -m pip install --quiet pandas==3.1.2 numpy==2.5.5 pyarrow==26.0.1 scipy==1.18.1
+      - name: Restore the 42-cell panel of OLD PD9U R8L R8N
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ env.STUDY }}/results/g7/all21_player_years.parquet
+          key: g7-panel-old-pd9u-r8l-r8n-42cells-v1
+          fail-on-cache-miss: true
+      - name: Download the G8 native cells
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          for src in ${SOURCES:-}; do
+            id=${src%%:*}; arms=${src#*:}
+            names=$(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs/$id/artifacts" --jq '.artifacts[].name' |
+              awk -F'__' -v arms=",$arms," 'NF == 4 && index(arms, "," $2 ",") {print}')
+            echo "$id: $(echo "$names" | grep -c .) cells"
+            mkdir -p "$STUDY/results/g8/native/run_$id"
+            args=(); for n in $names; do args+=(-n "$n"); done
+            gh run download "$id" --repo "$GITHUB_REPOSITORY" --dir "$STUDY/results/g8/native/run_$id" "${args[@]}"
+          done
+      - name: Analysis
+        working-directory: ${{ env.STUDY }}
+        run: |
+          set -euo pipefail
+          dirs=""; for src in ${SOURCES:-}; do dirs="$dirs results/g8/native/run_${src%%:*}"; done
+          python -I scripts/802_g8_cloud.py $dirs
+      - name: Upload results (tables only)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: g8-analysis
+          retention-days: 30
+          path: |
+            ${{ env.STUDY }}/results/g8/*.csv
+            ${{ env.STUDY }}/results/g8/cloud_logs/

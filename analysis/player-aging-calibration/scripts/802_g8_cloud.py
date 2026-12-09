@@ -1,0 +1,43 @@
+"""Growth G8, study 2: cloud driver.  Ingest the G8 native runs, then score every arm with study 801.
+
+usage: 802_g8_cloud.py RUN_DIR [RUN_DIR ...]      (each RUN_DIR holds only cells that passed, downloaded by name)
+Panels: results/g7/all21_player_years.parquet (OLD PD9U R8L R8N, 42 cells, restored from the Actions cache),
+results/g8/g8_player_years.parquet (this study's native arms), results/g8/codex_arms.parquet (C4 C4S V5 from the
+Codex archives, same schema, same openings and engine as OLD).  Outputs results/g8/experience_{all,12,c4}.csv.
+"""
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+G8 = ROOT / "results/g8"
+LOG = G8 / "cloud_logs"
+
+
+def step(name, script, args, env=None):
+    LOG.mkdir(parents=True, exist_ok=True)
+    with open(LOG / f"{name}.log", "w") as f:
+        r = subprocess.run([sys.executable, "-I", str(ROOT / "scripts" / script), *map(str, args)], cwd=ROOT,
+                           env={**os.environ, **(env or {})}, stdout=f, stderr=subprocess.STDOUT)
+    print(name, "exit", r.returncode, flush=True)
+    if r.returncode:
+        print((LOG / f"{name}.log").read_text()[-3000:], flush=True)
+        raise SystemExit(f"{name} failed")
+
+
+def main(dirs):
+    new = G8 / "g8_player_years.parquet"
+    panels = [ROOT / "results/g7/all21_player_years.parquet", G8 / "codex_arms.parquet"]
+    if dirs:  # without G8 runs: the baseline arms only
+        step("710_ingest", "710_g7_ingest.py", dirs, {"G7_INGEST_OUT": str(new), "G7_NO_BASE": "1"})
+        panels.insert(1, new)
+    c12 = ",".join(f"{y}:{y}{s}" for y in (2011, 2016, 2018) for s in (11, 29, 47, 63))
+    c4 = "2011:201111,2011:201129,2016:201611,2016:201629,2018:201811,2018:201829"
+    step("801_all", "801_g8_experience.py", [G8 / "experience_all.csv", *panels])
+    step("801_12", "801_g8_experience.py", [G8 / "experience_12.csv", *panels], {"G8_CELLS": c12})
+    step("801_c4", "801_g8_experience.py", [G8 / "experience_c4.csv", *panels], {"G8_CELLS": c4})
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])
