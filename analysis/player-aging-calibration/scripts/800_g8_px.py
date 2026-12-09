@@ -134,6 +134,8 @@ def build(name, phys="R8L", skill_from_r8l_at=None, **over):
         spec["iq_lo"], spec["iq_hi"] = p.get("iq_lo", 9.0), p.get("iq_hi", 9.0)
     if "kappa" in p:  # the player's learning year shared by all skills (additive share of the learning shock)
         spec["kappa"] = p["kappa"]
+    if "spec_learn" in p:  # strengths develop: shift per 10 points a non-reading skill stands above the player's own
+        spec["spec_learn"], spec["spec_clip"] = p["spec_learn"], p.get("spec_clip", 1.5)  # mean of those 8 skills
     for k in PHYS:
         if phys == "R8L":  # verified physical stability (EVIDENCE R6-R8)
             m = [float(np.interp(x, R8L["knots"], R8L["mean"][k])) for x in KNOTS]
@@ -181,10 +183,14 @@ def step(spec, R, age, rng, ce=0.0):
     iq = (R[:, KEYS.index("oiq")] + R[:, KEYS.index("diq")]) / 2
     shift = it(spec.get("iq_learn", [0.0] * len(spec["knots"]))) * np.clip(
         (iq - spec.get("iq_ref", 55.0)) / 10, -spec.get("iq_lo", 9.0), spec.get("iq_hi", 9.0))
+    NONIQ = [KEYS.index(k) for k in SKILLS if k not in ("oiq", "diq")]
+    own = R[:, NONIQ].mean(1)
+    lam = it(spec["spec_learn"]) if "spec_learn" in spec else 0.0
     for j, k in enumerate(SKILLS):
         i = KEYS.index(k)
         e = kap * cc + gam * g[:, spec["group"][j]] + np.sqrt(1 - gam ** 2 - kap ** 2) * clip(rng.standard_normal(n))
-        sh = 0.0 if k in ("oiq", "diq") else shift
+        sh = 0.0 if k in ("oiq", "diq") else shift + lam * np.clip((R[:, i] - own) / 10, -spec.get("spec_clip", 1.5),
+                                                                    spec.get("spec_clip", 1.5))
         L = np.maximum(0, it(spec["a"][k]) + sh + it(spec["sigma"][k]) * e) * M * (1 + ce)
         if "lcap" in spec:
             cap = it(spec["lcap"]) * (spec.get("iq_cap_scale", 1.2) if k in ("oiq", "diq") else 1.0)
@@ -267,6 +273,10 @@ VARIANTS["PX8d"] = {**VARIANTS["PX8c"], "kappa": piece({19: 0.75, 25: 0.75, 29: 
                     "open": piece({19: -0.65, 24: -0.8, 27: -0.95, 30: -1.15, 33: -1.35, 36: -1.55, 40: -1.6}),
                     "lcap": piece({19: 18, 23: 16, 26: 13, 29: 10, 32: 7, 36: 5.5, 40: 4.5})}
 VARIANTS["PX8e"] = {**VARIANTS["PX8d"], "eta": piece({19: 0.6, 40: 0.5}), "mclip": 2.0}
+VARIANTS["PX8f"] = {**VARIANTS["PX8d"], "spec_learn": piece({19: 1.5, 30: 1.5, 34: 0.75, 40: 0.5})}
+VARIANTS["PX8g"] = {**VARIANTS["PX8d"], "spec_learn": piece({19: 1.5, 30: 1.5, 34: 0.75, 40: 0.5}),
+                    "kappa": piece({19: 0.65, 25: 0.65, 29: 0.6, 34: 0.5, 40: 0.4}), "gam": piece({19: 0.5, 40: 0.5})}
+VARIANTS["PX8h"] = {**VARIANTS["PX8g"], "spec_learn": piece({19: 2.5, 30: 2.5, 34: 1.25, 40: 0.75})}
 VARIANTS["PX6B"] = {**VARIANTS["PX6"], "phys": "OLD"}
 
 if __name__ == "__main__":

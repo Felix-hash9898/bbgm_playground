@@ -234,6 +234,9 @@ def cell_measures(x, sim):
         out["ovr60_late"] = per60[per60.index >= S + 7].mean()
         out["ovr80_late"] = x[(x.mp82 > 0) & (x.season >= S + 7)].groupby("season").ovr.apply(lambda v: (v >= 80).sum()).mean()
         out["ovr_max_late"] = x[(x.mp82 > 0) & (x.season >= S + 7)].groupby("season").ovr.max().mean()
+        early = x[(x.season <= S + 2) & x.last_team.notna() & (x.mp82 > 0)]
+        top8e = early.sort_values("mp82", ascending=False).groupby(["season", "last_team"]).head(8)
+        out["team_sd_early"] = top8e.groupby(["season", "last_team"]).ovr.mean().groupby("season").std().mean()
         late = x[(x.season >= S + 7) & x.last_team.notna() & (x.mp82 > 0)]
         top8 = late.sort_values("mp82", ascending=False).groupby(["season", "last_team"]).head(8)
         out["team_sd_late"] = top8.groupby(["season", "last_team"]).ovr.mean().groupby("season").std().mean()

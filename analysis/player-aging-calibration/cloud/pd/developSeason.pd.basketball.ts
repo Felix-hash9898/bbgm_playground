@@ -250,6 +250,10 @@ type PXSpec = {
 	iq_hi?: number;
 	iq_cap_scale?: number;
 	kappa?: number[];
+	// strengths develop: learning shift per 10 points a non-reading skill stands above the player's own mean of the
+	// 8 non-reading skills (before this year), clipped to +-spec_clip
+	spec_learn?: number[];
+	spec_clip?: number;
 };
 const PHYS_KEYS: Key[] = ["stre", "spd", "jmp", "endu"];
 const developPX = (ratings: PlayerRatings, age: number, coachingLevel: number) => {
@@ -276,8 +280,15 @@ const developPX = (ratings: PlayerRatings, age: number, coachingLevel: number) =
 	const cc = P.kappa ? clip3(random.realGauss(0, 1)) : 0;
 	const iqTerm = Math.min(P.iq_hi ?? 9, Math.max(-(P.iq_lo ?? 9), ((ratings.oiq + ratings.diq) / 2 - (P.iq_ref ?? 55)) / 10));
 	const iqShift = P.iq_learn ? interp(age, P.iq_learn) * iqTerm : 0;
+	const nonIq = P.skills.filter(k => k !== "oiq" && k !== "diq");
+	const own = nonIq.reduce((s, k) => s + ratings[k], 0) / nonIq.length;
+	const lam = P.spec_learn ? interp(age, P.spec_learn) : 0;
+	const sc = P.spec_clip ?? 1.5;
 	P.skills.forEach((key, j) => {
-		const sh = key === "oiq" || key === "diq" ? 0 : iqShift;
+		const sh =
+			key === "oiq" || key === "diq"
+				? 0
+				: iqShift + lam * Math.min(sc, Math.max(-sc, (ratings[key] - own) / 10));
 		const e = kap * cc + gam * g[P.group[j]!]! + Math.sqrt(1 - gam * gam - kap * kap) * clip3(random.realGauss(0, 1));
 		let L = Math.max(0, interp(age, P.a[key]!) + sh + interp(age, P.sigma[key]!) * e) * M * (1 + ce);
 		if (P.lcap) {
