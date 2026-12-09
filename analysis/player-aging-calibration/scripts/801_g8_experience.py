@@ -11,7 +11,7 @@ Dimensions (the user's eight) and measures; "sim" marks measures that need ratin
   young   rookie_min_1st      median rookie-season minutes (mp82) of first-round picks
           bust_1st            first-round picks with no 1000-minute season in their first four
           starter_1st         first-round picks with a 2000-minute season in their first four
-          star_top5 / star_late   picks 1-5 / 15+ (2nd round included) with a season of z >= 2 in their first six
+          star_top5 / star_late   picks 1-5 / 15+ (2nd round included) with a 1000-minute season of z >= 2 in their first six
           ovr4_sd_1st (sim)   sd of a first-rounder's OVR change from rookie season to season 4; ovr4_med_1st median
   identity profile_div (sim)  21-23-year-olds: sd across the 10 skills of their 4-year change net of their mean change
           style_ratio          sd of 4-season change of tpar, ftr, ast36, tpa36, fta36 (regular at both ends, start 22-29)
@@ -28,7 +28,7 @@ Dimensions (the user's eight) and measures; "sim" marks measures that need ratin
           min_share_33         share of league minutes played at 33+
   gm      pot_corr (sim)       corr(POT at 20-21, best OVR at 25-27)
           pot_exceed (sim)     share whose best OVR by 27 exceeds that POT
-          pick_value           corr(log pick, best z within six seasons) for drafted players with a regular season
+          pick_value           Spearman corr(pick, best 1000-minute z within six seasons; none = last), all drafted players
   league  min_share_23         share of league minutes played at <= 23
           age_min              minute-weighted mean age
           ovr70_early / ovr70_late (sim)  players with OVR >= 70 per season, seasons 1-3 / 8-10; ovr60_late
@@ -118,15 +118,17 @@ def cell_measures(x, sim):
     f4 = first[(first.season - first.draft_year).between(1, 4)].groupby("pid").mp82.max().reindex(pl.size().index).fillna(0)
     out["bust_1st"] = (f4 < 1000).mean()
     out["starter_1st"] = (f4 >= 2000).mean()
-    six = dr[yrs.between(1, 6)].groupby("pid").agg(z=("z", "max"), pick=("pick", "first"), rnd=("round", "first"))
+    # best z among seasons of 1000+ minutes only: low-minute BPM is noise (sim BPM of a 100-minute season can be +10)
+    six = dr[yrs.between(1, 6)].assign(z=lambda q: q.z.where(q.mp82 >= 1000)).groupby("pid").agg(
+        z=("z", "max"), pick=("pick", "first"), rnd=("round", "first"))
     allp = dr.groupby("pid").agg(pick=("pick", "first"), rnd=("round", "first"))
     six = six.reindex(allp.index)
     six["pick"], six["rnd"] = allp.pick, allp.rnd
     ov = (six.rnd - 1) * 30 + six.pick
     out["star_top5"] = (six.z[ov <= 5] >= 2).mean()
     out["star_late"] = (six.z[ov >= 15] >= 2).mean()
-    ok = six.z.notna()
-    out["pick_value"] = np.corrcoef(np.log(ov[ok]), six.z[ok])[0, 1] if ok.sum() > 10 else np.nan
+    # rank correlation of overall pick with best regular-season z; never a regular ranks last
+    out["pick_value"] = pd.Series(ov.to_numpy()).corr(pd.Series(six.z.fillna(-99).to_numpy()), method="spearman") if len(six) > 10 else np.nan
     if sim:
         o = first.pivot_table(index="pid", columns=first.season - first.draft_year, values="ovr")
         if 1 in o and 4 in o:
