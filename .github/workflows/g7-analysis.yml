@@ -38,7 +38,7 @@ jobs:
           python-version: "3.15"
       - name: Install analysis packages (same versions as the local study)
         run: python -m pip install --quiet pandas==3.1.2 numpy==2.5.5 pyarrow==26.0.1 scipy==1.18.1
-      - name: Restore the built panel (avoids re-downloading every cell: artifact egress is limited per account)
+      - name: Restore the built panel (avoids re-downloading every cell, as artifact egress is limited per account)
         id: panel
         uses: actions/cache/restore@v4
         with:
