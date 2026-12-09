@@ -1,4 +1,4 @@
-name: Growth R8W 21-cell analysis (audit replay, acceptance, casebook)
+name: Growth R8Y/R8Z/R8N 21-cell analysis (audit replay, acceptance, box gaps, casebook)
 
 on:
   push:
@@ -13,12 +13,13 @@ permissions:
 
 env:
   STUDY: analysis/player-aging-calibration
-  # R8W first (the replay's candidate run), then every run holding a needed cell
-  G7_PANEL_ARMS: OLD,PD9U,R8Q,R8L,R8T,R8U,R8W
-  G7_REPLAY_ARMS: PD9U,R8L,R8W
-  G7_ACCEPT_ARMS: PD9U,R8Q,R8L,R8U,R8W
-  G7_CASE_ARMS: PD9U,R8L,R8W
-  RUNS: "48229728910 48217391454 48205566390 47905072036 47906332365 48199900639 48175796006 48181259482"
+  # the R8Y/R8Z/R8N run first (the replay's candidate run), then every run holding a needed cell
+  G7_PANEL_ARMS: OLD,PD9U,R8Q,R8L,R8W,R8Y,R8Z,R8N
+  G7_REPLAY_ARMS: PD9U,R8L,R8Y,R8Z,R8N
+  G7_ACCEPT_ARMS: PD9U,R8Q,R8L,R8Y,R8Z,R8N
+  G7_CASE_ARMS: PD9U,R8L,R8Z,R8N
+  G7_BOX_ARMS: PD9U,R8L,R8Y,R8Z,R8N
+  RUNS: "48237102537 48229728910 47905072036 47906332365 48199900639 48175796006 48181259482"
 
 jobs:
   analysis:
