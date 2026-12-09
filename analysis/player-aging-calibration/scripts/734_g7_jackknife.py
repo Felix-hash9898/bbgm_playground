@@ -37,7 +37,8 @@ def accept(panel, suf, arms):
     for s in ("701_g7_change_persistence.py", "713_g7_permanent_z.py", "704_g7_vet_ft.py", "711_g7_native_checks.py"):
         run(s, env)
     # study 702 (B2 only) is not resampled: its full-panel table stands in so that 716 runs
-    shutil.copy(G7 / "skill_comovement_jkfull.csv", G7 / f"skill_comovement{suf}.csv")
+    if suf != "_jkfull":
+            shutil.copy(G7 / "skill_comovement_jkfull.csv", G7 / f"skill_comovement{suf}.csv")
     os.environ.update(env)
     spec = importlib.util.spec_from_file_location("m716" + suf, ROOT / "scripts/716_g7_acceptance.py")
     m = importlib.util.module_from_spec(spec)
