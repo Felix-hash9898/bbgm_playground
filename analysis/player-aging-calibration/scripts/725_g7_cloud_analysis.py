@@ -35,8 +35,9 @@ def cap_memory():
     """Cap each step's address space below the 16 GB runner, so an oversized step fails alone (MemoryError)
     instead of taking the runner down with every result."""
     import resource
-    cap = int(float(os.environ.get("G7_MEM_CAP_GB", "13")) * 2**30)
-    resource.setrlimit(resource.RLIMIT_AS, (cap, cap))
+    gb = float(os.environ.get("G7_MEM_CAP_GB", "0"))  # 0 = no cap: RLIMIT_AS counts virtual memory, 13 GB broke the ingest
+    if gb > 0:
+        resource.setrlimit(resource.RLIMIT_AS, (int(gb * 2**30), int(gb * 2**30)))
 
 
 def step(name, script, args=(), env=None):
