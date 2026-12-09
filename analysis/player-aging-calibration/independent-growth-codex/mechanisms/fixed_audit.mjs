@@ -32,12 +32,17 @@ const replacements = {
 	"c2 recovery": [files[1], "Math.max(0, current - developed) * .38 * veteran * recovery", "0"],
 };
 const entryFactors = ["c1 entry practice", "c2 entry conversion", "c3 newcomer fit", "c4 entry practice"];
+const selective = JSON.parse(readFileSync(new URL("./selective-scoring.json", import.meta.url), "utf8")).edits;
+for (const [index, [before, after]] of selective.entries()) {
+	replacements["selective " + index] = [files[2], before, after];
+}
 const selections = {
 	C4: [],
 	NO_SCORING: ["c3 scoring work"],
 	SYMMETRIC_SCORING: ["c3 scoring symmetry"],
 	SCORING_GAINS: ["c3 scoring gains"],
 	SCORING_HALF_GAINS: ["half scoring gains"],
+	SELECTIVE_GAIN: selective.map((_, index) => "selective " + index),
 	SCORING_GAINS_EXTENDED: ["c3 scoring gains", "longer scoring window"],
 	NO_SCORING_DRIFT: ["c1 scoring drift"],
 	NO_LEVEL_NOISE: ["c1 level noise"],
@@ -71,7 +76,7 @@ const profileSources = ["../next/fixed_profiles.json", "../next/entry_profiles.j
 const profileContents = profileSources.map(file => readFileSync(new URL(file, import.meta.url), "utf8"));
 const profiles = profileContents.flatMap(contents => JSON.parse(contents));
 const replicates = 48;
-const youngControls = ["NO_SCORING", "SYMMETRIC_SCORING", "SCORING_GAINS", "SCORING_HALF_GAINS", "SCORING_GAINS_EXTENDED", "NO_SCORING_DRIFT", "NO_LEVEL_NOISE", "NO_SIGNED_PRACTICE", "NO_SCORING_OR_DRIFT"];
+const youngControls = ["NO_SCORING", "SYMMETRIC_SCORING", "SCORING_GAINS", "SCORING_HALF_GAINS", "SCORING_GAINS_EXTENDED", "SELECTIVE_GAIN", "NO_SCORING_DRIFT", "NO_LEVEL_NOISE", "NO_SIGNED_PRACTICE", "NO_SCORING_OR_DRIFT"];
 const oldControls = ["NO_CREATION_LOSS", "NO_VETERAN_TRANSFER", "NO_RECOVERY", "NO_RECOVERY_OR_CREATION_LOSS", "NO_LEVEL_NOISE"];
 
 function ratingsOnly(result) {
@@ -138,7 +143,7 @@ for (const [file, rows] of [["paths", records], ["one_step", oneStep]]) {
 	writeFileSync(join(output, file + ".csv.gz"), gzipSync(header.join(",") + "\n" + rows.map(row => row.join(",")).join("\n") + "\n"));
 }
 writeFileSync(join(output, "design.json"), JSON.stringify({
-	replicates, entryFactors, selections, profileSources, profiles: profiles.length, records: records.length, oneStep: oneStep.length,
+	replicates, entryFactors, selections, selectiveSha256: createHash("sha256").update(readFileSync(new URL("./selective-scoring.json", import.meta.url))).digest("hex"), profileSources, profiles: profiles.length, records: records.length, oneStep: oneStep.length,
 	sha256: Object.fromEntries([...Object.entries(originals), ...profileSources.map((name, i) => [name, profileContents[i]])]
 		.map(([name, text]) => [name, createHash("sha256").update(text).digest("hex")])),
 }, null, 2) + "\n");

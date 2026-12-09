@@ -1,0 +1,17 @@
+{
+  "description": "Replace signed C3 scoring work with two positive, persistent practice responses. Concentrate large changes in the joint upper tail of useful tools and development response.",
+  "edits": [
+    [
+      "sigmoid((27.2 - age) / 1.45)",
+      "sigmoid((29.2 - age) / 1.95)"
+    ],
+    [
+      "\tconst drive = stage * (.68 + .54 * sigmoid((attackTools - 48) / 9)) * (.92 + 8.8 * Math.tanh(.90 * response.drive));\n\tconst shoot = stage * (.68 + .54 * sigmoid((touch - 49) / 9)) * (.85 + 8.1 * Math.tanh(.90 * response.shooting));",
+      "\tconst practice = (tools: number, work: number, rate: number) => {\n\t\tconst readiness = .32 + 1.08 * sigmoid((tools - 55) / 8);\n\t\tconst response = Math.max(0, Math.tanh(.92 * work));\n\t\treturn stage * readiness * (.8 + rate * response ** 3);\n\t};\n\tconst drive = practice(attackTools, response.drive, 13);\n\tconst shoot = practice(touch, response.shooting, 12);"
+    ],
+    [
+      "const room = added > 0 ? clamp((100 - rating) / 55, 0, 1.2) : clamp(rating / 40, 0, 1);",
+      "const room = clamp((100 - rating) / 55, 0, 1.2);"
+    ]
+  ]
+}
