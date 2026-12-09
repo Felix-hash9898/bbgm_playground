@@ -41,12 +41,14 @@ def digest(path):
         return hashlib.file_digest(file, "sha256").hexdigest()
 
 
-def load_native(extra):
-    paths = list(dict.fromkeys([
-        *extra, *(STUDY / path / "native_ratings_and_stats.parquet" for path in PRIMARY),
+def load_native(extra, only_explicit=False):
+    historical = [
+        *(STUDY / path / "native_ratings_and_stats.parquet" for path in PRIMARY),
         *sorted(STUDY.glob("next/results/*/native_ratings_and_stats.parquet")),
         *sorted(STUDY.glob("results/*/native_ratings_and_stats.parquet")),
-    ]))
+    ]
+    paths = list(dict.fromkeys(extra if only_explicit else [*extra, *historical]))
+    assert paths, "At least one native archive is required"
     frames, receipts, archives = {}, [], []
     columns = [*KEY, "season", "age", "slug", "name", "real", "pos_group", "source", "active_pre",
                "ovr", "pot", "locked", "prior_damage", "inseason_damage", "low_reported_injury", "pre_equals_prior",
@@ -322,9 +324,10 @@ def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--out", type=Path, default=HERE / "results" / "observational")
     cli.add_argument("--native", type=Path, action="append", default=[])
+    cli.add_argument("--only-explicit", action="store_true")
     args = cli.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
-    d, archives, cells = load_native(args.native)
+    d, archives, cells = load_native(args.native, args.only_explicit)
     for result, name in [
         (archives, "archives"), (cells, "archive_cells"), (distributions(d), "distributions"),
         (draft_paths(d), "draft_paths"), (veterans(d), "veteran_roles"),

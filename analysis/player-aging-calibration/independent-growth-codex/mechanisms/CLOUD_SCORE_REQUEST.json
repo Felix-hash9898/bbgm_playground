@@ -1,0 +1,9 @@
+{
+  "phase": "selective calibration",
+  "control_run": 48185614177,
+  "control_commit": "b4ff9f384268d5cce5971295f01e06e16375c1b9",
+  "candidate_run": 48210971520,
+  "candidate_commit": "6017e238964096aacbc5ab2916ffe8ec6b306749",
+  "cells": ["2016/201629", "2018/201811"],
+  "arms": ["SELECTIVE_GAIN"]
+}

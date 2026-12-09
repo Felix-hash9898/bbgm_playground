@@ -1,0 +1,63 @@
+name: Codex C4 native evidence scoring
+
+on:
+  push:
+    branches: [research/bbgm-codex-c4-mechanisms-20261208]
+    paths:
+      - .github/workflows/codex-growth-c4-score.yml
+      - analysis/player-aging-calibration/independent-growth-codex/mechanisms/CLOUD_SCORE_REQUEST.json
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+env:
+  AUDIT: analysis/player-aging-calibration/independent-growth-codex/mechanisms
+  SCORE_ROOT: ${{ runner.temp }}/c4-score
+  PYTHONDONTWRITEBYTECODE: "1"
+  OPENBLAS_NUM_THREADS: "1"
+  OMP_NUM_THREADS: "1"
+
+jobs:
+  score:
+    if: ${{ github.event.repository.private == false }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Read pinned dataset receipt
+        id: receipt
+        run: |
+          set -euo pipefail
+          request="$AUDIT/CLOUD_SCORE_REQUEST.json"
+          jq -e '.candidate_run > 0 and .control_run > 0 and (.cells | length == 2) and (.arms | length == 1)' "$request"
+          jq -r '"candidate_run=\(.candidate_run)", "control_run=\(.control_run)", "candidate_pattern=shared__\(.arms[0])__*"' "$request" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: ${{ steps.receipt.outputs.control_run }}
+          pattern: shared__ENTRY__*
+          path: ${{ env.SCORE_ROOT }}/control
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: ${{ steps.receipt.outputs.candidate_run }}
+          pattern: ${{ steps.receipt.outputs.candidate_pattern }}
+          path: ${{ env.SCORE_ROOT }}/candidate
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Rebuild and score both verified native cells
+        run: |
+          set -euo pipefail
+          python -m pip install numpy==2.5.5 pandas==3.1.2 pyarrow==26.0.1
+          bash "$AUDIT/cloud-score.sh" "$SCORE_ROOT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: c4-native-score
+          path: ${{ env.SCORE_ROOT }}/results
+          retention-days: 20
