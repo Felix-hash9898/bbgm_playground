@@ -1,0 +1,54 @@
+name: Codex C4 GameSim attribution
+
+on:
+  push:
+    branches: [research/bbgm-codex-c4-mechanisms-20261208]
+    paths:
+      - .github/workflows/codex-growth-c4-game.yml
+      - analysis/player-aging-calibration/independent-growth-codex/mechanisms/install_game_probe.py
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  STUDY: analysis/player-aging-calibration/independent-growth-codex
+  HUSKY: "0"
+  PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+  GROWTH_ATTRIBUTION_OUT: ${{ github.workspace }}/game-result/attribution.json
+
+jobs:
+  paired-games:
+    if: ${{ github.event.repository.private == false }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.33.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24.14.0"
+      - name: Run paired native games at controlled and auto rotation
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD:src)" = e57386bdde1509a7427c5c4033beb61aa24a6a7b
+          sha256sum --check "$STUDY/mechanisms/fixed_inputs.sha256"
+          pnpm install --frozen-lockfile
+          node --run pre-test
+          python3 "$STUDY/mechanisms/install_game_probe.py"
+          mkdir game-result
+          git rev-parse HEAD HEAD:src > game-result/source.txt
+          sha256sum "$STUDY/mechanisms/game_probe.test.ts" >> game-result/source.txt
+          node node_modules/vitest/vitest.mjs run --project basketball --maxWorkers=1 --no-file-parallelism "$STUDY/mechanisms/game_probe.test.ts" 2>&1 | tee game-result/vitest.log
+          cd game-result
+          sha256sum attribution.json > sha256.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: c4-gamesim-attribution
+          path: game-result
+          retention-days: 20

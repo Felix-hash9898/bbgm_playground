@@ -1,0 +1,5 @@
+# C4 candidate holdout
+
+Reserve 2011/201111 and 2016/201611 for the candidate and C4 paired comparison. The archived OLD and PD9U and earlier V-series runs on these schedules predate this C4 mechanism study. Only the four existing C4 cells and the fixed inputs can inform candidate selection. Keep the newly generated C4 controls unopened until a candidate is selected from the fixed probes and existing C4 cells. Freeze the candidate and reuse the identical openings, 10 complete seasons, source revision, and scoring definitions.
+
+The primary requirement is fewer sustained declines of established technical ratings with stable physical ratings. Verify all 15 rating distributions and both tails, first-round rookie opportunity, draft-path differentiation, meaningful late breakouts, older rotation survival by role, player production and team outcomes. Inspect adverse tradeoffs at the cell level, especially loss of positive scoring development or few durable high-level careers. Historical NBA statistics measure role and performance. Judge rating retention using the controlled interventions and the paths, not a direct NBA-to-rating conversion.
