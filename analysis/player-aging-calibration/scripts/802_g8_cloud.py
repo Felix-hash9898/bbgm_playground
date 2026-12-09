@@ -40,10 +40,12 @@ def main(dirs):
     step("801_all", "801_g8_experience.py", [G8 / "experience_all.csv", *panels])
     step("801_12", "801_g8_experience.py", [G8 / "experience_12.csv", *panels], {"G8_CELLS": c12})
     step("801_c4", "801_g8_experience.py", [G8 / "experience_c4.csv", *panels], {"G8_CELLS": c4})
+    hold = ",".join(f"{y}:{y}{s}" for y in (2011, 2016, 2018) for s in (71, 89))  # holdout seeds (OLD and PX7e)
+    step("801_hold", "801_g8_experience.py", [G8 / "experience_hold.csv", *panels], {"G8_CELLS": hold})
     # real-player careers (study 722) for every arm on its cells: Playground / R8L / G8 arms on 12 cells, C4 on its 6
     cols = ["arm", "start", "seed", "slug", "season", "age", "min", "bpm", "ovr", "pot", "last_team"] + [
         f"r_{k}" for k in ["ins", "dnk", "ft", "fg", "tp", "oiq", "diq", "drb", "pss", "reb", "spd", "jmp", "stre", "endu"]]
-    keep = {(int(y), int(s)) for y, s in (c.split(":") for c in c12.split(","))}
+    keep = {(int(y), int(s)) for y, s in (c.split(":") for c in (c12 + "," + hold).split(","))}
     parts = []
     for p in panels:
         t = pd.read_parquet(p, columns=cols)
