@@ -1,0 +1,198 @@
+"""Growth G8, study 0: the PX family. Separate learning from regression, keep Playground's pace.
+
+One rating per ability, one change per offseason, no hidden value.
+Physical ratings (stre spd jmp endu): delta = m(age) + s(age) * z, own small noise, no shared learning shock.
+Skills (ins dnk ft fg tp oiq diq drb pss reb): delta = L - R.
+  L = max(0, a(age) + sigma(age) * e) is learning, never negative: a weak year means stagnation, not lost skill.
+    e = sqrt(1 - lam^2 - gam^2) * u_k + lam * c + gam * g_G(k), where c is the player's yearly general learning shock,
+    g_G is a yearly shock of skill group G and u_k is the skill's own shock (all N(0, 1) clipped at +-3).
+    Groups: inside (ins dnk reb), shooting (ft fg tp), creation (drb pss), reading (oiq diq).  Group and own shocks
+    accumulate into lasting differences in a player's direction; the general shock gives breakouts and busts.
+  R = reg(age) >= 0 is regression, deterministic, only from the late 20s.  Coaching scales L by 1 + ce and R by 1 - ce
+    (the Playground convention: good coaching helps gains and softens declines).
+Rounding is unbiased: floor(x + U).  Pre-draft development keeps the Playground formula (as for every research arm).
+
+Calibration (this script): the yearly mean change of every rating, at every age, equals Playground's (OLD) realized
+mean (scripts/bbgm_dev.py, ratings away from the 0/100 bounds), so league pace and ecology are Playground's; a and reg
+are solved from sigma and an age-dependent openness a / sigma.  Variants change only the named part.
+
+usage: 800_g8_px.py OUT_DIR NAME [NAME ...]      writes OUT_DIR/NAME.json (spec with selftest)
+"""
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+from scipy.optimize import brentq
+from scipy.stats import norm
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import bbgm_dev  # noqa: E402
+
+KEYS = bbgm_dev.KEYS
+PHYS = ["stre", "spd", "jmp", "endu"]
+SKILLS = ["ins", "dnk", "ft", "fg", "tp", "oiq", "diq", "drb", "pss", "reb"]
+GROUP = {"ins": 0, "dnk": 0, "reb": 0, "ft": 1, "fg": 1, "tp": 1, "drb": 2, "pss": 2, "oiq": 3, "diq": 3}
+KNOTS = list(range(19, 41))
+R8L = json.loads((Path(__file__).resolve().parents[1] / "cloud/pd/R8L.json").read_text())
+
+
+def old_moments(formula="playground", n=200_000, seed=7):
+    """Realized mean and sd of each rating's yearly change at each age (ratings 50, default coaching)."""
+    rng = np.random.default_rng(seed)
+    mean, sd = {k: [] for k in KEYS}, {k: [] for k in KEYS}
+    for age in KNOTS:
+        R = {k: np.full(n, 50.0) for k in KEYS}
+        out = bbgm_dev.develop_season(R, np.full(n, float(age)), rng, formula)
+        for k in KEYS:
+            mean[k].append(float((out[k] - 50).mean()))
+            sd[k].append(float((out[k] - 50).std()))
+    return mean, sd
+
+
+def censored_mean(a, s):
+    """E[max(0, a + s Z)] for Z ~ N(0, 1) (the clip at +-3 changes it by < .2%)."""
+    return s * norm.pdf(a / s) + a * norm.cdf(a / s)
+
+
+def inv_censored(target, s):
+    """x with E[max(0, x + s Z)] = target (target > 0)."""
+    return brentq(lambda x: censored_mean(x, s) - target, -40 * s - 50, 40 * s + 50)
+
+
+def solve_skill(target, sigma, openness, tau):
+    """Learning location a and regression location rho so that E[L] - E[R] = target.  a = openness * sigma unless the
+    target needs more learning than that gives (then there is no regression and a is solved)."""
+    a = openness * sigma
+    el = censored_mean(a, sigma)
+    if el > target + 1e-3:
+        need = el - target
+        rho = inv_censored(need, tau) if tau > 0 else need
+        return a, rho
+    return inv_censored(max(target, 1e-3), sigma), (-10 * tau if tau > 0 else 0.0)
+
+
+def piece(age_vals):
+    """Piecewise-linear schedule over KNOTS from {age: value} anchors."""
+    ages = sorted(age_vals)
+    return [float(np.interp(x, ages, [age_vals[a] for a in ages])) for x in KNOTS]
+
+
+# regression scale by kind of skill: shooting touch and reading keep best, athletic finishing and boards lose most
+TAU_KIND = {"ft": .7, "fg": .7, "tp": .7, "oiq": .6, "diq": .6, "ins": 1.25, "dnk": 1.25, "reb": 1.25, "drb": 1.0, "pss": 1.0}
+BASE = {
+    "sigma": piece({19: 7, 23: 7, 25: 6, 28: 5, 31: 4, 34: 3, 40: 2.5}),   # learning scale
+    "open": piece({19: -0.3, 25: -0.6, 28: -0.9, 32: -1.1, 36: -1.3, 40: -1.3}),  # a / sigma
+    "eta": piece({19: 0.5, 25: 0.5, 29: 0.55, 34: 0.4, 40: 0.4}),          # good-year multiplier strength
+    "gam": piece({19: 0.45, 40: 0.45}),                                       # group share of a skill's learning shock
+    "tau": piece({19: 0, 23: 0, 24: 0.5, 26: 2.0, 28: 2.8, 31: 3.2, 40: 3.0}),  # regression scale (0 while young)
+    "mu": piece({19: 0.7, 40: 0.7}),                                          # bad-year share of a skill's regression
+    "iq_sigma_scale": 1.3,
+}
+
+
+def build(name, phys="R8L", skill_from_r8l_at=None, **over):
+    p = {**BASE, **over}
+    om, osd = old_moments()
+    if skill_from_r8l_at is not None:  # mature skill means from the evidence-based R8L path, Playground's before
+        for k in SKILLS:
+            r8 = [float(np.interp(x, R8L["knots"], R8L["mean"][k])) for x in KNOTS]
+            om[k] = [o if x < skill_from_r8l_at else r for x, o, r in zip(KNOTS, om[k], r8)]
+    spec = {"name": name, "family": "PX", "keys": KEYS, "knots": KNOTS, "skills": SKILLS,
+            "group": [GROUP[k] for k in SKILLS], "ngroups": 4, "eta": p["eta"], "gam": p["gam"], "mu": p["mu"],
+            "phys": {}, "a": {}, "sigma": {}, "rho": {}, "tau": {}}
+    for k in PHYS:
+        if phys == "R8L":  # verified physical stability (EVIDENCE R6-R8)
+            m = [float(np.interp(x, R8L["knots"], R8L["mean"][k])) for x in KNOTS]
+        else:  # Playground's mean physical path, with the stable R8L noise
+            m = om[k]
+        s = [float(np.interp(x, R8L["knots"], R8L["sd"][k])) for x in KNOTS]
+        spec["phys"][k] = {"mean": m, "sd": s}
+    for k in SKILLS:
+        sc = p["iq_sigma_scale"] if k in ("oiq", "diq") else 1.0
+        sig = [s * sc for s in p["sigma"]]
+        tau = [t * TAU_KIND[k] for t in p["tau"]]
+        sol = [solve_skill(t, s, o, u) for t, s, o, u in zip(om[k], sig, p["open"], tau)]
+        spec["a"][k] = [round(a, 4) for a, _ in sol]
+        spec["rho"][k] = [round(r, 4) for _, r in sol]
+        spec["sigma"][k] = [round(s, 4) for s in sig]
+        spec["tau"][k] = [round(u, 4) for u in tau]
+    spec["selftest"] = selftest(spec)
+    return spec
+
+
+def step(spec, R, age, rng, ce=0.0):
+    """One offseason for rows of ratings R (n x 14, KEYS order) at ages `age` (n,), mirroring the TypeScript port."""
+    n = R.shape[0]
+    out = R.copy()
+    clip = lambda z: np.clip(z, -3, 3)  # noqa: E731
+    it = lambda v: np.interp(age, spec["knots"], v)  # noqa: E731
+    for k in PHYS:
+        i = KEYS.index(k)
+        m = it(spec["phys"][k]["mean"])
+        m = m * (1 + np.sign(m) * ce)
+        x = R[:, i] + m + it(spec["phys"][k]["sd"]) * clip(rng.standard_normal(n))
+        out[:, i] = np.clip(np.floor(x + rng.uniform(0, 1, n)), 0, 100)
+    eta, gam, mu = it(spec["eta"]), it(spec["gam"]), it(spec["mu"])
+    M = np.exp(eta * clip(rng.standard_normal(n)) - eta ** 2 / 2)  # the player's good / poor learning year
+    d = clip(rng.standard_normal(n))                               # the player's declining year (mature ages)
+    g = clip(rng.standard_normal((n, spec["ngroups"])))
+    for j, k in enumerate(SKILLS):
+        i = KEYS.index(k)
+        e = gam * g[:, spec["group"][j]] + np.sqrt(1 - gam ** 2) * clip(rng.standard_normal(n))
+        L = np.maximum(0, it(spec["a"][k]) + it(spec["sigma"][k]) * e) * M * (1 + ce)
+        v = mu * d + np.sqrt(1 - mu ** 2) * clip(rng.standard_normal(n))
+        Rg = np.maximum(0, it(spec["rho"][k]) + it(spec["tau"][k]) * v) * (1 - ce)
+        out[:, i] = np.clip(np.floor(R[:, i] + L - Rg + rng.uniform(0, 1, n)), 0, 100)
+    return out
+
+
+def selftest(spec, n=200_000, age=21):
+    rng = np.random.default_rng(21)
+    R = np.full((n, 14), 50.0)
+    d = step(spec, R, np.full(n, float(age)), rng) - 50
+    return {"age": age, "mean": [round(float(v), 3) for v in d.mean(0)], "sd": [round(float(v), 3) for v in d.std(0)]}
+
+
+VARIANTS = {
+    "V3": dict(phys="R8L", sigma=piece({19: 8, 23: 8, 25: 7, 28: 6.5, 31: 5, 34: 3.5, 40: 3}),
+               open=piece({19: -0.4, 25: -0.8, 28: -1.2, 32: -1.4, 36: -1.5, 40: -1.5}),
+               eta=piece({19: 0.6, 25: 0.65, 29: 0.7, 34: 0.5, 40: 0.5}),
+               tau=piece({19: 0, 23: 0, 24: 0.8, 26: 2.8, 28: 3.6, 31: 4.0, 40: 3.6})),
+    "V4": dict(phys="R8L", skill_from_r8l_at=24, sigma=piece({19: 8, 23: 8, 25: 7.5, 28: 7, 31: 5, 34: 3.5, 40: 3}),
+               open=piece({19: -0.4, 25: -0.9, 28: -1.3, 32: -1.5, 36: -1.6, 40: -1.6}),
+               eta=piece({19: 0.6, 24: 0.75, 29: 0.8, 34: 0.55, 40: 0.5}),
+               tau=piece({19: 0, 24: 0, 26: 0.8, 28: 2.0, 31: 3.2, 40: 3.4})),
+    "V5": dict(phys="R8L", skill_from_r8l_at=24, sigma=piece({19: 8, 23: 8, 25: 8, 28: 8, 31: 5.5, 34: 3.5, 40: 3}),
+               open=piece({19: -0.4, 25: -1.0, 28: -1.5, 32: -1.6, 36: -1.7, 40: -1.7}),
+               eta=piece({19: 0.6, 24: 0.85, 29: 0.9, 34: 0.6, 40: 0.5}),
+               tau=piece({19: 0, 24: 0, 26: 0.8, 28: 2.0, 31: 3.2, 40: 3.4})),
+    "V6": dict(phys="R8L", skill_from_r8l_at=24, sigma=piece({19: 8, 23: 8, 25: 8, 28: 8, 31: 5.5, 34: 3.5, 40: 3}),
+               open=piece({19: -0.4, 25: -1.0, 28: -1.5, 32: -1.6, 36: -1.7, 40: -1.7}),
+               eta=piece({19: 0.7, 24: 1.0, 29: 1.0, 34: 0.7, 40: 0.6}),
+               mu=piece({19: 0.95, 40: 0.95}),
+               tau=piece({19: 0, 24: 0.5, 26: 2.5, 28: 3.5, 31: 4.0, 40: 4.0})),
+    # native candidates (fixed-player readout: EVIDENCE_G8 sec 2): V6, with the verified (R8L) or Playground physical path
+    "PX6": dict(phys="R8L", skill_from_r8l_at=24, sigma=piece({19: 8, 23: 8, 25: 8, 28: 8, 31: 5.5, 34: 3.5, 40: 3}),
+                open=piece({19: -0.4, 25: -1.0, 28: -1.5, 32: -1.6, 36: -1.7, 40: -1.7}),
+                eta=piece({19: 0.7, 24: 1.0, 29: 1.0, 34: 0.7, 40: 0.6}), mu=piece({19: 0.95, 40: 0.95}),
+                tau=piece({19: 0, 24: 0.5, 26: 2.5, 28: 3.5, 31: 4.0, 40: 4.0})),
+    "V7": dict(phys="R8L", skill_from_r8l_at=24, sigma=piece({19: 8, 23: 8, 25: 8.5, 28: 9, 31: 6, 34: 3.5, 40: 3}),
+               open=piece({19: -0.4, 25: -1.1, 28: -1.6, 32: -1.7, 36: -1.8, 40: -1.8}),
+               eta=piece({19: 0.7, 24: 1.1, 29: 1.1, 34: 0.7, 40: 0.6}), gam=piece({19: 0.55, 40: 0.55}),
+               mu=piece({19: 0.95, 40: 0.95}),
+               tau=piece({19: 0, 24: 0.8, 26: 3.0, 28: 4.0, 31: 4.5, 40: 4.5})),
+}
+
+VARIANTS["PX6B"] = {**VARIANTS["PX6"], "phys": "OLD"}
+
+if __name__ == "__main__":
+    out = Path(sys.argv[1])
+    out.mkdir(parents=True, exist_ok=True)
+    for nm in sys.argv[2:]:
+        s = build(nm, **VARIANTS[nm])
+        (out / f"{nm}.json").write_text(json.dumps(s, separators=(",", ":")))
+        print(nm, "selftest mean", s["selftest"]["mean"])
+        print(nm, "selftest sd  ", s["selftest"]["sd"])

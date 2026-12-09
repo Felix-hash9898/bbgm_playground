@@ -160,9 +160,122 @@ const developOld = (ratings: PlayerRatings, age: number, coachingLevel: number) 
 	}
 };
 
+// ---------------------------------------------------------------- OFF (zengm-games/zengm a94224c6e, verbatim behaviour)
+const offShoot = (age: number) => (age <= 27 ? 0 : age <= 29 ? 0.5 : age <= 31 ? 1.5 : 2);
+const offFormulas: Record<Key, RatingFormula> = {
+	stre: { ageModifier: () => 0, changeLimits: () => [-Infinity, Infinity] },
+	spd: {
+		ageModifier: (age) => (age <= 27 ? 0 : age <= 30 ? -2 : age <= 35 ? -3 : age <= 40 ? -4 : -8),
+		changeLimits: () => [-12, 2],
+	},
+	jmp: {
+		ageModifier: (age) => (age <= 26 ? 0 : age <= 30 ? -3 : age <= 35 ? -4 : age <= 40 ? -5 : -10),
+		changeLimits: () => [-12, 2],
+	},
+	endu: {
+		ageModifier: (age) =>
+			age <= 23 ? random.uniform(0, 9) : age <= 30 ? 0 : age <= 35 ? -2 : age <= 40 ? -4 : -8,
+		changeLimits: () => [-11, 19],
+	},
+	dnk: { ageModifier: (age) => (age <= 27 ? 0 : 0.5), changeLimits: () => [-3, 13] },
+	ins: { ageModifier: offShoot, changeLimits: () => [-3, 13] },
+	ft: { ageModifier: offShoot, changeLimits: () => [-3, 13] },
+	fg: { ageModifier: offShoot, changeLimits: () => [-3, 13] },
+	tp: { ageModifier: offShoot, changeLimits: () => [-3, 13] },
+	oiq: {
+		ageModifier: (age) =>
+			age <= 21 ? 4 : age <= 23 ? 3 : age <= 27 ? 0 : age <= 29 ? 0.5 : age <= 31 ? 1.5 : 2,
+		changeLimits: (age) => (age >= 24 ? [-3, 9] : [-3, 7 + 5 * (24 - age)]),
+	},
+	diq: {
+		ageModifier: (age) =>
+			age <= 21 ? 4 : age <= 23 ? 3 : age <= 27 ? 0 : age <= 29 ? 0.5 : age <= 31 ? 1.5 : 2,
+		changeLimits: (age) => (age >= 24 ? [-3, 9] : [-3, 7 + 5 * (24 - age)]),
+	},
+	drb: { ageModifier: offShoot, changeLimits: () => [-2, 5] },
+	pss: { ageModifier: offShoot, changeLimits: () => [-2, 5] },
+	reb: { ageModifier: offShoot, changeLimits: () => [-2, 5] },
+};
+const offBaseChange = (age: number, coachingLevel: number): number => {
+	let val =
+		age <= 21 ? 2 : age <= 25 ? 1 : age <= 27 ? 0 : age <= 29 ? -1 : age <= 31 ? -2 : age <= 34 ? -3 : age <= 40 ? -4 : age <= 43 ? -5 : -6;
+	if (age <= 23) {
+		val += helpers.bound(random.realGauss(0, 5), -4, 20);
+	} else if (age <= 25) {
+		val += helpers.bound(random.realGauss(0, 5), -4, 10);
+	} else {
+		val += helpers.bound(random.realGauss(0, 3), -2, 4);
+	}
+	val *= 1 + (val > 0 ? 1 : -1) * coachingEffect(coachingLevel);
+	return val;
+};
+const developOfficial = (ratings: PlayerRatings, age: number, coachingLevel: number) => {
+	growHeight(ratings, age);
+	const baseChange = offBaseChange(age, coachingLevel);
+	for (const key of helpers.keys(offFormulas)) {
+		const f = offFormulas[key];
+		const lim = f.changeLimits(age);
+		ratings[key] = limitRating(
+			ratings[key] + helpers.bound((baseChange + f.ageModifier(age)) * random.uniform(0.4, 1.4), lim[0], lim[1]),
+		);
+	}
+};
+
+// ---------------------------------------------------------------- PX (Growth G8, scripts/800_g8_px.py; same draws order)
+// Physical: delta = m + s z.  Skills: delta = L - R, L = max(0, a + sigma (gam g_G + sqrt(1 - gam^2) u)) * M (learning,
+// never negative; M = exp(eta c - eta^2 / 2) is the player's good or poor learning year), R = max(0, rho + tau v)
+// (regression, never negative; v = mu d + sqrt(1 - mu^2) w, d the player's declining year).  Coaching: L (1 + ce),
+// R (1 - ce), physical mean as PD.  Unbiased rounding floor(x + U).
+type PXSpec = {
+	knots: number[];
+	skills: Key[];
+	group: number[];
+	ngroups: number;
+	eta: number[];
+	gam: number[];
+	mu: number[];
+	phys: Record<string, { mean: number[]; sd: number[] }>;
+	a: Record<string, number[]>;
+	sigma: Record<string, number[]>;
+	rho: Record<string, number[]>;
+	tau: Record<string, number[]>;
+};
+const PHYS_KEYS: Key[] = ["stre", "spd", "jmp", "endu"];
+const developPX = (ratings: PlayerRatings, age: number, coachingLevel: number) => {
+	const P = spec as unknown as PXSpec;
+	growHeight(ratings, age);
+	const ce = coachingEffect(coachingLevel);
+	for (const key of PHYS_KEYS) {
+		let m = interp(age, P.phys[key]!.mean);
+		m *= 1 + (m > 0 ? 1 : -1) * ce;
+		const x = ratings[key] + m + interp(age, P.phys[key]!.sd) * clip3(random.realGauss(0, 1));
+		ratings[key] = limitRating(Math.floor(x + Math.random()));
+	}
+	const eta = interp(age, P.eta);
+	const gam = interp(age, P.gam);
+	const mu = interp(age, P.mu);
+	const M = Math.exp(eta * clip3(random.realGauss(0, 1)) - (eta * eta) / 2);
+	const d = clip3(random.realGauss(0, 1));
+	const g: number[] = [];
+	for (let i = 0; i < P.ngroups; i++) {
+		g.push(clip3(random.realGauss(0, 1)));
+	}
+	P.skills.forEach((key, j) => {
+		const e = gam * g[P.group[j]!]! + Math.sqrt(1 - gam * gam) * clip3(random.realGauss(0, 1));
+		const L = Math.max(0, interp(age, P.a[key]!) + interp(age, P.sigma[key]!) * e) * M * (1 + ce);
+		const v = mu * d + Math.sqrt(1 - mu * mu) * clip3(random.realGauss(0, 1));
+		const R = Math.max(0, interp(age, P.rho[key]!) + interp(age, P.tau[key]!) * v) * (1 - ce);
+		ratings[key] = limitRating(Math.floor(ratings[key] + L - R + Math.random()));
+	});
+};
+
 const developSeason = (ratings: PlayerRatings, age: number, coachingLevel: number) => {
 	if (preDraft || S.name === "OLD") {
 		developOld(ratings, age, coachingLevel);
+	} else if (S.name === "OFF") {
+		developOfficial(ratings, age, coachingLevel);
+	} else if ((spec as { family?: string }).family === "PX") {
+		developPX(ratings, age, coachingLevel);
 	} else {
 		developPD(ratings, age, coachingLevel);
 	}
