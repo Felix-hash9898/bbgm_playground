@@ -167,6 +167,7 @@ def main(arms):
         out("B4", "technical rises >= 8 at 21-27: share keeping >= half after 2 years", fmt({a: v[a] for a in ["OLD"] + arms if a in v}),
             ">= 0.80", verdicts(v, lambda x: x >= .8, arms))
     b5(arms)
+    b3_direct(arms)
     b6(arms)
     # ---------------- C. veterans
     vf = pd.read_csv(G7 / f"vet_ft{SUF}.csv")
@@ -391,6 +392,36 @@ def b5_reference():
         band = "1-5" if pb <= 5 else "6-14" if pb <= 14 else "15-30" if pb <= 30 else "31-60"
         rows.append({"band": band, "elite": bool(ks.elite.any()), "fail": not bool(ks[ks.season >= D + 4].reg.any())})
     return pd.DataFrame(rows).groupby("band").agg(n=("elite", "size"), elite=("elite", "mean"), fail=("fail", "mean"))
+
+
+def b3_direct(arms):
+    """Same-player rank persistence over five seasons: corr of season-standardized BPM at age a and a+5 (1000+ min both)."""
+    sim = pd.read_parquet(PANEL, columns=["arm", "start", "seed", "pid", "season", "age", "min", "bpm"])
+    sim = sim[sim.arm.isin(arms)].copy()
+    sim["lg"] = sim.arm + sim.start.astype(str) + sim.seed.astype(str)
+    sim["key"] = sim.lg + "_" + sim.pid.astype(str)
+    sim["mp82"] = sim["min"]
+    r = pd.read_parquet(ROOT / "data/nba_player_seasons.parquet", columns=["slug", "season", "age", "min", "bpm", "team_games"])
+    r = r[r.season >= 1985].groupby(["slug", "season"], as_index=False).agg(age=("age", "first"), min=("min", "sum"), bpm=("bpm", "mean"), team_games=("team_games", "max"))
+    r["mp82"] = r["min"] * 82 / r.groupby("season").team_games.transform("max")
+    r["key"], r["arm"], r["lg"] = r.slug, "NBA", "NBA"
+    rng = np.random.default_rng(1)
+    for a0 in (21, 22, 23, 25):
+        est, se = {}, {}
+        for d0 in (r, sim):
+            d = d0[(d0.mp82 >= 1000) & d0.bpm.notna()].copy()
+            g = d.groupby(["lg", "season"]).bpm
+            d["z"] = (d.bpm - g.transform("mean")) / g.transform("std")
+            x = d[d.age == a0][["key", "arm", "lg", "z"]].merge(d[d.age == a0 + 5][["key", "z"]], on="key", suffixes=("0", "1"))
+            for arm, y in x.groupby("arm"):
+                grp = y.lg if arm != "NBA" else y.key
+                idx = y.groupby(grp).indices
+                keys = list(idx)
+                bs = [np.corrcoef(*y.iloc[np.concatenate([idx[keys[i]] for i in rng.integers(0, len(keys), len(keys))])][["z0", "z1"]].values.T)[0, 1] for _ in range(200)]
+                est[arm], se[arm] = y.z0.corr(y.z1), float(np.std(bs))
+        z = {a: (est[a] - est["NBA"]) / np.hypot(se[a], se["NBA"]) for a in arms if a in est}
+        out("B3''", f"same-player rank persistence corr(z-BPM at {a0}, at {a0 + 5}): NBA {est['NBA']:.3f} (se {se['NBA']:.3f}); " + fmt({a: est[a] for a in arms if a in est}),
+            "z " + fmt(z, 2), "|z| <= 2", verdicts(z, lambda v: abs(v) <= 2, arms))
 
 
 def b6(arms):

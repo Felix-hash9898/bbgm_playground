@@ -47,6 +47,9 @@ AUDIT_RUN = AUD / "native/run_47738518202"
 DEV = [(2011, 201111), (2011, 201129), (2016, 201611), (2016, 201629), (2018, 201811), (2018, 201829)]
 HOLDOUT = [(2011, 201147), (2011, 201163), (2016, 201647), (2016, 201663), (2018, 201847), (2018, 201863)]
 CELLS = {"holdout": HOLDOUT, "all": DEV + HOLDOUT}.get(os.environ.get("G7_CELLS", ""), DEV)
+# explicit cells (fresh held-out): G7_CELL_LIST=2011:201177,2016:201677,...
+if os.environ.get("G7_CELL_LIST"):
+    CELLS = [tuple(int(v) for v in c.split(":")) for c in os.environ["G7_CELL_LIST"].split(",")]
 BASE_RUN = Path(os.environ["G7_BASE_RUN"]) if os.environ.get("G7_BASE_RUN") else AUDIT_RUN
 # pooled replay (G7_CELLS=all): every run directory to search for a cell, ':'-separated
 SEARCH = [Path(x) for x in os.environ.get("G7_RUNS", "").split(":") if x]
