@@ -239,6 +239,9 @@ type PXSpec = {
 	sigma: Record<string, number[]>;
 	rho: Record<string, number[]>;
 	tau: Record<string, number[]>;
+	// learning shift of the non-reading skills per 10 points of reading (mean oiq, diq, before this year) above iq_ref
+	iq_learn?: number[];
+	iq_ref?: number;
 };
 const PHYS_KEYS: Key[] = ["stre", "spd", "jmp", "endu"];
 const developPX = (ratings: PlayerRatings, age: number, coachingLevel: number) => {
@@ -260,9 +263,11 @@ const developPX = (ratings: PlayerRatings, age: number, coachingLevel: number) =
 	for (let i = 0; i < P.ngroups; i++) {
 		g.push(clip3(random.realGauss(0, 1)));
 	}
+	const iqShift = P.iq_learn ? (interp(age, P.iq_learn) * ((ratings.oiq + ratings.diq) / 2 - (P.iq_ref ?? 55))) / 10 : 0;
 	P.skills.forEach((key, j) => {
+		const sh = key === "oiq" || key === "diq" ? 0 : iqShift;
 		const e = gam * g[P.group[j]!]! + Math.sqrt(1 - gam * gam) * clip3(random.realGauss(0, 1));
-		const L = Math.max(0, interp(age, P.a[key]!) + interp(age, P.sigma[key]!) * e) * M * (1 + ce);
+		const L = Math.max(0, interp(age, P.a[key]!) + sh + interp(age, P.sigma[key]!) * e) * M * (1 + ce);
 		const v = mu * d + Math.sqrt(1 - mu * mu) * clip3(random.realGauss(0, 1));
 		const R = Math.max(0, interp(age, P.rho[key]!) + interp(age, P.tau[key]!) * v) * (1 - ce);
 		ratings[key] = limitRating(Math.floor(ratings[key] + L - R + Math.random()));

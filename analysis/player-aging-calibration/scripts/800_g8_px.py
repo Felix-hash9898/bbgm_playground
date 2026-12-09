@@ -102,7 +102,10 @@ def build(name, phys="R8L", skill_from_r8l_at=None, **over):
             om[k] = [o if x < skill_from_r8l_at else r for x, o, r in zip(KNOTS, om[k], r8)]
     spec = {"name": name, "family": "PX", "keys": KEYS, "knots": KNOTS, "skills": SKILLS,
             "group": [GROUP[k] for k in SKILLS], "ngroups": 4, "eta": p["eta"], "gam": p["gam"], "mu": p["mu"],
-            "phys": {}, "a": {}, "sigma": {}, "rho": {}, "tau": {}}
+            "phys": {}, "a": {}, "sigma": {}, "rho": {}, "tau": {},
+            # learning shift of the non-reading skills per 10 points of the player's reading (mean of oiq, diq) above
+            # `iq_ref`: basketball sense keeps a mature player learning (absent = 0)
+            "iq_learn": p.get("iq_learn", [0.0] * len(KNOTS)), "iq_ref": p.get("iq_ref", 55.0)}
     for k in PHYS:
         if phys == "R8L":  # verified physical stability (EVIDENCE R6-R8)
             m = [float(np.interp(x, R8L["knots"], R8L["mean"][k])) for x in KNOTS]
@@ -139,10 +142,13 @@ def step(spec, R, age, rng, ce=0.0):
     M = np.exp(eta * clip(rng.standard_normal(n)) - eta ** 2 / 2)  # the player's good / poor learning year
     d = clip(rng.standard_normal(n))                               # the player's declining year (mature ages)
     g = clip(rng.standard_normal((n, spec["ngroups"])))
+    iq = (R[:, KEYS.index("oiq")] + R[:, KEYS.index("diq")]) / 2
+    shift = it(spec.get("iq_learn", [0.0] * len(spec["knots"]))) * (iq - spec.get("iq_ref", 55.0)) / 10
     for j, k in enumerate(SKILLS):
         i = KEYS.index(k)
         e = gam * g[:, spec["group"][j]] + np.sqrt(1 - gam ** 2) * clip(rng.standard_normal(n))
-        L = np.maximum(0, it(spec["a"][k]) + it(spec["sigma"][k]) * e) * M * (1 + ce)
+        sh = 0.0 if k in ("oiq", "diq") else shift
+        L = np.maximum(0, it(spec["a"][k]) + sh + it(spec["sigma"][k]) * e) * M * (1 + ce)
         v = mu * d + np.sqrt(1 - mu ** 2) * clip(rng.standard_normal(n))
         Rg = np.maximum(0, it(spec["rho"][k]) + it(spec["tau"][k]) * v) * (1 - ce)
         out[:, i] = np.clip(np.floor(R[:, i] + L - Rg + rng.uniform(0, 1, n)), 0, 100)
@@ -186,6 +192,20 @@ VARIANTS = {
                tau=piece({19: 0, 24: 0.8, 26: 3.0, 28: 4.0, 31: 4.5, 40: 4.5})),
 }
 
+VARIANTS["PX7"] = {**VARIANTS["PX6"], "iq_sigma_scale": 0.75,
+                   "open": piece({19: -0.4, 25: -0.85, 28: -1.3, 32: -1.5, 36: -1.7, 40: -1.7}),
+                   "iq_learn": piece({19: 0, 21: 0, 23: 1.5, 29: 1.5, 33: 0.5, 36: 0, 40: 0})}
+VARIANTS["PX7a"] = {**VARIANTS["PX7"], "iq_learn": piece({19: 0, 21: 0, 23: 2.5, 29: 2.5, 33: 0.8, 36: 0, 40: 0})}
+VARIANTS["PX7n"] = {**VARIANTS["PX7"], "iq_learn": [0.0] * len(KNOTS)}
+VARIANTS["PX7b"] = {**VARIANTS["PX6"], "iq_sigma_scale": 0.55,
+                    "open": piece({19: -0.4, 24: -0.5, 27: -0.6, 30: -0.8, 33: -1.2, 36: -1.5, 40: -1.6}),
+                    "iq_learn": piece({19: 0, 21: 0, 23: 3, 30: 3, 33: 1, 36: 0, 40: 0}), "iq_ref": 50.0}
+VARIANTS["PX7c"] = {**VARIANTS["PX7b"], "sigma": piece({19: 8, 23: 8, 25: 8, 28: 8, 31: 6, 34: 4, 40: 3}),
+                    "open": piece({19: -0.4, 24: -0.4, 27: -0.45, 30: -0.6, 33: -1.0, 36: -1.4, 40: -1.6}),
+                    "tau": piece({19: 0, 24: 0.8, 26: 3.0, 28: 4.0, 31: 4.5, 40: 4.5})}
+VARIANTS["PX7d"] = {**VARIANTS["PX7b"], "tau": piece({19: 0, 24: 0, 26: 0.5, 28: 1.0, 31: 1.5, 40: 1.5})}
+VARIANTS["PX7e"] = {**VARIANTS["PX7b"], "tau": piece({19: 0, 24: 0, 26: 0.5, 28: 1.0, 31: 1.5, 40: 1.5}),
+                    "open": piece({19: -0.4, 24: -0.6, 27: -0.75, 30: -0.95, 33: -1.25, 36: -1.5, 40: -1.6})}
 VARIANTS["PX6B"] = {**VARIANTS["PX6"], "phys": "OLD"}
 
 if __name__ == "__main__":
