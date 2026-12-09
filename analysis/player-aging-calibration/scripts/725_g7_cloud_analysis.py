@@ -1,7 +1,7 @@
 """Growth round 8, study 25: the heavy 21-cell analysis, run in GitHub Actions (the local machine is too small).
 
 usage: 725_g7_cloud_analysis.py RUN_DIR [RUN_DIR ...]      (the downloaded native runs; the first one holds R8T)
-Arms OLD, PD9U, R8Q, R8L, R8T on 21 cells: 2011 / 2016 / 2018 openings x seeds 11 29 47 63 77 89 97.
+Arms (G7_PANEL_ARMS, default OLD PD9U R8Q R8L R8T) on 21 cells: 2011 / 2016 / 2018 openings x seeds 11 29 47 63 77 89 97.
   1. panel   710 ingest of every run (no base) + the audit's own OLD / PD9U development rows -> all21_player_years.parquet
   2. replay  714 audit estimators for PD9U R8Q R8L R8T on the 21 cells -> audit_replay_all21/
   3. studies 701 713 702 704 711 on the panel (suffix _all21)
@@ -20,7 +20,10 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 G7 = ROOT / "results/g7"
 PP = ROOT / "results/pd9u_independent/player_paths"
-ARMS = ["OLD", "PD9U", "R8Q", "R8L", "R8T"]
+ARMS = os.environ.get("G7_PANEL_ARMS", "OLD,PD9U,R8Q,R8L,R8T").split(",")
+REPLAY = os.environ.get("G7_REPLAY_ARMS", "PD9U,R8Q,R8L,R8T").split(",")
+ACCEPT = os.environ.get("G7_ACCEPT_ARMS", "PD9U,R8Q,R8L,R8T").split(",")
+CASES = os.environ.get("G7_CASE_ARMS", "OLD,PD9U,R8L,R8T")
 CELLS = [(y, int(f"{y}{s}")) for y in (2011, 2016, 2018) for s in ("11", "29", "47", "63", "77", "89", "97")]
 PANEL = G7 / "all21_player_years.parquet"
 LOGS = G7 / "cloud_logs"
@@ -57,18 +60,18 @@ def build_panel(dirs):
 def main(dirs):
     build_panel(dirs)
     cl = ",".join(f"{y}:{s}" for y, s in CELLS)
-    step("714_replay", "714_g7_audit_replay.py", [dirs[0], "PD9U", "R8Q", "R8L", "R8T"],
+    step("714_replay", "714_g7_audit_replay.py", [dirs[0], *REPLAY],
          {"G7_CELL_LIST": cl, "G7_RUNS": ":".join(dirs), "G7_REPLAY_OUT": "results/g7/audit_replay_all21"})
     env = {"G7_NATIVE": "1", "G7_PANEL": str(PANEL), "G7_SUFFIX": "_all21"}
     for name, script in (("701", "701_g7_change_persistence.py"), ("713", "713_g7_permanent_z.py"),
                          ("702", "702_g7_skill_comovement.py"), ("704", "704_g7_vet_ft.py"),
                          ("711", "711_g7_native_checks.py")):
         step(name, script, (), env)
-    step("716_accept", "716_g7_acceptance.py", ["PD9U", "R8Q", "R8L", "R8T"],
+    step("716_accept", "716_g7_acceptance.py", ACCEPT,
          {**env, "G7_REPLAY_OUT": "results/g7/audit_replay_all21"})
     step("726_judge", "726_g7_judge_r8t.py", [str(PANEL)])
     step("722_cases", "722_g7_casebook_review.py", (),
-         {"G7_PANEL": str(PANEL), "G7_ARMS": "OLD,PD9U,R8L,R8T", "G7_OUT": str(G7 / "casebook_review_all21.md")})
+         {"G7_PANEL": str(PANEL), "G7_ARMS": CASES, "G7_OUT": str(G7 / "casebook_review_all21.md")})
 
 
 if __name__ == "__main__":
