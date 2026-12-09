@@ -1,0 +1,44 @@
+name: Codex frozen C4 mechanism audit
+
+on:
+  push:
+    branches: [research/bbgm-codex-c4-mechanisms-20261208]
+    paths:
+      - .github/workflows/codex-growth-c4-mechanisms.yml
+      - analysis/player-aging-calibration/independent-growth-codex/mechanisms/fixed_audit.mjs
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  STUDY: analysis/player-aging-calibration/independent-growth-codex
+  GROWTH_AUDIT_OUT: ${{ github.workspace }}/fixed-result
+
+jobs:
+  paired-ablations:
+    if: ${{ github.event.repository.private == false }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24.14.0"
+      - name: Verify the frozen inputs and run C4 pairs
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD:src)" = e57386bdde1509a7427c5c4033beb61aa24a6a7b
+          python3 -c 'import hashlib,json,sys; from pathlib import Path; d=json.load(open(sys.argv[1])); assert all(hashlib.sha256(Path(p).read_bytes()).hexdigest() == h for p,h in d["sha256"].items())' "$STUDY/next/ENTRY_FIXED_FREEZE.json"
+          node --test --test-concurrency=1 "$STUDY/next/continuousGrowth.test.mjs" "$STUDY/next/adaptiveGrowth.test.mjs" "$STUDY/next/roleGrowth.test.mjs" "$STUDY/next/entryGrowth.test.mjs"
+          node "$STUDY/mechanisms/fixed_audit.mjs"
+          git rev-parse HEAD HEAD:src > "$GROWTH_AUDIT_OUT/source.txt"
+          cd "$GROWTH_AUDIT_OUT"
+          sha256sum paths.csv.gz one_step.csv.gz design.json > sha256.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: c4-paired-ablations
+          path: fixed-result
+          retention-days: 20
