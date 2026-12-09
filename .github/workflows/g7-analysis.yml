@@ -1,4 +1,4 @@
-name: Growth R8Y/R8Z/R8N 21-cell analysis (audit replay, acceptance, box gaps, casebook)
+name: Growth final confirmation analysis (R8N vs R8L on 42 pooled cells)
 
 on:
   push:
@@ -13,13 +13,14 @@ permissions:
 
 env:
   STUDY: analysis/player-aging-calibration
-  # the R8Y/R8Z/R8N run first (the replay's candidate run), then every run holding a needed cell
-  G7_PANEL_ARMS: OLD,PD9U,R8Q,R8L,R8W,R8Y,R8Z,R8N
-  G7_REPLAY_ARMS: PD9U,R8L,R8Y,R8Z,R8N
-  G7_ACCEPT_ARMS: PD9U,R8Q,R8L,R8Y,R8Z,R8N
-  G7_CASE_ARMS: PD9U,R8L,R8Z,R8N
-  G7_BOX_ARMS: PD9U,R8L,R8Y,R8Z,R8N
-  RUNS: "48237102537 48229728910 47905072036 47906332365 48199900639 48175796006 48181259482"
+  # the confirmation run first (the replay's candidate run), then every run holding a needed cell; 21 old + 21 new seeds
+  G7_PANEL_ARMS: OLD,PD9U,R8L,R8N
+  G7_SEEDS: 11,29,47,63,77,89,97,13,31,53,71,83,91,99
+  G7_REPLAY_ARMS: PD9U,R8L,R8N
+  G7_ACCEPT_ARMS: PD9U,R8L,R8N
+  G7_CASE_ARMS: PD9U,R8L,R8N
+  G7_BOX_ARMS: PD9U,R8L,R8N
+  RUNS: "48248910481 48237102537 47905072036 47906332365 48199900639 48181259482"
 
 jobs:
   analysis:
