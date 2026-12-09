@@ -42,6 +42,9 @@ def main(dirs):
     step("801_c4", "801_g8_experience.py", [G8 / "experience_c4.csv", *panels], {"G8_CELLS": c4})
     hold = ",".join(f"{y}:{y}{s}" for y in (2011, 2016, 2018) for s in (71, 89))  # holdout seeds (OLD and PX7e)
     step("801_hold", "801_g8_experience.py", [G8 / "experience_hold.csv", *panels], {"G8_CELLS": hold})
+    # the PD9U independent audits' acceptance checks (study 804), arms with full native columns only
+    step("804_audit", "804_g8_audit_checks.py", [G8 / "audit_checks.csv", *[p for p in panels if "codex" not in str(p)]],
+         {"G8_ARMS": os.environ.get("G8_AUDIT_ARMS", "OLD,PD9U,R8L,PX8d,PX8h")})
     # real-player careers (study 722) for every arm on its cells: Playground / R8L / G8 arms on 12 cells, C4 on its 6
     cols = ["arm", "start", "seed", "slug", "season", "age", "min", "bpm", "ovr", "pot", "last_team"] + [
         f"r_{k}" for k in ["ins", "dnk", "ft", "fg", "tp", "oiq", "diq", "drb", "pss", "reb", "spd", "jmp", "stre", "endu"]]

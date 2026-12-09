@@ -15,7 +15,8 @@ env:
   STUDY: analysis/player-aging-calibration
   # run id : arms to take from it (only cells that passed)
   SOURCES: "48412680758:OFF 48413201713:PX6,PX6B 48417907734:PX7e 48420932764:PX7e 48421565575:PX8d 48426018153:PX8h"
-  G8_CASE_ARMS: OLD,R8L,C4,OFF,PX8d,PX8h
+  G8_CASE_ARMS: OLD,PD9U,R8L,C4,PX8h
+  G8_AUDIT_ARMS: OLD,PD9U,R8L,PX8d,PX8h
 
 jobs:
   analysis:
