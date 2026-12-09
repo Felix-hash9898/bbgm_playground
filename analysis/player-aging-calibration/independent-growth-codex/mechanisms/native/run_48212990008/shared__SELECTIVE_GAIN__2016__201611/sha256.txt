@@ -1,0 +1,2 @@
+c4b8094be9f6a31fd163b2179a9d8b8500d67ff2ba42c0f6122c38ecd55424b0  full__2016__SELECTIVE_GAIN__201611.json.gz
+b331f5ceab5c4eba528d6dc1d2ea7cc5325db645661c36fd9268e5d3d6a95e0b  selftest.json

@@ -1,0 +1,14 @@
+{
+  "phase": "independent holdout",
+  "control_run": 48208784675,
+  "control_commit": "01d099de8786b3d5366b6d13af3603f4f97cf55d",
+  "candidate_run": 48212990008,
+  "candidate_commit": "b631d9e27f2516a598d21430cc2f64bbc3c37513",
+  "arms": [
+    "SELECTIVE_GAIN"
+  ],
+  "cells": [
+    "2011/201111",
+    "2016/201611"
+  ]
+}

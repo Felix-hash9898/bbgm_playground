@@ -11,3 +11,7 @@
 5. 运行 `Rscript plot_scoring_paths.R results/fixed/scoring_paths.csv results/fixed/scoring_paths.png` 绘制固定输入的两种尾部。
 
 主要统计定义以及开局控制集中在 [根因报告](CAUSAL_FINDINGS.md) 和 [独立留验协议](NEW_HOLDOUT.md)。固定球员档案和原生多赛季档案含完整输出，生成的评分表用于常规复查。
+
+## 独立留验与归档
+
+[独立留验结论](HOLDOUT_FINDINGS.md) 列出 C4 与技术修复的成对表现和本轮决策。云端评分入口为 `cloud-score.sh`，由校准和留验工作流调用。固定输入、校准联盟、留验联盟和评分结果分别由 [归档清单](FINAL_EVIDENCE.json) 标识。完整工作流产物已在这个工作区的 `native` 和 `results` 目录保存。

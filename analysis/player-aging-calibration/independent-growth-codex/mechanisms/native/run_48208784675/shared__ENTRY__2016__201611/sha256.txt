@@ -1,0 +1,2 @@
+63a150c5ee840514ee06f6956fb386e5d4fb947bb50b0b950eb2eee1cd565ec9  full__2016__ENTRY__201611.json.gz
+a096d8c2b4568c3db0601ef02d594d4dd98fb0fae3f5bb3d27fd0cbc3561a676  selftest.json
