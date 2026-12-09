@@ -1,0 +1,119 @@
+name: Codex C4 selected repair independent holdout
+
+on:
+  push:
+    branches: [research/bbgm-codex-c4-mechanisms-20261208]
+    paths:
+      - .github/workflows/codex-growth-c4-selected-repair.yml
+      - analysis/player-aging-calibration/independent-growth-codex/mechanisms/SELECTED_REPAIR.json
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+env:
+  HUSKY: "0"
+  STUDY: analysis/player-aging-calibration/independent-growth-codex
+  PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+  AUDIT: analysis/player-aging-calibration/independent-growth-codex/mechanisms
+  SCORE_ROOT: ${{ github.workspace }}/c4-holdout-score
+
+jobs:
+  native:
+    if: ${{ github.event.repository.private == false }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        include:
+          - { start: 2011, seed: 201111 }
+          - { start: 2016, seed: 201611 }
+    env:
+      GROWTH_RD_START: ${{ matrix.start }}
+      GROWTH_RD_SEED: ${{ matrix.seed }}
+      GROWTH_RD_YEARS: 10
+      GROWTH_AUDIT_OPENING: shared
+      GROWTH_RD_OUT: ${{ github.workspace }}/league-result
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.33.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24.14.0"
+      - name: Verify the selected repair before opening the holdout
+        run: |
+          set -euo pipefail
+          arm=$(python3 -c 'import hashlib,json,sys; from pathlib import Path; d=json.load(open(sys.argv[1])); assert all(hashlib.sha256(Path(p).read_bytes()).hexdigest() == h for p,h in d["sha256"].items()); print(d["arm"])' "$STUDY/mechanisms/SELECTED_REPAIR.json")
+          printf 'GROWTH_RD_ARM=%s\n' "$arm" >> "$GITHUB_ENV"
+      - name: Prepare only the transient Growth overlay
+        run: |
+          pnpm install --frozen-lockfile
+          node --run pre-test
+          python3 "$STUDY/mechanisms/install_candidate.py" --repo "$GITHUB_WORKSPACE" --arm "$GROWTH_RD_ARM"
+      - name: Run and record the native basketball worker
+        run: |
+          set -euo pipefail
+          mkdir -p "$GROWTH_RD_OUT"
+          git rev-parse HEAD HEAD:src > "$GROWTH_RD_OUT/source.txt"
+          engine=(src/worker/core/player/{develop,developSeason,developSeason.basketball,independentGrowth,independentGrowthAdapter,continuousGrowth,adaptiveGrowth,roleGrowth}.ts)
+          sha256sum "$STUDY/cloud/nativeGrowth.test.ts" "$STUDY/cloud/expected_openings.json" "${engine[@]}" >> "$GROWTH_RD_OUT/source.txt"
+          printf '%s\n' "$GITHUB_RUN_ID" "$GROWTH_RD_ARM" "$GROWTH_RD_START" "$GROWTH_RD_SEED" "$GROWTH_RD_YEARS" "$GROWTH_AUDIT_OPENING" > "$GROWTH_RD_OUT/cell.txt"
+          node --expose-gc node_modules/vitest/vitest.mjs run --project basketball --maxWorkers=1 --no-file-parallelism "$STUDY/cloud/nativeGrowth.test.ts" 2>&1 | tee "$GROWTH_RD_OUT/vitest.log"
+          cd "$GROWTH_RD_OUT"
+          sha256sum full__*.json.gz selftest.json > sha256.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shared__${{ env.GROWTH_RD_ARM }}__${{ matrix.start }}__${{ matrix.seed }}
+          path: league-result
+          retention-days: 20
+
+  score-holdout:
+    needs: native
+    runs-on: ubuntu-24.04
+    timeout-minutes: 14
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 48208784675
+          pattern: shared__ENTRY__*
+          path: ${{ env.SCORE_ROOT }}/control
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: shared__*
+          path: ${{ env.SCORE_ROOT }}/candidate
+      - name: Verify and score the matched holdout careers
+        run: |
+          set -euo pipefail
+          arm=$(jq -er .arm "$AUDIT/SELECTED_REPAIR.json")
+          jq -n --arg arm "$arm" --arg sha "$GITHUB_SHA" --argjson run "$GITHUB_RUN_ID" '
+            {phase:"independent holdout",control_run:48208784675,
+             control_commit:"01d099de8786b3d5366b6d13af3603f4f97cf55d",
+             candidate_run:$run,candidate_commit:$sha,arms:[$arm],
+             cells:["2011/201111","2016/201611"]}' > "$AUDIT/CLOUD_SCORE_REQUEST.json"
+          python -m pip install numpy==2.5.5 pandas==3.1.2 pyarrow==26.0.1
+          bash "$AUDIT/cloud-score.sh" "$SCORE_ROOT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: c4-independent-holdout-score
+          path: ${{ env.SCORE_ROOT }}/results
+          retention-days: 20

@@ -1,0 +1,22 @@
+{
+  "arm": "SELECTIVE_GAIN",
+  "calibration_run": 48210971520,
+  "scoring_run": 48212555860,
+  "control_run": 48208784675,
+  "cells": [
+    "2011/201111",
+    "2016/201611"
+  ],
+  "sha256": {
+    "analysis/player-aging-calibration/independent-growth-codex/mechanisms/SELECTED_REPAIR.md": "0780c450cc342f36cc2520144affdf21dd7d2d8d7f9032b7ae2350498cbc1011",
+    "analysis/player-aging-calibration/independent-growth-codex/mechanisms/NEW_HOLDOUT.md": "360e14fff3f6cc542f3dac603ffcdf83960c28160cb3d36ad731c9dc7acb772f",
+    "analysis/player-aging-calibration/independent-growth-codex/mechanisms/install_candidate.py": "34011cfb5a6db9d2207ce0b0e30d73fa480f182df3db2329bf93fb04c9c40800",
+    "analysis/player-aging-calibration/independent-growth-codex/mechanisms/selective-scoring.json": "b12d93f1f158e0a8241bba2604e4262c8268aaceb5ab454a42571658954137b6",
+    "analysis/player-aging-calibration/independent-growth-codex/mechanisms/cloud-score.sh": "fbac33755658a3f02030c143bd05a549fe35b5f368bbebe27500dab559416f2a",
+    "analysis/player-aging-calibration/independent-growth-codex/mechanisms/cloud-scoring-inputs.sha256": "2175df4a5cf388ffd96af2ff64f0860869498838670527d9ee62944cf1db0fc7",
+    "analysis/player-aging-calibration/independent-growth-codex/mechanisms/selected-repair-workflow.yml": "f380f2b3dad545fddaf86c106440ffa4ddaca3ceec83e7b9b933ab2470f410cd",
+    "analysis/player-aging-calibration/independent-growth-codex/mechanisms/results/selective-calibration/verified_cells.csv": "757b5cd38063160c839b7c5340bb31d4b948b18b67d6fe11e6ebf20888cf87d6",
+    "analysis/player-aging-calibration/independent-growth-codex/mechanisms/results/selective-calibration/scorecard/tech.csv": "491bd3f17b2b2d17cc6a9bf492b4da786ea76e3b3a8be1c646585dbe49a38211",
+    "analysis/player-aging-calibration/independent-growth-codex/mechanisms/results/selective-calibration/scorecard/competition.csv": "51f5d4a0733a501ee6c103c63b59b4aca909fd19e6da2d0683495d9dd67a2382"
+  }
+}
