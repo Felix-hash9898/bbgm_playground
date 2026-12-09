@@ -7,12 +7,15 @@ Codex archives, same schema, same openings and engine as OLD).  Outputs results/
 """
 import os
 import subprocess
+
+import pandas as pd
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 G8 = ROOT / "results/g8"
 LOG = G8 / "cloud_logs"
+CASE_ARMS = os.environ.get("G8_CASE_ARMS", "OLD,R8L,C4").split(",")
 
 
 def step(name, script, args, env=None):
@@ -37,6 +40,19 @@ def main(dirs):
     step("801_all", "801_g8_experience.py", [G8 / "experience_all.csv", *panels])
     step("801_12", "801_g8_experience.py", [G8 / "experience_12.csv", *panels], {"G8_CELLS": c12})
     step("801_c4", "801_g8_experience.py", [G8 / "experience_c4.csv", *panels], {"G8_CELLS": c4})
+    # real-player careers (study 722) for every arm on its cells: Playground / R8L / G8 arms on 12 cells, C4 on its 6
+    cols = ["arm", "start", "seed", "slug", "season", "age", "min", "bpm", "ovr", "pot", "last_team"] + [
+        f"r_{k}" for k in ["ins", "dnk", "ft", "fg", "tp", "oiq", "diq", "drb", "pss", "reb", "spd", "jmp", "stre", "endu"]]
+    keep = {(int(y), int(s)) for y, s in (c.split(":") for c in c12.split(","))}
+    parts = []
+    for p in panels:
+        t = pd.read_parquet(p, columns=cols)
+        t = t[pd.Series(list(zip(t.start, t.seed)), index=t.index).isin(keep) & t.arm.isin(CASE_ARMS)]
+        parts.append(t)
+    case = G8 / "case_panel.parquet"
+    pd.concat(parts, ignore_index=True).to_parquet(case, index=False)
+    step("722_cases", "722_g7_casebook_review.py", [], {"G7_PANEL": str(case), "G7_ARMS": ",".join(CASE_ARMS),
+                                                        "G7_OUT": str(G8 / "casebook_g8.md")})
 
 
 if __name__ == "__main__":
