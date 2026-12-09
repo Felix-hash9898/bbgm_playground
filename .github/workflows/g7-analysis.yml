@@ -21,7 +21,7 @@ env:
   G7_ACCEPT_ARMS: PD9U,R8L,R8N
   G7_CASE_ARMS: PD9U,R8L,R8N
   G7_BOX_ARMS: PD9U,R8L,R8N
-  RUNS: "48248910481 48237102537 47905072036 47906332365 48199900639 48181259482"
+  RUNS: "48248910481 48237102537 47905072036 48199900639 48181259482"
 
 jobs:
   analysis:
@@ -42,23 +42,19 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
+          # download only the cells the analysis uses (arm in G7_PANEL_ARMS, seed suffix in G7_SEEDS): whole-run
+          # downloads hit the account's artifact egress limit and overfilled the runner's memory
           for id in $RUNS; do
+            names=$(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs/$id/artifacts" --jq '.artifacts[].name' |
+              awk -F'__' -v arms=",$G7_PANEL_ARMS," -v seeds=",$G7_SEEDS," \
+                'NF == 4 && index(arms, "," $2 ",") && index(seeds, "," substr($4, 5) ",") {print}')
+            n=$(echo "$names" | grep -c . || true)
+            echo "$id: $n cells to download"
+            [ "$n" = 0 ] && continue
             mkdir -p "$STUDY/results/g7/native/run_$id"
-            gh run download "$id" --repo "$GITHUB_REPOSITORY" --dir "$STUDY/results/g7/native/run_$id"
-            # move aside the cells the analysis does not use (arm not in G7_PANEL_ARMS or seed suffix not in
-            # G7_SEEDS), so the ingest stays within the runner's memory
-            mkdir -p "$RUNNER_TEMP/unused/run_$id"
-            for d in "$STUDY/results/g7/native/run_$id"/*; do
-              name=$(basename "$d")
-              arm=$(echo "$name" | awk -F'__' 'NF == 4 {print $2}')
-              seed=$(echo "$name" | awk -F'__' 'NF == 4 {print substr($4, 5)}')
-              [ -z "$arm" ] && continue
-              keep=1
-              case ",$G7_PANEL_ARMS," in *",$arm,"*) ;; *) keep=0 ;; esac
-              case ",$G7_SEEDS," in *",$seed,"*) ;; *) keep=0 ;; esac
-              [ "$keep" = 1 ] || mv "$d" "$RUNNER_TEMP/unused/run_$id/"
-            done
-            echo "$id $(ls "$STUDY/results/g7/native/run_$id" | wc -l) cells kept"
+            args=()
+            for name in $names; do args+=(-n "$name"); done
+            gh run download "$id" --repo "$GITHUB_REPOSITORY" --dir "$STUDY/results/g7/native/run_$id" "${args[@]}"
           done
       - name: Analysis
         working-directory: ${{ env.STUDY }}
