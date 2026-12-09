@@ -10,13 +10,16 @@ import * as continuous from "./continuousGrowth.ts";
 import * as adaptive from "./adaptiveGrowth.ts";
 import * as role from "./roleGrowth.ts";
 import * as entry from "./entryGrowth.ts";
+import * as mature from "./matureGrowth.ts";
 
 const output = process.env.GROWTH_FIXED_OUT;
 if (!output || process.env.GITHUB_ACTIONS !== "true") {
 	throw new Error("Run the fixed multi-season experiment in the isolated cloud workflow.");
 }
 const variant = process.env.GROWTH_FIXED_VARIANT ?? "continuous";
-const sources = variant === "entry" ? ["fixed_profiles.json", "entry_profiles.json"] : ["fixed_profiles.json"];
+const sources = variant === "entry" || variant === "mature"
+	? ["fixed_profiles.json", "entry_profiles.json"]
+	: ["fixed_profiles.json"];
 const inputs = sources.map(file => readFileSync(new URL(file, import.meta.url), "utf8"));
 const profiles = inputs.flatMap(contents => JSON.parse(contents));
 const replications = 48;
@@ -48,6 +51,11 @@ const experiments = {
 		{ name: "CODEX_V5", model: v5 },
 		{ name: "ROLE", model: role },
 		{ name: "ENTRY", model: entry },
+	],
+	mature: [
+		{ name: "CODEX_V5", model: v5 },
+		{ name: "ENTRY", model: entry },
+		{ name: "MATURE", model: mature },
 	],
 };
 const candidates = experiments[variant];

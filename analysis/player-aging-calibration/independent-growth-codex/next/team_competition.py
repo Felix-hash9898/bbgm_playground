@@ -115,6 +115,30 @@ def player_competition(frame):
     return results.assign(minutes_share=results.minutes.div(overall))
 
 
+def player_production_spread(frame, nba):
+    """Compare the top and middle of game production over shared later seasons."""
+    stats = ["min", "pts", "fga", "fta", "tov"]
+    grouped = []
+    for (start, seed), league in frame.groupby(["start", "seed"]):
+        played = league[league.season_complete & league.regular_record & league.mp82.ge(750)]
+        last = min(played.season.max(), nba.season.max())
+        actual = nba[nba.season.between(start + 4, last) & nba.mp82.ge(750)]
+        simulated = played[played.season.between(start + 4, last)]
+        columns = ["arm", "season", *stats]
+        x = pd.concat([simulated[columns], actual.assign(arm="NBA")[columns]], ignore_index=True)
+        attempts = x.fga + .44 * x.fta
+        x["points36"] = 36 * x.pts / x["min"]
+        x["plays36"] = 36 * (attempts + x.tov) / x["min"]
+        x["points_per_attempt"] = x.pts.div(attempts.where(attempts.gt(0)))
+        for measure in ("points36", "plays36", "points_per_attempt"):
+            quantiles = x.groupby(["arm", "season"])[measure].quantile([.10, .50, .90, .97]).unstack()
+            summarized = quantiles.rename(columns={.10: "p10", .50: "median", .90: "p90", .97: "p97"}).reset_index()
+            summarized["p97_minus_median"] = summarized.p97 - summarized["median"]
+            summarized["p90_minus_p10"] = summarized.p90 - summarized.p10
+            grouped.append(summarized.assign(start=start, seed=seed, measure=measure))
+    return pd.concat(grouped, ignore_index=True)
+
+
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("cache", type=Path)

@@ -33,7 +33,8 @@ POT 分支用已兑现的变动状态及当前能力起步，再换一条独立�
 | C1 | 连续多维成长、已兑现的成长记忆和技术转移 | [固定球员](FIXED_READOUT.md) · [原生校准](CONTINUOUS_READOUT.md) |
 | C2 | 不同球员的学习反应、早入行适应和高龄恢复 | [固定球员](ADAPTIVE_FIXED_READOUT.md) · [原生校准](CONTINUOUS_READOUT.md) |
 | C3 | 攻筐与投射独立推进、年轻球员角色适应、老年主攻量变化 | [试验依据](ROLE_HYPOTHESES.md) · [固定球员](ROLE_FIXED_READOUT.md) · [原生轮换](ROLE_MECHANISM.md) · [原生冻结](ROLE_NATIVE_FREEZE.json) |
-| C4 | 已有可用技能的早期入行者提前兑现部分训练，后三年逐步吸收 | [试验依据](ENTRY_HYPOTHESES.md) · [固定球员](ENTRY_FIXED_READOUT.md) · [原生轮换](results/mechanism-c4/fixed_game_effects.csv) · [原生冻结](ENTRY_NATIVE_FREEZE.json) |
+| C4 | 已有可用技能的早期入行者提前兑现部分训练，后续成长逐步吸收 | [试验依据](ENTRY_HYPOTHESES.md) · [固定球员](ENTRY_FIXED_READOUT.md) · [原生留验](C4_HOLDOUT_READOUT.md) |
+| C5 | 检验已有成熟强项的职业发展是否能缓解球队强弱差距收窄 | [试验依据](MATURE_HYPOTHESES.md) |
 
 保留两个独立原生种子，并核验新的 NBA 赛季和 2021 届首轮。历史来源、口径和读取顺序见 [留验协议](HOLDOUT_PROTOCOL.md)。个人逐年档案支持查看原生比赛赛果与十五项能力变化，可通过 [个体对照脚本](compare_careers.py) 重算。
 

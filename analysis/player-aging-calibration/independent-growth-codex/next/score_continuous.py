@@ -11,7 +11,7 @@ from diagnose_careers import (
     native_exit_routes, nba_seasons, performance_tails,
 )
 from rookie_opportunity import draft_opportunity
-from team_competition import annual_competition, native_standings, player_competition
+from team_competition import annual_competition, native_standings, player_competition, player_production_spread
 
 HERE = Path(__file__).resolve().parent
 STUDY = HERE.parent
@@ -124,6 +124,7 @@ def summarize(frame, population, teams, sample, out, arm):
     legacy.write_table(raw_teams, out / "team_seasons.csv")
     legacy.write_table(competition, out / "league_competition.csv")
     legacy.write_table(player_competition(frame), out / "player_competition.csv")
+    legacy.write_table(player_production_spread(frame, nba), out / "player_production_spread.csv")
 
 
 def main():

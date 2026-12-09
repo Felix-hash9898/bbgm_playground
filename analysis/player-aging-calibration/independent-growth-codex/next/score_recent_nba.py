@@ -3,6 +3,7 @@ import argparse
 from hashlib import sha256
 import json
 from pathlib import Path
+import unicodedata
 
 import pandas as pd
 
@@ -27,7 +28,7 @@ def nba_panel(cache):
     bios, season_totals = [], []
     for season in range(2022, 2027):
         bio = pd.read_parquet(cache / f"player_core_{season}.parquet",
-                              columns=["athlete_id", "date_of_birth", "position_abbreviation"])
+                              columns=["athlete_id", "date_of_birth", "position_abbreviation", "display_name"])
         bios.append(bio)
         data = pd.read_parquet(cache / f"player_box_{season}.parquet", columns=[
             "athlete_id", "season", "game_id", "team_id", "season_type", "did_not_play", *STATS,
@@ -53,7 +54,8 @@ def nba_panel(cache):
     players["born"] = pd.to_datetime(players.date_of_birth, format="mixed", errors="coerce", utc=True).dt.year
     assert players.groupby("athlete_id").born.nunique().le(1).all()
     players["pos_group"] = players.position_abbreviation.map(POSITIONS)
-    players = players.sort_values("born", na_position="first").drop_duplicates("athlete_id", keep="last")
+    players = players.sort_values("born", na_position="first", kind="stable").drop_duplicates(
+        "athlete_id", keep="last")
     x = pd.concat(season_totals, ignore_index=True).merge(
         players[["athlete_id", "born", "pos_group"]], on="athlete_id", how="left", validate="many_to_one",
     ).rename(columns={**STATS, "athlete_id": "pid"})
@@ -62,14 +64,26 @@ def nba_panel(cache):
 
 
 def compare_draft(draft, nba, players, native_drafts):
-    assert set(draft.overall_pick) == set(range(1, 61)) and draft.athlete_id.nunique() == 60
-    facts = draft.loc[draft["round"].eq(1), ["athlete_id", "overall_pick"]].rename(
-        columns={"athlete_id": "pid", "overall_pick": "pick"})
+    assert set(draft.overall_pick) == set(range(1, 61)) and draft.athlete_display_name.nunique() == 60
+    facts = draft.loc[draft["round"].eq(1), ["overall_pick", "athlete_display_name"]].rename(
+        columns={"overall_pick": "pick"})
     assert set(facts.pick) == set(range(1, 31))
-    cohort = facts[["pid", "pick"]].merge(players[["pid", "born"]], on="pid", how="left", validate="one_to_one")
+    def normalized(name):
+        name = unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode()
+        return "".join(char for char in name.casefold() if char.isalnum())
+
+    alternate_names = {"treymurphy": "treymurphyiii", "nahshonhyland": "boneshyland", "cameronthomas": "camthomas"}
+    names = facts.athlete_display_name.map(normalized)
+    facts["same_name"] = names.map(alternate_names).fillna(names)
+    bios = players[["pid", "born", "display_name"]].dropna(subset=["display_name"]).copy()
+    bios["same_name"] = bios.display_name.map(normalized)
+    bios = bios[bios.same_name.isin(facts.same_name)]
+    cohort = facts.merge(bios, on="same_name", how="left", validate="one_to_one")
+    assert cohort.pid.notna().all(), cohort[cohort.pid.isna()].athlete_display_name.tolist()
     by_year = nba[nba.pid.isin(cohort.pid)].pivot(index="pid", columns="season", values="min")
-    career = cohort.join(by_year, on="pid", validate="one_to_one")
-    panel = career[list(range(2022, 2027))].fillna(0)
+    years = list(range(2022, 2027))
+    career = cohort.join(by_year.reindex(columns=years), on="pid", validate="many_to_one")
+    panel = career[years].fillna(0)
     actual = career.assign(age=2021 - career.born, first_min=panel[2022],
                            max_min=panel.max(axis=1), total_min=panel.sum(axis=1))
     native = native_drafts[native_drafts.draft_year.eq(2021) & native_drafts["round"].eq(1)].copy()
@@ -97,7 +111,10 @@ def main():
     native = pd.read_parquet(args.native / "native_ratings_and_stats.parquet")
     mature = native[native.start.eq(2018)]
     assert mature[mature.season_complete].season.max() >= 2026
-    draft = pd.read_parquet(args.source / "draft_2021.parquet")
+    official = json.loads((HERE / "evidence/nba_2021_draft_sources.json").read_text())
+    slots = HERE / "evidence" / official["file"]
+    assert sha256(slots.read_bytes()).hexdigest() == official["sha256"]
+    draft = pd.read_csv(slots)
     arms = pd.read_csv(args.native / "draft_player_paths.csv")
     comparison = compare_draft(draft, nba, players, arms[arms.start.eq(2018)])
     args.out.mkdir(parents=True, exist_ok=True)
