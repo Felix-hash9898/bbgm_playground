@@ -1,4 +1,4 @@
-name: Growth R8L native (R8Q + prime common shock 23-30)
+name: Growth R8L fresh held-out (OLD/PD9U/R8Q/R8L, seeds x77/x89/x97)
 
 on:
   push:
@@ -25,18 +25,42 @@ jobs:
       max-parallel: 20
       matrix:
         include:
-          - { arm: R8L, start: 2011, seed: 201111, years: 10, opening: shared }
-          - { arm: R8L, start: 2011, seed: 201129, years: 10, opening: shared }
-          - { arm: R8L, start: 2011, seed: 201147, years: 10, opening: shared }
-          - { arm: R8L, start: 2011, seed: 201163, years: 10, opening: shared }
-          - { arm: R8L, start: 2016, seed: 201611, years: 10, opening: shared }
-          - { arm: R8L, start: 2016, seed: 201629, years: 10, opening: shared }
-          - { arm: R8L, start: 2016, seed: 201647, years: 10, opening: shared }
-          - { arm: R8L, start: 2016, seed: 201663, years: 10, opening: shared }
-          - { arm: R8L, start: 2018, seed: 201811, years: 10, opening: shared }
-          - { arm: R8L, start: 2018, seed: 201829, years: 10, opening: shared }
-          - { arm: R8L, start: 2018, seed: 201847, years: 10, opening: shared }
-          - { arm: R8L, start: 2018, seed: 201863, years: 10, opening: shared }
+          - { arm: OLD, start: 2011, seed: 201177, years: 10, opening: shared }
+          - { arm: OLD, start: 2011, seed: 201189, years: 10, opening: shared }
+          - { arm: OLD, start: 2011, seed: 201197, years: 10, opening: shared }
+          - { arm: OLD, start: 2016, seed: 201677, years: 10, opening: shared }
+          - { arm: OLD, start: 2016, seed: 201689, years: 10, opening: shared }
+          - { arm: OLD, start: 2016, seed: 201697, years: 10, opening: shared }
+          - { arm: OLD, start: 2018, seed: 201877, years: 10, opening: shared }
+          - { arm: OLD, start: 2018, seed: 201889, years: 10, opening: shared }
+          - { arm: OLD, start: 2018, seed: 201897, years: 10, opening: shared }
+          - { arm: PD9U, start: 2011, seed: 201177, years: 10, opening: shared }
+          - { arm: PD9U, start: 2011, seed: 201189, years: 10, opening: shared }
+          - { arm: PD9U, start: 2011, seed: 201197, years: 10, opening: shared }
+          - { arm: PD9U, start: 2016, seed: 201677, years: 10, opening: shared }
+          - { arm: PD9U, start: 2016, seed: 201689, years: 10, opening: shared }
+          - { arm: PD9U, start: 2016, seed: 201697, years: 10, opening: shared }
+          - { arm: PD9U, start: 2018, seed: 201877, years: 10, opening: shared }
+          - { arm: PD9U, start: 2018, seed: 201889, years: 10, opening: shared }
+          - { arm: PD9U, start: 2018, seed: 201897, years: 10, opening: shared }
+          - { arm: R8Q, start: 2011, seed: 201177, years: 10, opening: shared }
+          - { arm: R8Q, start: 2011, seed: 201189, years: 10, opening: shared }
+          - { arm: R8Q, start: 2011, seed: 201197, years: 10, opening: shared }
+          - { arm: R8Q, start: 2016, seed: 201677, years: 10, opening: shared }
+          - { arm: R8Q, start: 2016, seed: 201689, years: 10, opening: shared }
+          - { arm: R8Q, start: 2016, seed: 201697, years: 10, opening: shared }
+          - { arm: R8Q, start: 2018, seed: 201877, years: 10, opening: shared }
+          - { arm: R8Q, start: 2018, seed: 201889, years: 10, opening: shared }
+          - { arm: R8Q, start: 2018, seed: 201897, years: 10, opening: shared }
+          - { arm: R8L, start: 2011, seed: 201177, years: 10, opening: shared }
+          - { arm: R8L, start: 2011, seed: 201189, years: 10, opening: shared }
+          - { arm: R8L, start: 2011, seed: 201197, years: 10, opening: shared }
+          - { arm: R8L, start: 2016, seed: 201677, years: 10, opening: shared }
+          - { arm: R8L, start: 2016, seed: 201689, years: 10, opening: shared }
+          - { arm: R8L, start: 2016, seed: 201697, years: 10, opening: shared }
+          - { arm: R8L, start: 2018, seed: 201877, years: 10, opening: shared }
+          - { arm: R8L, start: 2018, seed: 201889, years: 10, opening: shared }
+          - { arm: R8L, start: 2018, seed: 201897, years: 10, opening: shared }
     env:
       GROWTH_RD_ARM: ${{ matrix.arm }}
       GROWTH_RD_START: ${{ matrix.start }}
