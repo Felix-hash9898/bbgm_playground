@@ -174,7 +174,8 @@ function formulaSelfTest(arm: string) {
 			spec.name === arm.replace(/[EG]\d+/g, "") &&
 			cols.every((c) => c >= 0) &&
 			dMean < 0.4 &&
-			dSd < 0.08 &&
+			// PX learning has a heavy-tailed good-year multiplier: a 4000-draw sd is noisier than for Gaussian specs
+			dSd < (spec.family === "PX" ? 0.2 : 0.08) &&
 			corrFtTp < 0.6;
 		detail = { dMean, dSd, corrMean, expCorr, specName: spec.name };
 	}

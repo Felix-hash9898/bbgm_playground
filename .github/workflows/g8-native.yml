@@ -1,4 +1,4 @@
-name: Growth G8 native (Official and PX candidates on 12 cells)
+name: Growth G8 native (PX candidates on 12 cells; Official in run 48412680758)
 
 on:
   push:
@@ -25,18 +25,6 @@ jobs:
       max-parallel: 20
       matrix:
         include:
-          - { arm: OFF, start: 2011, seed: 201111, years: 10, opening: shared }
-          - { arm: OFF, start: 2011, seed: 201129, years: 10, opening: shared }
-          - { arm: OFF, start: 2011, seed: 201147, years: 10, opening: shared }
-          - { arm: OFF, start: 2011, seed: 201163, years: 10, opening: shared }
-          - { arm: OFF, start: 2016, seed: 201611, years: 10, opening: shared }
-          - { arm: OFF, start: 2016, seed: 201629, years: 10, opening: shared }
-          - { arm: OFF, start: 2016, seed: 201647, years: 10, opening: shared }
-          - { arm: OFF, start: 2016, seed: 201663, years: 10, opening: shared }
-          - { arm: OFF, start: 2018, seed: 201811, years: 10, opening: shared }
-          - { arm: OFF, start: 2018, seed: 201829, years: 10, opening: shared }
-          - { arm: OFF, start: 2018, seed: 201847, years: 10, opening: shared }
-          - { arm: OFF, start: 2018, seed: 201863, years: 10, opening: shared }
           - { arm: PX6, start: 2011, seed: 201111, years: 10, opening: shared }
           - { arm: PX6, start: 2011, seed: 201129, years: 10, opening: shared }
           - { arm: PX6, start: 2011, seed: 201147, years: 10, opening: shared }
