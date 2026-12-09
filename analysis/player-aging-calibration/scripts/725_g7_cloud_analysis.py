@@ -31,11 +31,19 @@ PANEL = G7 / "all21_player_years.parquet"
 LOGS = G7 / "cloud_logs"
 
 
+def cap_memory():
+    """Cap each step's address space below the 16 GB runner, so an oversized step fails alone (MemoryError)
+    instead of taking the runner down with every result."""
+    import resource
+    cap = int(float(os.environ.get("G7_MEM_CAP_GB", "13")) * 2**30)
+    resource.setrlimit(resource.RLIMIT_AS, (cap, cap))
+
+
 def step(name, script, args=(), env=None):
     LOGS.mkdir(parents=True, exist_ok=True)
     with open(LOGS / f"{name}.log", "w") as f:
         r = subprocess.run([sys.executable, "-I", str(ROOT / "scripts" / script), *args], cwd=ROOT,
-                           env={**os.environ, **(env or {})}, stdout=f, stderr=subprocess.STDOUT)
+                           env={**os.environ, **(env or {})}, stdout=f, stderr=subprocess.STDOUT, preexec_fn=cap_memory)
     print(name, "exit", r.returncode, flush=True)
     return r.returncode
 
@@ -62,8 +70,9 @@ def build_panel(dirs):
 def main(dirs):
     build_panel(dirs)
     cl = ",".join(f"{y}:{s}" for y, s in CELLS)
-    step("714_replay", "714_g7_audit_replay.py", [dirs[0], *REPLAY],
-         {"G7_CELL_LIST": cl, "G7_RUNS": ":".join(dirs), "G7_REPLAY_OUT": "results/g7/audit_replay_all21"})
+    for x in REPLAY:  # one process per arm: memory is released between arms
+        step(f"714_replay_{x}", "714_g7_audit_replay.py", [dirs[0], x],
+             {"G7_CELL_LIST": cl, "G7_RUNS": ":".join(dirs), "G7_REPLAY_OUT": "results/g7/audit_replay_all21"})
     env = {"G7_NATIVE": "1", "G7_PANEL": str(PANEL), "G7_SUFFIX": "_all21"}
     for name, script in (("701", "701_g7_change_persistence.py"), ("713", "713_g7_permanent_z.py"),
                          ("702", "702_g7_skill_comovement.py"), ("704", "704_g7_vet_ft.py"),
