@@ -70,7 +70,11 @@ def build_panel(dirs):
 
 def main(dirs):
     build_panel(dirs)
-    cl = ",".join(f"{y}:{s}" for y, s in CELLS)
+    # the audit replay holds two whole worlds per arm in memory: 42 cells exceed the 16 GB runner, so it can run on a
+    # subset (G7_REPLAY_SEEDS) while the panel studies use every cell
+    rs = os.environ.get("G7_REPLAY_SEEDS")
+    rcells = [(y, int(f"{y}{s}")) for y in (2011, 2016, 2018) for s in rs.split(",")] if rs else CELLS
+    cl = ",".join(f"{y}:{s}" for y, s in rcells)
     for x in REPLAY:  # one process per arm: memory is released between arms
         step(f"714_replay_{x}", "714_g7_audit_replay.py", [dirs[0], x],
              {"G7_CELL_LIST": cl, "G7_RUNS": ":".join(dirs), "G7_REPLAY_OUT": "results/g7/audit_replay_all21"})
