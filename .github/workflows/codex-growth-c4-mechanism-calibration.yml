@@ -1,11 +1,6 @@
 name: Codex C4 mechanism native calibration
 
 on:
-  push:
-    branches: [research/bbgm-codex-c4-mechanisms-20261208]
-    paths:
-      - .github/workflows/codex-growth-c4-mechanism-calibration.yml
-      - analysis/player-aging-calibration/independent-growth-codex/mechanisms/install_candidate.py
   workflow_dispatch:
 
 permissions:

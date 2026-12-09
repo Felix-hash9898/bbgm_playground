@@ -1,0 +1,67 @@
+name: Codex C4 selective development calibration
+
+on:
+  push:
+    branches: [research/bbgm-codex-c4-mechanisms-20261208]
+    paths:
+      - .github/workflows/codex-growth-c4-selective-calibration.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  HUSKY: "0"
+  STUDY: analysis/player-aging-calibration/independent-growth-codex
+  PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+
+jobs:
+  native:
+    if: ${{ github.event.repository.private == false }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        arm: [SELECTIVE_GAIN]
+        cell: [{start: 2016, seed: 201629}, {start: 2018, seed: 201811}]
+    env:
+      GROWTH_RD_ARM: ${{ matrix.arm }}
+      GROWTH_RD_START: ${{ matrix.cell.start }}
+      GROWTH_RD_SEED: ${{ matrix.cell.seed }}
+      GROWTH_RD_YEARS: 10
+      GROWTH_AUDIT_OPENING: shared
+      GROWTH_RD_OUT: ${{ github.workspace }}/league-result
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.33.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24.14.0"
+      - name: Prepare only the transient Growth overlay
+        run: |
+          pnpm install --frozen-lockfile
+          node --run pre-test
+          python3 "$STUDY/mechanisms/install_candidate.py" --repo "$GITHUB_WORKSPACE" --arm "$GROWTH_RD_ARM"
+      - name: Run and record the native basketball worker
+        run: |
+          set -euo pipefail
+          mkdir -p "$GROWTH_RD_OUT"
+          git rev-parse HEAD HEAD:src > "$GROWTH_RD_OUT/source.txt"
+          engine=(src/worker/core/player/{develop,developSeason,developSeason.basketball,independentGrowth,independentGrowthAdapter,continuousGrowth,adaptiveGrowth,roleGrowth}.ts)
+          sha256sum "$STUDY/cloud/nativeGrowth.test.ts" "$STUDY/cloud/expected_openings.json" "${engine[@]}" >> "$GROWTH_RD_OUT/source.txt"
+          printf '%s\n' "$GITHUB_RUN_ID" "$GROWTH_RD_ARM" "$GROWTH_RD_START" "$GROWTH_RD_SEED" "$GROWTH_RD_YEARS" "$GROWTH_AUDIT_OPENING" > "$GROWTH_RD_OUT/cell.txt"
+          node --expose-gc node_modules/vitest/vitest.mjs run --project basketball --maxWorkers=1 --no-file-parallelism "$STUDY/cloud/nativeGrowth.test.ts" 2>&1 | tee "$GROWTH_RD_OUT/vitest.log"
+          cd "$GROWTH_RD_OUT"
+          sha256sum full__*.json.gz selftest.json > sha256.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shared__${{ env.GROWTH_RD_ARM }}__${{ matrix.cell.start }}__${{ matrix.cell.seed }}
+          path: league-result
+          retention-days: 20
