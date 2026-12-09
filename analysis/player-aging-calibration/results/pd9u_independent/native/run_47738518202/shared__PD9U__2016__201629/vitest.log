@@ -1,0 +1,44 @@
+
+[1m[46m RUN [49m[22m [36mv4.1.2 [39m[90m/home/runner/work/bbgm_playground/bbgm_playground[39m
+
+Browserslist: browsers data (caniuse-lite) is 9 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+[90mstdout[2m | analysis/player-aging-calibration/cloud/pd/pd-audit.test.ts[2m > [22m[2madvances the native basketball worker and exports full audit data
+[22m[39mAuto play done in 29.475 seconds
+
+[90mstdout[2m | analysis/player-aging-calibration/cloud/pd/pd-audit.test.ts[2m > [22m[2madvances the native basketball worker and exports full audit data
+[22m[39mAuto play done in 32.145 seconds
+
+[90mstdout[2m | analysis/player-aging-calibration/cloud/pd/pd-audit.test.ts[2m > [22m[2madvances the native basketball worker and exports full audit data
+[22m[39mAuto play done in 35.209 seconds
+
+[90mstdout[2m | analysis/player-aging-calibration/cloud/pd/pd-audit.test.ts[2m > [22m[2madvances the native basketball worker and exports full audit data
+[22m[39mAuto play done in 37.301 seconds
+
+[90mstdout[2m | analysis/player-aging-calibration/cloud/pd/pd-audit.test.ts[2m > [22m[2madvances the native basketball worker and exports full audit data
+[22m[39mAuto play done in 41.158 seconds
+
+[90mstdout[2m | analysis/player-aging-calibration/cloud/pd/pd-audit.test.ts[2m > [22m[2madvances the native basketball worker and exports full audit data
+[22m[39mAuto play done in 41.969 seconds
+
+[90mstdout[2m | analysis/player-aging-calibration/cloud/pd/pd-audit.test.ts[2m > [22m[2madvances the native basketball worker and exports full audit data
+[22m[39mAuto play done in 43.72 seconds
+
+[90mstdout[2m | analysis/player-aging-calibration/cloud/pd/pd-audit.test.ts[2m > [22m[2madvances the native basketball worker and exports full audit data
+[22m[39mAuto play done in 44.173 seconds
+
+[90mstdout[2m | analysis/player-aging-calibration/cloud/pd/pd-audit.test.ts[2m > [22m[2madvances the native basketball worker and exports full audit data
+[22m[39mAuto play done in 45.594 seconds
+
+[90mstdout[2m | analysis/player-aging-calibration/cloud/pd/pd-audit.test.ts[2m > [22m[2madvances the native basketball worker and exports full audit data
+[22m[39mAuto play done in 44.316 seconds
+
+ [32m✓[39m [30m[42m basketball [49m[39m analysis/player-aging-calibration/cloud/pd/pd-audit.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 442677[2mms[22m[39m
+   [33m[2m✓[22m[39m advances the native basketball worker and exports full audit data [33m 442675[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m   Start at [22m 02:53:19
+[2m   Duration [22m 447.72s[2m (transform 4.34s, setup 4.89s, import 43ms, tests 442.68s, environment 0ms)[22m
+

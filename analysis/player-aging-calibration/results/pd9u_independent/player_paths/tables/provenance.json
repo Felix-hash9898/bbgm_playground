@@ -1,0 +1,1143 @@
+{
+  "source_receipts": [
+    {
+      "run": "47738518202",
+      "cell": "candidate__PD9U__2011__201111",
+      "source": "2ccd58547d5e2172319d7b066ef379008c0a83f0",
+      "game_source": "e57386bdde1509a7427c5c4033beb61aa24a6a7b",
+      "opening": {
+        "env": {
+          "salaryCap": 58050,
+          "minContract": 500,
+          "maxContract": 19350,
+          "salaryCapType": "soft",
+          "numGames": 82,
+          "quarterLength": 12,
+          "threePointTendencyFactor": 0.577,
+          "twoPointAccuracyFactor": 0.999,
+          "injuryRate": 0.00018,
+          "spectator": true,
+          "realPlayerDeterminism": 0
+        },
+        "teams": "228be833119b33d19cd4fda8b3e856d82419b2a7fe8bcafd239aaf7d8ceefd76",
+        "players": "1d4f901d9da899da4a263210371fb84ea1433c62ca5a098059b8e351b3263195",
+        "potential": "def28f9c7a3610416eb3ac03e40df9ef07667e43aba424903f89a2d86330cbd8",
+        "playerCount": 2303
+      },
+      "trace_counts": null,
+      "draft_counts": null,
+      "checksums": {
+        "probe.json": "e0cd2b85bf752812d056737f94820705d060cd54506ed4e1700f7050e3b9ab1b",
+        "selftest.json": "4e34d0b904bfdb2f84c78519ee58ac938df568b30447e7f45aa49e5a6e9f3e25"
+      }
+    },
+    {
+      "run": "47738518202",
+      "cell": "candidate__PD9U__2016__201611",
+      "source": "2ccd58547d5e2172319d7b066ef379008c0a83f0",
+      "game_source": "e57386bdde1509a7427c5c4033beb61aa24a6a7b",
+      "opening": {
+        "env": {
+          "salaryCap": 70000,
+          "minContract": 600,
+          "maxContract": 23350,
+          "salaryCapType": "soft",
+          "numGames": 82,
+          "quarterLength": 12,
+          "threePointTendencyFactor": 0.744,
+          "twoPointAccuracyFactor": 1,
+          "injuryRate": 0.00018,
+          "spectator": true,
+          "realPlayerDeterminism": 0
+        },
+        "teams": "7b211955ef3c4b60003f61d9aedb563d17feb58bffc48fec095a26957079d580",
+        "players": "8cba3002f6f76132bcd58ee4dc199667ff9fa3b4408fab1f898f7d3d99ce8e25",
+        "potential": "0a6c2ba6ef9e45e5909cbc78295a96a98976d863cf0ea8275a7e688dd031c272",
+        "playerCount": 1937
+      },
+      "trace_counts": null,
+      "draft_counts": null,
+      "checksums": {
+        "probe.json": "2038779c20efef7e879e28f3623c2acf335c9436b2c4c5ca86d6b48e87681306",
+        "selftest.json": "4e34d0b904bfdb2f84c78519ee58ac938df568b30447e7f45aa49e5a6e9f3e25"
+      }
+    },
+    {
+      "run": "47738518202",
+      "cell": "candidate__PD9U__2018__201811",
+      "source": "2ccd58547d5e2172319d7b066ef379008c0a83f0",
+      "game_source": "e57386bdde1509a7427c5c4033beb61aa24a6a7b",
+      "opening": {
+        "env": {
+          "salaryCap": 99100,
+          "minContract": 850,
+          "maxContract": 33050,
+          "salaryCapType": "soft",
+          "numGames": 82,
+          "quarterLength": 12,
+          "threePointTendencyFactor": 0.881,
+          "twoPointAccuracyFactor": 1,
+          "injuryRate": 0.00018,
+          "spectator": true,
+          "realPlayerDeterminism": 0
+        },
+        "teams": "7b211955ef3c4b60003f61d9aedb563d17feb58bffc48fec095a26957079d580",
+        "players": "e01eb0a3bbcff332c78a0cc0a2e0d5d99cdec5dc9fb1e1c517f973189fb4fb28",
+        "potential": "22e4fecdb4409a7a6f36c712580b92e1bdc94e03aebb773ee93e4381b9d6f717",
+        "playerCount": 1792
+      },
+      "trace_counts": null,
+      "draft_counts": null,
+      "checksums": {
+        "probe.json": "af1b86519766aa49bcd9c82cc8da1dab99cb899e137804e15eebc4c4b0a9b3d0",
+        "selftest.json": "4e34d0b904bfdb2f84c78519ee58ac938df568b30447e7f45aa49e5a6e9f3e25"
+      }
+    },
+    {
+      "run": "47738518202",
+      "cell": "shared__OLD__2011__201111",
+      "source": "2ccd58547d5e2172319d7b066ef379008c0a83f0",
+      "game_source": "e57386bdde1509a7427c5c4033beb61aa24a6a7b",
+      "opening": {
+        "env": {
+          "salaryCap": 58050,
+          "minContract": 500,
+          "maxContract": 19350,
+          "salaryCapType": "soft",
+          "numGames": 82,
+          "quarterLength": 12,
+          "threePointTendencyFactor": 0.577,
+          "twoPointAccuracyFactor": 0.999,
+          "injuryRate": 0.00018,
+          "spectator": true,
+          "realPlayerDeterminism": 0
+        },
+        "teams": "228be833119b33d19cd4fda8b3e856d82419b2a7fe8bcafd239aaf7d8ceefd76",
+        "players": "eb965a1292600667511a2c0ccaf1f004da1bd881431fc51b10eafd178697dc71",
+        "potential": "218ec5d76a96f53b84c398381879ebbfa060747dd2865740f15de92f89004f16",
+        "playerCount": 2303
+      },
+      "trace_counts": {
+        "2012": 570,
+        "2013": 604,
+        "2014": 625,
+        "2015": 644,
+        "2016": 649,
+        "2017": 659,
+        "2018": 711,
+        "2019": 754,
+        "2020": 802,
+        "2021": 805
+      },
+      "draft_counts": {
+        "2011": {
+          "real": 81,
+          "total": 81
+        },
+        "2012": {
+          "real": 78,
+          "total": 78
+        },
+        "2013": {
+          "real": 79,
+          "total": 79
+        },
+        "2014": {
+          "real": 82,
+          "total": 82
+        },
+        "2015": {
+          "real": 74,
+          "total": 74
+        },
+        "2016": {
+          "real": 88,
+          "total": 88
+        },
+        "2017": {
+          "real": 118,
+          "total": 118
+        },
+        "2018": {
+          "real": 106,
+          "total": 106
+        },
+        "2019": {
+          "real": 138,
+          "total": 138
+        },
+        "2020": {
+          "real": 101,
+          "total": 101
+        },
+        "2021": {
+          "real": 141,
+          "total": 141
+        }
+      },
+      "checksums": {
+        "full__2011__OLD__201111.json.gz": "52dd84507576c059a4a126ff3873d2d983e39adf8bf195b63c0a0e4968d26153",
+        "selftest.json": "19ac2d09c834f6b35207be1c7cacfd1a1823c8ea7c66fd87882a07530e1c6d9e"
+      }
+    },
+    {
+      "run": "47738518202",
+      "cell": "shared__OLD__2011__201129",
+      "source": "2ccd58547d5e2172319d7b066ef379008c0a83f0",
+      "game_source": "e57386bdde1509a7427c5c4033beb61aa24a6a7b",
+      "opening": {
+        "env": {
+          "salaryCap": 58050,
+          "minContract": 500,
+          "maxContract": 19350,
+          "salaryCapType": "soft",
+          "numGames": 82,
+          "quarterLength": 12,
+          "threePointTendencyFactor": 0.577,
+          "twoPointAccuracyFactor": 0.999,
+          "injuryRate": 0.00018,
+          "spectator": true,
+          "realPlayerDeterminism": 0
+        },
+        "teams": "228be833119b33d19cd4fda8b3e856d82419b2a7fe8bcafd239aaf7d8ceefd76",
+        "players": "143ab001d69f5c0bb676a09f623ed8c374fc1030fdd7b0eee1ad17c24fd8f866",
+        "potential": "08bb4a219ad65bb88c802c0e94230c3d1ccbfe1f5d4f1ae4bdbf67ba2ca2627e",
+        "playerCount": 2303
+      },
+      "trace_counts": {
+        "2012": 570,
+        "2013": 613,
+        "2014": 623,
+        "2015": 637,
+        "2016": 643,
+        "2017": 665,
+        "2018": 715,
+        "2019": 746,
+        "2020": 786,
+        "2021": 797
+      },
+      "draft_counts": {
+        "2011": {
+          "real": 81,
+          "total": 81
+        },
+        "2012": {
+          "real": 78,
+          "total": 78
+        },
+        "2013": {
+          "real": 79,
+          "total": 79
+        },
+        "2014": {
+          "real": 82,
+          "total": 82
+        },
+        "2015": {
+          "real": 74,
+          "total": 74
+        },
+        "2016": {
+          "real": 88,
+          "total": 88
+        },
+        "2017": {
+          "real": 118,
+          "total": 118
+        },
+        "2018": {
+          "real": 106,
+          "total": 106
+        },
+        "2019": {
+          "real": 138,
+          "total": 138
+        },
+        "2020": {
+          "real": 101,
+          "total": 101
+        },
+        "2021": {
+          "real": 141,
+          "total": 141
+        }
+      },
+      "checksums": {
+        "full__2011__OLD__201129.json.gz": "f1379ee4351153d95d8a4bb22805e217617069b87b232829d949f0c7bcc50670",
+        "selftest.json": "19ac2d09c834f6b35207be1c7cacfd1a1823c8ea7c66fd87882a07530e1c6d9e"
+      }
+    },
+    {
+      "run": "47738518202",
+      "cell": "shared__OLD__2016__201611",
+      "source": "2ccd58547d5e2172319d7b066ef379008c0a83f0",
+      "game_source": "e57386bdde1509a7427c5c4033beb61aa24a6a7b",
+      "opening": {
+        "env": {
+          "salaryCap": 70000,
+          "minContract": 600,
+          "maxContract": 23350,
+          "salaryCapType": "soft",
+          "numGames": 82,
+          "quarterLength": 12,
+          "threePointTendencyFactor": 0.744,
+          "twoPointAccuracyFactor": 1,
+          "injuryRate": 0.00018,
+          "spectator": true,
+          "realPlayerDeterminism": 0
+        },
+        "teams": "7b211955ef3c4b60003f61d9aedb563d17feb58bffc48fec095a26957079d580",
+        "players": "f094b905489075e02ff8eedd8bbf17c5e36d414590033c6a1663ccb8761e9129",
+        "potential": "fddd97bbc8f2fd410bfe29ee8488747a22dd3fc1cf0bdc27f26f0bdcdebaa0d9",
+        "playerCount": 1937
+      },
+      "trace_counts": {
+        "2017": 591,
+        "2018": 661,
+        "2019": 722,
+        "2020": 773,
+        "2021": 782,
+        "2022": 822,
+        "2023": 830,
+        "2024": 811,
+        "2025": 817,
+        "2026": 833
+      },
+      "draft_counts": {
+        "2016": {
+          "real": 88,
+          "total": 88
+        },
+        "2017": {
+          "real": 118,
+          "total": 118
+        },
+        "2018": {
+          "real": 106,
+          "total": 106
+        },
+        "2019": {
+          "real": 138,
+          "total": 138
+        },
+        "2020": {
+          "real": 101,
+          "total": 101
+        },
+        "2021": {
+          "real": 141,
+          "total": 141
+        },
+        "2022": {
+          "real": 99,
+          "total": 99
+        },
+        "2023": {
+          "real": 109,
+          "total": 109
+        },
+        "2024": {
+          "real": 110,
+          "total": 110
+        },
+        "2025": {
+          "real": 114,
+          "total": 114
+        },
+        "2026": {
+          "real": 71,
+          "total": 71
+        }
+      },
+      "checksums": {
+        "full__2016__OLD__201611.json.gz": "1be4c7d96ba05ca33f2a289b271a6569259070ee4d6007c40907e80afb80afc0",
+        "selftest.json": "19ac2d09c834f6b35207be1c7cacfd1a1823c8ea7c66fd87882a07530e1c6d9e"
+      }
+    },
+    {
+      "run": "47738518202",
+      "cell": "shared__OLD__2016__201629",
+      "source": "2ccd58547d5e2172319d7b066ef379008c0a83f0",
+      "game_source": "e57386bdde1509a7427c5c4033beb61aa24a6a7b",
+      "opening": {
+        "env": {
+          "salaryCap": 70000,
+          "minContract": 600,
+          "maxContract": 23350,
+          "salaryCapType": "soft",
+          "numGames": 82,
+          "quarterLength": 12,
+          "threePointTendencyFactor": 0.744,
+          "twoPointAccuracyFactor": 1,
+          "injuryRate": 0.00018,
+          "spectator": true,
+          "realPlayerDeterminism": 0
+        },
+        "teams": "7b211955ef3c4b60003f61d9aedb563d17feb58bffc48fec095a26957079d580",
+        "players": "0b7811c166541371a6fdc600fdb84e1d1dd84190d21db0cc968e603c95b532d0",
+        "potential": "60d94505c7cd5f9b8cba6f3de3959582c481670cf084746ca1371e18c933f0da",
+        "playerCount": 1937
+      },
+      "trace_counts": {
+        "2017": 587,
+        "2018": 659,
+        "2019": 716,
+        "2020": 786,
+        "2021": 784,
+        "2022": 818,
+        "2023": 832,
+        "2024": 809,
+        "2025": 825,
+        "2026": 835
+      },
+      "draft_counts": {
+        "2016": {
+          "real": 88,
+          "total": 88
+        },
+        "2017": {
+          "real": 118,
+          "total": 118
+        },
+        "2018": {
+          "real": 106,
+          "total": 106
+        },
+        "2019": {
+          "real": 138,
+          "total": 138
+        },
+        "2020": {
+          "real": 101,
+          "total": 101
+        },
+        "2021": {
+          "real": 141,
+          "total": 141
+        },
+        "2022": {
+          "real": 99,
+          "total": 99
+        },
+        "2023": {
+          "real": 109,
+          "total": 109
+        },
+        "2024": {
+          "real": 110,
+          "total": 110
+        },
+        "2025": {
+          "real": 114,
+          "total": 114
+        },
+        "2026": {
+          "real": 71,
+          "total": 71
+        }
+      },
+      "checksums": {
+        "full__2016__OLD__201629.json.gz": "4c352f973db6fe836818f9a2c2f1adc057b8e130273b1ceaabf0c820e8b61615",
+        "selftest.json": "19ac2d09c834f6b35207be1c7cacfd1a1823c8ea7c66fd87882a07530e1c6d9e"
+      }
+    },
+    {
+      "run": "47738518202",
+      "cell": "shared__OLD__2018__201811",
+      "source": "2ccd58547d5e2172319d7b066ef379008c0a83f0",
+      "game_source": "e57386bdde1509a7427c5c4033beb61aa24a6a7b",
+      "opening": {
+        "env": {
+          "salaryCap": 99100,
+          "minContract": 850,
+          "maxContract": 33050,
+          "salaryCapType": "soft",
+          "numGames": 82,
+          "quarterLength": 12,
+          "threePointTendencyFactor": 0.881,
+          "twoPointAccuracyFactor": 1,
+          "injuryRate": 0.00018,
+          "spectator": true,
+          "realPlayerDeterminism": 0
+        },
+        "teams": "7b211955ef3c4b60003f61d9aedb563d17feb58bffc48fec095a26957079d580",
+        "players": "d6907e2c53017805f1e01d81e237598b0545b079e24cd2e320f57ec376f72915",
+        "potential": "ee7122c2862dd4fe3f47c79dc709cdbe54e64598c6025e34d91f1cbf1f6130a4",
+        "playerCount": 1792
+      },
+      "trace_counts": {
+        "2019": 668,
+        "2020": 735,
+        "2021": 768,
+        "2022": 815,
+        "2023": 813,
+        "2024": 812,
+        "2025": 816,
+        "2026": 825,
+        "2027": 794,
+        "2028": 753
+      },
+      "draft_counts": {
+        "2018": {
+          "real": 106,
+          "total": 106
+        },
+        "2019": {
+          "real": 138,
+          "total": 138
+        },
+        "2020": {
+          "real": 101,
+          "total": 101
+        },
+        "2021": {
+          "real": 141,
+          "total": 141
+        },
+        "2022": {
+          "real": 99,
+          "total": 99
+        },
+        "2023": {
+          "real": 109,
+          "total": 109
+        },
+        "2024": {
+          "real": 110,
+          "total": 110
+        },
+        "2025": {
+          "real": 114,
+          "total": 114
+        },
+        "2026": {
+          "real": 71,
+          "total": 71
+        },
+        "2027": {
+          "real": 70,
+          "total": 70
+        },
+        "2028": {
+          "real": 70,
+          "total": 70
+        }
+      },
+      "checksums": {
+        "full__2018__OLD__201811.json.gz": "5a66d135164b1222753be530d09a9aed39964023e963623ea2ea6f492cef18fd",
+        "selftest.json": "19ac2d09c834f6b35207be1c7cacfd1a1823c8ea7c66fd87882a07530e1c6d9e"
+      }
+    },
+    {
+      "run": "47738518202",
+      "cell": "shared__OLD__2018__201829",
+      "source": "2ccd58547d5e2172319d7b066ef379008c0a83f0",
+      "game_source": "e57386bdde1509a7427c5c4033beb61aa24a6a7b",
+      "opening": {
+        "env": {
+          "salaryCap": 99100,
+          "minContract": 850,
+          "maxContract": 33050,
+          "salaryCapType": "soft",
+          "numGames": 82,
+          "quarterLength": 12,
+          "threePointTendencyFactor": 0.881,
+          "twoPointAccuracyFactor": 1,
+          "injuryRate": 0.00018,
+          "spectator": true,
+          "realPlayerDeterminism": 0
+        },
+        "teams": "7b211955ef3c4b60003f61d9aedb563d17feb58bffc48fec095a26957079d580",
+        "players": "d9f027747703b58daab0bbb5bf3d47fe756d9ca49ef8c033175c741eea0fc908",
+        "potential": "88853d61cd4834dfd79404594269b71b1878758c8da0b7f4762a96e28fb6b79a",
+        "playerCount": 1792
+      },
+      "trace_counts": {
+        "2019": 666,
+        "2020": 736,
+        "2021": 761,
+        "2022": 813,
+        "2023": 821,
+        "2024": 814,
+        "2025": 816,
+        "2026": 826,
+        "2027": 798,
+        "2028": 757
+      },
+      "draft_counts": {
+        "2018": {
+          "real": 106,
+          "total": 106
+        },
+        "2019": {
+          "real": 138,
+          "total": 138
+        },
+        "2020": {
+          "real": 101,
+          "total": 101
+        },
+        "2021": {
+          "real": 141,
+          "total": 141
+        },
+        "2022": {
+          "real": 99,
+          "total": 99
+        },
+        "2023": {
+          "real": 109,
+          "total": 109
+        },
+        "2024": {
+          "real": 110,
+          "total": 110
+        },
+        "2025": {
+          "real": 114,
+          "total": 114
+        },
+        "2026": {
+          "real": 71,
+          "total": 71
+        },
+        "2027": {
+          "real": 70,
+          "total": 70
+        },
+        "2028": {
+          "real": 70,
+          "total": 70
+        }
+      },
+      "checksums": {
+        "full__2018__OLD__201829.json.gz": "ef0cb399b837c48eacaf8a31b411b33d08911d9e4a8ccea52725f7ccab7dbd19",
+        "selftest.json": "19ac2d09c834f6b35207be1c7cacfd1a1823c8ea7c66fd87882a07530e1c6d9e"
+      }
+    },
+    {
+      "run": "47738518202",
+      "cell": "shared__PD9U__2011__201111",
+      "source": "2ccd58547d5e2172319d7b066ef379008c0a83f0",
+      "game_source": "e57386bdde1509a7427c5c4033beb61aa24a6a7b",
+      "opening": {
+        "env": {
+          "salaryCap": 58050,
+          "minContract": 500,
+          "maxContract": 19350,
+          "salaryCapType": "soft",
+          "numGames": 82,
+          "quarterLength": 12,
+          "threePointTendencyFactor": 0.577,
+          "twoPointAccuracyFactor": 0.999,
+          "injuryRate": 0.00018,
+          "spectator": true,
+          "realPlayerDeterminism": 0
+        },
+        "teams": "228be833119b33d19cd4fda8b3e856d82419b2a7fe8bcafd239aaf7d8ceefd76",
+        "players": "eb965a1292600667511a2c0ccaf1f004da1bd881431fc51b10eafd178697dc71",
+        "potential": "218ec5d76a96f53b84c398381879ebbfa060747dd2865740f15de92f89004f16",
+        "playerCount": 2303
+      },
+      "trace_counts": {
+        "2012": 570,
+        "2013": 616,
+        "2014": 640,
+        "2015": 645,
+        "2016": 672,
+        "2017": 690,
+        "2018": 731,
+        "2019": 754,
+        "2020": 811,
+        "2021": 822
+      },
+      "draft_counts": {
+        "2011": {
+          "real": 81,
+          "total": 81
+        },
+        "2012": {
+          "real": 78,
+          "total": 78
+        },
+        "2013": {
+          "real": 79,
+          "total": 79
+        },
+        "2014": {
+          "real": 82,
+          "total": 82
+        },
+        "2015": {
+          "real": 74,
+          "total": 74
+        },
+        "2016": {
+          "real": 88,
+          "total": 88
+        },
+        "2017": {
+          "real": 118,
+          "total": 118
+        },
+        "2018": {
+          "real": 106,
+          "total": 106
+        },
+        "2019": {
+          "real": 138,
+          "total": 138
+        },
+        "2020": {
+          "real": 101,
+          "total": 101
+        },
+        "2021": {
+          "real": 141,
+          "total": 141
+        }
+      },
+      "checksums": {
+        "full__2011__PD9U__201111.json.gz": "ff4f9860af059b35c90b8f3386ee9af63f46adcb9d6c34b8e551799d8aa009cb",
+        "selftest.json": "4e34d0b904bfdb2f84c78519ee58ac938df568b30447e7f45aa49e5a6e9f3e25"
+      }
+    },
+    {
+      "run": "47738518202",
+      "cell": "shared__PD9U__2011__201129",
+      "source": "2ccd58547d5e2172319d7b066ef379008c0a83f0",
+      "game_source": "e57386bdde1509a7427c5c4033beb61aa24a6a7b",
+      "opening": {
+        "env": {
+          "salaryCap": 58050,
+          "minContract": 500,
+          "maxContract": 19350,
+          "salaryCapType": "soft",
+          "numGames": 82,
+          "quarterLength": 12,
+          "threePointTendencyFactor": 0.577,
+          "twoPointAccuracyFactor": 0.999,
+          "injuryRate": 0.00018,
+          "spectator": true,
+          "realPlayerDeterminism": 0
+        },
+        "teams": "228be833119b33d19cd4fda8b3e856d82419b2a7fe8bcafd239aaf7d8ceefd76",
+        "players": "143ab001d69f5c0bb676a09f623ed8c374fc1030fdd7b0eee1ad17c24fd8f866",
+        "potential": "08bb4a219ad65bb88c802c0e94230c3d1ccbfe1f5d4f1ae4bdbf67ba2ca2627e",
+        "playerCount": 2303
+      },
+      "trace_counts": {
+        "2012": 570,
+        "2013": 609,
+        "2014": 633,
+        "2015": 641,
+        "2016": 655,
+        "2017": 683,
+        "2018": 728,
+        "2019": 749,
+        "2020": 801,
+        "2021": 814
+      },
+      "draft_counts": {
+        "2011": {
+          "real": 81,
+          "total": 81
+        },
+        "2012": {
+          "real": 78,
+          "total": 78
+        },
+        "2013": {
+          "real": 79,
+          "total": 79
+        },
+        "2014": {
+          "real": 82,
+          "total": 82
+        },
+        "2015": {
+          "real": 74,
+          "total": 74
+        },
+        "2016": {
+          "real": 88,
+          "total": 88
+        },
+        "2017": {
+          "real": 118,
+          "total": 118
+        },
+        "2018": {
+          "real": 106,
+          "total": 106
+        },
+        "2019": {
+          "real": 138,
+          "total": 138
+        },
+        "2020": {
+          "real": 101,
+          "total": 101
+        },
+        "2021": {
+          "real": 141,
+          "total": 141
+        }
+      },
+      "checksums": {
+        "full__2011__PD9U__201129.json.gz": "f2c50811a10494b3be3393c06f8cb44033724ba721d91b90e8c35c8c78f3e14d",
+        "selftest.json": "4e34d0b904bfdb2f84c78519ee58ac938df568b30447e7f45aa49e5a6e9f3e25"
+      }
+    },
+    {
+      "run": "47738518202",
+      "cell": "shared__PD9U__2016__201611",
+      "source": "2ccd58547d5e2172319d7b066ef379008c0a83f0",
+      "game_source": "e57386bdde1509a7427c5c4033beb61aa24a6a7b",
+      "opening": {
+        "env": {
+          "salaryCap": 70000,
+          "minContract": 600,
+          "maxContract": 23350,
+          "salaryCapType": "soft",
+          "numGames": 82,
+          "quarterLength": 12,
+          "threePointTendencyFactor": 0.744,
+          "twoPointAccuracyFactor": 1,
+          "injuryRate": 0.00018,
+          "spectator": true,
+          "realPlayerDeterminism": 0
+        },
+        "teams": "7b211955ef3c4b60003f61d9aedb563d17feb58bffc48fec095a26957079d580",
+        "players": "f094b905489075e02ff8eedd8bbf17c5e36d414590033c6a1663ccb8761e9129",
+        "potential": "fddd97bbc8f2fd410bfe29ee8488747a22dd3fc1cf0bdc27f26f0bdcdebaa0d9",
+        "playerCount": 1937
+      },
+      "trace_counts": {
+        "2017": 588,
+        "2018": 665,
+        "2019": 721,
+        "2020": 793,
+        "2021": 801,
+        "2022": 842,
+        "2023": 842,
+        "2024": 818,
+        "2025": 851,
+        "2026": 860
+      },
+      "draft_counts": {
+        "2016": {
+          "real": 88,
+          "total": 88
+        },
+        "2017": {
+          "real": 118,
+          "total": 118
+        },
+        "2018": {
+          "real": 106,
+          "total": 106
+        },
+        "2019": {
+          "real": 138,
+          "total": 138
+        },
+        "2020": {
+          "real": 101,
+          "total": 101
+        },
+        "2021": {
+          "real": 141,
+          "total": 141
+        },
+        "2022": {
+          "real": 99,
+          "total": 99
+        },
+        "2023": {
+          "real": 109,
+          "total": 109
+        },
+        "2024": {
+          "real": 110,
+          "total": 110
+        },
+        "2025": {
+          "real": 114,
+          "total": 114
+        },
+        "2026": {
+          "real": 71,
+          "total": 71
+        }
+      },
+      "checksums": {
+        "full__2016__PD9U__201611.json.gz": "0876327298a556f6510dcc7f0d4dce9314148c052f302f7750f6781868e0eff9",
+        "selftest.json": "4e34d0b904bfdb2f84c78519ee58ac938df568b30447e7f45aa49e5a6e9f3e25"
+      }
+    },
+    {
+      "run": "47738518202",
+      "cell": "shared__PD9U__2016__201629",
+      "source": "2ccd58547d5e2172319d7b066ef379008c0a83f0",
+      "game_source": "e57386bdde1509a7427c5c4033beb61aa24a6a7b",
+      "opening": {
+        "env": {
+          "salaryCap": 70000,
+          "minContract": 600,
+          "maxContract": 23350,
+          "salaryCapType": "soft",
+          "numGames": 82,
+          "quarterLength": 12,
+          "threePointTendencyFactor": 0.744,
+          "twoPointAccuracyFactor": 1,
+          "injuryRate": 0.00018,
+          "spectator": true,
+          "realPlayerDeterminism": 0
+        },
+        "teams": "7b211955ef3c4b60003f61d9aedb563d17feb58bffc48fec095a26957079d580",
+        "players": "0b7811c166541371a6fdc600fdb84e1d1dd84190d21db0cc968e603c95b532d0",
+        "potential": "60d94505c7cd5f9b8cba6f3de3959582c481670cf084746ca1371e18c933f0da",
+        "playerCount": 1937
+      },
+      "trace_counts": {
+        "2017": 592,
+        "2018": 659,
+        "2019": 727,
+        "2020": 786,
+        "2021": 794,
+        "2022": 849,
+        "2023": 842,
+        "2024": 827,
+        "2025": 861,
+        "2026": 863
+      },
+      "draft_counts": {
+        "2016": {
+          "real": 88,
+          "total": 88
+        },
+        "2017": {
+          "real": 118,
+          "total": 118
+        },
+        "2018": {
+          "real": 106,
+          "total": 106
+        },
+        "2019": {
+          "real": 138,
+          "total": 138
+        },
+        "2020": {
+          "real": 101,
+          "total": 101
+        },
+        "2021": {
+          "real": 141,
+          "total": 141
+        },
+        "2022": {
+          "real": 99,
+          "total": 99
+        },
+        "2023": {
+          "real": 109,
+          "total": 109
+        },
+        "2024": {
+          "real": 110,
+          "total": 110
+        },
+        "2025": {
+          "real": 114,
+          "total": 114
+        },
+        "2026": {
+          "real": 71,
+          "total": 71
+        }
+      },
+      "checksums": {
+        "full__2016__PD9U__201629.json.gz": "1730dc04a8d5d42ea5e36c2b54c0e9b35cbcf8f29335683d3f2a52c9dbec5f35",
+        "selftest.json": "4e34d0b904bfdb2f84c78519ee58ac938df568b30447e7f45aa49e5a6e9f3e25"
+      }
+    },
+    {
+      "run": "47738518202",
+      "cell": "shared__PD9U__2018__201811",
+      "source": "2ccd58547d5e2172319d7b066ef379008c0a83f0",
+      "game_source": "e57386bdde1509a7427c5c4033beb61aa24a6a7b",
+      "opening": {
+        "env": {
+          "salaryCap": 99100,
+          "minContract": 850,
+          "maxContract": 33050,
+          "salaryCapType": "soft",
+          "numGames": 82,
+          "quarterLength": 12,
+          "threePointTendencyFactor": 0.881,
+          "twoPointAccuracyFactor": 1,
+          "injuryRate": 0.00018,
+          "spectator": true,
+          "realPlayerDeterminism": 0
+        },
+        "teams": "7b211955ef3c4b60003f61d9aedb563d17feb58bffc48fec095a26957079d580",
+        "players": "d6907e2c53017805f1e01d81e237598b0545b079e24cd2e320f57ec376f72915",
+        "potential": "ee7122c2862dd4fe3f47c79dc709cdbe54e64598c6025e34d91f1cbf1f6130a4",
+        "playerCount": 1792
+      },
+      "trace_counts": {
+        "2019": 668,
+        "2020": 729,
+        "2021": 754,
+        "2022": 817,
+        "2023": 842,
+        "2024": 827,
+        "2025": 844,
+        "2026": 858,
+        "2027": 822,
+        "2028": 795
+      },
+      "draft_counts": {
+        "2018": {
+          "real": 106,
+          "total": 106
+        },
+        "2019": {
+          "real": 138,
+          "total": 138
+        },
+        "2020": {
+          "real": 101,
+          "total": 101
+        },
+        "2021": {
+          "real": 141,
+          "total": 141
+        },
+        "2022": {
+          "real": 99,
+          "total": 99
+        },
+        "2023": {
+          "real": 109,
+          "total": 109
+        },
+        "2024": {
+          "real": 110,
+          "total": 110
+        },
+        "2025": {
+          "real": 114,
+          "total": 114
+        },
+        "2026": {
+          "real": 71,
+          "total": 71
+        },
+        "2027": {
+          "real": 70,
+          "total": 70
+        },
+        "2028": {
+          "real": 70,
+          "total": 70
+        }
+      },
+      "checksums": {
+        "full__2018__PD9U__201811.json.gz": "bf713a78a603f160122a24905098ba9bb776bb5b44c29ec629b831b50cc0d402",
+        "selftest.json": "4e34d0b904bfdb2f84c78519ee58ac938df568b30447e7f45aa49e5a6e9f3e25"
+      }
+    },
+    {
+      "run": "47738518202",
+      "cell": "shared__PD9U__2018__201829",
+      "source": "2ccd58547d5e2172319d7b066ef379008c0a83f0",
+      "game_source": "e57386bdde1509a7427c5c4033beb61aa24a6a7b",
+      "opening": {
+        "env": {
+          "salaryCap": 99100,
+          "minContract": 850,
+          "maxContract": 33050,
+          "salaryCapType": "soft",
+          "numGames": 82,
+          "quarterLength": 12,
+          "threePointTendencyFactor": 0.881,
+          "twoPointAccuracyFactor": 1,
+          "injuryRate": 0.00018,
+          "spectator": true,
+          "realPlayerDeterminism": 0
+        },
+        "teams": "7b211955ef3c4b60003f61d9aedb563d17feb58bffc48fec095a26957079d580",
+        "players": "d9f027747703b58daab0bbb5bf3d47fe756d9ca49ef8c033175c741eea0fc908",
+        "potential": "88853d61cd4834dfd79404594269b71b1878758c8da0b7f4762a96e28fb6b79a",
+        "playerCount": 1792
+      },
+      "trace_counts": {
+        "2019": 674,
+        "2020": 734,
+        "2021": 768,
+        "2022": 835,
+        "2023": 837,
+        "2024": 835,
+        "2025": 851,
+        "2026": 852,
+        "2027": 819,
+        "2028": 787
+      },
+      "draft_counts": {
+        "2018": {
+          "real": 106,
+          "total": 106
+        },
+        "2019": {
+          "real": 138,
+          "total": 138
+        },
+        "2020": {
+          "real": 101,
+          "total": 101
+        },
+        "2021": {
+          "real": 141,
+          "total": 141
+        },
+        "2022": {
+          "real": 99,
+          "total": 99
+        },
+        "2023": {
+          "real": 109,
+          "total": 109
+        },
+        "2024": {
+          "real": 110,
+          "total": 110
+        },
+        "2025": {
+          "real": 114,
+          "total": 114
+        },
+        "2026": {
+          "real": 71,
+          "total": 71
+        },
+        "2027": {
+          "real": 70,
+          "total": 70
+        },
+        "2028": {
+          "real": 70,
+          "total": 70
+        }
+      },
+      "checksums": {
+        "full__2018__PD9U__201829.json.gz": "dfcf63a1aabc8f1a43a6452e0c7fc209986d25d3e32ae0f7abdc0c874e9153e3",
+        "selftest.json": "4e34d0b904bfdb2f84c78519ee58ac938df568b30447e7f45aa49e5a6e9f3e25"
+      }
+    }
+  ],
+  "probe_count": 3,
+  "historical_records": 52190
+}

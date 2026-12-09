@@ -1,0 +1,58 @@
+name: Growth R8 21-cell analysis (audit replay, acceptance, casebook)
+
+on:
+  push:
+    branches: [research/bbgm-growth-r7-20261207]
+    paths:
+      - .github/workflows/g7-analysis.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+env:
+  STUDY: analysis/player-aging-calibration
+  # R8T first (the replay's candidate run), then every run holding a needed cell
+  RUNS: "48205566390 47905072036 47906332365 48199900639 48175796006 48181259482"
+
+jobs:
+  analysis:
+    if: ${{ github.event.repository.private == false }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.15"
+      - name: Install analysis packages (same versions as the local study)
+        run: python -m pip install --quiet pandas==3.1.2 numpy==2.5.5 pyarrow==26.0.1 scipy==1.18.1
+      - name: Download native runs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          for id in $RUNS; do
+            mkdir -p "$STUDY/results/g7/native/run_$id"
+            gh run download "$id" --repo "$GITHUB_REPOSITORY" --dir "$STUDY/results/g7/native/run_$id"
+            echo "$id $(ls "$STUDY/results/g7/native/run_$id" | wc -l) cells"
+          done
+      - name: Analysis
+        working-directory: ${{ env.STUDY }}
+        run: |
+          set -euo pipefail
+          dirs=""
+          for id in $RUNS; do dirs="$dirs results/g7/native/run_$id"; done
+          python -I scripts/725_g7_cloud_analysis.py $dirs
+      - name: Upload results (text tables only)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: g7-analysis-all21
+          retention-days: 30
+          path: |
+            ${{ env.STUDY }}/results/g7/*_all21*.md
+            ${{ env.STUDY }}/results/g7/*_all21*.csv
+            ${{ env.STUDY }}/results/g7/cloud_logs/
+            ${{ env.STUDY }}/results/g7/audit_replay_all21/**/*.csv
