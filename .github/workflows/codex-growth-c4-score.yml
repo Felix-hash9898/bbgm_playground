@@ -14,7 +14,7 @@ permissions:
 
 env:
   AUDIT: analysis/player-aging-calibration/independent-growth-codex/mechanisms
-  SCORE_ROOT: ${{ runner.temp }}/c4-score
+  SCORE_ROOT: ${{ github.workspace }}/c4-score
   PYTHONDONTWRITEBYTECODE: "1"
   OPENBLAS_NUM_THREADS: "1"
   OMP_NUM_THREADS: "1"
