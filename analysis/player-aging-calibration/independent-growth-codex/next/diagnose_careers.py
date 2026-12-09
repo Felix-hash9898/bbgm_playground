@@ -124,7 +124,7 @@ def matched_veteran_survival(native, candidate, nba_last_season):
     links["exposure"] = links.mp82.ge(1800).map({True: "1800+", False: "750–1799"})
     left = links[links.arm.eq(candidate)].drop(columns="arm")
     others = []
-    for arm in sorted((set(links.arm) & {"CODEX_V5", "ROLE"}) - {candidate}):
+    for arm in sorted((set(links.arm) & {"CODEX_V5", "ROLE", "ENTRY"}) - {candidate}):
         right = links[links.arm.eq(arm)].drop(columns="arm")
         same = left.merge(right, on=[*identity, "age", "exposure"], how="inner",
                           suffixes=("_candidate", "_control"), validate="one_to_one")
