@@ -33,7 +33,9 @@ Dimensions (the user's eight) and measures; "sim" marks measures that need ratin
           age_min              minute-weighted mean age
           ovr70_early / ovr70_late (sim)  players with OVR >= 70 per season, seasons 1-3 / 8-10; ovr60_late
           team_sd_late (sim)   sd across teams of the mean OVR of their top 8 by minutes, seasons 8-10
-          top_z                best z per league-season
+          top_z                best z per league-season; bpm_max_late best BPM (1000+ min) per season, seasons 8-10
+          ovr80_late / ovr_max_late (sim)  players with OVR >= 80 per season and the best OVR, seasons 8-10
+  runaway jump_p99 / jump15 (sim)  99th percentile of a player-season's largest one-year skill gain; share >= 15
 """
 import os
 import sys
@@ -163,6 +165,13 @@ def cell_measures(x, sim):
             pv = nxt(x, f"r_{k}", -1)
             drop |= (x[f"r_{k}"].to_numpy() - pv) <= -5
         out["skill_drop5"] = drop[sel].mean() if sel.sum() else np.nan
+        # runaway learning: largest one-year gain of any skill per player-season (players who played the year before)
+        gain = np.full(len(x), -np.inf)
+        for k in SK:
+            gain = np.fmax(gain, x[f"r_{k}"].to_numpy() - nxt(x, f"r_{k}", -1))
+        ok = np.isfinite(gain) & (prevmin > 0)
+        out["jump_p99"] = np.quantile(gain[ok], .99) if ok.sum() else np.nan
+        out["jump15"] = (gain[ok] >= 15).mean() if ok.sum() else np.nan
         sel3 = x.age.between(21, 27).to_numpy()
         loss = np.zeros(len(x), bool)
         has = np.zeros(len(x), bool)
@@ -223,10 +232,13 @@ def cell_measures(x, sim):
         out["ovr70_early"] = per[per.index <= S + 2].mean()
         out["ovr70_late"] = per[per.index >= S + 7].mean()
         out["ovr60_late"] = per60[per60.index >= S + 7].mean()
+        out["ovr80_late"] = x[(x.mp82 > 0) & (x.season >= S + 7)].groupby("season").ovr.apply(lambda v: (v >= 80).sum()).mean()
+        out["ovr_max_late"] = x[(x.mp82 > 0) & (x.season >= S + 7)].groupby("season").ovr.max().mean()
         late = x[(x.season >= S + 7) & x.last_team.notna() & (x.mp82 > 0)]
         top8 = late.sort_values("mp82", ascending=False).groupby(["season", "last_team"]).head(8)
         out["team_sd_late"] = top8.groupby(["season", "last_team"]).ovr.mean().groupby("season").std().mean()
     out["top_z"] = reg.groupby("season").z.max().mean()
+    out["bpm_max_late"] = reg[reg.season >= S + 7].groupby("season").bpm.max().mean()
     return out
 
 
