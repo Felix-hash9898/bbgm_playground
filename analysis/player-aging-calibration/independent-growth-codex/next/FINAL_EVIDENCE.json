@@ -1,0 +1,69 @@
+{
+  "candidate": "C4",
+  "frozen_source_commit": "002a7daab370467546368222e1a7ddc8c4c04786",
+  "engine_src_tree": "e57386bdde1509a7427c5c4033beb61aa24a6a7b",
+  "fixed_rows": 26496,
+  "fixed_forecasts": 14640,
+  "holdout_cells": [
+    [
+      "2011",
+      "201129"
+    ],
+    [
+      "2018",
+      "201829"
+    ]
+  ],
+  "holdout_player_season_rows": 100576,
+  "native_league_runs": {
+    "C1": "47959530617",
+    "C2": "48179149468",
+    "C3": "48182916210",
+    "C4": "48185614177",
+    "C4 holdout": "48187689230",
+    "V5 holdout": "48180090267",
+    "C5": "48203937378"
+  },
+  "sha256": {
+    "RESEARCH_REPORT.md": "f19a4bcc238e984f03d09193e628e632192633914ff4a949f65878b6df3e8b26",
+    "C4_HOLDOUT_READOUT.md": "1465575c770bc56cbaec98ec752fa554cabef80c1a3944e39e5d1c60880df2bd",
+    "MATURE_READOUT.md": "3b2dd7bf9c072e66c398f2218da76024db253ad873bc5f0137bc97be7e84d4b1",
+    "results/c4-holdout/balance.png": "412ef8bcad11838c0f2d6d9409e5cb5c60683aed1dd1e9c5d90e1a471a7d869e",
+    "results/c4-holdout/verified_cells.csv": "083f88bd892cb42601d954f13db7d24953699a6dfd78f426df7996f3b09a86f3",
+    "results/c4-holdout/veteran_role_paths.csv": "cf92f9ed2fa47e496a4e8e70a743d8990b5889b98a8c79d21d60fa48ac37a1eb",
+    "results/c4-holdout/matched_veteran_first_anchor.csv": "489b01f8a40f6f443c35881e28b6442076974e867b4712505b5caded2bdfd6b0",
+    "results/c4-holdout/rookie_age_by_pick.csv": "1c48438ae6b38bcb2a0b18f30e2789753ea012be8d14956252070c8ab41a12ac",
+    "results/c4-holdout/performance_tails.csv": "3b580888d821cf0233fea70bb3dc3943ed035d517f68fd228e0ea645f78099e7",
+    "results/c4-holdout/individual_four_year_skills.parquet": "fd5ba65eb62fc78b761785c28348d5de8527700fa8179657a4e6d02fd07ed4c1",
+    "results/c4-holdout/league_competition.csv": "668efc4d3931423ea3214bc2e2f48605e6381ccb835fddd7f5dcb5bbd3402970",
+    "results/c4-holdout/pot_by_recent_development.csv": "4c2318108dc438d85978608b36083cb30c3dab24d61844984033559581bcdf99",
+    "results/c4-holdout/recent_nba/draft_2021_age_and_pick.csv": "8d98b2ac089739b0c681bb70178f8c0eb91f32ffef4e41cc4d61ef23227a84bc",
+    "results/c4-holdout/recent_nba/career_exit_2023_26.csv": "55c3b1c0f838a6bfdb18edefa2ca0925605acba792344b21a7213a5491e7b46a",
+    "results/fixed-c4/potential_calibration.csv": "9e01e862c3a2507ad893936d8ba159c836792e7124992d7abac6d98c55929e4f",
+    "results/c5-calibration/verified_cells.csv": "8ceb6a689a25328b1fb7f3e82e1cfeeddf0bc47b18778309aa56b0907f195c93",
+    "results/c5-calibration/league_competition.csv": "b3fba4fc88699aed815062cf7292eed44af87fb988767988d112bb0a3812d9c8",
+    "results/c5-calibration/player_production_spread.csv": "6764cfc350f105dbfb2870f3886720ba0ed5355298b4821e50b122e8f417a7c1",
+    "results/c4-holdout/cases/2011-201129-anthoca01.md": "3ac1b40bb5ddbe936fb3b7c005f200cb185312e6307f12e0e9febf5ad4498321",
+    "results/c4-holdout/cases/2011-201129-artesro01.md": "b69f7d0fe6578f6934d4d4a331736ce068b73fa566869bc18c97b0ded9bcb047",
+    "results/c4-holdout/cases/2011-201129-boldema01.md": "b7e5fdb890774178959680a97cfdef8f4bec923d0efe972262102c5f724447bb",
+    "results/c4-holdout/cases/2011-201129-bridgmi01.md": "0236886cdba133e2e98119e023260155c3ecef4123564567b457b81499964284",
+    "results/c4-holdout/cases/2011-201129-brownbr01.md": "fed58c83677bb38ee5a6f87f6524e0035bd0908d34b27e9a8935d2e94e232805",
+    "results/c4-holdout/cases/2011-201129-brunsja01.md": "7c8037fc4ef758e08d081d063acd38b0c5bcd797897ae8bdcae4e74aeba1c7d4",
+    "results/c4-holdout/cases/2011-201129-bryanko01.md": "9368d11fed254f4cf873fda434cbd9d1c287b5e8f2aa8be3314c4a642e20b8ad",
+    "results/c4-holdout/cases/2011-201129-cartewe01.md": "888ecfeaf0d8209dd1f1d0674ae0e8d03334429a6188aee62e8022b8b4047c94",
+    "results/c4-holdout/cases/2011-201129-jerebjo01.md": "3964ff934fc3d28ebff7d93aa30904ac8d6f305efbc0f403b901520052dbeb5d",
+    "results/c4-holdout/cases/2011-201129-morrida01.md": "a5a692a8c4de02d0599db7067c76c26a8a2b8fcd4475d80c5de4cac825d5c2b7",
+    "results/c4-holdout/cases/2011-201129-okafoja01.md": "2e828710d5a3fc09e3c8b92a4e523a8adc9653b78032359a503a8466819c5a33",
+    "results/c4-holdout/cases/2011-201129-vanvlfr01.md": "afa8abe382caf107332fe85fbd6563d4bb726274f8b886be0470d5892fc200f8",
+    "results/c4-holdout/cases/2011-201129-youngtr01.md": "5662d4334987c6b488d45f00c84ec2848f4449b117aa0e13d54e4a7baddc183c",
+    "results/c4-holdout/cases/2018-201829-bonejo01.md": "cdd629be26d7210a82f5fb7e1f6b0be9806612e1c157cfa32e013fa79473a99c",
+    "results/c4-holdout/cases/2018-201829-griffbl01.md": "3debf0d91e8a0259870883c63ec8af394f0ec6d97752011daf53cbe5dce52476",
+    "results/c4-holdout/cases/2018-201829-hamptrj01.md": "e680a69379666ee10fd1357eb3e502bae733f7682fbc6889f57012b891adfc12",
+    "results/c4-holdout/cases/2018-201829-jamesle01.md": "96a97376703555be386db536d6b97fb828351f52a629c057b2461b3421519c69",
+    "results/c4-holdout/cases/2018-201829-jordade01.md": "ff25be3f9dcaec77daacb346a157c7bc3d7ef0e940349f800a5a3ca08c7aeb68",
+    "results/c4-holdout/cases/2018-201829-korveky01.md": "c95d0b7e7f49ca27e124668f6856b26df3a1385281aca42e76963ef21abdaecd",
+    "results/c4-holdout/cases/2018-201829-lopezbr01.md": "3f27e105a334769227f8d616aedc0d6aaf0d1ad492d934afaf9dad7180d0b9d5",
+    "results/c4-holdout/cases/2018-201829-thompkl01.md": "d1901cccc081f4a98bef11bea13894443bf9808c11ae54437846f721bca1ca64",
+    "results/c4-holdout/cases/INDEX.md": "8f4f90ba9629a82186363e125c7f75cd1af95d7d06c892ab0701d8e9728d7ebd"
+  }
+}

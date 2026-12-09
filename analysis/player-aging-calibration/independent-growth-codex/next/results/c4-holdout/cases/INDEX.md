@@ -1,0 +1,25 @@
+# 配对职业生涯
+
+固定输入画像覆盖在查看赛果前选中的职业阶段。正式案例另按能力、年龄与出场条件选择，包含逐年稳定、突变、退出和没有进入轮换的记录。模拟与真实 NBA 按球员身份对应，球队、出场和职业进度可能不同。各年龄使用同一计算口径。
+
+- 固定输入选中的画像 [Trae Young](2011-201129-youngtr01.md)
+- 固定输入选中的画像 [Jalen Brunson](2011-201129-brunsja01.md)
+- 固定输入选中的画像 [Fred VanVleet](2011-201129-vanvlfr01.md)
+- 固定输入选中的画像 [Bruce Brown](2011-201129-brownbr01.md)
+- 固定输入选中的画像 [Mikal Bridges](2011-201129-bridgmi01.md)
+- 固定输入选中的画像 [Wendell Carter Jr.](2011-201129-cartewe01.md)
+- 固定输入选中的画像 [Jahlil Okafor](2011-201129-okafoja01.md)
+- 固定输入选中的画像 [Klay Thompson](2018-201829-thompkl01.md)
+- 固定输入选中的画像 [Brook Lopez](2018-201829-lopezbr01.md)
+- 固定输入选中的画像 [DeAndre Jordan](2018-201829-jordade01.md)
+- 固定输入选中的画像 [LeBron James](2018-201829-jamesle01.md)
+- 固定输入选中的画像 [Kyle Korver](2018-201829-korveky01.md)
+- 零场新秀 [Marques Bolden](2011-201129-boldema01.md)
+- 未进入稳定轮换的新秀 [Jordan Bone](2018-201829-bonejo01.md)
+- 早期较弱、后来进入轮换 [R.J. Hampton](2018-201829-hamptrj01.md)
+- 持球能力成长的年轻后卫 [Darius Morris](2011-201129-morrida01.md)
+- 正常巅峰技术波动 [Carmelo Anthony](2011-201129-anthoca01.md)
+- 巅峰技术变化较大 [Jonas Jerebko](2011-201129-jerebjo01.md)
+- 速度下降后仍有轮换 [Metta World Peace](2011-201129-artesro01.md)
+- 晚期发展外线 [Blake Griffin](2018-201829-griffbl01.md)
+- 晚期手感下行 [Kobe Bryant](2011-201129-bryanko01.md)

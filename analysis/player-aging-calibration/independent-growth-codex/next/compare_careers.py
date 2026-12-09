@@ -63,7 +63,7 @@ def main():
                 render_table(["赛季", "年龄", "节点", *ABILITY], ability_rows(rows)), "",
                 sim_performance(rows), "",
             ])
-        (output / filename).write_text("\n".join(page) + "\n")
+        (output / filename).write_text("\n".join(page).rstrip() + "\n")
     (output / "INDEX.md").write_text("\n".join(index) + "\n")
     print(f"Wrote {len(chosen)} matched career dossiers.")
 

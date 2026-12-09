@@ -108,7 +108,7 @@ def native_exit_routes(native, nba_last_season):
     return pd.concat(statistics, ignore_index=True)
 
 
-def matched_veteran_survival(native, candidate, nba_last_season):
+def matched_veteran_survival(native, candidate, nba_last_season, one_per_player=False):
     horizon = 3
     identity = ["start", "seed", "slug", "season"]
     experienced = native[native.season_complete & native.real & native.slug.notna()]
@@ -129,6 +129,8 @@ def matched_veteran_survival(native, candidate, nba_last_season):
         same = left.merge(right, on=[*identity, "age", "exposure"], how="inner",
                           suffixes=("_candidate", "_control"), validate="one_to_one")
         same["age_band"] = age_group(same.age)
+        if one_per_player:
+            same = same.sort_values("season").drop_duplicates(["start", "seed", "slug", "age_band", "exposure"])
         same["only_candidate"] = same.played_candidate & ~same.played_control
         same["only_control"] = same.played_control & ~same.played_candidate
         summary = same.groupby(["start", "seed", "age_band", "exposure"], as_index=False, observed=True).agg(
@@ -139,6 +141,43 @@ def matched_veteran_survival(native, candidate, nba_last_season):
         )
         others.append(summary.assign(candidate=candidate, control=arm))
     return pd.concat(others, ignore_index=True)
+
+
+def veteran_role_paths(native, last_nba_season):
+    """Link skill changes, use and exit for the same age, position and starting level."""
+    horizon = 3
+    skills = "hgt stre spd jmp endu ins dnk ft fg tp oiq diq drb pss reb".split()
+    ratings = ["r_" + skill for skill in skills]
+    box = ["min", "mp82", "fga", "tpa", "fta", "tov"]
+    valid = native[native.season_complete & native.age.ge(30)].copy()
+    last = valid.groupby(CELL).season.transform("max").clip(upper=last_nba_season)
+    opening = valid[valid.mp82.ge(750) & valid.ovr.notna() & valid.season.add(horizon).le(last)]
+    later = valid[[*ROW, "active_pre", *box, *ratings]].assign(season=lambda x: x.season - horizon)
+    pairs = opening.merge(later, on=ROW, suffixes=("", "_after"), how="left", validate="one_to_one")
+    pairs["age_band"] = age_group(pairs.age)
+    pairs["ability"] = pd.cut(pairs.ovr, [0, 54, 64, 100], labels=["≤54", "55–64", "65+"], include_lowest=True)
+    pairs["position"] = pairs.pos_group.fillna("unknown")
+    pairs["played"] = pairs.mp82_after.gt(0)
+    pairs["rotated"] = pairs.mp82_after.ge(750)
+    pairs["retired_by_followup"] = ~pairs.played & pairs.retired.le(pairs.season + horizon)
+    pairs["rostered_without_minutes"] = ~pairs.played & pairs.active_pre_after.eq("team").fillna(False)
+    qualified = pairs.mp82_after.ge(400)
+    pairs["shot_windows"] = qualified
+    for skill in skills:
+        pairs[f"delta_{skill}"] = pairs[f"r_{skill}_after"] - pairs[f"r_{skill}"]
+    for key in ("fga", "tpa", "fta"):
+        before = 36 * pairs[key] / pairs["min"]
+        after = 36 * pairs[f"{key}_after"] / pairs.min_after.where(pairs.min_after.gt(0))
+        pairs[f"change36_{key}"] = (after - before).where(qualified)
+    outcome = pairs.groupby([*CELL, "age_band", "position", "ability"], as_index=False, observed=True)
+    return outcome.agg(
+        windows=("pid", "size"), players=("pid", "nunique"),
+        rating_windows=("delta_hgt", "count"), shot_windows=("shot_windows", "sum"),
+        played=("played", "mean"), rotated=("rotated", "mean"), retired=("retired_by_followup", "mean"),
+        rostered_without_minutes=("rostered_without_minutes", "mean"),
+        **{f"d_{skill}": (f"delta_{skill}", "median") for skill in skills},
+        **{f"d_{key}36": (f"change36_{key}", "mean") for key in ("fga", "tpa", "fta")},
+    )
 
 
 def rookie_depth(native):

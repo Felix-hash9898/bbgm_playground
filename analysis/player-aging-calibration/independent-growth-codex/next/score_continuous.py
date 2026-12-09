@@ -8,7 +8,7 @@ import pandas as pd
 
 from diagnose_careers import (
     career_exit, forecast_readback, game_covariance, matched_veteran_survival,
-    native_exit_routes, nba_seasons, performance_tails,
+    native_exit_routes, nba_seasons, performance_tails, veteran_role_paths,
 )
 from rookie_opportunity import draft_opportunity
 from team_competition import annual_competition, native_standings, player_competition, player_production_spread
@@ -120,6 +120,7 @@ def summarize(frame, population, teams, sample, out, arm):
     legacy.write_table(native_exit_routes(frame, competition_nba.season.max()), out / "native_exit_routes.csv")
     legacy.write_table(matched_veteran_survival(frame, arm, competition_nba.season.max()),
                        out / "matched_veteran_survival.csv")
+    legacy.write_table(veteran_role_paths(frame, competition_nba.season.max()), out / "veteran_role_paths.csv")
     legacy.write_table(forecast_readback(frame), out / "pot_by_recent_development.csv")
     game_paths = out / sample / "multiyear_game_paths.parquet"
     legacy.write_table(game_covariance(game_paths), out / "same_team_skill_covariance.csv")
