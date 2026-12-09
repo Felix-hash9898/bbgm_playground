@@ -1,4 +1,4 @@
-name: Growth final confirmation analysis (R8N vs R8L on 42 pooled cells)
+name: Growth confirmation statistics (seed jackknife, upper tail, rank persistence on 42 cells)
 
 on:
   push:
@@ -14,6 +14,7 @@ permissions:
 env:
   STUDY: analysis/player-aging-calibration
   # the confirmation run first (the replay's candidate run), then every run holding a needed cell; 21 old + 21 new seeds
+  G7_MODE: stats
   G7_PANEL_ARMS: OLD,PD9U,R8L,R8N
   G7_SEEDS: 11,29,47,63,77,89,97,13,31,53,71,83,91,99
   G7_REPLAY_SEEDS: 13,31,53,71,83,91,99
@@ -72,5 +73,6 @@ jobs:
           path: |
             ${{ env.STUDY }}/results/g7/*_all21*.md
             ${{ env.STUDY }}/results/g7/*_all21*.csv
+            ${{ env.STUDY }}/results/g7/acceptance_jkfull.md
             ${{ env.STUDY }}/results/g7/cloud_logs/
             ${{ env.STUDY }}/results/g7/audit_replay_all21/**/*.csv

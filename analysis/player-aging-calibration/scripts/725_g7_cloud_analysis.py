@@ -9,6 +9,7 @@ Arms (G7_PANEL_ARMS, default OLD PD9U R8Q R8L R8T) on 21 cells: 2011 / 2016 / 20
   5. judge   726 preregistered R8T checks -> judge_r8t_all21.txt
   5b. box   732 box-channel growth by age vs NBA (G7_BOX_ARMS) -> box_gaps_all21.csv
   6. cases   722 casebook for OLD PD9U R8L R8T -> casebook_review_all21.md
+G7_MODE=stats runs only the panel, 734 (seed jackknife of the panel acceptance items) and 735 (upper tail, rank persistence).
 Each step runs one after another; a failed step is logged and the next step still runs. Logs: results/g7/cloud_logs/.
 """
 import os
@@ -70,6 +71,10 @@ def build_panel(dirs):
 
 def main(dirs):
     build_panel(dirs)
+    if os.environ.get("G7_MODE") == "stats":  # study 34 jackknife + study 35 tail / rank persistence, no replay
+        step("734_jackknife", "734_g7_jackknife.py", [str(PANEL), str(G7 / "jackknife_all21.csv"), *ACCEPT])
+        step("735_tail_rank", "735_g7_tail_rank.py", [str(PANEL), str(G7 / "tail_rank_all21.csv")])
+        return
     # the audit replay holds two whole worlds per arm in memory: 42 cells exceed the 16 GB runner, so it can run on a
     # subset (G7_REPLAY_SEEDS) while the panel studies use every cell
     rs = os.environ.get("G7_REPLAY_SEEDS")
