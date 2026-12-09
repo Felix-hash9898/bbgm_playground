@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 P = sys.argv[1]
 s = pd.read_parquet(P, columns=["arm", "start", "seed", "pid", "season", "age", "min", "stl", "dbpm", "ast36", "mpg"])
-s = s[s.arm.isin(["PD9U", "R8Q", "R8L", "R8T", "R8U", "R8W"])].copy(); s["lg"] = s.arm + s.start.astype(str) + "_" + s.seed.astype(str); s["key"] = s.lg + "_" + s.pid.astype(str)
+s = s[s.arm.isin(["PD9U", "R8Q", "R8L", "R8T", "R8U", "R8W", "R8Y", "R8Z", "R8N"])].copy(); s["lg"] = s.arm + s.start.astype(str) + "_" + s.seed.astype(str); s["key"] = s.lg + "_" + s.pid.astype(str)
 s["stl36"] = 36 * s.stl / s["min"]
 big = s[s["min"] >= 1000]
 for c in ("stl36", "dbpm", "ast36"):

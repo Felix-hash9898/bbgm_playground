@@ -7,6 +7,7 @@ Arms (G7_PANEL_ARMS, default OLD PD9U R8Q R8L R8T) on 21 cells: 2011 / 2016 / 20
   3. studies 701 713 702 704 711 on the panel (suffix _all21)
   4. accept  716 for PD9U R8Q R8L R8T -> acceptance_all21.md
   5. judge   726 preregistered R8T checks -> judge_r8t_all21.txt
+  5b. box   732 box-channel growth by age vs NBA (G7_BOX_ARMS) -> box_gaps_all21.csv
   6. cases   722 casebook for OLD PD9U R8L R8T -> casebook_review_all21.md
 Each step runs one after another; a failed step is logged and the next step still runs. Logs: results/g7/cloud_logs/.
 """
@@ -70,6 +71,8 @@ def main(dirs):
     step("716_accept", "716_g7_acceptance.py", ACCEPT,
          {**env, "G7_REPLAY_OUT": "results/g7/audit_replay_all21"})
     step("726_judge", "726_g7_judge_r8t.py", [str(PANEL)])
+    step("732_box_gaps", "732_g7_box_gaps.py", [str(PANEL), "results/g7/audit_replay_all21", str(G7 / "box_gaps_all21.csv"),
+                                                *os.environ.get("G7_BOX_ARMS", "PD9U,R8L").split(",")])
     step("722_cases", "722_g7_casebook_review.py", (),
          {"G7_PANEL": str(PANEL), "G7_ARMS": CASES, "G7_OUT": str(G7 / "casebook_review_all21.md")})
 
