@@ -1,0 +1,199 @@
+item,measure,arm,value,se,line,verdict,note
+A2b,share any technical |d|>=8 at 27 / at 28,PD9U,3.893008,0.09872144789132796,0.75..1.33,FAIL,
+A3,reduction vs PD9U of stable |d|>=8 at 24-27,PD9U,,,0.2 or more,n/a,
+A4,"same-team healthy reversal, worst rating",PD9U,0.004831,0.0002512851965397089,<= 0.005,open,
+B6,"4-season BPM change variance ratio, <=23",PD9U,0.753325,0.015035246522754432,0.85..1.15,FAIL,
+B6,"4-season BPM change variance ratio, 24-27",PD9U,0.771353,0.011319546255644453,0.85..1.15,FAIL,
+B6,"4-season BPM change variance ratio, 28-31",PD9U,0.819416,0.011837242680865964,0.85..1.15,FAIL,
+C1,"FT% pp/yr gap to NBA, 29-31",PD9U,0.084237,0.021816772670473095,<= 0.25,pass,
+C1,"FT% pp/yr gap to NBA, 32-34",PD9U,0.374242,0.044104434710845866,<= 0.25,FAIL,
+C1,"FT% pp/yr gap to NBA, 35+",PD9U,0.248803,0.041754094312500004,<= 0.25,open,
+C3,FT >= .80 shooters still >= .80 four years later,PD9U,0.674705,0.01284464959523963,0.74 or more,FAIL,
+B5',"late picks ever elite, z vs NBA",PD9U,-2.324361,0.15880337177949239,-2..2,FAIL,
+B5',ever elite by pick band: max |z|,PD9U,1.955212,0.12070547313876491,<= 2,open,
+B5',top-14 failure by pick band: max |z|,PD9U,1.542691,0.19077383654844618,<= 2,pass,
+B1,permanent dispersion z ratio ast36 24-27,PD9U,1.0436890002705237,0.015911671787440507,0.85..1.15,pass,
+B1,permanent dispersion z ratio ast36 28-31,PD9U,0.9920225900399409,0.014719624796209826,0.85..1.15,pass,
+B1,permanent dispersion z ratio ast36 32+,PD9U,1.1035647167233804,0.041566290818621454,0.85..1.15,open,
+B1,permanent dispersion z ratio ast36 <=23,PD9U,1.050772707204665,0.021762584163021268,0.85..1.15,pass,
+B1,permanent dispersion z ratio bpm 24-27,PD9U,0.7832135087616816,0.013734166001223366,0.85..1.15,FAIL,
+B1,permanent dispersion z ratio bpm 28-31,PD9U,0.8876698162432546,0.01167862012644674,0.85..1.15,pass,
+B1,permanent dispersion z ratio bpm 32+,PD9U,1.143540013967437,0.02750013078523598,0.85..1.15,open,
+B1,permanent dispersion z ratio bpm <=23,PD9U,0.9570391309637786,0.0274972679266753,0.85..1.15,pass,
+B1,permanent dispersion z ratio ft_pct 24-27,PD9U,0.9086992394379805,0.01417236505809891,0.85..1.15,pass,
+B1,permanent dispersion z ratio ft_pct 28-31,PD9U,1.3400326919605818,0.020481033636056214,0.85..1.15,FAIL,
+B1,permanent dispersion z ratio ft_pct 32+,PD9U,1.4856456835672187,0.05294134730041521,0.85..1.15,FAIL,
+B1,permanent dispersion z ratio ft_pct <=23,PD9U,1.0419514876938771,0.027098681686260163,0.85..1.15,pass,
+B1,permanent dispersion z ratio plays36 24-27,PD9U,1.0310436329698691,0.011553494432843302,0.85..1.15,pass,
+B1,permanent dispersion z ratio plays36 28-31,PD9U,1.0342865254162905,0.016377846174055587,0.85..1.15,pass,
+B1,permanent dispersion z ratio plays36 32+,PD9U,1.1087871617806686,0.017883285026259816,0.85..1.15,pass,
+B1,permanent dispersion z ratio plays36 <=23,PD9U,1.06489004241528,0.028113340409134532,0.85..1.15,pass,
+B1,permanent dispersion z ratio tov36 24-27,PD9U,1.0212303233164004,0.018048479718831795,0.85..1.15,pass,
+B1,permanent dispersion z ratio tov36 28-31,PD9U,0.9522513333043773,0.015446572297921145,0.85..1.15,pass,
+B1,permanent dispersion z ratio tov36 32+,PD9U,1.1137367567293515,0.031620254249236326,0.85..1.15,open,
+B1,permanent dispersion z ratio tov36 <=23,PD9U,1.0039873972193532,0.031968009935881246,0.85..1.15,pass,
+B1,permanent dispersion z ratio tpar 24-27,PD9U,0.9484996043115144,0.014460135033112203,0.85..1.15,pass,
+B1,permanent dispersion z ratio tpar 28-31,PD9U,1.1892995439045757,0.010726892301692405,0.85..1.15,FAIL,
+B1,permanent dispersion z ratio tpar 32+,PD9U,1.2456561615315116,0.018312027210240247,0.85..1.15,FAIL,
+B1,permanent dispersion z ratio tpar <=23,PD9U,1.1750723626363855,0.01675279230939006,0.85..1.15,open,
+A4',"strict reversal rate, worst rating",PD9U,0.008752188047011753,0.0014793897932232098,<= 0.005,FAIL,fg
+B3,r_given_survival: gap to the audit's NBA window,PD9U,0.03192857142857142,0.015681371941462397,<= 0.05,open,NBA reference is one 1999-2009 window
+B3,young_top_decile_kept: gap to the audit's NBA window,PD9U,0.022222380952380993,0.029176916696630712,<= 0.05,open,NBA reference is one 1999-2009 window
+B3,peak_top_from_below_80pct: gap to the audit's NBA window,PD9U,4.761904762173863e-07,0.02719277761800287,<= 0.05,pass,NBA reference is one 1999-2009 window
+C2,"FT blocks falling >= 5pp, ages (28, 31]: ratio to NBA",PD9U,1.7841267690002836,0.27548995092187156,<= 1.4,open,NBA blocks 315
+C2,"FT blocks falling >= 5pp, ages (31, 34]: ratio to NBA",PD9U,1.9853153294797687,0.5546405856425949,<= 1.4,open,NBA blocks 128
+C4,bpm yearly change 32–34: gap to NBA,PD9U,0.03220126208280144,0.09953061066950375,<= 0.15,open,
+C4,bpm yearly change 35–37: gap to NBA,PD9U,0.07819466101694916,0.13730504804380575,<= 0.15,open,
+C4,mpg yearly change 35–37: gap to NBA,PD9U,0.02340065980629591,0.3272514556132417,<= 0.6,pass,
+D1,bpm: RMS of (arm - NBA) yearly change in SE units,PD9U,4.384542747482116,,<= 5.38454,pass,line PD9U + 1
+D1,plays36: RMS of (arm - NBA) yearly change in SE units,PD9U,8.281674383535284,,<= 9.28167,pass,line PD9U + 1
+D1,tpar: RMS of (arm - NBA) yearly change in SE units,PD9U,15.27801148393474,,<= 16.278,pass,line PD9U + 1
+D1,ft_pct: RMS of (arm - NBA) yearly change in SE units,PD9U,2.3083948685424773,,<= 3.30839,pass,line PD9U + 1
+D1,ast36: RMS of (arm - NBA) yearly change in SE units,PD9U,4.387263296701132,,<= 5.38726,pass,line PD9U + 1
+D1,blk36: RMS of (arm - NBA) yearly change in SE units,PD9U,2.953033556014097,,<= 3.95303,pass,line PD9U + 1
+D1,mpg: RMS of (arm - NBA) yearly change in SE units,PD9U,4.4142027590763435,,<= 5.4142,pass,line PD9U + 1
+C5,3PA share yearly change 32–34 (pp): gap to NBA,PD9U,2.178168414147862,,<= 2.22817,pass,line PD9U gap
+C5,3PA share yearly change 35–37 (pp): gap to NBA,PD9U,3.375895531422789,,<= 3.4259,pass,line PD9U gap
+E1,first POT at 19-22 exceeded by 29,PD9U,0.24293963425512935,0.007395218463938878,0.22..0.32,pass,
+A2b,share any technical |d|>=8 at 27 / at 28,R8L,1.340116,0.02744302807087767,0.75..1.33,open,
+A3,reduction vs PD9U of stable |d|>=8 at 24-27,R8L,0.290793,0.009135555513252276,0.2 or more,pass,
+A4,"same-team healthy reversal, worst rating",R8L,0.003374,0.0002474755089923452,<= 0.005,pass,
+B6,"4-season BPM change variance ratio, <=23",R8L,0.876545,0.01643214073539905,0.85..1.15,open,
+B6,"4-season BPM change variance ratio, 24-27",R8L,0.837529,0.01336758544226,0.85..1.15,open,
+B6,"4-season BPM change variance ratio, 28-31",R8L,0.873558,0.016632249079693934,0.85..1.15,open,
+C1,"FT% pp/yr gap to NBA, 29-31",R8L,0.10961,0.021273955974886953,<= 0.25,pass,
+C1,"FT% pp/yr gap to NBA, 32-34",R8L,0.084345,0.03542200071650673,<= 0.25,pass,
+C1,"FT% pp/yr gap to NBA, 35+",R8L,0.090643,0.05531087490374154,<= 0.25,pass,
+C3,FT >= .80 shooters still >= .80 four years later,R8L,0.738934,0.009553865603214532,0.74 or more,open,
+B5',"late picks ever elite, z vs NBA",R8L,-1.63413,0.28160385613369604,-2..2,open,
+B5',ever elite by pick band: max |z|,R8L,1.301469,0.2576197660019074,<= 2,pass,
+B5',top-14 failure by pick band: max |z|,R8L,1.760119,0.41603884717636863,<= 2,open,
+B1,permanent dispersion z ratio ast36 24-27,R8L,1.0618827517037335,0.017424099461682607,0.85..1.15,pass,
+B1,permanent dispersion z ratio ast36 28-31,R8L,1.0266228595266984,0.023591308002700026,0.85..1.15,pass,
+B1,permanent dispersion z ratio ast36 32+,R8L,1.1845517634982954,0.03726024499401912,0.85..1.15,open,
+B1,permanent dispersion z ratio ast36 <=23,R8L,1.1028840962432882,0.0217405153224431,0.85..1.15,pass,
+B1,permanent dispersion z ratio bpm 24-27,R8L,0.8612644601152494,0.016816753549333558,0.85..1.15,open,
+B1,permanent dispersion z ratio bpm 28-31,R8L,0.8798846086164692,0.023118315459819454,0.85..1.15,open,
+B1,permanent dispersion z ratio bpm 32+,R8L,1.1425775369256181,0.02397268597693751,0.85..1.15,open,
+B1,permanent dispersion z ratio bpm <=23,R8L,1.081398081466438,0.03336839140193674,0.85..1.15,pass,
+B1,permanent dispersion z ratio ft_pct 24-27,R8L,0.9220700467441079,0.018745441715091467,0.85..1.15,pass,
+B1,permanent dispersion z ratio ft_pct 28-31,R8L,1.1104836775932438,0.0347667792614416,0.85..1.15,open,
+B1,permanent dispersion z ratio ft_pct 32+,R8L,1.1412875695794615,0.04865489966920954,0.85..1.15,open,
+B1,permanent dispersion z ratio ft_pct <=23,R8L,1.0221950491962077,0.030585050936421943,0.85..1.15,pass,
+B1,permanent dispersion z ratio plays36 24-27,R8L,1.0478025964999407,0.009747783714470245,0.85..1.15,pass,
+B1,permanent dispersion z ratio plays36 28-31,R8L,1.084619096219573,0.016996659759468572,0.85..1.15,pass,
+B1,permanent dispersion z ratio plays36 32+,R8L,1.1557355327280228,0.020547211699666737,0.85..1.15,open,
+B1,permanent dispersion z ratio plays36 <=23,R8L,1.0409470585397438,0.01611207717913422,0.85..1.15,pass,
+B1,permanent dispersion z ratio tov36 24-27,R8L,0.9967450409060713,0.013640376159072827,0.85..1.15,pass,
+B1,permanent dispersion z ratio tov36 28-31,R8L,0.9968578490761797,0.015633790636017306,0.85..1.15,pass,
+B1,permanent dispersion z ratio tov36 32+,R8L,1.1878814112487668,0.039647425574573805,0.85..1.15,open,
+B1,permanent dispersion z ratio tov36 <=23,R8L,0.9477090390311284,0.021997654416549942,0.85..1.15,pass,
+B1,permanent dispersion z ratio tpar 24-27,R8L,0.9489423105164174,0.02006247311611632,0.85..1.15,pass,
+B1,permanent dispersion z ratio tpar 28-31,R8L,1.026173144372648,0.020665219550863433,0.85..1.15,pass,
+B1,permanent dispersion z ratio tpar 32+,R8L,1.07719642020315,0.019313435425711026,0.85..1.15,pass,
+B1,permanent dispersion z ratio tpar <=23,R8L,1.2312374218232711,0.026620368253248858,0.85..1.15,FAIL,
+A4',"strict reversal rate, worst rating",R8L,0.0046867291563887515,0.0010752094088654844,<= 0.005,open,fg
+B3,r_given_survival: gap to the audit's NBA window,R8L,0.05384928571428571,0.01705943884493756,<= 0.05,open,NBA reference is one 1999-2009 window
+B3,young_top_decile_kept: gap to the audit's NBA window,R8L,0.018366904761904723,0.03195803408661966,<= 0.05,open,NBA reference is one 1999-2009 window
+B3,peak_top_from_below_80pct: gap to the audit's NBA window,R8L,0.04693880952380958,0.03301752156915146,<= 0.05,open,NBA reference is one 1999-2009 window
+C2,"FT blocks falling >= 5pp, ages (28, 31]: ratio to NBA",R8L,1.1515889978269498,0.1801308534507969,<= 1.4,open,NBA blocks 315
+C2,"FT blocks falling >= 5pp, ages (31, 34]: ratio to NBA",R8L,1.5326764948453608,0.4317708263345107,<= 1.4,open,NBA blocks 128
+C4,bpm yearly change 32–34: gap to NBA,R8L,0.03701762847806711,0.09977043452365206,<= 0.15,open,
+C4,bpm yearly change 35–37: gap to NBA,R8L,0.13052702380952386,0.1383350817112002,<= 0.15,open,
+C4,mpg yearly change 35–37: gap to NBA,R8L,0.20926207010582054,0.3311180541574615,<= 0.6,open,
+D1,bpm: RMS of (arm - NBA) yearly change in SE units,R8L,2.0847662344210693,,<= 5.38454,pass,line PD9U + 1
+D1,plays36: RMS of (arm - NBA) yearly change in SE units,R8L,8.598810540706182,,<= 9.28167,pass,line PD9U + 1
+D1,tpar: RMS of (arm - NBA) yearly change in SE units,R8L,13.12260606228161,,<= 16.278,pass,line PD9U + 1
+D1,ft_pct: RMS of (arm - NBA) yearly change in SE units,R8L,1.7940835712305867,,<= 3.30839,pass,line PD9U + 1
+D1,ast36: RMS of (arm - NBA) yearly change in SE units,R8L,2.5567122492620125,,<= 5.38726,pass,line PD9U + 1
+D1,blk36: RMS of (arm - NBA) yearly change in SE units,R8L,3.331640147100225,,<= 3.95303,pass,line PD9U + 1
+D1,mpg: RMS of (arm - NBA) yearly change in SE units,R8L,6.8771913258900685,,<= 5.4142,FAIL,line PD9U + 1
+C5,3PA share yearly change 32–34 (pp): gap to NBA,R8L,1.574004924542484,,<= 2.22817,pass,line PD9U gap
+C5,3PA share yearly change 35–37 (pp): gap to NBA,R8L,2.5559151316828554,,<= 3.4259,pass,line PD9U gap
+E1,first POT at 19-22 exceeded by 29,R8L,0.2278740315512708,0.007169486444212622,0.22..0.32,open,
+A2b,share any technical |d|>=8 at 27 / at 28,R8N,1.308527,0.028876599712202522,0.75..1.33,open,
+A3,reduction vs PD9U of stable |d|>=8 at 24-27,R8N,0.197139,0.010237030303446084,0.2 or more,open,
+A4,"same-team healthy reversal, worst rating",R8N,0.002963,0.0003190745546554463,<= 0.005,pass,
+B6,"4-season BPM change variance ratio, <=23",R8N,0.890493,0.018411543818917468,0.85..1.15,pass,
+B6,"4-season BPM change variance ratio, 24-27",R8N,0.878466,0.01379096200489314,0.85..1.15,pass,
+B6,"4-season BPM change variance ratio, 28-31",R8N,0.861827,0.012274788402515576,0.85..1.15,open,
+C1,"FT% pp/yr gap to NBA, 29-31",R8N,0.131262,0.022868026685076866,<= 0.25,pass,
+C1,"FT% pp/yr gap to NBA, 32-34",R8N,0.11346,0.03491533448367841,<= 0.25,pass,
+C1,"FT% pp/yr gap to NBA, 35+",R8N,0.096647,0.026940223449522543,<= 0.25,pass,
+C3,FT >= .80 shooters still >= .80 four years later,R8N,0.735908,0.008100936365630798,0.74 or more,open,
+B5',"late picks ever elite, z vs NBA",R8N,-1.631831,0.25028418054313384,-2..2,open,
+B5',ever elite by pick band: max |z|,R8N,1.778384,0.5491343720227697,<= 2,open,
+B5',top-14 failure by pick band: max |z|,R8N,1.319508,0.34023730633008936,<= 2,pass,
+B1,permanent dispersion z ratio ast36 24-27,R8N,1.0161859215547726,0.018600937984875995,0.85..1.15,pass,
+B1,permanent dispersion z ratio ast36 28-31,R8N,0.9954869837817727,0.02323235939673595,0.85..1.15,pass,
+B1,permanent dispersion z ratio ast36 32+,R8N,1.0908599449758514,0.027013768797918284,0.85..1.15,pass,
+B1,permanent dispersion z ratio ast36 <=23,R8N,1.067018589423444,0.025738977955456897,0.85..1.15,pass,
+B1,permanent dispersion z ratio bpm 24-27,R8N,0.8568285100280455,0.019533326852917685,0.85..1.15,open,
+B1,permanent dispersion z ratio bpm 28-31,R8N,0.900373531510343,0.017909073000951268,0.85..1.15,pass,
+B1,permanent dispersion z ratio bpm 32+,R8N,1.1352956587389027,0.017066995993113617,0.85..1.15,open,
+B1,permanent dispersion z ratio bpm <=23,R8N,1.1012869882280587,0.03256824376835875,0.85..1.15,open,
+B1,permanent dispersion z ratio ft_pct 24-27,R8N,0.9300489708044543,0.017342981372315373,0.85..1.15,pass,
+B1,permanent dispersion z ratio ft_pct 28-31,R8N,1.111583982180533,0.024655078136962084,0.85..1.15,open,
+B1,permanent dispersion z ratio ft_pct 32+,R8N,1.1628256012625657,0.056060642264054016,0.85..1.15,open,
+B1,permanent dispersion z ratio ft_pct <=23,R8N,1.0380236338808728,0.04033347964398425,0.85..1.15,pass,
+B1,permanent dispersion z ratio plays36 24-27,R8N,1.0442289470867279,0.007148122041608162,0.85..1.15,pass,
+B1,permanent dispersion z ratio plays36 28-31,R8N,1.0804456787890893,0.01569422011380388,0.85..1.15,pass,
+B1,permanent dispersion z ratio plays36 32+,R8N,1.1283106708081263,0.02184623694904904,0.85..1.15,open,
+B1,permanent dispersion z ratio plays36 <=23,R8N,1.0236968982305479,0.01415979744311333,0.85..1.15,pass,
+B1,permanent dispersion z ratio tov36 24-27,R8N,0.9437697896517843,0.010165282024566376,0.85..1.15,pass,
+B1,permanent dispersion z ratio tov36 28-31,R8N,0.9823991757134523,0.01767184451601518,0.85..1.15,pass,
+B1,permanent dispersion z ratio tov36 32+,R8N,1.141756819443122,0.03020259245771494,0.85..1.15,open,
+B1,permanent dispersion z ratio tov36 <=23,R8N,0.9683233616100921,0.017525811141401577,0.85..1.15,pass,
+B1,permanent dispersion z ratio tpar 24-27,R8N,0.951727832858049,0.019047836775296794,0.85..1.15,pass,
+B1,permanent dispersion z ratio tpar 28-31,R8N,1.0411735596833176,0.016177868051729567,0.85..1.15,pass,
+B1,permanent dispersion z ratio tpar 32+,R8N,1.0494173295245257,0.023196017986040925,0.85..1.15,pass,
+B1,permanent dispersion z ratio tpar <=23,R8N,1.2216628026880212,0.035160105914638924,0.85..1.15,FAIL,
+A4',"strict reversal rate, worst rating",R8N,0.0030368214602049855,0.0006198885847863287,<= 0.005,pass,ins
+B3,r_given_survival: gap to the audit's NBA window,R8N,0.05709619047619052,0.018256407507863965,<= 0.05,open,NBA reference is one 1999-2009 window
+B3,young_top_decile_kept: gap to the audit's NBA window,R8N,0.025793809523809497,0.029526196573259122,<= 0.05,open,NBA reference is one 1999-2009 window
+B3,peak_top_from_below_80pct: gap to the audit's NBA window,R8N,0.02619047619047621,0.02979764018155396,<= 0.05,open,NBA reference is one 1999-2009 window
+C2,"FT blocks falling >= 5pp, ages (28, 31]: ratio to NBA",R8N,1.1895677099455915,0.1858804464990792,<= 1.4,open,NBA blocks 315
+C2,"FT blocks falling >= 5pp, ages (31, 34]: ratio to NBA",R8N,1.5398717820259284,0.4339813186632634,<= 1.4,open,NBA blocks 128
+C4,bpm yearly change 32–34: gap to NBA,R8N,0.01823515625000005,0.09968016778884309,<= 0.15,open,
+C4,bpm yearly change 35–37: gap to NBA,R8N,0.15166597745571653,0.13802779236120563,<= 0.15,open,
+C4,mpg yearly change 35–37: gap to NBA,R8N,0.20126446376811602,0.32949398141541836,<= 0.6,open,
+D1,bpm: RMS of (arm - NBA) yearly change in SE units,R8N,2.152700039489404,,<= 5.38454,pass,line PD9U + 1
+D1,plays36: RMS of (arm - NBA) yearly change in SE units,R8N,6.204565868273973,,<= 9.28167,pass,line PD9U + 1
+D1,tpar: RMS of (arm - NBA) yearly change in SE units,R8N,13.004713874225974,,<= 16.278,pass,line PD9U + 1
+D1,ft_pct: RMS of (arm - NBA) yearly change in SE units,R8N,1.8384403760828296,,<= 3.30839,pass,line PD9U + 1
+D1,ast36: RMS of (arm - NBA) yearly change in SE units,R8N,2.826051535124441,,<= 5.38726,pass,line PD9U + 1
+D1,blk36: RMS of (arm - NBA) yearly change in SE units,R8N,2.740048905502922,,<= 3.95303,pass,line PD9U + 1
+D1,mpg: RMS of (arm - NBA) yearly change in SE units,R8N,6.869933945110951,,<= 5.4142,FAIL,line PD9U + 1
+C5,3PA share yearly change 32–34 (pp): gap to NBA,R8N,1.5387465415019763,,<= 2.22817,pass,line PD9U gap
+C5,3PA share yearly change 35–37 (pp): gap to NBA,R8N,2.6043111375489705,,<= 3.4259,pass,line PD9U gap
+E1,first POT at 19-22 exceeded by 29,R8N,0.24882257361601884,0.007418776922330117,0.22..0.32,pass,
+B3',r_given_survival: arm - NBA (0.717),PD9U,-0.087426237234001,0.03410340367453573,|z| <= 2,z -2.56 differs,
+B3',r_given_survival: arm - NBA (0.717),R8L,-0.11659167027781314,0.0349258984803484,|z| <= 2,z -3.34 differs,
+B3',r_given_survival: arm - NBA (0.717),R8N,-0.11881842779549345,0.035615501412915765,|z| <= 2,z -3.34 differs,
+B3',r_mean: arm - NBA (0.725),PD9U,-0.07770422574732161,0.029815091765155705,|z| <= 2,z -2.61 differs,
+B3',r_mean: arm - NBA (0.725),R8L,-0.10593063343184894,0.0313578209441542,|z| <= 2,z -3.38 differs,
+B3',r_mean: arm - NBA (0.725),R8N,-0.11194702061483741,0.03224876372738339,|z| <= 2,z -3.47 differs,
+B3',r_single: arm - NBA (0.671),PD9U,-0.06995194825243878,0.03790599122646241,|z| <= 2,z -1.85 consistent,
+B3',r_single: arm - NBA (0.671),R8L,-0.06842215423937026,0.03783582596756608,|z| <= 2,z -1.81 consistent,
+B3',r_single: arm - NBA (0.671),R8N,-0.08285179479845606,0.038764184581556116,|z| <= 2,z -2.14 differs,
+T1,best z per league-season: arm - NBA (4.012),PD9U,0.5249058805386211,0.09606630472607779,|z| <= 2,z +5.46 differs,
+T1,best z per league-season: arm - NBA (4.012),R8L,0.37588499513229934,0.09701664563068711,|z| <= 2,z +3.87 differs,
+T1,best z per league-season: arm - NBA (4.012),R8N,0.444367000663636,0.09755841011473425,|z| <= 2,z +4.55 differs,
+T1,share of seasons z >= 2.5: arm - NBA (0.021),PD9U,0.0052291342661501435,0.0014916858688634172,|z| <= 2,z +3.51 differs,
+T1,share of seasons z >= 2.5: arm - NBA (0.021),R8L,0.006152030804001809,0.001494309042645829,|z| <= 2,z +4.12 differs,
+T1,share of seasons z >= 2.5: arm - NBA (0.021),R8N,0.005178938587167104,0.0014916537432412612,|z| <= 2,z +3.47 differs,
+T1,share of seasons z >= 3: arm - NBA (0.011),PD9U,0.003877740318021891,0.0011013102618099926,|z| <= 2,z +3.52 differs,
+T1,share of seasons z >= 3: arm - NBA (0.011),R8L,0.003984787104358591,0.0011017651346978323,|z| <= 2,z +3.62 differs,
+T1,share of seasons z >= 3: arm - NBA (0.011),R8N,0.0035654233544559696,0.0011001855544860084,|z| <= 2,z +3.24 differs,
+T1,share of seasons z >= 3.5: arm - NBA (0.005),PD9U,0.00355200543979926,0.0007664053965601583,|z| <= 2,z +4.63 differs,
+T1,share of seasons z >= 3.5: arm - NBA (0.005),R8L,0.002670811709179559,0.0007614577543538013,|z| <= 2,z +3.51 differs,
+T1,share of seasons z >= 3.5: arm - NBA (0.005),R8N,0.0025800687698019987,0.0007609761077938349,|z| <= 2,z +3.39 differs,
+T2,good at 24-25 (z >= 1): reach z 3 by 26-29: arm - NBA (0.212),PD9U,0.007809120013844428,0.042383532790007415,|z| <= 2,z +0.18 consistent,
+T2,good at 24-25 (z >= 1): reach z 3 by 26-29: arm - NBA (0.212),R8L,-0.00147928994082841,0.04204037036863524,|z| <= 2,z -0.04 consistent,
+T2,good at 24-25 (z >= 1): reach z 3 by 26-29: arm - NBA (0.212),R8N,-0.014990043513533446,0.04189458297237852,|z| <= 2,z -0.36 consistent,
+T2,good at 24-25 (z >= 1): rise >= 0.75 by 26-29: arm - NBA (0.298),PD9U,0.02138314441464051,0.04750104409625688,|z| <= 2,z +0.45 consistent,
+T2,good at 24-25 (z >= 1): rise >= 0.75 by 26-29: arm - NBA (0.298),R8L,-0.0032051282051281937,0.04708344141407964,|z| <= 2,z -0.07 consistent,
+T2,good at 24-25 (z >= 1): rise >= 0.75 by 26-29: arm - NBA (0.298),R8N,-0.02482668338373034,0.04692756349185278,|z| <= 2,z -0.53 consistent,
+T2,good at 24-25 (z >= 1): rise >= 1.0 by 26-29: arm - NBA (0.192),PD9U,0.016916154711430292,0.04098317949649709,|z| <= 2,z +0.41 consistent,
+T2,good at 24-25 (z >= 1): rise >= 1.0 by 26-29: arm - NBA (0.192),R8L,0.0009861932938855789,0.04058684939120841,|z| <= 2,z +0.02 consistent,
+T2,good at 24-25 (z >= 1): rise >= 1.0 by 26-29: arm - NBA (0.192),R8N,-0.025481230179216774,0.04033334701316597,|z| <= 2,z -0.63 consistent,

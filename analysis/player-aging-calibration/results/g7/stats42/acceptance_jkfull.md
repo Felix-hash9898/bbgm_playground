@@ -1,0 +1,43 @@
+# Acceptance check_jkfull
+
+| item | measure | value | line | verdict |
+|---|---|---|---|---|
+| A1 | R8L: max |mean - PD9U| per year, all ratings except veteran ft/tp (28+) | max 0.000033 | <= 0.3 | PASS |
+| A1 | R8N: max |mean - PD9U| per year, all ratings except veteran ft/tp (28+) | max 2.100000 | <= 0.3 | FAIL |
+| A2a | largest adjacent-age sd ratio, any rating, 20-38 (spec) | PD9U 1.666667 / R8L 1.222222 / R8N 1.200000 | <= 1.25 | PD9U:FAIL, R8L:PASS, R8N:PASS |
+| A2b | share any technical |d|>=8 at 27 / at 28 | PD9U 3.893008 / R8L 1.340116 / R8N 1.308527 | 0.75-1.33 | PD9U:FAIL, R8L:FAIL, R8N:PASS |
+| A3 | stable (same team, healthy, steady minutes) any technical |d|>=8 at 24-27: PD9U 0.379885 / R8L 0.269417 / R8N 0.304995 | R8L 0.290793 / R8N 0.197139 reduction vs PD9U | >= 0.20 | R8L:PASS, R8N:FAIL |
+| A4 | same-team healthy reversal >=8 then >=8 back, worst rating | PD9U 0.004831 / R8L 0.003374 / R8N 0.002963 | <= 0.005 | PD9U:PASS, R8L:PASS, R8N:PASS |
+| A5' | study 701 rating channels (regulars, band-pooled mean): largest |lag-1 / lag-2 autocorrelation|; the physical ratings at 28-31 carry the within-band age trend of the mean | PD9U 0.160190 / R8L 0.245034 / R8N 0.243036 | report | REPORT |
+| A5 | growth draws themselves (direct offseason steps, age-specific mean removed): largest |lag-1 / lag-2 corr| over 14 ratings x 4 age bands | PD9U 0.014943 / R8L 0.032245 / R8N 0.026142 | <= 0.05 | PD9U:PASS, R8L:PASS, R8N:PASS |
+| B1 | PD9U: permanent dispersion z ratio outside .85-1.15 (18/24 inside) | bpm 24-27 0.78; ft_pct 28-31 1.34; ft_pct 32+ 1.49; tpar 28-31 1.19; tpar 32+ 1.25; tpar <=23 1.18 | PD9U failures enter, passes stay | no regressions |
+| B1 | R8L: permanent dispersion z ratio outside .85-1.15 (20/24 inside) | ast36 32+ 1.18; plays36 32+ 1.16; tov36 32+ 1.19; tpar <=23 1.23 | PD9U failures enter, passes stay | REGRESS ast36 32+, plays36 32+, tov36 32+ | entered: bpm 24-27, ft_pct 28-31, ft_pct 32+, tpar 28-31, tpar 32+ |
+| B1 | R8N: permanent dispersion z ratio outside .85-1.15 (22/24 inside) | ft_pct 32+ 1.16; tpar <=23 1.22 | PD9U failures enter, passes stay | no regressions | entered: bpm 24-27, ft_pct 28-31, tpar 28-31, tpar 32+ |
+| B2 | permanent corr ast36~tov36 <=27: NBA 0.70; PD9U 0.141846 / R8L 0.208403 / R8N 0.136970 | |gap| PD9U 0.553608 / R8L 0.487050 / R8N 0.558483 | gap < PD9U gap | R8L:PASS, R8N:FAIL |
+| B2 | permanent corr ast36~tov36 28+: NBA 0.70; PD9U 0.256143 / R8L 0.278806 / R8N 0.263507 | |gap| PD9U 0.446725 / R8L 0.424062 / R8N 0.439361 | gap < PD9U gap | R8L:PASS, R8N:FAIL |
+| B5 | ever elite (top 5% BPM, 1500+ min) by real pick band: 1-5: NBA 0.107 PD9U 0.141762 / R8L 0.171137 / R8N 0.160714; 15-30: NBA 0.018 PD9U 0.005855 / R8L 0.012159 / R8N 0.010897; 31-60: NBA 0.013 PD9U 0.004793 / R8L 0.004827 / R8N 0.005744; 6-14: NBA 0.051 PD9U 0.048341 / R8L 0.067148 / R8N 0.075922 | RMS gap OLD 0.053075 / PD9U 0.018652 / R8L 0.033332 / R8N 0.029969 | <= PD9U gap | R8L:FAIL, R8N:FAIL |
+| B5 | top-14 failure (no 1000-min season at k >= 3): 1-5: NBA 0.089 PD9U 0.113665 / R8L 0.118774 / R8N 0.108418; 6-14: NBA 0.182 PD9U 0.235931 / R8L 0.197834 / R8N 0.198120 | RMS gap OLD 0.048543 / PD9U 0.041934 / R8L 0.023657 / R8N 0.017712 | <= PD9U gap | R8L:PASS, R8N:PASS |
+| B5' | late picks (15-60) ever elite, powered NBA reference 0.014 (draftees 1988-2018, n 1127): OLD 0.020692 / PD9U 0.005237 / R8L 0.007895 / R8N 0.007903 | z OLD 1.685362 / PD9U -2.324361 / R8L -1.634130 / R8N -1.631831 | |z| <= 2 | PD9U:FAIL, R8L:PASS, R8N:PASS |
+| B5' | ever elite by pick band ['1-5', '6-14', '15-30', '31-60'], powered NBA reference 0.187,0.050,0.020,0.010; OLD 0.201,0.097,0.037,0.009; PD9U 0.142,0.048,0.006,0.005; R8L 0.171,0.067,0.012,0.005; R8N 0.161,0.076,0.011,0.006 | max |z| OLD 3.273408 / PD9U 1.955212 / R8L 1.301469 / R8N 1.778384 | max |z| <= 2 | PD9U:PASS, R8L:PASS, R8N:PASS |
+| B5' | top-14 failure by pick band ['1-5', '6-14'], powered NBA reference 0.077,0.216; OLD 0.119,0.244; PD9U 0.114,0.236; R8L 0.119,0.198; R8N 0.108,0.198 | max |z| OLD 1.760119 / PD9U 1.542691 / R8L 1.760119 / R8N 1.319508 | max |z| <= 2 | PD9U:PASS, R8L:PASS, R8N:PASS |
+| B3'' | same-player rank persistence corr(z-BPM at 21, at 26): NBA 0.632 (se 0.063); PD9U 0.682240 / R8L 0.612700 / R8N 0.648721 | z PD9U 0.785278 / R8L -0.293655 / R8N 0.258738 | |z| <= 2 | PD9U:PASS, R8L:PASS, R8N:PASS |
+| B3'' | same-player rank persistence corr(z-BPM at 22, at 27): NBA 0.640 (se 0.042); PD9U 0.604669 / R8L 0.605016 / R8N 0.600937 | z PD9U -0.782514 / R8L -0.785757 / R8N -0.865199 | |z| <= 2 | PD9U:PASS, R8L:PASS, R8N:PASS |
+| B3'' | same-player rank persistence corr(z-BPM at 23, at 28): NBA 0.637 (se 0.042); PD9U 0.701519 / R8L 0.676246 / R8N 0.645878 | z PD9U 1.506948 / R8L 0.911812 / R8N 0.205956 | |z| <= 2 | PD9U:PASS, R8L:PASS, R8N:PASS |
+| B3'' | same-player rank persistence corr(z-BPM at 25, at 30): NBA 0.686 (se 0.029); PD9U 0.716581 / R8L 0.695367 / R8N 0.671442 | z PD9U 0.982088 / R8L 0.309307 / R8N -0.464896 | |z| <= 2 | PD9U:PASS, R8L:PASS, R8N:PASS |
+| B6 | variance of the 1-season change of standardized BPM, age <=23, ratio to NBA (0.422) | OLD 1.120840 / PD9U 0.872957 / R8L 0.933162 / R8N 0.962112 | report | REPORT |
+| B6 | variance of the 4-season change of standardized BPM, age <=23, ratio to NBA (0.904) | OLD 1.368442 / PD9U 0.753325 / R8L 0.876545 / R8N 0.890493 | 0.85-1.15 | PD9U:FAIL, R8L:PASS, R8N:PASS |
+| B6 | variance of the 1-season change of standardized BPM, age 24-27, ratio to NBA (0.405) | OLD 0.888794 / PD9U 0.805166 / R8L 0.859605 / R8N 0.903298 | report | REPORT |
+| B6 | variance of the 4-season change of standardized BPM, age 24-27, ratio to NBA (0.679) | OLD 1.065663 / PD9U 0.771353 / R8L 0.837529 / R8N 0.878466 | 0.85-1.15 | PD9U:FAIL, R8L:FAIL, R8N:PASS |
+| B6 | variance of the 1-season change of standardized BPM, age 28-31, ratio to NBA (0.389) | OLD 0.820797 / PD9U 0.775830 / R8L 0.811292 / R8N 0.846328 | report | REPORT |
+| B6 | variance of the 4-season change of standardized BPM, age 28-31, ratio to NBA (0.610) | OLD 1.263510 / PD9U 0.819416 / R8L 0.873558 / R8N 0.861827 | 0.85-1.15 | PD9U:FAIL, R8L:PASS, R8N:PASS |
+| C1' | FT% pp/yr 29-31, gap in combined standard errors (NBA se 0.15) | z PD9U -0.541607 / R8L -0.705853 / R8N -0.844993 | |z| <= 2 | PD9U:PASS, R8L:PASS, R8N:PASS |
+| C1 | FT% pp/yr, all pairs >=100 FTA, 29-31: NBA -0.12; PD9U -0.201697 / R8L -0.227069 / R8N -0.248722 | |gap| PD9U 0.084237 / R8L 0.109610 / R8N 0.131262 | <= 0.25 | PD9U:PASS, R8L:PASS, R8N:PASS |
+| C1' | FT% pp/yr 32-34, gap in combined standard errors (NBA se 0.20) | z PD9U -1.816034 / R8L -0.409505 / R8N -0.550676 | |z| <= 2 | PD9U:PASS, R8L:PASS, R8N:PASS |
+| C1 | FT% pp/yr, all pairs >=100 FTA, 32-34: NBA -0.32; PD9U -0.696902 / R8L -0.407005 / R8N -0.436119 | |gap| PD9U 0.374242 / R8L 0.084345 / R8N 0.113460 | <= 0.25 | PD9U:FAIL, R8L:PASS, R8N:PASS |
+| C1' | FT% pp/yr 35+, gap in combined standard errors (NBA se 0.25) | z PD9U -0.968152 / R8L -0.353331 / R8N -0.376732 | |z| <= 2 | PD9U:PASS, R8L:PASS, R8N:PASS |
+| C1 | FT% pp/yr, all pairs >=100 FTA, 35+: NBA -0.35; PD9U -0.602711 / R8L -0.444550 / R8N -0.450554 | |gap| PD9U 0.248803 / R8L 0.090643 / R8N 0.096647 | <= 0.25 | PD9U:PASS, R8L:PASS, R8N:PASS |
+| C3 | FT >= .80 shooters at 29-31 still >= .80 four years later: NBA 0.804 | PD9U 0.674705 / R8L 0.738934 / R8N 0.735908 | >= 0.74 | PD9U:FAIL, R8L:FAIL, R8N:FAIL |
+| C6 | physical rating single-year drop >= 7 (worst of spd/jmp/endu/stre) | OLD 0.070333 / PD9U 0.003321 / R8L 0.003512 / R8N 0.003652 | <= PD9U | R8L:PASS, R8N:PASS |
+| C7 | veterans 33-38 at the opening, same arm, two seeds: mean |technical rating difference| after 5 seasons | OLD 3.687500 / PD9U 5.652632 / R8L 5.787500 / R8N 5.694737 | report (not larger than PD9U) | REPORT |
+| E2 | corr(rating at 22, rating at 27) fg: OLD 0.827019 / PD9U 0.669445 / R8L 0.708101 / R8N 0.713382; ft: OLD 0.855103 / PD9U 0.824076 / R8L 0.819419 / R8N 0.824844; ins: OLD 0.878391 / PD9U 0.769392 / R8L 0.795793 / R8N 0.803132; oiq: OLD 0.807709 / PD9U 0.717510 / R8L 0.708983 / R8N 0.669707; ovr: OLD 0.655336 / PD9U 0.853584 / R8L 0.798539 / R8N 0.787623; tp: OLD 0.865439 / PD9U 0.867438 / R8L 0.873163 / R8N 0.867549 |  | report | REPORT |
+| F | regulars (1000+ min) per league-season by age: 24-26: OLD 79.576190 / PD9U 59.819048 / R8L 64.019048 / R8N 64.690476; 27-30: OLD 85.495238 / PD9U 90.923810 / R8L 95.271429 / R8N 92.857143; 31-34: OLD 43.304762 / PD9U 61.700000 / R8L 57.923810 / R8N 57.961905; 35+: OLD 13.114286 / PD9U 22.538095 / R8L 19.995238 / R8N 21.095238; <=23: OLD 50.109524 / PD9U 37.485714 / R8L 35.442857 / R8N 35.809524 |  | report | REPORT |
