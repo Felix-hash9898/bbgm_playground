@@ -302,7 +302,7 @@ const developPX = (ratings: PlayerRatings, age: number, coachingLevel: number) =
 };
 
 const developSeason = (ratings: PlayerRatings, age: number, coachingLevel: number) => {
-	if (preDraft || S.name === "OLD") {
+	if (preDraft || S.name === "OLD" || age <= ((spec as { old_until?: number }).old_until ?? 0)) {
 		developOld(ratings, age, coachingLevel);
 	} else if (S.name === "OFF") {
 		developOfficial(ratings, age, coachingLevel);

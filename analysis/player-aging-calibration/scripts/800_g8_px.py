@@ -277,6 +277,11 @@ VARIANTS["PX8f"] = {**VARIANTS["PX8d"], "spec_learn": piece({19: 1.5, 30: 1.5, 3
 VARIANTS["PX8g"] = {**VARIANTS["PX8d"], "spec_learn": piece({19: 1.5, 30: 1.5, 34: 0.75, 40: 0.5}),
                     "kappa": piece({19: 0.65, 25: 0.65, 29: 0.6, 34: 0.5, 40: 0.4}), "gam": piece({19: 0.5, 40: 0.5})}
 VARIANTS["PX8h"] = {**VARIANTS["PX8g"], "spec_learn": piece({19: 2.5, 30: 2.5, 34: 1.25, 40: 0.75})}
+VARIANTS["PX8i"] = {**VARIANTS["PX8h"], "sigma": piece({19: 13, 23: 13, 25: 13, 28: 12, 31: 8, 34: 4.5, 40: 3}),
+                    "lcap": piece({19: 18, 23: 16, 26: 14, 29: 12, 32: 8, 36: 5.5, 40: 4.5})}
+VARIANTS["PX8j"] = {**VARIANTS["PX8i"], "iq_learn": piece({19: 0, 21: 0, 23: 3, 30: 3, 33: 1.5, 36: 0.5, 40: 0.5})}
+VARIANTS["PX8k"] = {**VARIANTS["PX8j"], "kappa": piece({19: 0.65, 25: 0.7, 29: 0.7, 34: 0.5, 40: 0.4}),
+                    "gam": piece({19: 0.5, 25: 0.45, 29: 0.45, 34: 0.5, 40: 0.5})}
 VARIANTS["PX6B"] = {**VARIANTS["PX6"], "phys": "OLD"}
 
 if __name__ == "__main__":

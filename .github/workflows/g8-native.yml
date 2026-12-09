@@ -1,4 +1,4 @@
-name: "Growth G8 native (PX8h on 12 calibration and 6 holdout cells; PX8d in run 48421565575)"
+name: "Growth G8 native (PX8k and the young-OLD ablation PX8kY on 18 cells each)"
 
 on:
   push:
@@ -25,24 +25,42 @@ jobs:
       max-parallel: 20
       matrix:
         include:
-          - { arm: PX8h, start: 2011, seed: 201111, years: 10, opening: shared }
-          - { arm: PX8h, start: 2011, seed: 201129, years: 10, opening: shared }
-          - { arm: PX8h, start: 2011, seed: 201147, years: 10, opening: shared }
-          - { arm: PX8h, start: 2011, seed: 201163, years: 10, opening: shared }
-          - { arm: PX8h, start: 2011, seed: 201171, years: 10, opening: shared }
-          - { arm: PX8h, start: 2011, seed: 201189, years: 10, opening: shared }
-          - { arm: PX8h, start: 2016, seed: 201611, years: 10, opening: shared }
-          - { arm: PX8h, start: 2016, seed: 201629, years: 10, opening: shared }
-          - { arm: PX8h, start: 2016, seed: 201647, years: 10, opening: shared }
-          - { arm: PX8h, start: 2016, seed: 201663, years: 10, opening: shared }
-          - { arm: PX8h, start: 2016, seed: 201671, years: 10, opening: shared }
-          - { arm: PX8h, start: 2016, seed: 201689, years: 10, opening: shared }
-          - { arm: PX8h, start: 2018, seed: 201811, years: 10, opening: shared }
-          - { arm: PX8h, start: 2018, seed: 201829, years: 10, opening: shared }
-          - { arm: PX8h, start: 2018, seed: 201847, years: 10, opening: shared }
-          - { arm: PX8h, start: 2018, seed: 201863, years: 10, opening: shared }
-          - { arm: PX8h, start: 2018, seed: 201871, years: 10, opening: shared }
-          - { arm: PX8h, start: 2018, seed: 201889, years: 10, opening: shared }
+          - { arm: PX8k, start: 2011, seed: 201111, years: 10, opening: shared }
+          - { arm: PX8k, start: 2011, seed: 201129, years: 10, opening: shared }
+          - { arm: PX8k, start: 2011, seed: 201147, years: 10, opening: shared }
+          - { arm: PX8k, start: 2011, seed: 201163, years: 10, opening: shared }
+          - { arm: PX8k, start: 2011, seed: 201171, years: 10, opening: shared }
+          - { arm: PX8k, start: 2011, seed: 201189, years: 10, opening: shared }
+          - { arm: PX8k, start: 2016, seed: 201611, years: 10, opening: shared }
+          - { arm: PX8k, start: 2016, seed: 201629, years: 10, opening: shared }
+          - { arm: PX8k, start: 2016, seed: 201647, years: 10, opening: shared }
+          - { arm: PX8k, start: 2016, seed: 201663, years: 10, opening: shared }
+          - { arm: PX8k, start: 2016, seed: 201671, years: 10, opening: shared }
+          - { arm: PX8k, start: 2016, seed: 201689, years: 10, opening: shared }
+          - { arm: PX8k, start: 2018, seed: 201811, years: 10, opening: shared }
+          - { arm: PX8k, start: 2018, seed: 201829, years: 10, opening: shared }
+          - { arm: PX8k, start: 2018, seed: 201847, years: 10, opening: shared }
+          - { arm: PX8k, start: 2018, seed: 201863, years: 10, opening: shared }
+          - { arm: PX8k, start: 2018, seed: 201871, years: 10, opening: shared }
+          - { arm: PX8k, start: 2018, seed: 201889, years: 10, opening: shared }
+          - { arm: PX8kY, start: 2011, seed: 201111, years: 10, opening: shared }
+          - { arm: PX8kY, start: 2011, seed: 201129, years: 10, opening: shared }
+          - { arm: PX8kY, start: 2011, seed: 201147, years: 10, opening: shared }
+          - { arm: PX8kY, start: 2011, seed: 201163, years: 10, opening: shared }
+          - { arm: PX8kY, start: 2011, seed: 201171, years: 10, opening: shared }
+          - { arm: PX8kY, start: 2011, seed: 201189, years: 10, opening: shared }
+          - { arm: PX8kY, start: 2016, seed: 201611, years: 10, opening: shared }
+          - { arm: PX8kY, start: 2016, seed: 201629, years: 10, opening: shared }
+          - { arm: PX8kY, start: 2016, seed: 201647, years: 10, opening: shared }
+          - { arm: PX8kY, start: 2016, seed: 201663, years: 10, opening: shared }
+          - { arm: PX8kY, start: 2016, seed: 201671, years: 10, opening: shared }
+          - { arm: PX8kY, start: 2016, seed: 201689, years: 10, opening: shared }
+          - { arm: PX8kY, start: 2018, seed: 201811, years: 10, opening: shared }
+          - { arm: PX8kY, start: 2018, seed: 201829, years: 10, opening: shared }
+          - { arm: PX8kY, start: 2018, seed: 201847, years: 10, opening: shared }
+          - { arm: PX8kY, start: 2018, seed: 201863, years: 10, opening: shared }
+          - { arm: PX8kY, start: 2018, seed: 201871, years: 10, opening: shared }
+          - { arm: PX8kY, start: 2018, seed: 201889, years: 10, opening: shared }
     env:
       GROWTH_RD_ARM: ${{ matrix.arm }}
       GROWTH_RD_START: ${{ matrix.start }}

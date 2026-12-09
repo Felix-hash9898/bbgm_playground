@@ -132,7 +132,8 @@ function formulaSelfTest(arm: string) {
 		(sd[ft]! * sd[tp]!);
 	let ok = false;
 	let detail: Record<string, unknown> = {};
-	if (arm.startsWith("OLD") || arm === "OFF") {
+	if (arm.startsWith("OLD") || arm === "OFF" || arm.endsWith("Y")) {
+		// (an arm ending in Y runs the Playground formula through age 23, so its age-21 draws are one-factor too)
 		// one-factor formulas (Playground, Official): every rating shares the yearly base change
 		ok = corrFtTp > 0.6;
 	} else {
@@ -647,7 +648,7 @@ test.runIf(Boolean(process.env.GROWTH_RD_OUT))(
 		const seed = Number(process.env.GROWTH_RD_SEED);
 		const years = Number(process.env.GROWTH_RD_YEARS ?? 0);
 		const arm = process.env.GROWTH_RD_ARM ?? "";
-		expect(["OLD", "PD8", "PD8G4", "PD9", "PD9A", "PD9C", "PD9R", "PD9U", "R7A", "R7B", "R7C", "R7D", "R8E", "R8H", "R8F", "R8P", "R8Q", "R8X", "R8V", "R8M", "R8L", "R8T", "R8U", "R8W", "R8Y", "R8Z", "R8N", "OFF", "PX6", "PX6B", "PX7e", "PX8d", "PX8h"].includes(arm)).toBe(true);
+		expect(["OLD", "PD8", "PD8G4", "PD9", "PD9A", "PD9C", "PD9R", "PD9U", "R7A", "R7B", "R7C", "R7D", "R8E", "R8H", "R8F", "R8P", "R8Q", "R8X", "R8V", "R8M", "R8L", "R8T", "R8U", "R8W", "R8Y", "R8Z", "R8N", "OFF", "PX6", "PX6B", "PX7e", "PX8d", "PX8h", "PX8k", "PX8kY"].includes(arm)).toBe(true);
 		expect(
 			Number.isInteger(start) &&
 				start > 1900 &&
