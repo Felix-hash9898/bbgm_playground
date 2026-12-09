@@ -1,0 +1,139 @@
+{
+  "replicates": 48,
+  "entryFactors": [
+    "c1 entry practice",
+    "c2 entry conversion",
+    "c3 newcomer fit",
+    "c4 entry practice"
+  ],
+  "selections": {
+    "C4": [],
+    "NO_SCORING": [
+      "c3 scoring work"
+    ],
+    "SYMMETRIC_SCORING": [
+      "c3 scoring symmetry"
+    ],
+    "SCORING_GAINS": [
+      "c3 scoring gains"
+    ],
+    "SCORING_HALF_GAINS": [
+      "half scoring gains"
+    ],
+    "SELECTIVE_GAIN": [
+      "selective 0",
+      "selective 1",
+      "selective 2"
+    ],
+    "SCORING_GAINS_EXTENDED": [
+      "c3 scoring gains",
+      "longer scoring window"
+    ],
+    "NO_SCORING_DRIFT": [
+      "c1 scoring drift"
+    ],
+    "NO_LEVEL_NOISE": [
+      "c1 level noise"
+    ],
+    "NO_SIGNED_PRACTICE": [
+      "c2 signed practice"
+    ],
+    "NO_SCORING_OR_DRIFT": [
+      "c3 scoring work",
+      "c1 scoring drift"
+    ],
+    "NO_CREATION_LOSS": [
+      "c3 creation loss"
+    ],
+    "NO_VETERAN_TRANSFER": [
+      "c1 veteran transfer"
+    ],
+    "NO_RECOVERY": [
+      "c2 recovery"
+    ],
+    "NO_RECOVERY_OR_CREATION_LOSS": [
+      "c2 recovery",
+      "c3 creation loss"
+    ],
+    "ENTRY_OFF_1": [
+      "c1 entry practice"
+    ],
+    "ENTRY_OFF_2": [
+      "c2 entry conversion"
+    ],
+    "ENTRY_OFF_3": [
+      "c1 entry practice",
+      "c2 entry conversion"
+    ],
+    "ENTRY_OFF_4": [
+      "c3 newcomer fit"
+    ],
+    "ENTRY_OFF_5": [
+      "c1 entry practice",
+      "c3 newcomer fit"
+    ],
+    "ENTRY_OFF_6": [
+      "c2 entry conversion",
+      "c3 newcomer fit"
+    ],
+    "ENTRY_OFF_7": [
+      "c1 entry practice",
+      "c2 entry conversion",
+      "c3 newcomer fit"
+    ],
+    "ENTRY_OFF_8": [
+      "c4 entry practice"
+    ],
+    "ENTRY_OFF_9": [
+      "c1 entry practice",
+      "c4 entry practice"
+    ],
+    "ENTRY_OFF_10": [
+      "c2 entry conversion",
+      "c4 entry practice"
+    ],
+    "ENTRY_OFF_11": [
+      "c1 entry practice",
+      "c2 entry conversion",
+      "c4 entry practice"
+    ],
+    "ENTRY_OFF_12": [
+      "c3 newcomer fit",
+      "c4 entry practice"
+    ],
+    "ENTRY_OFF_13": [
+      "c1 entry practice",
+      "c3 newcomer fit",
+      "c4 entry practice"
+    ],
+    "ENTRY_OFF_14": [
+      "c2 entry conversion",
+      "c3 newcomer fit",
+      "c4 entry practice"
+    ],
+    "ENTRY_OFF_15": [
+      "c1 entry practice",
+      "c2 entry conversion",
+      "c3 newcomer fit",
+      "c4 entry practice"
+    ]
+  },
+  "selectiveSha256": "b12d93f1f158e0a8241bba2604e4262c8268aaceb5ab454a42571658954137b6",
+  "profileSources": [
+    "../next/fixed_profiles.json",
+    "../next/entry_profiles.json",
+    "./mature_profiles.json"
+  ],
+  "profiles": 24,
+  "records": 184032,
+  "oneStep": 184032,
+  "sha256": {
+    "continuousGrowth.ts": "c519d1dde9033387c5e2615a8f371a0e830643701d02af857818336411fea7bf",
+    "adaptiveGrowth.ts": "b6f1532ca0267c5e245c1db09168810dd8cfa7b7b14b03e16dc7b74b1fccc8aa",
+    "roleGrowth.ts": "b10a1276d5db3896b0383507027c25626b25ad109b0f041b7f1238edc2c67e92",
+    "entryGrowth.ts": "507a7e79c80c56e0e2c956128ebb59d475ee07b0e7d11289dd1c067a78e36c43",
+    "../next/fixed_profiles.json": "53cb3088840636e48cf94c16b65b163c852fe9b6eb38901cbc3921b378007057",
+    "../next/entry_profiles.json": "8e62bdb47c3510c421a1d3ff42e777e2e59c2d7fdaab379f71fc674ede13e7cd",
+    "./mature_profiles.json": "14dcd175247f7e9e8418324dc0658b96c521107c141846545741a07a3a345a0e"
+  }
+}

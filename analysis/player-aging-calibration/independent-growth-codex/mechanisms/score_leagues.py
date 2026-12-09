@@ -14,7 +14,8 @@ sys.path.insert(0, str(STUDY))
 sys.path.insert(0, str(STUDY / "next"))
 import score_native as legacy
 from diagnose_careers import (
-    career_exit, game_covariance, matched_veteran_survival, native_exit_routes, performance_tails, veteran_role_paths,
+    career_exit, forecast_readback, game_covariance, matched_veteran_survival, native_exit_routes,
+    performance_tails, veteran_role_paths,
 )
 from nba_evidence import DATA, nba_panel
 from rookie_opportunity import draft_opportunity
@@ -78,6 +79,7 @@ def collect(native, control, checkout, commit, c4_commit, cells, arms, out):
     table(veteran_role_paths(frame, nba.season.max()), out, "veteran_role_paths")
     table(career_exit(frame, nba.rename(columns={"slug": "pid"})), out, "career_exit")
     table(native_exit_routes(frame, nba.season.max()), out, "native_exit_routes")
+    table(forecast_readback(frame), out, "potential_forecast")
     history = pd.read_csv(STUDY / "next/evidence/nba_standings.csv")
     team_rows, competition = annual_competition(pd.concat(teams, ignore_index=True), history)
     table(team_rows, out, "team_seasons")

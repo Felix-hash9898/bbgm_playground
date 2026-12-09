@@ -49,6 +49,12 @@ def summarize(archive, commit):
     outcomes_by_arm, paired = [], []
     for (kind, profile, mode), group in game.groupby(["kind", "id", "mode"], sort=True):
         arms = {k: v.sort_values("replicate") for k, v in group.groupby("arm")}
+        if kind == "age":
+            body = ("hgt", "stre", "spd", "jmp", "endu")
+            for a, b in [("aged body and technical loss", "aged body without technical loss"),
+                         ("fresh body and technical loss", "fresh body without technical loss")]:
+                assert arms[a].ratings.map(lambda r: tuple(r[k] for k in body)).tolist() == (
+                       arms[b].ratings.map(lambda r: tuple(r[k] for k in body)).tolist())
         n = len(arms["opening"])
         assert n == 24 and all(v.replicate.tolist() == list(range(n)) for v in arms.values())
         rng = np.random.default_rng(253481)

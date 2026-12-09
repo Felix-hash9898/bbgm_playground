@@ -1,0 +1,1191 @@
+kind,profile,mode,contrast,measure,difference,lo,hi,n
+age,jamesle01,auto,age only,shotShare,0.000000,0.000000,0.000000,24
+age,jamesle01,auto,age only,differential,0.000000,0.000000,0.000000,24
+age,jamesle01,auto,age only,teamRank,0.000000,0.000000,0.000000,24
+age,jamesle01,auto,age only,ovr,0.000000,0.000000,0.000000,24
+age,jamesle01,auto,age only,won,0.000000,0.000000,0.000000,24
+age,jamesle01,auto,age only,minutes,0.000000,0.000000,0.000000,24
+age,jamesle01,auto,age only,pts36,0.000000,0.000000,0.000000,24
+age,jamesle01,auto,age only,fga36,0.000000,0.000000,0.000000,24
+age,jamesle01,auto,age only,tpa36,0.000000,0.000000,0.000000,24
+age,jamesle01,auto,age only,fta36,0.000000,0.000000,0.000000,24
+age,jamesle01,auto,age only,ast36,0.000000,0.000000,0.000000,24
+age,jamesle01,auto,age only,tov36,0.000000,0.000000,0.000000,24
+age,jamesle01,auto,age only,rim36,0.000000,0.000000,0.000000,24
+age,jamesle01,auto,age only,mid36,0.000000,0.000000,0.000000,24
+age,jamesle01,auto,age only,three_pct,0.000000,0.000000,0.000000,24
+age,jamesle01,auto,age only,rim_pct,0.000000,0.000000,0.000000,24
+age,jamesle01,auto,age only,mid_pct,0.000000,0.000000,0.000000,24
+age,jamesle01,auto,body at no extra loss,shotShare,-0.005164,-0.005164,-0.005164,24
+age,jamesle01,auto,body at no extra loss,differential,0.125000,-5.000000,5.917708,24
+age,jamesle01,auto,body at no extra loss,teamRank,0.000000,0.000000,0.000000,24
+age,jamesle01,auto,body at no extra loss,ovr,-3.000000,-3.000000,-3.000000,24
+age,jamesle01,auto,body at no extra loss,won,0.083333,-0.166667,0.291667,24
+age,jamesle01,auto,body at no extra loss,minutes,0.393403,-0.400291,1.190398,24
+age,jamesle01,auto,body at no extra loss,pts36,0.190255,-2.887884,3.195046,24
+age,jamesle01,auto,body at no extra loss,fga36,-0.736519,-2.153337,0.844298,24
+age,jamesle01,auto,body at no extra loss,tpa36,-0.560501,-1.621119,0.518519,24
+age,jamesle01,auto,body at no extra loss,fta36,0.293824,-0.897012,1.521349,24
+age,jamesle01,auto,body at no extra loss,ast36,-0.228824,-1.554689,1.087437,24
+age,jamesle01,auto,body at no extra loss,tov36,0.089444,-0.487955,0.622512,24
+age,jamesle01,auto,body at no extra loss,rim36,-0.028969,-0.919630,0.821154,24
+age,jamesle01,auto,body at no extra loss,mid36,-0.265021,-0.988489,0.482394,24
+age,jamesle01,auto,body at no extra loss,three_pct,-0.001575,-0.094437,0.095515,24
+age,jamesle01,auto,body at no extra loss,rim_pct,0.080000,-0.016973,0.192208,24
+age,jamesle01,auto,body at no extra loss,mid_pct,-0.046348,-0.175426,0.086745,24
+age,jamesle01,auto,extra loss with aged body,shotShare,-0.030166,-0.030166,-0.030166,24
+age,jamesle01,auto,extra loss with aged body,differential,-0.875000,-6.751042,4.667708,24
+age,jamesle01,auto,extra loss with aged body,teamRank,0.000000,0.000000,0.000000,24
+age,jamesle01,auto,extra loss with aged body,ovr,-1.000000,-1.000000,-1.000000,24
+age,jamesle01,auto,extra loss with aged body,won,-0.166667,-0.458333,0.125000,24
+age,jamesle01,auto,extra loss with aged body,minutes,0.016596,-1.104545,1.052596,24
+age,jamesle01,auto,extra loss with aged body,pts36,-2.412695,-4.604601,-0.159840,24
+age,jamesle01,auto,extra loss with aged body,fga36,-0.846274,-2.383380,0.711558,24
+age,jamesle01,auto,extra loss with aged body,tpa36,-0.651310,-1.595620,0.291105,24
+age,jamesle01,auto,extra loss with aged body,fta36,-0.498399,-1.489686,0.478968,24
+age,jamesle01,auto,extra loss with aged body,ast36,0.187724,-0.813761,1.196676,24
+age,jamesle01,auto,extra loss with aged body,tov36,-0.840776,-1.650878,0.020530,24
+age,jamesle01,auto,extra loss with aged body,rim36,0.265961,-0.334682,0.870688,24
+age,jamesle01,auto,extra loss with aged body,mid36,-0.192239,-1.078283,0.621858,24
+age,jamesle01,auto,extra loss with aged body,three_pct,-0.052288,-0.122955,0.028416,24
+age,jamesle01,auto,extra loss with aged body,rim_pct,-0.019187,-0.170581,0.105750,24
+age,jamesle01,auto,extra loss with aged body,mid_pct,0.051724,-0.056452,0.159680,24
+age,jamesle01,auto,extra loss with fresh body,shotShare,-0.030243,-0.030243,-0.030243,24
+age,jamesle01,auto,extra loss with fresh body,differential,4.833333,-0.875000,10.541667,24
+age,jamesle01,auto,extra loss with fresh body,teamRank,0.000000,0.000000,0.000000,24
+age,jamesle01,auto,extra loss with fresh body,ovr,-1.000000,-1.000000,-1.000000,24
+age,jamesle01,auto,extra loss with fresh body,won,0.166667,-0.083333,0.416667,24
+age,jamesle01,auto,extra loss with fresh body,minutes,0.213253,-0.792834,1.175639,24
+age,jamesle01,auto,extra loss with fresh body,pts36,-1.638699,-4.143234,1.066692,24
+age,jamesle01,auto,extra loss with fresh body,fga36,-1.086525,-2.442431,0.314822,24
+age,jamesle01,auto,extra loss with fresh body,tpa36,-0.763742,-1.523820,-0.032073,24
+age,jamesle01,auto,extra loss with fresh body,fta36,-0.027134,-1.210288,1.146569,24
+age,jamesle01,auto,extra loss with fresh body,ast36,-0.003078,-1.106893,1.178751,24
+age,jamesle01,auto,extra loss with fresh body,tov36,-0.704139,-1.343079,-0.017869,24
+age,jamesle01,auto,extra loss with fresh body,rim36,0.291099,-0.478400,1.046571,24
+age,jamesle01,auto,extra loss with fresh body,mid36,-0.479873,-1.161292,0.223040,24
+age,jamesle01,auto,extra loss with fresh body,three_pct,-0.037456,-0.120310,0.055677,24
+age,jamesle01,auto,extra loss with fresh body,rim_pct,0.029076,-0.101991,0.155801,24
+age,jamesle01,auto,extra loss with fresh body,mid_pct,-0.074871,-0.196415,0.030414,24
+age,jamesle01,auto,all C4 aging,shotShare,-0.054318,-0.054318,-0.054318,24
+age,jamesle01,auto,all C4 aging,differential,-4.750000,-11.708333,1.876042,24
+age,jamesle01,auto,all C4 aging,teamRank,0.000000,0.000000,0.000000,24
+age,jamesle01,auto,all C4 aging,ovr,-3.000000,-3.000000,-3.000000,24
+age,jamesle01,auto,all C4 aging,won,-0.250000,-0.541667,0.041667,24
+age,jamesle01,auto,all C4 aging,minutes,0.363585,-0.780510,1.240595,24
+age,jamesle01,auto,all C4 aging,pts36,-4.588101,-8.317795,-1.032242,24
+age,jamesle01,auto,all C4 aging,fga36,-2.218201,-4.233055,-0.121905,24
+age,jamesle01,auto,all C4 aging,tpa36,0.799050,-0.154394,1.682347,24
+age,jamesle01,auto,all C4 aging,fta36,-1.816637,-3.507341,-0.124437,24
+age,jamesle01,auto,all C4 aging,ast36,0.430241,-0.856047,1.706700,24
+age,jamesle01,auto,all C4 aging,tov36,-0.671296,-1.585802,0.342489,24
+age,jamesle01,auto,all C4 aging,rim36,-0.298890,-1.373963,0.676680,24
+age,jamesle01,auto,all C4 aging,mid36,-1.531646,-2.266544,-0.765216,24
+age,jamesle01,auto,all C4 aging,three_pct,-0.027864,-0.134502,0.085907,24
+age,jamesle01,auto,all C4 aging,rim_pct,-0.040011,-0.192139,0.106085,24
+age,jamesle01,auto,all C4 aging,mid_pct,0.028926,-0.079504,0.132617,24
+age,jamesle01,fixed,age only,shotShare,0.000000,0.000000,0.000000,24
+age,jamesle01,fixed,age only,differential,0.000000,0.000000,0.000000,24
+age,jamesle01,fixed,age only,teamRank,0.000000,0.000000,0.000000,24
+age,jamesle01,fixed,age only,ovr,0.000000,0.000000,0.000000,24
+age,jamesle01,fixed,age only,won,0.000000,0.000000,0.000000,24
+age,jamesle01,fixed,age only,minutes,0.000000,0.000000,0.000000,24
+age,jamesle01,fixed,age only,pts36,0.000000,0.000000,0.000000,24
+age,jamesle01,fixed,age only,fga36,0.000000,0.000000,0.000000,24
+age,jamesle01,fixed,age only,tpa36,0.000000,0.000000,0.000000,24
+age,jamesle01,fixed,age only,fta36,0.000000,0.000000,0.000000,24
+age,jamesle01,fixed,age only,ast36,0.000000,0.000000,0.000000,24
+age,jamesle01,fixed,age only,tov36,0.000000,0.000000,0.000000,24
+age,jamesle01,fixed,age only,rim36,0.000000,0.000000,0.000000,24
+age,jamesle01,fixed,age only,mid36,0.000000,0.000000,0.000000,24
+age,jamesle01,fixed,age only,three_pct,0.000000,0.000000,0.000000,24
+age,jamesle01,fixed,age only,rim_pct,0.000000,0.000000,0.000000,24
+age,jamesle01,fixed,age only,mid_pct,0.000000,0.000000,0.000000,24
+age,jamesle01,fixed,body at no extra loss,shotShare,-0.005164,-0.005164,-0.005164,24
+age,jamesle01,fixed,body at no extra loss,differential,2.750000,-1.916667,7.500000,24
+age,jamesle01,fixed,body at no extra loss,teamRank,0.000000,0.000000,0.000000,24
+age,jamesle01,fixed,body at no extra loss,ovr,-3.000000,-3.000000,-3.000000,24
+age,jamesle01,fixed,body at no extra loss,won,0.083333,-0.125000,0.291667,24
+age,jamesle01,fixed,body at no extra loss,minutes,-0.171785,-0.994818,0.660392,24
+age,jamesle01,fixed,body at no extra loss,pts36,0.036740,-3.458174,3.399508,24
+age,jamesle01,fixed,body at no extra loss,fga36,0.601183,-1.060904,2.289503,24
+age,jamesle01,fixed,body at no extra loss,tpa36,0.039441,-1.159912,1.253574,24
+age,jamesle01,fixed,body at no extra loss,fta36,-0.737350,-2.572743,1.052692,24
+age,jamesle01,fixed,body at no extra loss,ast36,-0.537738,-1.967720,1.003299,24
+age,jamesle01,fixed,body at no extra loss,tov36,-0.220683,-1.236071,0.820444,24
+age,jamesle01,fixed,body at no extra loss,rim36,-0.097194,-0.998509,0.833753,24
+age,jamesle01,fixed,body at no extra loss,mid36,-0.148668,-1.189376,0.770907,24
+age,jamesle01,fixed,body at no extra loss,three_pct,0.062500,-0.046302,0.183530,24
+age,jamesle01,fixed,body at no extra loss,rim_pct,-0.062831,-0.226108,0.114450,24
+age,jamesle01,fixed,body at no extra loss,mid_pct,-0.020007,-0.150661,0.098159,24
+age,jamesle01,fixed,extra loss with aged body,shotShare,-0.030166,-0.030166,-0.030166,24
+age,jamesle01,fixed,extra loss with aged body,differential,-3.500000,-9.834375,2.501042,24
+age,jamesle01,fixed,extra loss with aged body,teamRank,0.000000,0.000000,0.000000,24
+age,jamesle01,fixed,extra loss with aged body,ovr,-1.000000,-1.000000,-1.000000,24
+age,jamesle01,fixed,extra loss with aged body,won,-0.041667,-0.291667,0.208333,24
+age,jamesle01,fixed,extra loss with aged body,minutes,0.520697,-0.133067,1.172069,24
+age,jamesle01,fixed,extra loss with aged body,pts36,-3.704723,-7.746793,0.336231,24
+age,jamesle01,fixed,extra loss with aged body,fga36,-1.664898,-3.978562,0.500476,24
+age,jamesle01,fixed,extra loss with aged body,tpa36,0.117578,-1.309539,1.517713,24
+age,jamesle01,fixed,extra loss with aged body,fta36,-1.469523,-3.216930,0.203296,24
+age,jamesle01,fixed,extra loss with aged body,ast36,1.353818,-0.131331,2.971621,24
+age,jamesle01,fixed,extra loss with aged body,tov36,-0.642768,-1.323005,0.055384,24
+age,jamesle01,fixed,extra loss with aged body,rim36,-0.007453,-1.207185,1.255337,24
+age,jamesle01,fixed,extra loss with aged body,mid36,-0.149763,-0.821437,0.523167,24
+age,jamesle01,fixed,extra loss with aged body,three_pct,-0.033750,-0.130704,0.064802,24
+age,jamesle01,fixed,extra loss with aged body,rim_pct,-0.104377,-0.281894,0.076455,24
+age,jamesle01,fixed,extra loss with aged body,mid_pct,-0.048130,-0.142857,0.055556,24
+age,jamesle01,fixed,extra loss with fresh body,shotShare,-0.030243,-0.030243,-0.030243,24
+age,jamesle01,fixed,extra loss with fresh body,differential,1.916667,-3.541667,7.375000,24
+age,jamesle01,fixed,extra loss with fresh body,teamRank,0.000000,0.000000,0.000000,24
+age,jamesle01,fixed,extra loss with fresh body,ovr,-1.000000,-1.000000,-1.000000,24
+age,jamesle01,fixed,extra loss with fresh body,won,0.083333,-0.125000,0.333333,24
+age,jamesle01,fixed,extra loss with fresh body,minutes,0.428306,-0.312149,1.241203,24
+age,jamesle01,fixed,extra loss with fresh body,pts36,-1.731972,-5.333880,1.691206,24
+age,jamesle01,fixed,extra loss with fresh body,fga36,-0.938671,-3.147846,1.221576,24
+age,jamesle01,fixed,extra loss with fresh body,tpa36,-0.741614,-2.076213,0.467260,24
+age,jamesle01,fixed,extra loss with fresh body,fta36,-1.222134,-3.125280,0.601004,24
+age,jamesle01,fixed,extra loss with fresh body,ast36,0.843679,-0.700592,2.505648,24
+age,jamesle01,fixed,extra loss with fresh body,tov36,-0.458841,-1.379448,0.408527,24
+age,jamesle01,fixed,extra loss with fresh body,rim36,0.178742,-0.847412,1.158366,24
+age,jamesle01,fixed,extra loss with fresh body,mid36,-0.546539,-1.770296,0.504506,24
+age,jamesle01,fixed,extra loss with fresh body,three_pct,0.001103,-0.089614,0.101979,24
+age,jamesle01,fixed,extra loss with fresh body,rim_pct,-0.103571,-0.250417,0.028168,24
+age,jamesle01,fixed,extra loss with fresh body,mid_pct,0.029738,-0.095856,0.171000,24
+age,jamesle01,fixed,all C4 aging,shotShare,-0.054318,-0.054318,-0.054318,24
+age,jamesle01,fixed,all C4 aging,differential,-8.208333,-16.375000,-0.248958,24
+age,jamesle01,fixed,all C4 aging,teamRank,0.000000,0.000000,0.000000,24
+age,jamesle01,fixed,all C4 aging,ovr,-3.000000,-3.000000,-3.000000,24
+age,jamesle01,fixed,all C4 aging,won,-0.125000,-0.375000,0.125000,24
+age,jamesle01,fixed,all C4 aging,minutes,-0.702884,-1.518086,0.062577,24
+age,jamesle01,fixed,all C4 aging,pts36,-9.225973,-14.646320,-3.768657,24
+age,jamesle01,fixed,all C4 aging,fga36,-3.111140,-5.803725,-0.671927,24
+age,jamesle01,fixed,all C4 aging,tpa36,1.475768,0.328708,2.621123,24
+age,jamesle01,fixed,all C4 aging,fta36,-4.012808,-5.656545,-2.414208,24
+age,jamesle01,fixed,all C4 aging,ast36,0.383272,-0.549381,1.263885,24
+age,jamesle01,fixed,all C4 aging,tov36,-0.691059,-1.483190,0.155419,24
+age,jamesle01,fixed,all C4 aging,rim36,-0.657868,-1.752341,0.461885,24
+age,jamesle01,fixed,all C4 aging,mid36,-1.374214,-2.776757,0.077512,24
+age,jamesle01,fixed,all C4 aging,three_pct,-0.014675,-0.162203,0.135302,24
+age,jamesle01,fixed,all C4 aging,rim_pct,-0.098930,-0.258542,0.072492,24
+age,jamesle01,fixed,all C4 aging,mid_pct,-0.127300,-0.260332,0.020428,24
+age,jordade01,auto,age only,shotShare,0.000000,0.000000,0.000000,24
+age,jordade01,auto,age only,differential,0.000000,0.000000,0.000000,24
+age,jordade01,auto,age only,teamRank,0.000000,0.000000,0.000000,24
+age,jordade01,auto,age only,ovr,0.000000,0.000000,0.000000,24
+age,jordade01,auto,age only,won,0.000000,0.000000,0.000000,24
+age,jordade01,auto,age only,minutes,0.000000,0.000000,0.000000,24
+age,jordade01,auto,age only,pts36,0.000000,0.000000,0.000000,24
+age,jordade01,auto,age only,fga36,0.000000,0.000000,0.000000,24
+age,jordade01,auto,age only,tpa36,0.000000,0.000000,0.000000,24
+age,jordade01,auto,age only,fta36,0.000000,0.000000,0.000000,24
+age,jordade01,auto,age only,ast36,0.000000,0.000000,0.000000,24
+age,jordade01,auto,age only,tov36,0.000000,0.000000,0.000000,24
+age,jordade01,auto,age only,rim36,0.000000,0.000000,0.000000,24
+age,jordade01,auto,age only,mid36,0.000000,0.000000,0.000000,24
+age,jordade01,auto,age only,three_pct,0.000000,0.000000,0.000000,24
+age,jordade01,auto,age only,rim_pct,0.000000,0.000000,0.000000,24
+age,jordade01,auto,age only,mid_pct,0.000000,0.000000,0.000000,24
+age,jordade01,auto,body at no extra loss,shotShare,-0.002370,-0.002370,-0.002370,24
+age,jordade01,auto,body at no extra loss,differential,1.083333,-7.667708,9.210417,24
+age,jordade01,auto,body at no extra loss,teamRank,0.000000,0.000000,0.000000,24
+age,jordade01,auto,body at no extra loss,ovr,-2.000000,-2.000000,-2.000000,24
+age,jordade01,auto,body at no extra loss,won,-0.125000,-0.416667,0.125000,24
+age,jordade01,auto,body at no extra loss,minutes,-0.911390,-1.670015,-0.167948,24
+age,jordade01,auto,body at no extra loss,pts36,0.124960,-2.284390,2.384424,24
+age,jordade01,auto,body at no extra loss,fga36,0.693081,-1.187586,2.547198,24
+age,jordade01,auto,body at no extra loss,tpa36,0.085743,-0.384326,0.663374,24
+age,jordade01,auto,body at no extra loss,fta36,-0.290557,-1.341863,0.729687,24
+age,jordade01,auto,body at no extra loss,ast36,-0.245066,-1.035254,0.626544,24
+age,jordade01,auto,body at no extra loss,tov36,0.062894,-0.688985,0.716872,24
+age,jordade01,auto,body at no extra loss,rim36,0.940870,-0.520399,2.365031,24
+age,jordade01,auto,body at no extra loss,mid36,0.000000,0.000000,0.000000,24
+age,jordade01,auto,body at no extra loss,three_pct,-0.277778,-0.833333,0.100000,24
+age,jordade01,auto,body at no extra loss,rim_pct,-0.017516,-0.143474,0.122957,24
+age,jordade01,auto,body at no extra loss,mid_pct,,,,24
+age,jordade01,auto,extra loss with aged body,shotShare,-0.008476,-0.008476,-0.008476,24
+age,jordade01,auto,extra loss with aged body,differential,0.875000,-3.083333,4.917708,24
+age,jordade01,auto,extra loss with aged body,teamRank,0.000000,0.000000,0.000000,24
+age,jordade01,auto,extra loss with aged body,ovr,-1.000000,-1.000000,-1.000000,24
+age,jordade01,auto,extra loss with aged body,won,0.041667,-0.166667,0.250000,24
+age,jordade01,auto,extra loss with aged body,minutes,-0.157875,-0.503947,0.233057,24
+age,jordade01,auto,extra loss with aged body,pts36,1.720288,0.197405,3.354995,24
+age,jordade01,auto,extra loss with aged body,fga36,0.651702,-0.087594,1.437366,24
+age,jordade01,auto,extra loss with aged body,tpa36,-0.061967,-0.329716,0.207628,24
+age,jordade01,auto,extra loss with aged body,fta36,0.412413,-0.676172,1.487255,24
+age,jordade01,auto,extra loss with aged body,ast36,0.012777,-0.495487,0.482979,24
+age,jordade01,auto,extra loss with aged body,tov36,-0.120739,-0.690445,0.412157,24
+age,jordade01,auto,extra loss with aged body,rim36,0.495827,-0.331177,1.204289,24
+age,jordade01,auto,extra loss with aged body,mid36,0.000000,0.000000,0.000000,24
+age,jordade01,auto,extra loss with aged body,three_pct,0.027778,-0.366193,0.333333,24
+age,jordade01,auto,extra loss with aged body,rim_pct,0.073459,-0.016297,0.183463,24
+age,jordade01,auto,extra loss with aged body,mid_pct,,,,24
+age,jordade01,auto,extra loss with fresh body,shotShare,-0.008569,-0.008569,-0.008569,24
+age,jordade01,auto,extra loss with fresh body,differential,-2.333333,-8.291667,2.959375,24
+age,jordade01,auto,extra loss with fresh body,teamRank,0.000000,0.000000,0.000000,24
+age,jordade01,auto,extra loss with fresh body,ovr,0.000000,0.000000,0.000000,24
+age,jordade01,auto,extra loss with fresh body,won,-0.166667,-0.375000,0.000000,24
+age,jordade01,auto,extra loss with fresh body,minutes,-0.149817,-0.702640,0.391407,24
+age,jordade01,auto,extra loss with fresh body,pts36,-1.017896,-2.610091,0.433120,24
+age,jordade01,auto,extra loss with fresh body,fga36,-0.714395,-1.866463,0.215982,24
+age,jordade01,auto,extra loss with fresh body,tpa36,-0.123802,-0.379534,0.128464,24
+age,jordade01,auto,extra loss with fresh body,fta36,-0.364602,-1.252016,0.488418,24
+age,jordade01,auto,extra loss with fresh body,ast36,0.076709,-0.393133,0.549917,24
+age,jordade01,auto,extra loss with fresh body,tov36,0.200511,-0.241797,0.625097,24
+age,jordade01,auto,extra loss with fresh body,rim36,-0.293096,-1.043624,0.404405,24
+age,jordade01,auto,extra loss with fresh body,mid36,0.000000,0.000000,0.000000,24
+age,jordade01,auto,extra loss with fresh body,three_pct,0.000000,-0.350000,0.500000,24
+age,jordade01,auto,extra loss with fresh body,rim_pct,-0.017272,-0.071403,0.043698,24
+age,jordade01,auto,extra loss with fresh body,mid_pct,,,,24
+age,jordade01,auto,all C4 aging,shotShare,-0.031522,-0.031522,-0.031522,24
+age,jordade01,auto,all C4 aging,differential,3.916667,-3.833333,12.125000,24
+age,jordade01,auto,all C4 aging,teamRank,1.000000,1.000000,1.000000,24
+age,jordade01,auto,all C4 aging,ovr,-4.000000,-4.000000,-4.000000,24
+age,jordade01,auto,all C4 aging,won,0.000000,-0.291667,0.291667,24
+age,jordade01,auto,all C4 aging,minutes,-7.765437,-8.735400,-6.764881,24
+age,jordade01,auto,all C4 aging,pts36,1.322425,-0.910172,3.409739,24
+age,jordade01,auto,all C4 aging,fga36,-0.057303,-1.910742,1.838607,24
+age,jordade01,auto,all C4 aging,tpa36,0.085492,-0.449682,0.659661,24
+age,jordade01,auto,all C4 aging,fta36,-0.244960,-1.808306,1.454089,24
+age,jordade01,auto,all C4 aging,ast36,0.274606,-0.609352,1.366431,24
+age,jordade01,auto,all C4 aging,tov36,-0.597325,-1.274591,-0.008864,24
+age,jordade01,auto,all C4 aging,rim36,0.559524,-0.581380,1.691946,24
+age,jordade01,auto,all C4 aging,mid36,-0.049233,-0.149595,0.000000,24
+age,jordade01,auto,all C4 aging,three_pct,0.138889,-0.375000,0.800000,24
+age,jordade01,auto,all C4 aging,rim_pct,0.068750,-0.070488,0.212165,24
+age,jordade01,auto,all C4 aging,mid_pct,,,,24
+age,jordade01,fixed,age only,shotShare,0.000000,0.000000,0.000000,24
+age,jordade01,fixed,age only,differential,0.000000,0.000000,0.000000,24
+age,jordade01,fixed,age only,teamRank,0.000000,0.000000,0.000000,24
+age,jordade01,fixed,age only,ovr,0.000000,0.000000,0.000000,24
+age,jordade01,fixed,age only,won,0.000000,0.000000,0.000000,24
+age,jordade01,fixed,age only,minutes,0.000000,0.000000,0.000000,24
+age,jordade01,fixed,age only,pts36,0.000000,0.000000,0.000000,24
+age,jordade01,fixed,age only,fga36,0.000000,0.000000,0.000000,24
+age,jordade01,fixed,age only,tpa36,0.000000,0.000000,0.000000,24
+age,jordade01,fixed,age only,fta36,0.000000,0.000000,0.000000,24
+age,jordade01,fixed,age only,ast36,0.000000,0.000000,0.000000,24
+age,jordade01,fixed,age only,tov36,0.000000,0.000000,0.000000,24
+age,jordade01,fixed,age only,rim36,0.000000,0.000000,0.000000,24
+age,jordade01,fixed,age only,mid36,0.000000,0.000000,0.000000,24
+age,jordade01,fixed,age only,three_pct,0.000000,0.000000,0.000000,24
+age,jordade01,fixed,age only,rim_pct,0.000000,0.000000,0.000000,24
+age,jordade01,fixed,age only,mid_pct,,,,24
+age,jordade01,fixed,body at no extra loss,shotShare,-0.002370,-0.002370,-0.002370,24
+age,jordade01,fixed,body at no extra loss,differential,3.458333,0.083333,6.791667,24
+age,jordade01,fixed,body at no extra loss,teamRank,0.000000,0.000000,0.000000,24
+age,jordade01,fixed,body at no extra loss,ovr,-2.000000,-2.000000,-2.000000,24
+age,jordade01,fixed,body at no extra loss,won,0.041667,-0.125000,0.208333,24
+age,jordade01,fixed,body at no extra loss,minutes,-0.088214,-0.488242,0.309779,24
+age,jordade01,fixed,body at no extra loss,pts36,0.228372,-1.615258,1.829082,24
+age,jordade01,fixed,body at no extra loss,fga36,-0.098728,-1.438132,1.081561,24
+age,jordade01,fixed,body at no extra loss,tpa36,0.196260,0.005954,0.397373,24
+age,jordade01,fixed,body at no extra loss,fta36,0.268299,-0.554436,1.050726,24
+age,jordade01,fixed,body at no extra loss,ast36,-0.246972,-0.826784,0.320084,24
+age,jordade01,fixed,body at no extra loss,tov36,0.007354,-0.390837,0.407005,24
+age,jordade01,fixed,body at no extra loss,rim36,-0.567208,-1.494748,0.235868,24
+age,jordade01,fixed,body at no extra loss,mid36,0.000000,0.000000,0.000000,24
+age,jordade01,fixed,body at no extra loss,three_pct,0.000000,-0.155556,0.200000,24
+age,jordade01,fixed,body at no extra loss,rim_pct,0.005990,-0.076566,0.097711,24
+age,jordade01,fixed,body at no extra loss,mid_pct,,,,24
+age,jordade01,fixed,extra loss with aged body,shotShare,-0.008476,-0.008476,-0.008476,24
+age,jordade01,fixed,extra loss with aged body,differential,-2.041667,-5.125000,0.875000,24
+age,jordade01,fixed,extra loss with aged body,teamRank,0.000000,0.000000,0.000000,24
+age,jordade01,fixed,extra loss with aged body,ovr,-1.000000,-1.000000,-1.000000,24
+age,jordade01,fixed,extra loss with aged body,won,-0.125000,-0.333333,0.083333,24
+age,jordade01,fixed,extra loss with aged body,minutes,-0.450803,-0.962094,0.001810,24
+age,jordade01,fixed,extra loss with aged body,pts36,-0.410320,-1.958424,1.327326,24
+age,jordade01,fixed,extra loss with aged body,fga36,0.223702,-0.889159,1.430861,24
+age,jordade01,fixed,extra loss with aged body,tpa36,-0.248479,-0.519074,0.039923,24
+age,jordade01,fixed,extra loss with aged body,fta36,-0.538560,-1.404434,0.263721,24
+age,jordade01,fixed,extra loss with aged body,ast36,-0.009541,-0.707605,0.650932,24
+age,jordade01,fixed,extra loss with aged body,tov36,-0.159429,-0.585893,0.298909,24
+age,jordade01,fixed,extra loss with aged body,rim36,0.792322,-0.175352,1.828681,24
+age,jordade01,fixed,extra loss with aged body,mid36,0.000000,0.000000,0.000000,24
+age,jordade01,fixed,extra loss with aged body,three_pct,0.041667,-0.200000,0.288462,24
+age,jordade01,fixed,extra loss with aged body,rim_pct,-0.008852,-0.147026,0.136777,24
+age,jordade01,fixed,extra loss with aged body,mid_pct,,,,24
+age,jordade01,fixed,extra loss with fresh body,shotShare,-0.008569,-0.008569,-0.008569,24
+age,jordade01,fixed,extra loss with fresh body,differential,1.375000,-2.166667,5.917708,24
+age,jordade01,fixed,extra loss with fresh body,teamRank,0.000000,0.000000,0.000000,24
+age,jordade01,fixed,extra loss with fresh body,ovr,0.000000,0.000000,0.000000,24
+age,jordade01,fixed,extra loss with fresh body,won,-0.041667,-0.166667,0.083333,24
+age,jordade01,fixed,extra loss with fresh body,minutes,0.325160,-0.054096,0.791917,24
+age,jordade01,fixed,extra loss with fresh body,pts36,-0.251387,-1.436029,1.115048,24
+age,jordade01,fixed,extra loss with fresh body,fga36,-0.492278,-1.143966,0.210546,24
+age,jordade01,fixed,extra loss with fresh body,tpa36,-0.007990,-0.204816,0.186664,24
+age,jordade01,fixed,extra loss with fresh body,fta36,-0.225277,-0.918204,0.451699,24
+age,jordade01,fixed,extra loss with fresh body,ast36,-0.042611,-0.804063,0.612587,24
+age,jordade01,fixed,extra loss with fresh body,tov36,-0.280839,-0.553430,-0.067661,24
+age,jordade01,fixed,extra loss with fresh body,rim36,-0.499014,-0.857917,-0.162385,24
+age,jordade01,fixed,extra loss with fresh body,mid36,0.000000,0.000000,0.000000,24
+age,jordade01,fixed,extra loss with fresh body,three_pct,0.111111,0.000000,0.355595,24
+age,jordade01,fixed,extra loss with fresh body,rim_pct,0.076503,-0.011407,0.179141,24
+age,jordade01,fixed,extra loss with fresh body,mid_pct,,,,24
+age,jordade01,fixed,all C4 aging,shotShare,-0.031522,-0.031522,-0.031522,24
+age,jordade01,fixed,all C4 aging,differential,1.958333,-2.583333,6.416667,24
+age,jordade01,fixed,all C4 aging,teamRank,0.000000,0.000000,0.000000,24
+age,jordade01,fixed,all C4 aging,ovr,-4.000000,-4.000000,-4.000000,24
+age,jordade01,fixed,all C4 aging,won,0.041667,-0.208333,0.291667,24
+age,jordade01,fixed,all C4 aging,minutes,-0.708516,-1.388754,-0.019750,24
+age,jordade01,fixed,all C4 aging,pts36,-1.332231,-3.753460,1.082892,24
+age,jordade01,fixed,all C4 aging,fga36,-0.584481,-2.033118,0.850384,24
+age,jordade01,fixed,all C4 aging,tpa36,0.079921,-0.257814,0.408042,24
+age,jordade01,fixed,all C4 aging,fta36,-1.275672,-2.539609,0.135944,24
+age,jordade01,fixed,all C4 aging,ast36,-0.873890,-1.778969,-0.045252,24
+age,jordade01,fixed,all C4 aging,tov36,-0.713863,-1.393555,-0.112323,24
+age,jordade01,fixed,all C4 aging,rim36,-0.066339,-1.132610,1.065886,24
+age,jordade01,fixed,all C4 aging,mid36,0.000000,0.000000,0.000000,24
+age,jordade01,fixed,all C4 aging,three_pct,0.232143,-0.015379,0.600000,24
+age,jordade01,fixed,all C4 aging,rim_pct,-0.018759,-0.178953,0.131101,24
+age,jordade01,fixed,all C4 aging,mid_pct,,,,24
+age,korveky01,auto,age only,shotShare,0.000000,0.000000,0.000000,24
+age,korveky01,auto,age only,differential,0.000000,0.000000,0.000000,24
+age,korveky01,auto,age only,teamRank,0.000000,0.000000,0.000000,24
+age,korveky01,auto,age only,ovr,0.000000,0.000000,0.000000,24
+age,korveky01,auto,age only,won,0.000000,0.000000,0.000000,24
+age,korveky01,auto,age only,minutes,0.000000,0.000000,0.000000,24
+age,korveky01,auto,age only,pts36,0.000000,0.000000,0.000000,24
+age,korveky01,auto,age only,fga36,0.000000,0.000000,0.000000,24
+age,korveky01,auto,age only,tpa36,0.000000,0.000000,0.000000,24
+age,korveky01,auto,age only,fta36,0.000000,0.000000,0.000000,24
+age,korveky01,auto,age only,ast36,0.000000,0.000000,0.000000,24
+age,korveky01,auto,age only,tov36,0.000000,0.000000,0.000000,24
+age,korveky01,auto,age only,rim36,0.000000,0.000000,0.000000,24
+age,korveky01,auto,age only,mid36,0.000000,0.000000,0.000000,24
+age,korveky01,auto,age only,three_pct,0.000000,0.000000,0.000000,24
+age,korveky01,auto,age only,rim_pct,0.000000,0.000000,0.000000,24
+age,korveky01,auto,age only,mid_pct,0.000000,0.000000,0.000000,24
+age,korveky01,auto,body at no extra loss,shotShare,-0.005264,-0.005264,-0.005264,24
+age,korveky01,auto,body at no extra loss,differential,0.875000,-6.127083,7.916667,24
+age,korveky01,auto,body at no extra loss,teamRank,2.000000,2.000000,2.000000,24
+age,korveky01,auto,body at no extra loss,ovr,-7.000000,-7.000000,-7.000000,24
+age,korveky01,auto,body at no extra loss,won,0.083333,-0.208333,0.375000,24
+age,korveky01,auto,body at no extra loss,minutes,-16.558343,-17.475476,-15.348433,24
+age,korveky01,auto,body at no extra loss,pts36,5.418912,-1.302420,12.391516,24
+age,korveky01,auto,body at no extra loss,fga36,2.253537,-1.502494,6.633058,24
+age,korveky01,auto,body at no extra loss,tpa36,1.910658,-0.122797,3.943054,24
+age,korveky01,auto,body at no extra loss,fta36,-0.588847,-2.355425,1.894437,24
+age,korveky01,auto,body at no extra loss,ast36,-0.844760,-2.647898,1.423509,24
+age,korveky01,auto,body at no extra loss,tov36,-1.078313,-1.556892,-0.619113,24
+age,korveky01,auto,body at no extra loss,rim36,0.670842,-1.270215,3.289429,24
+age,korveky01,auto,body at no extra loss,mid36,-1.177695,-3.237898,0.916926,24
+age,korveky01,auto,body at no extra loss,three_pct,0.151365,-0.108586,0.380219,24
+age,korveky01,auto,body at no extra loss,rim_pct,-0.416667,-0.823529,0.225505,24
+age,korveky01,auto,body at no extra loss,mid_pct,0.416667,-0.281538,0.771805,24
+age,korveky01,auto,extra loss with aged body,shotShare,-0.006461,-0.006461,-0.006461,24
+age,korveky01,auto,extra loss with aged body,differential,-0.583333,-1.750000,0.000000,24
+age,korveky01,auto,extra loss with aged body,teamRank,0.000000,0.000000,0.000000,24
+age,korveky01,auto,extra loss with aged body,ovr,0.000000,0.000000,0.000000,24
+age,korveky01,auto,extra loss with aged body,won,0.000000,0.000000,0.000000,24
+age,korveky01,auto,extra loss with aged body,minutes,-0.006810,-0.020429,0.000000,24
+age,korveky01,auto,extra loss with aged body,pts36,0.039720,0.000000,0.157333,24
+age,korveky01,auto,extra loss with aged body,fga36,0.028887,0.000000,0.109691,24
+age,korveky01,auto,extra loss with aged body,tpa36,0.015647,0.000000,0.053477,24
+age,korveky01,auto,extra loss with aged body,fta36,0.002407,0.000000,0.014085,24
+age,korveky01,auto,extra loss with aged body,ast36,0.003611,0.000000,0.016992,24
+age,korveky01,auto,extra loss with aged body,tov36,0.000000,0.000000,0.000000,24
+age,korveky01,auto,extra loss with aged body,rim36,0.004815,0.000000,0.022193,24
+age,korveky01,auto,extra loss with aged body,mid36,0.004815,0.000000,0.017860,24
+age,korveky01,auto,extra loss with aged body,three_pct,0.000000,0.000000,0.000000,24
+age,korveky01,auto,extra loss with aged body,rim_pct,0.000000,0.000000,0.000000,24
+age,korveky01,auto,extra loss with aged body,mid_pct,0.000000,0.000000,0.000000,24
+age,korveky01,auto,extra loss with fresh body,shotShare,-0.006566,-0.006566,-0.006566,24
+age,korveky01,auto,extra loss with fresh body,differential,-0.125000,-4.042708,3.751042,24
+age,korveky01,auto,extra loss with fresh body,teamRank,0.000000,0.000000,0.000000,24
+age,korveky01,auto,extra loss with fresh body,ovr,0.000000,0.000000,0.000000,24
+age,korveky01,auto,extra loss with fresh body,won,-0.041667,-0.166667,0.083333,24
+age,korveky01,auto,extra loss with fresh body,minutes,-0.053247,-0.382295,0.200377,24
+age,korveky01,auto,extra loss with fresh body,pts36,-1.744696,-4.050819,0.100192,24
+age,korveky01,auto,extra loss with fresh body,fga36,-0.744672,-1.672083,0.252599,24
+age,korveky01,auto,extra loss with fresh body,tpa36,-0.373075,-1.024715,0.265087,24
+age,korveky01,auto,extra loss with fresh body,fta36,-0.227266,-0.591660,0.003797,24
+age,korveky01,auto,extra loss with fresh body,ast36,-0.070687,-0.477434,0.260183,24
+age,korveky01,auto,extra loss with fresh body,tov36,0.234657,-0.158870,0.781918,24
+age,korveky01,auto,extra loss with fresh body,rim36,-0.150666,-0.524688,0.154937,24
+age,korveky01,auto,extra loss with fresh body,mid36,-0.222832,-0.797964,0.291044,24
+age,korveky01,auto,extra loss with fresh body,three_pct,-0.071307,-0.190495,0.015634,24
+age,korveky01,auto,extra loss with fresh body,rim_pct,-0.104167,-0.218021,0.000000,24
+age,korveky01,auto,extra loss with fresh body,mid_pct,0.051282,-0.038895,0.177241,24
+age,korveky01,auto,all C4 aging,shotShare,-0.023403,-0.023403,-0.023403,24
+age,korveky01,auto,all C4 aging,differential,-2.500000,-9.625000,4.625000,24
+age,korveky01,auto,all C4 aging,teamRank,2.000000,2.000000,2.000000,24
+age,korveky01,auto,all C4 aging,ovr,-7.000000,-7.000000,-7.000000,24
+age,korveky01,auto,all C4 aging,won,0.166667,-0.125000,0.458333,24
+age,korveky01,auto,all C4 aging,minutes,-16.422503,-17.388985,-15.165085,24
+age,korveky01,auto,all C4 aging,pts36,4.209521,-2.465104,11.077880,24
+age,korveky01,auto,all C4 aging,fga36,1.121703,-2.486299,5.177219,24
+age,korveky01,auto,all C4 aging,tpa36,1.347933,-0.793892,3.556242,24
+age,korveky01,auto,all C4 aging,fta36,-0.831147,-2.694425,1.652577,24
+age,korveky01,auto,all C4 aging,ast36,-1.013949,-2.862617,1.319942,24
+age,korveky01,auto,all C4 aging,tov36,-1.319042,-1.864150,-0.829609,24
+age,korveky01,auto,all C4 aging,rim36,0.587836,-1.305054,3.106759,24
+age,korveky01,auto,all C4 aging,mid36,-1.429522,-3.179535,0.390379,24
+age,korveky01,auto,all C4 aging,three_pct,0.161650,-0.123394,0.404762,24
+age,korveky01,auto,all C4 aging,rim_pct,-0.434211,-0.816193,0.196667,24
+age,korveky01,auto,all C4 aging,mid_pct,0.372222,-0.330000,0.764319,24
+age,korveky01,fixed,age only,shotShare,0.000000,0.000000,0.000000,24
+age,korveky01,fixed,age only,differential,0.000000,0.000000,0.000000,24
+age,korveky01,fixed,age only,teamRank,0.000000,0.000000,0.000000,24
+age,korveky01,fixed,age only,ovr,0.000000,0.000000,0.000000,24
+age,korveky01,fixed,age only,won,0.000000,0.000000,0.000000,24
+age,korveky01,fixed,age only,minutes,0.000000,0.000000,0.000000,24
+age,korveky01,fixed,age only,pts36,0.000000,0.000000,0.000000,24
+age,korveky01,fixed,age only,fga36,0.000000,0.000000,0.000000,24
+age,korveky01,fixed,age only,tpa36,0.000000,0.000000,0.000000,24
+age,korveky01,fixed,age only,fta36,0.000000,0.000000,0.000000,24
+age,korveky01,fixed,age only,ast36,0.000000,0.000000,0.000000,24
+age,korveky01,fixed,age only,tov36,0.000000,0.000000,0.000000,24
+age,korveky01,fixed,age only,rim36,0.000000,0.000000,0.000000,24
+age,korveky01,fixed,age only,mid36,0.000000,0.000000,0.000000,24
+age,korveky01,fixed,age only,three_pct,0.000000,0.000000,0.000000,24
+age,korveky01,fixed,age only,rim_pct,0.000000,0.000000,0.000000,24
+age,korveky01,fixed,age only,mid_pct,0.000000,0.000000,0.000000,24
+age,korveky01,fixed,body at no extra loss,shotShare,-0.005264,-0.005264,-0.005264,24
+age,korveky01,fixed,body at no extra loss,differential,-1.125000,-8.166667,5.666667,24
+age,korveky01,fixed,body at no extra loss,teamRank,0.000000,0.000000,0.000000,24
+age,korveky01,fixed,body at no extra loss,ovr,-7.000000,-7.000000,-7.000000,24
+age,korveky01,fixed,body at no extra loss,won,-0.083333,-0.375000,0.208333,24
+age,korveky01,fixed,body at no extra loss,minutes,-0.929015,-1.576411,-0.263401,24
+age,korveky01,fixed,body at no extra loss,pts36,-1.686545,-5.799244,2.382025,24
+age,korveky01,fixed,body at no extra loss,fga36,-1.260329,-3.366776,0.812005,24
+age,korveky01,fixed,body at no extra loss,tpa36,-0.466836,-1.911696,1.115529,24
+age,korveky01,fixed,body at no extra loss,fta36,0.184476,-0.695390,1.091085,24
+age,korveky01,fixed,body at no extra loss,ast36,-0.123534,-0.953498,0.741805,24
+age,korveky01,fixed,body at no extra loss,tov36,-0.428549,-1.066649,0.202828,24
+age,korveky01,fixed,body at no extra loss,rim36,-0.217104,-0.918882,0.424229,24
+age,korveky01,fixed,body at no extra loss,mid36,-0.083574,-1.128086,0.947227,24
+age,korveky01,fixed,body at no extra loss,three_pct,-0.081738,-0.228552,0.079947,24
+age,korveky01,fixed,body at no extra loss,rim_pct,0.007018,-0.371875,0.338675,24
+age,korveky01,fixed,body at no extra loss,mid_pct,-0.031596,-0.270035,0.191080,24
+age,korveky01,fixed,extra loss with aged body,shotShare,-0.006461,-0.006461,-0.006461,24
+age,korveky01,fixed,extra loss with aged body,differential,1.833333,-0.791667,5.000000,24
+age,korveky01,fixed,extra loss with aged body,teamRank,0.000000,0.000000,0.000000,24
+age,korveky01,fixed,extra loss with aged body,ovr,0.000000,0.000000,0.000000,24
+age,korveky01,fixed,extra loss with aged body,won,0.083333,-0.083333,0.250000,24
+age,korveky01,fixed,extra loss with aged body,minutes,0.020229,-0.433526,0.460140,24
+age,korveky01,fixed,extra loss with aged body,pts36,-0.477925,-1.934626,1.019700,24
+age,korveky01,fixed,extra loss with aged body,fga36,-0.342194,-0.916624,0.306698,24
+age,korveky01,fixed,extra loss with aged body,tpa36,-0.137723,-0.581386,0.284258,24
+age,korveky01,fixed,extra loss with aged body,fta36,-0.335615,-0.983263,0.117028,24
+age,korveky01,fixed,extra loss with aged body,ast36,-0.001569,-0.401971,0.519624,24
+age,korveky01,fixed,extra loss with aged body,tov36,0.133256,-0.006662,0.337906,24
+age,korveky01,fixed,extra loss with aged body,rim36,-0.000905,-0.265232,0.254092,24
+age,korveky01,fixed,extra loss with aged body,mid36,-0.136214,-0.609334,0.328395,24
+age,korveky01,fixed,extra loss with aged body,three_pct,0.043087,-0.019483,0.135385,24
+age,korveky01,fixed,extra loss with aged body,rim_pct,0.000000,-0.226218,0.266667,24
+age,korveky01,fixed,extra loss with aged body,mid_pct,-0.049406,-0.167069,0.056780,24
+age,korveky01,fixed,extra loss with fresh body,shotShare,-0.006566,-0.006566,-0.006566,24
+age,korveky01,fixed,extra loss with fresh body,differential,-1.833333,-5.042708,0.666667,24
+age,korveky01,fixed,extra loss with fresh body,teamRank,0.000000,0.000000,0.000000,24
+age,korveky01,fixed,extra loss with fresh body,ovr,0.000000,0.000000,0.000000,24
+age,korveky01,fixed,extra loss with fresh body,won,-0.041667,-0.125000,0.000000,24
+age,korveky01,fixed,extra loss with fresh body,minutes,0.069950,-0.026909,0.202176,24
+age,korveky01,fixed,extra loss with fresh body,pts36,-0.678376,-1.605620,0.135836,24
+age,korveky01,fixed,extra loss with fresh body,fga36,-0.606429,-1.544301,0.290033,24
+age,korveky01,fixed,extra loss with fresh body,tpa36,-0.270889,-0.788239,0.171120,24
+age,korveky01,fixed,extra loss with fresh body,fta36,-0.003648,-0.391164,0.375675,24
+age,korveky01,fixed,extra loss with fresh body,ast36,-0.133716,-0.589048,0.255574,24
+age,korveky01,fixed,extra loss with fresh body,tov36,-0.131028,-0.525599,0.258434,24
+age,korveky01,fixed,extra loss with fresh body,rim36,0.124499,-0.194958,0.446153,24
+age,korveky01,fixed,extra loss with fresh body,mid36,-0.456966,-1.108088,0.192244,24
+age,korveky01,fixed,extra loss with fresh body,three_pct,0.011696,-0.035576,0.050800,24
+age,korveky01,fixed,extra loss with fresh body,rim_pct,-0.097744,-0.298255,0.059833,24
+age,korveky01,fixed,extra loss with fresh body,mid_pct,-0.000614,-0.057253,0.061414,24
+age,korveky01,fixed,all C4 aging,shotShare,-0.023403,-0.023403,-0.023403,24
+age,korveky01,fixed,all C4 aging,differential,3.291667,-2.708333,9.293750,24
+age,korveky01,fixed,all C4 aging,teamRank,0.000000,0.000000,0.000000,24
+age,korveky01,fixed,all C4 aging,ovr,-7.000000,-7.000000,-7.000000,24
+age,korveky01,fixed,all C4 aging,won,0.083333,-0.208333,0.375000,24
+age,korveky01,fixed,all C4 aging,minutes,-0.542126,-1.338861,0.269221,24
+age,korveky01,fixed,all C4 aging,pts36,-4.128374,-7.560530,-0.654073,24
+age,korveky01,fixed,all C4 aging,fga36,-3.393792,-5.232305,-1.697459,24
+age,korveky01,fixed,all C4 aging,tpa36,-1.204842,-2.612514,0.160376,24
+age,korveky01,fixed,all C4 aging,fta36,-0.497085,-1.464438,0.303979,24
+age,korveky01,fixed,all C4 aging,ast36,-0.481306,-1.118141,0.179713,24
+age,korveky01,fixed,all C4 aging,tov36,-0.441261,-1.168812,0.278277,24
+age,korveky01,fixed,all C4 aging,rim36,-0.629246,-1.389198,0.083553,24
+age,korveky01,fixed,all C4 aging,mid36,-1.048416,-2.205539,0.003598,24
+age,korveky01,fixed,all C4 aging,three_pct,0.005208,-0.143334,0.174924,24
+age,korveky01,fixed,all C4 aging,rim_pct,-0.106667,-0.450026,0.193304,24
+age,korveky01,fixed,all C4 aging,mid_pct,-0.012821,-0.217551,0.182201,24
+age,lopezbr01,auto,age only,shotShare,0.000000,0.000000,0.000000,24
+age,lopezbr01,auto,age only,differential,0.000000,0.000000,0.000000,24
+age,lopezbr01,auto,age only,teamRank,0.000000,0.000000,0.000000,24
+age,lopezbr01,auto,age only,ovr,0.000000,0.000000,0.000000,24
+age,lopezbr01,auto,age only,won,0.000000,0.000000,0.000000,24
+age,lopezbr01,auto,age only,minutes,0.000000,0.000000,0.000000,24
+age,lopezbr01,auto,age only,pts36,0.000000,0.000000,0.000000,24
+age,lopezbr01,auto,age only,fga36,0.000000,0.000000,0.000000,24
+age,lopezbr01,auto,age only,tpa36,0.000000,0.000000,0.000000,24
+age,lopezbr01,auto,age only,fta36,0.000000,0.000000,0.000000,24
+age,lopezbr01,auto,age only,ast36,0.000000,0.000000,0.000000,24
+age,lopezbr01,auto,age only,tov36,0.000000,0.000000,0.000000,24
+age,lopezbr01,auto,age only,rim36,0.000000,0.000000,0.000000,24
+age,lopezbr01,auto,age only,mid36,0.000000,0.000000,0.000000,24
+age,lopezbr01,auto,age only,three_pct,0.000000,0.000000,0.000000,24
+age,lopezbr01,auto,age only,rim_pct,0.000000,0.000000,0.000000,24
+age,lopezbr01,auto,age only,mid_pct,0.000000,0.000000,0.000000,24
+age,lopezbr01,auto,body at no extra loss,shotShare,-0.003274,-0.003274,-0.003274,24
+age,lopezbr01,auto,body at no extra loss,differential,-3.541667,-10.583333,2.751042,24
+age,lopezbr01,auto,body at no extra loss,teamRank,0.000000,0.000000,0.000000,24
+age,lopezbr01,auto,body at no extra loss,ovr,-3.000000,-3.000000,-3.000000,24
+age,lopezbr01,auto,body at no extra loss,won,-0.083333,-0.250000,0.083333,24
+age,lopezbr01,auto,body at no extra loss,minutes,-1.420185,-2.025553,-0.868685,24
+age,lopezbr01,auto,body at no extra loss,pts36,-0.187465,-3.864212,2.996364,24
+age,lopezbr01,auto,body at no extra loss,fga36,0.230606,-1.587065,1.878911,24
+age,lopezbr01,auto,body at no extra loss,tpa36,-0.204365,-1.903625,1.255479,24
+age,lopezbr01,auto,body at no extra loss,fta36,0.124599,-1.364977,1.696333,24
+age,lopezbr01,auto,body at no extra loss,ast36,0.489478,-0.125303,1.104456,24
+age,lopezbr01,auto,body at no extra loss,tov36,0.607412,0.138126,1.066062,24
+age,lopezbr01,auto,body at no extra loss,rim36,0.077604,-0.809758,0.909504,24
+age,lopezbr01,auto,body at no extra loss,mid36,1.088017,0.526455,1.724605,24
+age,lopezbr01,auto,body at no extra loss,three_pct,-0.025542,-0.126057,0.073201,24
+age,lopezbr01,auto,body at no extra loss,rim_pct,-0.072142,-0.213170,0.047673,24
+age,lopezbr01,auto,body at no extra loss,mid_pct,0.099206,-0.128700,0.322866,24
+age,lopezbr01,auto,extra loss with aged body,shotShare,-0.009222,-0.009222,-0.009222,24
+age,lopezbr01,auto,extra loss with aged body,differential,1.666667,-2.875000,6.791667,24
+age,lopezbr01,auto,extra loss with aged body,teamRank,0.000000,0.000000,0.000000,24
+age,lopezbr01,auto,extra loss with aged body,ovr,-1.000000,-1.000000,-1.000000,24
+age,lopezbr01,auto,extra loss with aged body,won,0.083333,-0.083333,0.250000,24
+age,lopezbr01,auto,extra loss with aged body,minutes,-0.355634,-0.897915,0.088305,24
+age,lopezbr01,auto,extra loss with aged body,pts36,-1.648863,-3.844142,0.197154,24
+age,lopezbr01,auto,extra loss with aged body,fga36,-0.821734,-2.004865,0.384561,24
+age,lopezbr01,auto,extra loss with aged body,tpa36,-0.395209,-1.333404,0.325785,24
+age,lopezbr01,auto,extra loss with aged body,fta36,-1.173745,-2.048932,-0.362208,24
+age,lopezbr01,auto,extra loss with aged body,ast36,0.166288,-0.199876,0.621733,24
+age,lopezbr01,auto,extra loss with aged body,tov36,-0.448118,-0.923324,-0.051140,24
+age,lopezbr01,auto,extra loss with aged body,rim36,-0.353096,-0.946225,0.268930,24
+age,lopezbr01,auto,extra loss with aged body,mid36,-0.573375,-1.211825,-0.028442,24
+age,lopezbr01,auto,extra loss with aged body,three_pct,0.037059,-0.033627,0.107894,24
+age,lopezbr01,auto,extra loss with aged body,rim_pct,-0.010458,-0.101800,0.088573,24
+age,lopezbr01,auto,extra loss with aged body,mid_pct,-0.009259,-0.178492,0.148161,24
+age,lopezbr01,auto,extra loss with fresh body,shotShare,-0.009291,-0.009291,-0.009291,24
+age,lopezbr01,auto,extra loss with fresh body,differential,0.708333,-2.041667,4.084375,24
+age,lopezbr01,auto,extra loss with fresh body,teamRank,0.000000,0.000000,0.000000,24
+age,lopezbr01,auto,extra loss with fresh body,ovr,-1.000000,-1.000000,-1.000000,24
+age,lopezbr01,auto,extra loss with fresh body,won,0.166667,0.041667,0.333333,24
+age,lopezbr01,auto,extra loss with fresh body,minutes,-0.452171,-0.916287,-0.017032,24
+age,lopezbr01,auto,extra loss with fresh body,pts36,-1.422154,-3.821246,0.814236,24
+age,lopezbr01,auto,extra loss with fresh body,fga36,-1.306358,-3.083668,0.190128,24
+age,lopezbr01,auto,extra loss with fresh body,tpa36,-0.412312,-1.321517,0.513107,24
+age,lopezbr01,auto,extra loss with fresh body,fta36,-0.454940,-1.482990,0.529000,24
+age,lopezbr01,auto,extra loss with fresh body,ast36,0.155145,-0.204934,0.579219,24
+age,lopezbr01,auto,extra loss with fresh body,tov36,-0.298952,-0.754344,0.161944,24
+age,lopezbr01,auto,extra loss with fresh body,rim36,-0.127975,-0.964991,0.687691,24
+age,lopezbr01,auto,extra loss with fresh body,mid36,-0.359474,-0.873011,0.145967,24
+age,lopezbr01,auto,extra loss with fresh body,three_pct,0.027791,-0.040769,0.107106,24
+age,lopezbr01,auto,extra loss with fresh body,rim_pct,-0.040377,-0.122453,0.031962,24
+age,lopezbr01,auto,extra loss with fresh body,mid_pct,0.104762,-0.143987,0.316667,24
+age,lopezbr01,auto,all C4 aging,shotShare,-0.035040,-0.035040,-0.035040,24
+age,lopezbr01,auto,all C4 aging,differential,-2.708333,-10.209375,4.209375,24
+age,lopezbr01,auto,all C4 aging,teamRank,0.000000,0.000000,0.000000,24
+age,lopezbr01,auto,all C4 aging,ovr,-4.000000,-4.000000,-4.000000,24
+age,lopezbr01,auto,all C4 aging,won,-0.125000,-0.375000,0.125000,24
+age,lopezbr01,auto,all C4 aging,minutes,-1.914032,-2.903882,-1.086792,24
+age,lopezbr01,auto,all C4 aging,pts36,-5.061218,-8.716543,-1.838338,24
+age,lopezbr01,auto,all C4 aging,fga36,-2.712201,-4.973209,-0.471301,24
+age,lopezbr01,auto,all C4 aging,tpa36,-0.131278,-1.852956,1.431241,24
+age,lopezbr01,auto,all C4 aging,fta36,-2.408785,-4.199826,-0.495499,24
+age,lopezbr01,auto,all C4 aging,ast36,0.663755,-0.020654,1.428781,24
+age,lopezbr01,auto,all C4 aging,tov36,0.291017,-0.355423,0.896421,24
+age,lopezbr01,auto,all C4 aging,rim36,-1.069969,-2.134097,0.024766,24
+age,lopezbr01,auto,all C4 aging,mid36,-0.979989,-2.037003,0.049090,24
+age,lopezbr01,auto,all C4 aging,three_pct,0.028638,-0.104735,0.161794,24
+age,lopezbr01,auto,all C4 aging,rim_pct,-0.164646,-0.308824,-0.018371,24
+age,lopezbr01,auto,all C4 aging,mid_pct,0.096296,-0.152035,0.311581,24
+age,lopezbr01,fixed,age only,shotShare,0.000000,0.000000,0.000000,24
+age,lopezbr01,fixed,age only,differential,0.000000,0.000000,0.000000,24
+age,lopezbr01,fixed,age only,teamRank,0.000000,0.000000,0.000000,24
+age,lopezbr01,fixed,age only,ovr,0.000000,0.000000,0.000000,24
+age,lopezbr01,fixed,age only,won,0.000000,0.000000,0.000000,24
+age,lopezbr01,fixed,age only,minutes,0.000000,0.000000,0.000000,24
+age,lopezbr01,fixed,age only,pts36,0.000000,0.000000,0.000000,24
+age,lopezbr01,fixed,age only,fga36,0.000000,0.000000,0.000000,24
+age,lopezbr01,fixed,age only,tpa36,0.000000,0.000000,0.000000,24
+age,lopezbr01,fixed,age only,fta36,0.000000,0.000000,0.000000,24
+age,lopezbr01,fixed,age only,ast36,0.000000,0.000000,0.000000,24
+age,lopezbr01,fixed,age only,tov36,0.000000,0.000000,0.000000,24
+age,lopezbr01,fixed,age only,rim36,0.000000,0.000000,0.000000,24
+age,lopezbr01,fixed,age only,mid36,0.000000,0.000000,0.000000,24
+age,lopezbr01,fixed,age only,three_pct,0.000000,0.000000,0.000000,24
+age,lopezbr01,fixed,age only,rim_pct,0.000000,0.000000,0.000000,24
+age,lopezbr01,fixed,age only,mid_pct,0.000000,0.000000,0.000000,24
+age,lopezbr01,fixed,body at no extra loss,shotShare,-0.003274,-0.003274,-0.003274,24
+age,lopezbr01,fixed,body at no extra loss,differential,-4.833333,-10.376042,0.751042,24
+age,lopezbr01,fixed,body at no extra loss,teamRank,0.000000,0.000000,0.000000,24
+age,lopezbr01,fixed,body at no extra loss,ovr,-3.000000,-3.000000,-3.000000,24
+age,lopezbr01,fixed,body at no extra loss,won,-0.208333,-0.500000,0.083333,24
+age,lopezbr01,fixed,body at no extra loss,minutes,-0.201138,-1.018129,0.761910,24
+age,lopezbr01,fixed,body at no extra loss,pts36,-2.900246,-5.544575,-0.451403,24
+age,lopezbr01,fixed,body at no extra loss,fga36,-0.214240,-1.861705,1.494523,24
+age,lopezbr01,fixed,body at no extra loss,tpa36,-0.023550,-0.815282,0.703026,24
+age,lopezbr01,fixed,body at no extra loss,fta36,-1.197194,-2.453895,-0.013576,24
+age,lopezbr01,fixed,body at no extra loss,ast36,0.014418,-0.575726,0.602076,24
+age,lopezbr01,fixed,body at no extra loss,tov36,-0.119745,-0.537548,0.324735,24
+age,lopezbr01,fixed,body at no extra loss,rim36,-0.227845,-1.057883,0.625229,24
+age,lopezbr01,fixed,body at no extra loss,mid36,0.019964,-0.786567,0.789873,24
+age,lopezbr01,fixed,body at no extra loss,three_pct,-0.078304,-0.173390,0.011527,24
+age,lopezbr01,fixed,body at no extra loss,rim_pct,-0.078788,-0.173940,0.026450,24
+age,lopezbr01,fixed,body at no extra loss,mid_pct,-0.027778,-0.170026,0.091660,24
+age,lopezbr01,fixed,extra loss with aged body,shotShare,-0.009222,-0.009222,-0.009222,24
+age,lopezbr01,fixed,extra loss with aged body,differential,2.083333,-1.208333,5.625000,24
+age,lopezbr01,fixed,extra loss with aged body,teamRank,0.000000,0.000000,0.000000,24
+age,lopezbr01,fixed,extra loss with aged body,ovr,-1.000000,-1.000000,-1.000000,24
+age,lopezbr01,fixed,extra loss with aged body,won,0.125000,-0.083333,0.333333,24
+age,lopezbr01,fixed,extra loss with aged body,minutes,0.259998,-0.081276,0.665023,24
+age,lopezbr01,fixed,extra loss with aged body,pts36,-0.396346,-2.286952,1.701683,24
+age,lopezbr01,fixed,extra loss with aged body,fga36,-1.286253,-2.766145,-0.016079,24
+age,lopezbr01,fixed,extra loss with aged body,tpa36,-0.563167,-1.399946,0.149326,24
+age,lopezbr01,fixed,extra loss with aged body,fta36,0.102716,-0.520231,0.761363,24
+age,lopezbr01,fixed,extra loss with aged body,ast36,0.173023,-0.496462,0.896587,24
+age,lopezbr01,fixed,extra loss with aged body,tov36,-0.138468,-0.529520,0.298998,24
+age,lopezbr01,fixed,extra loss with aged body,rim36,-0.164209,-0.769377,0.470161,24
+age,lopezbr01,fixed,extra loss with aged body,mid36,-0.345097,-1.129585,0.388719,24
+age,lopezbr01,fixed,extra loss with aged body,three_pct,0.040674,-0.031534,0.118885,24
+age,lopezbr01,fixed,extra loss with aged body,rim_pct,0.068027,-0.068093,0.192800,24
+age,lopezbr01,fixed,extra loss with aged body,mid_pct,-0.121864,-0.318853,0.059759,24
+age,lopezbr01,fixed,extra loss with fresh body,shotShare,-0.009291,-0.009291,-0.009291,24
+age,lopezbr01,fixed,extra loss with fresh body,differential,-0.625000,-4.584375,3.583333,24
+age,lopezbr01,fixed,extra loss with fresh body,teamRank,0.000000,0.000000,0.000000,24
+age,lopezbr01,fixed,extra loss with fresh body,ovr,-1.000000,-1.000000,-1.000000,24
+age,lopezbr01,fixed,extra loss with fresh body,won,-0.125000,-0.291667,0.041667,24
+age,lopezbr01,fixed,extra loss with fresh body,minutes,-0.308059,-0.787510,0.190065,24
+age,lopezbr01,fixed,extra loss with fresh body,pts36,-1.933009,-3.752361,-0.382990,24
+age,lopezbr01,fixed,extra loss with fresh body,fga36,-1.065576,-1.803636,-0.378573,24
+age,lopezbr01,fixed,extra loss with fresh body,tpa36,-0.391054,-0.957862,0.110085,24
+age,lopezbr01,fixed,extra loss with fresh body,fta36,-0.278349,-1.247331,0.472346,24
+age,lopezbr01,fixed,extra loss with fresh body,ast36,-0.172470,-0.688416,0.321956,24
+age,lopezbr01,fixed,extra loss with fresh body,tov36,-0.309920,-0.691811,0.011072,24
+age,lopezbr01,fixed,extra loss with fresh body,rim36,-0.472151,-1.218608,0.191612,24
+age,lopezbr01,fixed,extra loss with fresh body,mid36,-0.163938,-0.827754,0.408908,24
+age,lopezbr01,fixed,extra loss with fresh body,three_pct,-0.044978,-0.145107,0.034812,24
+age,lopezbr01,fixed,extra loss with fresh body,rim_pct,-0.022050,-0.145139,0.102952,24
+age,lopezbr01,fixed,extra loss with fresh body,mid_pct,-0.017677,-0.160419,0.106072,24
+age,lopezbr01,fixed,all C4 aging,shotShare,-0.035040,-0.035040,-0.035040,24
+age,lopezbr01,fixed,all C4 aging,differential,-3.791667,-10.083333,2.334375,24
+age,lopezbr01,fixed,all C4 aging,teamRank,0.000000,0.000000,0.000000,24
+age,lopezbr01,fixed,all C4 aging,ovr,-4.000000,-4.000000,-4.000000,24
+age,lopezbr01,fixed,all C4 aging,won,-0.083333,-0.375000,0.208333,24
+age,lopezbr01,fixed,all C4 aging,minutes,0.340481,-0.371225,0.994137,24
+age,lopezbr01,fixed,all C4 aging,pts36,-4.458865,-7.791712,-0.968229,24
+age,lopezbr01,fixed,all C4 aging,fga36,-2.949423,-5.112039,-0.636401,24
+age,lopezbr01,fixed,all C4 aging,tpa36,-1.357293,-2.389934,-0.410250,24
+age,lopezbr01,fixed,all C4 aging,fta36,-2.108714,-3.324677,-0.959768,24
+age,lopezbr01,fixed,all C4 aging,ast36,-0.027249,-0.928411,0.943076,24
+age,lopezbr01,fixed,all C4 aging,tov36,-0.530702,-1.032402,0.040850,24
+age,lopezbr01,fixed,all C4 aging,rim36,-0.499718,-1.400637,0.387761,24
+age,lopezbr01,fixed,all C4 aging,mid36,-0.742048,-1.726960,0.206549,24
+age,lopezbr01,fixed,all C4 aging,three_pct,-0.012670,-0.116731,0.102788,24
+age,lopezbr01,fixed,all C4 aging,rim_pct,0.127551,-0.010793,0.281820,24
+age,lopezbr01,fixed,all C4 aging,mid_pct,-0.058372,-0.227291,0.112436,24
+offense,davisan02,auto,age only,shotShare,0.000000,0.000000,0.000000,24
+offense,davisan02,auto,age only,differential,0.000000,0.000000,0.000000,24
+offense,davisan02,auto,age only,teamRank,0.000000,0.000000,0.000000,24
+offense,davisan02,auto,age only,ovr,0.000000,0.000000,0.000000,24
+offense,davisan02,auto,age only,won,0.000000,0.000000,0.000000,24
+offense,davisan02,auto,age only,minutes,0.000000,0.000000,0.000000,24
+offense,davisan02,auto,age only,pts36,0.000000,0.000000,0.000000,24
+offense,davisan02,auto,age only,fga36,0.000000,0.000000,0.000000,24
+offense,davisan02,auto,age only,tpa36,0.000000,0.000000,0.000000,24
+offense,davisan02,auto,age only,fta36,0.000000,0.000000,0.000000,24
+offense,davisan02,auto,age only,ast36,0.000000,0.000000,0.000000,24
+offense,davisan02,auto,age only,tov36,0.000000,0.000000,0.000000,24
+offense,davisan02,auto,age only,rim36,0.000000,0.000000,0.000000,24
+offense,davisan02,auto,age only,mid36,0.000000,0.000000,0.000000,24
+offense,davisan02,auto,age only,three_pct,0.000000,0.000000,0.000000,24
+offense,davisan02,auto,age only,rim_pct,0.000000,0.000000,0.000000,24
+offense,davisan02,auto,age only,mid_pct,0.000000,0.000000,0.000000,24
+offense,davisan02,auto,three plus 15,shotShare,0.015653,0.015653,0.015653,24
+offense,davisan02,auto,three plus 15,differential,2.416667,-5.167708,9.834375,24
+offense,davisan02,auto,three plus 15,teamRank,0.000000,0.000000,0.000000,24
+offense,davisan02,auto,three plus 15,ovr,1.000000,1.000000,1.000000,24
+offense,davisan02,auto,three plus 15,won,0.083333,-0.166667,0.333333,24
+offense,davisan02,auto,three plus 15,minutes,0.681807,-0.727780,2.406815,24
+offense,davisan02,auto,three plus 15,pts36,2.507374,-0.261927,5.480886,24
+offense,davisan02,auto,three plus 15,fga36,1.924965,-0.357091,4.270510,24
+offense,davisan02,auto,three plus 15,tpa36,4.614150,3.629089,5.556152,24
+offense,davisan02,auto,three plus 15,fta36,-1.106935,-2.760175,0.548831,24
+offense,davisan02,auto,three plus 15,ast36,-0.352985,-1.152941,0.473394,24
+offense,davisan02,auto,three plus 15,tov36,-0.030130,-0.688444,0.645677,24
+offense,davisan02,auto,three plus 15,rim36,-1.151241,-2.232327,-0.158256,24
+offense,davisan02,auto,three plus 15,mid36,-0.342310,-1.396030,0.672199,24
+offense,davisan02,auto,three plus 15,three_pct,0.054153,-0.064619,0.171848,24
+offense,davisan02,auto,three plus 15,rim_pct,-0.075457,-0.199646,0.069334,24
+offense,davisan02,auto,three plus 15,mid_pct,0.092273,-0.007950,0.179914,24
+offense,davisan02,auto,midrange plus 15,shotShare,0.015653,0.015653,0.015653,24
+offense,davisan02,auto,midrange plus 15,differential,3.708333,-2.458333,10.668750,24
+offense,davisan02,auto,midrange plus 15,teamRank,0.000000,0.000000,0.000000,24
+offense,davisan02,auto,midrange plus 15,ovr,0.000000,0.000000,0.000000,24
+offense,davisan02,auto,midrange plus 15,won,0.041667,-0.208333,0.291667,24
+offense,davisan02,auto,midrange plus 15,minutes,-0.232358,-1.470442,1.136040,24
+offense,davisan02,auto,midrange plus 15,pts36,1.674636,-1.380765,4.745338,24
+offense,davisan02,auto,midrange plus 15,fga36,1.549873,-0.492174,3.654832,24
+offense,davisan02,auto,midrange plus 15,tpa36,-0.271347,-0.787497,0.266624,24
+offense,davisan02,auto,midrange plus 15,fta36,-0.925286,-1.911662,0.159806,24
+offense,davisan02,auto,midrange plus 15,ast36,-0.874167,-1.615185,-0.138503,24
+offense,davisan02,auto,midrange plus 15,tov36,-0.150833,-0.793211,0.483838,24
+offense,davisan02,auto,midrange plus 15,rim36,-0.574264,-1.485860,0.381447,24
+offense,davisan02,auto,midrange plus 15,mid36,3.089010,2.010257,4.232636,24
+offense,davisan02,auto,midrange plus 15,three_pct,-0.043612,-0.156022,0.065975,24
+offense,davisan02,auto,midrange plus 15,rim_pct,0.027552,-0.071550,0.107439,24
+offense,davisan02,auto,midrange plus 15,mid_pct,0.101355,-0.004969,0.212225,24
+offense,davisan02,auto,offense plus 15,shotShare,0.086951,0.086951,0.086951,24
+offense,davisan02,auto,offense plus 15,differential,2.250000,-6.833333,11.001042,24
+offense,davisan02,auto,offense plus 15,teamRank,0.000000,0.000000,0.000000,24
+offense,davisan02,auto,offense plus 15,ovr,5.000000,5.000000,5.000000,24
+offense,davisan02,auto,offense plus 15,won,0.125000,-0.167708,0.458333,24
+offense,davisan02,auto,offense plus 15,minutes,0.336615,-1.013990,1.968143,24
+offense,davisan02,auto,offense plus 15,pts36,5.240770,2.648526,8.097230,24
+offense,davisan02,auto,offense plus 15,fga36,4.429606,2.781542,6.208767,24
+offense,davisan02,auto,offense plus 15,tpa36,5.387612,4.239057,6.620088,24
+offense,davisan02,auto,offense plus 15,fta36,1.448638,-0.293272,3.160149,24
+offense,davisan02,auto,offense plus 15,ast36,2.205961,1.283765,3.171046,24
+offense,davisan02,auto,offense plus 15,tov36,-0.173933,-0.692539,0.286185,24
+offense,davisan02,auto,offense plus 15,rim36,-1.076954,-1.938955,-0.185030,24
+offense,davisan02,auto,offense plus 15,mid36,1.158673,0.176477,2.233897,24
+offense,davisan02,auto,offense plus 15,three_pct,-0.029798,-0.143108,0.096397,24
+offense,davisan02,auto,offense plus 15,rim_pct,0.000251,-0.108329,0.120241,24
+offense,davisan02,auto,offense plus 15,mid_pct,0.027800,-0.063280,0.128386,24
+offense,davisan02,auto,offense minus 15,shotShare,-0.081820,-0.081820,-0.081820,24
+offense,davisan02,auto,offense minus 15,differential,-3.083333,-10.084375,3.627083,24
+offense,davisan02,auto,offense minus 15,teamRank,1.000000,1.000000,1.000000,24
+offense,davisan02,auto,offense minus 15,ovr,-6.000000,-6.000000,-6.000000,24
+offense,davisan02,auto,offense minus 15,won,-0.083333,-0.333333,0.166667,24
+offense,davisan02,auto,offense minus 15,minutes,-0.372125,-1.515260,0.842668,24
+offense,davisan02,auto,offense minus 15,pts36,-10.704526,-13.021226,-8.110932,24
+offense,davisan02,auto,offense minus 15,fga36,-5.835553,-7.445313,-4.256239,24
+offense,davisan02,auto,offense minus 15,tpa36,-1.116017,-1.701266,-0.579126,24
+offense,davisan02,auto,offense minus 15,fta36,-3.210875,-4.611147,-1.795632,24
+offense,davisan02,auto,offense minus 15,ast36,-0.869450,-1.622429,-0.077229,24
+offense,davisan02,auto,offense minus 15,tov36,0.381328,-0.436919,1.159114,24
+offense,davisan02,auto,offense minus 15,rim36,-1.367639,-2.166700,-0.646970,24
+offense,davisan02,auto,offense minus 15,mid36,-1.177267,-2.099991,-0.252380,24
+offense,davisan02,auto,offense minus 15,three_pct,-0.028409,-0.318259,0.274156,24
+offense,davisan02,auto,offense minus 15,rim_pct,-0.118071,-0.224352,0.012584,24
+offense,davisan02,auto,offense minus 15,mid_pct,-0.054275,-0.152489,0.061914,24
+offense,davisan02,fixed,age only,shotShare,0.000000,0.000000,0.000000,24
+offense,davisan02,fixed,age only,differential,0.000000,0.000000,0.000000,24
+offense,davisan02,fixed,age only,teamRank,0.000000,0.000000,0.000000,24
+offense,davisan02,fixed,age only,ovr,0.000000,0.000000,0.000000,24
+offense,davisan02,fixed,age only,won,0.000000,0.000000,0.000000,24
+offense,davisan02,fixed,age only,minutes,0.000000,0.000000,0.000000,24
+offense,davisan02,fixed,age only,pts36,0.000000,0.000000,0.000000,24
+offense,davisan02,fixed,age only,fga36,0.000000,0.000000,0.000000,24
+offense,davisan02,fixed,age only,tpa36,0.000000,0.000000,0.000000,24
+offense,davisan02,fixed,age only,fta36,0.000000,0.000000,0.000000,24
+offense,davisan02,fixed,age only,ast36,0.000000,0.000000,0.000000,24
+offense,davisan02,fixed,age only,tov36,0.000000,0.000000,0.000000,24
+offense,davisan02,fixed,age only,rim36,0.000000,0.000000,0.000000,24
+offense,davisan02,fixed,age only,mid36,0.000000,0.000000,0.000000,24
+offense,davisan02,fixed,age only,three_pct,0.000000,0.000000,0.000000,24
+offense,davisan02,fixed,age only,rim_pct,0.000000,0.000000,0.000000,24
+offense,davisan02,fixed,age only,mid_pct,0.000000,0.000000,0.000000,24
+offense,davisan02,fixed,three plus 15,shotShare,0.015653,0.015653,0.015653,24
+offense,davisan02,fixed,three plus 15,differential,2.166667,-4.584375,9.166667,24
+offense,davisan02,fixed,three plus 15,teamRank,0.000000,0.000000,0.000000,24
+offense,davisan02,fixed,three plus 15,ovr,1.000000,1.000000,1.000000,24
+offense,davisan02,fixed,three plus 15,won,0.041667,-0.250000,0.333333,24
+offense,davisan02,fixed,three plus 15,minutes,0.050831,-1.045609,1.005711,24
+offense,davisan02,fixed,three plus 15,pts36,0.305107,-4.145811,4.732396,24
+offense,davisan02,fixed,three plus 15,fga36,-0.269403,-2.529251,1.964808,24
+offense,davisan02,fixed,three plus 15,tpa36,4.483727,3.246956,5.871743,24
+offense,davisan02,fixed,three plus 15,fta36,-1.136021,-3.034502,0.873258,24
+offense,davisan02,fixed,three plus 15,ast36,0.878453,-0.339083,2.102830,24
+offense,davisan02,fixed,three plus 15,tov36,0.704656,-0.083413,1.562232,24
+offense,davisan02,fixed,three plus 15,rim36,-1.900305,-3.423184,-0.418171,24
+offense,davisan02,fixed,three plus 15,mid36,-1.070712,-1.988088,-0.040924,24
+offense,davisan02,fixed,three plus 15,three_pct,0.036199,-0.127360,0.215306,24
+offense,davisan02,fixed,three plus 15,rim_pct,0.093686,-0.070288,0.232493,24
+offense,davisan02,fixed,three plus 15,mid_pct,0.098824,-0.088421,0.295710,24
+offense,davisan02,fixed,midrange plus 15,shotShare,0.015653,0.015653,0.015653,24
+offense,davisan02,fixed,midrange plus 15,differential,-1.166667,-5.834375,3.000000,24
+offense,davisan02,fixed,midrange plus 15,teamRank,0.000000,0.000000,0.000000,24
+offense,davisan02,fixed,midrange plus 15,ovr,0.000000,0.000000,0.000000,24
+offense,davisan02,fixed,midrange plus 15,won,-0.125000,-0.375000,0.125000,24
+offense,davisan02,fixed,midrange plus 15,minutes,0.634259,-0.397838,1.638336,24
+offense,davisan02,fixed,midrange plus 15,pts36,0.670584,-3.031032,3.989530,24
+offense,davisan02,fixed,midrange plus 15,fga36,1.787407,0.481586,3.025527,24
+offense,davisan02,fixed,midrange plus 15,tpa36,0.424161,-0.137660,1.037074,24
+offense,davisan02,fixed,midrange plus 15,fta36,-0.463228,-2.144289,1.180998,24
+offense,davisan02,fixed,midrange plus 15,ast36,-0.432883,-1.324594,0.412343,24
+offense,davisan02,fixed,midrange plus 15,tov36,0.011518,-0.657519,0.731531,24
+offense,davisan02,fixed,midrange plus 15,rim36,-0.828234,-1.748320,0.039291,24
+offense,davisan02,fixed,midrange plus 15,mid36,3.364540,2.277517,4.535278,24
+offense,davisan02,fixed,midrange plus 15,three_pct,-0.022624,-0.153711,0.083562,24
+offense,davisan02,fixed,midrange plus 15,rim_pct,0.006746,-0.124672,0.113058,24
+offense,davisan02,fixed,midrange plus 15,mid_pct,0.082261,-0.099513,0.235479,24
+offense,davisan02,fixed,offense plus 15,shotShare,0.086951,0.086951,0.086951,24
+offense,davisan02,fixed,offense plus 15,differential,-1.541667,-9.500000,6.792708,24
+offense,davisan02,fixed,offense plus 15,teamRank,0.000000,0.000000,0.000000,24
+offense,davisan02,fixed,offense plus 15,ovr,5.000000,5.000000,5.000000,24
+offense,davisan02,fixed,offense plus 15,won,-0.166667,-0.459375,0.166667,24
+offense,davisan02,fixed,offense plus 15,minutes,-0.001678,-1.186793,1.093848,24
+offense,davisan02,fixed,offense plus 15,pts36,8.165589,3.555545,13.020562,24
+offense,davisan02,fixed,offense plus 15,fga36,4.970470,2.108001,7.720291,24
+offense,davisan02,fixed,offense plus 15,tpa36,7.217519,5.584943,8.770797,24
+offense,davisan02,fixed,offense plus 15,fta36,4.674047,2.057213,7.025453,24
+offense,davisan02,fixed,offense plus 15,ast36,1.124259,0.059246,2.221206,24
+offense,davisan02,fixed,offense plus 15,tov36,0.236762,-0.684879,1.266456,24
+offense,davisan02,fixed,offense plus 15,rim36,-2.247680,-3.837285,-0.763354,24
+offense,davisan02,fixed,offense plus 15,mid36,0.651017,-0.532457,1.799321,24
+offense,davisan02,fixed,offense plus 15,three_pct,-0.008316,-0.181880,0.191189,24
+offense,davisan02,fixed,offense plus 15,rim_pct,-0.034195,-0.198983,0.130731,24
+offense,davisan02,fixed,offense plus 15,mid_pct,0.014520,-0.148290,0.160723,24
+offense,davisan02,fixed,offense minus 15,shotShare,-0.081820,-0.081820,-0.081820,24
+offense,davisan02,fixed,offense minus 15,differential,-7.333333,-12.626042,-2.040625,24
+offense,davisan02,fixed,offense minus 15,teamRank,0.000000,0.000000,0.000000,24
+offense,davisan02,fixed,offense minus 15,ovr,-6.000000,-6.000000,-6.000000,24
+offense,davisan02,fixed,offense minus 15,won,-0.250000,-0.458333,-0.041667,24
+offense,davisan02,fixed,offense minus 15,minutes,-0.737345,-1.778993,0.218749,24
+offense,davisan02,fixed,offense minus 15,pts36,-9.683260,-14.064304,-5.904296,24
+offense,davisan02,fixed,offense minus 15,fga36,-4.985584,-7.288834,-3.022159,24
+offense,davisan02,fixed,offense minus 15,tpa36,-0.867840,-1.494501,-0.310894,24
+offense,davisan02,fixed,offense minus 15,fta36,-3.380316,-5.185470,-1.545104,24
+offense,davisan02,fixed,offense minus 15,ast36,-2.026142,-3.216238,-1.110948,24
+offense,davisan02,fixed,offense minus 15,tov36,-0.004234,-0.664862,0.672583,24
+offense,davisan02,fixed,offense minus 15,rim36,-1.600344,-3.179649,0.039213,24
+offense,davisan02,fixed,offense minus 15,mid36,-0.488796,-1.430208,0.501669,24
+offense,davisan02,fixed,offense minus 15,three_pct,0.017483,-0.291696,0.416667,24
+offense,davisan02,fixed,offense minus 15,rim_pct,-0.081997,-0.244157,0.067800,24
+offense,davisan02,fixed,offense minus 15,mid_pct,-0.027383,-0.217467,0.137654,24
+offense,thompkl01,auto,age only,shotShare,0.000000,0.000000,0.000000,24
+offense,thompkl01,auto,age only,differential,0.000000,0.000000,0.000000,24
+offense,thompkl01,auto,age only,teamRank,0.000000,0.000000,0.000000,24
+offense,thompkl01,auto,age only,ovr,0.000000,0.000000,0.000000,24
+offense,thompkl01,auto,age only,won,0.000000,0.000000,0.000000,24
+offense,thompkl01,auto,age only,minutes,0.000000,0.000000,0.000000,24
+offense,thompkl01,auto,age only,pts36,0.000000,0.000000,0.000000,24
+offense,thompkl01,auto,age only,fga36,0.000000,0.000000,0.000000,24
+offense,thompkl01,auto,age only,tpa36,0.000000,0.000000,0.000000,24
+offense,thompkl01,auto,age only,fta36,0.000000,0.000000,0.000000,24
+offense,thompkl01,auto,age only,ast36,0.000000,0.000000,0.000000,24
+offense,thompkl01,auto,age only,tov36,0.000000,0.000000,0.000000,24
+offense,thompkl01,auto,age only,rim36,0.000000,0.000000,0.000000,24
+offense,thompkl01,auto,age only,mid36,0.000000,0.000000,0.000000,24
+offense,thompkl01,auto,age only,three_pct,0.000000,0.000000,0.000000,24
+offense,thompkl01,auto,age only,rim_pct,0.000000,0.000000,0.000000,24
+offense,thompkl01,auto,age only,mid_pct,0.000000,0.000000,0.000000,24
+offense,thompkl01,auto,three plus 15,shotShare,0.017104,0.017104,0.017104,24
+offense,thompkl01,auto,three plus 15,differential,-2.833333,-8.625000,2.416667,24
+offense,thompkl01,auto,three plus 15,teamRank,0.000000,0.000000,0.000000,24
+offense,thompkl01,auto,three plus 15,ovr,1.000000,1.000000,1.000000,24
+offense,thompkl01,auto,three plus 15,won,-0.083333,-0.291667,0.125000,24
+offense,thompkl01,auto,three plus 15,minutes,0.068284,-0.733492,0.969883,24
+offense,thompkl01,auto,three plus 15,pts36,-0.557047,-4.323790,2.975717,24
+offense,thompkl01,auto,three plus 15,fga36,-0.311676,-2.090649,1.499657,24
+offense,thompkl01,auto,three plus 15,tpa36,0.815387,-0.589202,2.215006,24
+offense,thompkl01,auto,three plus 15,fta36,-0.284066,-1.471295,0.918740,24
+offense,thompkl01,auto,three plus 15,ast36,0.037340,-0.495187,0.511316,24
+offense,thompkl01,auto,three plus 15,tov36,-0.001855,-0.513607,0.521966,24
+offense,thompkl01,auto,three plus 15,rim36,0.274293,-0.182131,0.742879,24
+offense,thompkl01,auto,three plus 15,mid36,-0.763465,-2.205476,0.541327,24
+offense,thompkl01,auto,three plus 15,three_pct,0.005176,-0.091461,0.094680,24
+offense,thompkl01,auto,three plus 15,rim_pct,-0.117571,-0.316399,0.055204,24
+offense,thompkl01,auto,three plus 15,mid_pct,-0.040468,-0.122912,0.037261,24
+offense,thompkl01,auto,midrange plus 15,shotShare,0.017104,0.017104,0.017104,24
+offense,thompkl01,auto,midrange plus 15,differential,-3.083333,-7.376042,0.875000,24
+offense,thompkl01,auto,midrange plus 15,teamRank,0.000000,0.000000,0.000000,24
+offense,thompkl01,auto,midrange plus 15,ovr,0.000000,0.000000,0.000000,24
+offense,thompkl01,auto,midrange plus 15,won,-0.166667,-0.375000,0.041667,24
+offense,thompkl01,auto,midrange plus 15,minutes,-0.236036,-0.687109,0.194466,24
+offense,thompkl01,auto,midrange plus 15,pts36,-0.648024,-3.004959,1.543410,24
+offense,thompkl01,auto,midrange plus 15,fga36,0.240930,-0.581055,1.101122,24
+offense,thompkl01,auto,midrange plus 15,tpa36,0.332052,-0.500420,1.191215,24
+offense,thompkl01,auto,midrange plus 15,fta36,0.383952,-0.215752,1.055110,24
+offense,thompkl01,auto,midrange plus 15,ast36,0.007707,-0.234718,0.223044,24
+offense,thompkl01,auto,midrange plus 15,tov36,0.046335,-0.221526,0.363391,24
+offense,thompkl01,auto,midrange plus 15,rim36,0.048821,-0.389185,0.410318,24
+offense,thompkl01,auto,midrange plus 15,mid36,-0.037979,-0.992565,0.718336,24
+offense,thompkl01,auto,midrange plus 15,three_pct,-0.025437,-0.081573,0.031864,24
+offense,thompkl01,auto,midrange plus 15,rim_pct,0.034535,-0.075417,0.137992,24
+offense,thompkl01,auto,midrange plus 15,mid_pct,-0.071357,-0.139776,-0.008858,24
+offense,thompkl01,auto,offense plus 15,shotShare,0.093717,0.093717,0.093717,24
+offense,thompkl01,auto,offense plus 15,differential,3.625000,-3.125000,10.333333,24
+offense,thompkl01,auto,offense plus 15,teamRank,0.000000,0.000000,0.000000,24
+offense,thompkl01,auto,offense plus 15,ovr,6.000000,6.000000,6.000000,24
+offense,thompkl01,auto,offense plus 15,won,0.083333,-0.166667,0.333333,24
+offense,thompkl01,auto,offense plus 15,minutes,-0.039295,-1.083300,0.933963,24
+offense,thompkl01,auto,offense plus 15,pts36,5.181075,1.509771,8.747302,24
+offense,thompkl01,auto,offense plus 15,fga36,4.383141,2.364163,6.210598,24
+offense,thompkl01,auto,offense plus 15,tpa36,2.586935,0.928394,4.293077,24
+offense,thompkl01,auto,offense plus 15,fta36,1.352737,0.051759,2.610053,24
+offense,thompkl01,auto,offense plus 15,ast36,1.032543,0.382106,1.692529,24
+offense,thompkl01,auto,offense plus 15,tov36,-0.038594,-0.517900,0.427394,24
+offense,thompkl01,auto,offense plus 15,rim36,0.755100,-0.028454,1.520796,24
+offense,thompkl01,auto,offense plus 15,mid36,1.117511,-0.540333,2.783571,24
+offense,thompkl01,auto,offense plus 15,three_pct,-0.018374,-0.104437,0.061317,24
+offense,thompkl01,auto,offense plus 15,rim_pct,-0.031313,-0.197941,0.144377,24
+offense,thompkl01,auto,offense plus 15,mid_pct,-0.067177,-0.182420,0.044432,24
+offense,thompkl01,auto,offense minus 15,shotShare,-0.091138,-0.091138,-0.091138,24
+offense,thompkl01,auto,offense minus 15,differential,-5.416667,-11.541667,1.208333,24
+offense,thompkl01,auto,offense minus 15,teamRank,1.000000,1.000000,1.000000,24
+offense,thompkl01,auto,offense minus 15,ovr,-6.000000,-6.000000,-6.000000,24
+offense,thompkl01,auto,offense minus 15,won,-0.166667,-0.458333,0.125000,24
+offense,thompkl01,auto,offense minus 15,minutes,-1.262754,-2.160911,-0.289707,24
+offense,thompkl01,auto,offense minus 15,pts36,-9.835720,-13.716430,-5.692184,24
+offense,thompkl01,auto,offense minus 15,fga36,-7.489820,-9.888703,-5.058186,24
+offense,thompkl01,auto,offense minus 15,tpa36,-3.889771,-5.486686,-2.228289,24
+offense,thompkl01,auto,offense minus 15,fta36,-1.378543,-2.499676,-0.170968,24
+offense,thompkl01,auto,offense minus 15,ast36,0.124366,-0.434098,0.693578,24
+offense,thompkl01,auto,offense minus 15,tov36,0.035549,-0.449497,0.511896,24
+offense,thompkl01,auto,offense minus 15,rim36,0.295163,-0.322255,0.928138,24
+offense,thompkl01,auto,offense minus 15,mid36,-2.557632,-3.728539,-1.330070,24
+offense,thompkl01,auto,offense minus 15,three_pct,-0.010532,-0.121047,0.095293,24
+offense,thompkl01,auto,offense minus 15,rim_pct,-0.198413,-0.400014,0.007953,24
+offense,thompkl01,auto,offense minus 15,mid_pct,-0.077381,-0.184568,0.027054,24
+offense,thompkl01,fixed,age only,shotShare,0.000000,0.000000,0.000000,24
+offense,thompkl01,fixed,age only,differential,0.000000,0.000000,0.000000,24
+offense,thompkl01,fixed,age only,teamRank,0.000000,0.000000,0.000000,24
+offense,thompkl01,fixed,age only,ovr,0.000000,0.000000,0.000000,24
+offense,thompkl01,fixed,age only,won,0.000000,0.000000,0.000000,24
+offense,thompkl01,fixed,age only,minutes,0.000000,0.000000,0.000000,24
+offense,thompkl01,fixed,age only,pts36,0.000000,0.000000,0.000000,24
+offense,thompkl01,fixed,age only,fga36,0.000000,0.000000,0.000000,24
+offense,thompkl01,fixed,age only,tpa36,0.000000,0.000000,0.000000,24
+offense,thompkl01,fixed,age only,fta36,0.000000,0.000000,0.000000,24
+offense,thompkl01,fixed,age only,ast36,0.000000,0.000000,0.000000,24
+offense,thompkl01,fixed,age only,tov36,0.000000,0.000000,0.000000,24
+offense,thompkl01,fixed,age only,rim36,0.000000,0.000000,0.000000,24
+offense,thompkl01,fixed,age only,mid36,0.000000,0.000000,0.000000,24
+offense,thompkl01,fixed,age only,three_pct,0.000000,0.000000,0.000000,24
+offense,thompkl01,fixed,age only,rim_pct,0.000000,0.000000,0.000000,24
+offense,thompkl01,fixed,age only,mid_pct,0.000000,0.000000,0.000000,24
+offense,thompkl01,fixed,three plus 15,shotShare,0.017104,0.017104,0.017104,24
+offense,thompkl01,fixed,three plus 15,differential,3.416667,-0.833333,8.084375,24
+offense,thompkl01,fixed,three plus 15,teamRank,0.000000,0.000000,0.000000,24
+offense,thompkl01,fixed,three plus 15,ovr,1.000000,1.000000,1.000000,24
+offense,thompkl01,fixed,three plus 15,won,0.000000,-0.166667,0.166667,24
+offense,thompkl01,fixed,three plus 15,minutes,0.034288,-1.107611,1.162022,24
+offense,thompkl01,fixed,three plus 15,pts36,3.489645,0.190350,6.675953,24
+offense,thompkl01,fixed,three plus 15,fga36,0.396578,-1.357213,2.025404,24
+offense,thompkl01,fixed,three plus 15,tpa36,0.654820,-0.887311,2.058702,24
+offense,thompkl01,fixed,three plus 15,fta36,0.419267,-1.765836,2.699956,24
+offense,thompkl01,fixed,three plus 15,ast36,0.118412,-0.587168,0.794884,24
+offense,thompkl01,fixed,three plus 15,tov36,-0.489224,-1.250414,0.151281,24
+offense,thompkl01,fixed,three plus 15,rim36,0.240887,-0.352492,0.876155,24
+offense,thompkl01,fixed,three plus 15,mid36,-0.313553,-1.347613,0.784035,24
+offense,thompkl01,fixed,three plus 15,three_pct,0.112629,0.034703,0.196262,24
+offense,thompkl01,fixed,three plus 15,rim_pct,-0.044643,-0.266681,0.138535,24
+offense,thompkl01,fixed,three plus 15,mid_pct,-0.083778,-0.192536,0.015146,24
+offense,thompkl01,fixed,midrange plus 15,shotShare,0.017104,0.017104,0.017104,24
+offense,thompkl01,fixed,midrange plus 15,differential,1.833333,-2.166667,5.708333,24
+offense,thompkl01,fixed,midrange plus 15,teamRank,0.000000,0.000000,0.000000,24
+offense,thompkl01,fixed,midrange plus 15,ovr,0.000000,0.000000,0.000000,24
+offense,thompkl01,fixed,midrange plus 15,won,0.000000,-0.166667,0.166667,24
+offense,thompkl01,fixed,midrange plus 15,minutes,0.401658,-0.467140,1.192242,24
+offense,thompkl01,fixed,midrange plus 15,pts36,2.382474,-0.418921,5.076025,24
+offense,thompkl01,fixed,midrange plus 15,fga36,0.802376,-0.574958,2.175528,24
+offense,thompkl01,fixed,midrange plus 15,tpa36,0.016582,-1.286535,1.282551,24
+offense,thompkl01,fixed,midrange plus 15,fta36,0.644799,-1.240418,2.327605,24
+offense,thompkl01,fixed,midrange plus 15,ast36,-0.216897,-0.870456,0.398925,24
+offense,thompkl01,fixed,midrange plus 15,tov36,-0.570566,-1.373208,0.093496,24
+offense,thompkl01,fixed,midrange plus 15,rim36,0.332171,-0.222708,0.963361,24
+offense,thompkl01,fixed,midrange plus 15,mid36,1.029075,0.044598,2.280608,24
+offense,thompkl01,fixed,midrange plus 15,three_pct,0.040719,-0.022908,0.109914,24
+offense,thompkl01,fixed,midrange plus 15,rim_pct,0.039916,-0.115295,0.187500,24
+offense,thompkl01,fixed,midrange plus 15,mid_pct,-0.019357,-0.098547,0.052100,24
+offense,thompkl01,fixed,offense plus 15,shotShare,0.093717,0.093717,0.093717,24
+offense,thompkl01,fixed,offense plus 15,differential,5.625000,-2.416667,13.168750,24
+offense,thompkl01,fixed,offense plus 15,teamRank,0.000000,0.000000,0.000000,24
+offense,thompkl01,fixed,offense plus 15,ovr,6.000000,6.000000,6.000000,24
+offense,thompkl01,fixed,offense plus 15,won,0.083333,-0.208333,0.375000,24
+offense,thompkl01,fixed,offense plus 15,minutes,0.814105,-0.194798,1.802853,24
+offense,thompkl01,fixed,offense plus 15,pts36,9.569143,5.445770,14.149135,24
+offense,thompkl01,fixed,offense plus 15,fga36,5.224793,2.497120,7.848912,24
+offense,thompkl01,fixed,offense plus 15,tpa36,3.919052,1.479587,6.350244,24
+offense,thompkl01,fixed,offense plus 15,fta36,0.736177,-1.956207,3.212141,24
+offense,thompkl01,fixed,offense plus 15,ast36,2.225032,0.875253,3.398721,24
+offense,thompkl01,fixed,offense plus 15,tov36,-0.710806,-1.616919,0.159578,24
+offense,thompkl01,fixed,offense plus 15,rim36,0.358098,-0.379749,1.117729,24
+offense,thompkl01,fixed,offense plus 15,mid36,0.017577,-1.212677,1.356751,24
+offense,thompkl01,fixed,offense plus 15,three_pct,0.075865,-0.002793,0.168532,24
+offense,thompkl01,fixed,offense plus 15,rim_pct,0.078571,-0.171301,0.322825,24
+offense,thompkl01,fixed,offense plus 15,mid_pct,-0.046798,-0.155353,0.059927,24
+offense,thompkl01,fixed,offense minus 15,shotShare,-0.091138,-0.091138,-0.091138,24
+offense,thompkl01,fixed,offense minus 15,differential,-6.041667,-12.583333,0.292708,24
+offense,thompkl01,fixed,offense minus 15,teamRank,0.000000,0.000000,0.000000,24
+offense,thompkl01,fixed,offense minus 15,ovr,-6.000000,-6.000000,-6.000000,24
+offense,thompkl01,fixed,offense minus 15,won,-0.333333,-0.541667,-0.125000,24
+offense,thompkl01,fixed,offense minus 15,minutes,-0.206416,-1.535076,1.187381,24
+offense,thompkl01,fixed,offense minus 15,pts36,-9.843331,-14.070054,-5.898687,24
+offense,thompkl01,fixed,offense minus 15,fga36,-7.192596,-9.084181,-5.074696,24
+offense,thompkl01,fixed,offense minus 15,tpa36,-4.274422,-5.917235,-2.645039,24
+offense,thompkl01,fixed,offense minus 15,fta36,-2.294605,-5.100848,-0.091237,24
+offense,thompkl01,fixed,offense minus 15,ast36,-1.024475,-1.846145,-0.208257,24
+offense,thompkl01,fixed,offense minus 15,tov36,-0.290599,-1.106152,0.460157,24
+offense,thompkl01,fixed,offense minus 15,rim36,0.444307,-0.287318,1.230254,24
+offense,thompkl01,fixed,offense minus 15,mid36,-2.214663,-3.518319,-0.969106,24
+offense,thompkl01,fixed,offense minus 15,three_pct,0.026135,-0.101321,0.154185,24
+offense,thompkl01,fixed,offense minus 15,rim_pct,-0.035714,-0.273789,0.189687,24
+offense,thompkl01,fixed,offense minus 15,mid_pct,-0.033810,-0.152750,0.091125,24
+offense,youngtr01,auto,age only,shotShare,0.000000,0.000000,0.000000,24
+offense,youngtr01,auto,age only,differential,0.000000,0.000000,0.000000,24
+offense,youngtr01,auto,age only,teamRank,0.000000,0.000000,0.000000,24
+offense,youngtr01,auto,age only,ovr,0.000000,0.000000,0.000000,24
+offense,youngtr01,auto,age only,won,0.000000,0.000000,0.000000,24
+offense,youngtr01,auto,age only,minutes,0.000000,0.000000,0.000000,24
+offense,youngtr01,auto,age only,pts36,0.000000,0.000000,0.000000,24
+offense,youngtr01,auto,age only,fga36,0.000000,0.000000,0.000000,24
+offense,youngtr01,auto,age only,tpa36,0.000000,0.000000,0.000000,24
+offense,youngtr01,auto,age only,fta36,0.000000,0.000000,0.000000,24
+offense,youngtr01,auto,age only,ast36,0.000000,0.000000,0.000000,24
+offense,youngtr01,auto,age only,tov36,0.000000,0.000000,0.000000,24
+offense,youngtr01,auto,age only,rim36,0.000000,0.000000,0.000000,24
+offense,youngtr01,auto,age only,mid36,0.000000,0.000000,0.000000,24
+offense,youngtr01,auto,age only,three_pct,0.000000,0.000000,0.000000,24
+offense,youngtr01,auto,age only,rim_pct,0.000000,0.000000,0.000000,24
+offense,youngtr01,auto,age only,mid_pct,0.000000,0.000000,0.000000,24
+offense,youngtr01,auto,three plus 15,shotShare,0.016362,0.016362,0.016362,24
+offense,youngtr01,auto,three plus 15,differential,4.208333,0.166667,8.083333,24
+offense,youngtr01,auto,three plus 15,teamRank,0.000000,0.000000,0.000000,24
+offense,youngtr01,auto,three plus 15,ovr,1.000000,1.000000,1.000000,24
+offense,youngtr01,auto,three plus 15,won,0.208333,0.040625,0.416667,24
+offense,youngtr01,auto,three plus 15,minutes,-0.594866,-1.714953,0.271683,24
+offense,youngtr01,auto,three plus 15,pts36,1.835033,-1.041677,4.839574,24
+offense,youngtr01,auto,three plus 15,fga36,1.186410,-0.655865,2.922172,24
+offense,youngtr01,auto,three plus 15,tpa36,1.148687,0.453627,1.887933,24
+offense,youngtr01,auto,three plus 15,fta36,0.271599,-0.950330,1.443975,24
+offense,youngtr01,auto,three plus 15,ast36,-1.200677,-1.990878,-0.273090,24
+offense,youngtr01,auto,three plus 15,tov36,-0.951952,-1.728953,-0.233721,24
+offense,youngtr01,auto,three plus 15,rim36,0.034649,-0.627086,0.704490,24
+offense,youngtr01,auto,three plus 15,mid36,-0.407584,-1.131479,0.255427,24
+offense,youngtr01,auto,three plus 15,three_pct,0.028245,-0.067505,0.141786,24
+offense,youngtr01,auto,three plus 15,rim_pct,0.081633,-0.066323,0.212973,24
+offense,youngtr01,auto,three plus 15,mid_pct,0.089457,-0.041339,0.213640,24
+offense,youngtr01,auto,midrange plus 15,shotShare,0.016362,0.016362,0.016362,24
+offense,youngtr01,auto,midrange plus 15,differential,4.875000,0.998958,8.625000,24
+offense,youngtr01,auto,midrange plus 15,teamRank,0.000000,0.000000,0.000000,24
+offense,youngtr01,auto,midrange plus 15,ovr,0.000000,0.000000,0.000000,24
+offense,youngtr01,auto,midrange plus 15,won,0.208333,0.000000,0.416667,24
+offense,youngtr01,auto,midrange plus 15,minutes,-0.356875,-0.923718,0.148407,24
+offense,youngtr01,auto,midrange plus 15,pts36,1.381224,-0.567764,3.516318,24
+offense,youngtr01,auto,midrange plus 15,fga36,0.783183,-0.555885,2.055259,24
+offense,youngtr01,auto,midrange plus 15,tpa36,-0.330518,-0.993039,0.318047,24
+offense,youngtr01,auto,midrange plus 15,fta36,-0.007321,-1.025319,1.096585,24
+offense,youngtr01,auto,midrange plus 15,ast36,-0.622533,-1.341070,0.026733,24
+offense,youngtr01,auto,midrange plus 15,tov36,-0.804200,-1.341121,-0.255242,24
+offense,youngtr01,auto,midrange plus 15,rim36,-0.698381,-1.212355,-0.186559,24
+offense,youngtr01,auto,midrange plus 15,mid36,2.235620,1.592673,2.871454,24
+offense,youngtr01,auto,midrange plus 15,three_pct,-0.022765,-0.116627,0.072086,24
+offense,youngtr01,auto,midrange plus 15,rim_pct,0.083546,-0.068263,0.245616,24
+offense,youngtr01,auto,midrange plus 15,mid_pct,0.155544,0.060432,0.259943,24
+offense,youngtr01,auto,offense plus 15,shotShare,0.091274,0.091274,0.091274,24
+offense,youngtr01,auto,offense plus 15,differential,5.375000,0.166667,11.292708,24
+offense,youngtr01,auto,offense plus 15,teamRank,-1.000000,-1.000000,-1.000000,24
+offense,youngtr01,auto,offense plus 15,ovr,6.000000,6.000000,6.000000,24
+offense,youngtr01,auto,offense plus 15,won,0.250000,0.041667,0.458333,24
+offense,youngtr01,auto,offense plus 15,minutes,0.859966,-0.115043,1.731100,24
+offense,youngtr01,auto,offense plus 15,pts36,7.654683,3.459398,12.046843,24
+offense,youngtr01,auto,offense plus 15,fga36,3.824512,1.825207,5.562403,24
+offense,youngtr01,auto,offense plus 15,tpa36,3.031915,1.733654,4.238678,24
+offense,youngtr01,auto,offense plus 15,fta36,3.189935,1.406503,5.009074,24
+offense,youngtr01,auto,offense plus 15,ast36,-1.001774,-2.236410,0.257449,24
+offense,youngtr01,auto,offense plus 15,tov36,-0.547009,-1.629591,0.508530,24
+offense,youngtr01,auto,offense plus 15,rim36,-0.375246,-0.993854,0.315452,24
+offense,youngtr01,auto,offense plus 15,mid36,0.815212,-0.189652,1.757408,24
+offense,youngtr01,auto,offense plus 15,three_pct,0.074730,-0.039355,0.195466,24
+offense,youngtr01,auto,offense plus 15,rim_pct,0.148333,-0.063426,0.347410,24
+offense,youngtr01,auto,offense plus 15,mid_pct,0.042420,-0.123475,0.199278,24
+offense,youngtr01,auto,offense minus 15,shotShare,-0.084539,-0.084539,-0.084539,24
+offense,youngtr01,auto,offense minus 15,differential,2.791667,-5.584375,11.417708,24
+offense,youngtr01,auto,offense minus 15,teamRank,3.000000,3.000000,3.000000,24
+offense,youngtr01,auto,offense minus 15,ovr,-6.000000,-6.000000,-6.000000,24
+offense,youngtr01,auto,offense minus 15,won,0.208333,-0.041667,0.458333,24
+offense,youngtr01,auto,offense minus 15,minutes,-12.385829,-13.605824,-11.127904,24
+offense,youngtr01,auto,offense minus 15,pts36,-5.383087,-9.376371,-1.702366,24
+offense,youngtr01,auto,offense minus 15,fga36,-5.500903,-7.510919,-3.554665,24
+offense,youngtr01,auto,offense minus 15,tpa36,-4.086982,-4.898066,-3.316097,24
+offense,youngtr01,auto,offense minus 15,fta36,-1.363402,-2.744650,0.057517,24
+offense,youngtr01,auto,offense minus 15,ast36,0.971632,-0.517897,2.640158,24
+offense,youngtr01,auto,offense minus 15,tov36,-0.177239,-1.283016,0.948242,24
+offense,youngtr01,auto,offense minus 15,rim36,0.060328,-0.572236,0.723825,24
+offense,youngtr01,auto,offense minus 15,mid36,-1.489026,-2.590754,-0.333716,24
+offense,youngtr01,auto,offense minus 15,three_pct,0.151261,-0.099232,0.465919,24
+offense,youngtr01,auto,offense minus 15,rim_pct,0.004947,-0.253346,0.229849,24
+offense,youngtr01,auto,offense minus 15,mid_pct,0.117336,-0.078210,0.279070,24
+offense,youngtr01,fixed,age only,shotShare,0.000000,0.000000,0.000000,24
+offense,youngtr01,fixed,age only,differential,0.000000,0.000000,0.000000,24
+offense,youngtr01,fixed,age only,teamRank,0.000000,0.000000,0.000000,24
+offense,youngtr01,fixed,age only,ovr,0.000000,0.000000,0.000000,24
+offense,youngtr01,fixed,age only,won,0.000000,0.000000,0.000000,24
+offense,youngtr01,fixed,age only,minutes,0.000000,0.000000,0.000000,24
+offense,youngtr01,fixed,age only,pts36,0.000000,0.000000,0.000000,24
+offense,youngtr01,fixed,age only,fga36,0.000000,0.000000,0.000000,24
+offense,youngtr01,fixed,age only,tpa36,0.000000,0.000000,0.000000,24
+offense,youngtr01,fixed,age only,fta36,0.000000,0.000000,0.000000,24
+offense,youngtr01,fixed,age only,ast36,0.000000,0.000000,0.000000,24
+offense,youngtr01,fixed,age only,tov36,0.000000,0.000000,0.000000,24
+offense,youngtr01,fixed,age only,rim36,0.000000,0.000000,0.000000,24
+offense,youngtr01,fixed,age only,mid36,0.000000,0.000000,0.000000,24
+offense,youngtr01,fixed,age only,three_pct,0.000000,0.000000,0.000000,24
+offense,youngtr01,fixed,age only,rim_pct,0.000000,0.000000,0.000000,24
+offense,youngtr01,fixed,age only,mid_pct,0.000000,0.000000,0.000000,24
+offense,youngtr01,fixed,three plus 15,shotShare,0.016362,0.016362,0.016362,24
+offense,youngtr01,fixed,three plus 15,differential,1.875000,-2.375000,6.500000,24
+offense,youngtr01,fixed,three plus 15,teamRank,0.000000,0.000000,0.000000,24
+offense,youngtr01,fixed,three plus 15,ovr,1.000000,1.000000,1.000000,24
+offense,youngtr01,fixed,three plus 15,won,0.000000,-0.250000,0.208333,24
+offense,youngtr01,fixed,three plus 15,minutes,-0.095685,-0.977109,0.859959,24
+offense,youngtr01,fixed,three plus 15,pts36,1.115845,-2.820442,4.705483,24
+offense,youngtr01,fixed,three plus 15,fga36,0.857584,-1.008220,2.636401,24
+offense,youngtr01,fixed,three plus 15,tpa36,1.299756,0.051826,2.593894,24
+offense,youngtr01,fixed,three plus 15,fta36,-1.132278,-3.102497,0.672537,24
+offense,youngtr01,fixed,three plus 15,ast36,-0.440999,-2.391866,1.603426,24
+offense,youngtr01,fixed,three plus 15,tov36,-0.411440,-1.395874,0.444659,24
+offense,youngtr01,fixed,three plus 15,rim36,-0.174522,-1.123285,0.780572,24
+offense,youngtr01,fixed,three plus 15,mid36,0.196569,-0.729283,1.156991,24
+offense,youngtr01,fixed,three plus 15,three_pct,0.027499,-0.096249,0.139585,24
+offense,youngtr01,fixed,three plus 15,rim_pct,0.021212,-0.211614,0.208619,24
+offense,youngtr01,fixed,three plus 15,mid_pct,-0.053535,-0.166371,0.073120,24
+offense,youngtr01,fixed,midrange plus 15,shotShare,0.016362,0.016362,0.016362,24
+offense,youngtr01,fixed,midrange plus 15,differential,2.041667,-0.501042,5.125000,24
+offense,youngtr01,fixed,midrange plus 15,teamRank,0.000000,0.000000,0.000000,24
+offense,youngtr01,fixed,midrange plus 15,ovr,0.000000,0.000000,0.000000,24
+offense,youngtr01,fixed,midrange plus 15,won,0.083333,-0.083333,0.250000,24
+offense,youngtr01,fixed,midrange plus 15,minutes,0.423009,-0.269685,1.160265,24
+offense,youngtr01,fixed,midrange plus 15,pts36,3.032217,-0.378327,7.142522,24
+offense,youngtr01,fixed,midrange plus 15,fga36,2.681701,0.892800,4.911305,24
+offense,youngtr01,fixed,midrange plus 15,tpa36,0.550957,-0.462186,1.647591,24
+offense,youngtr01,fixed,midrange plus 15,fta36,-0.809507,-2.502047,0.580074,24
+offense,youngtr01,fixed,midrange plus 15,ast36,-1.325558,-2.618794,0.004631,24
+offense,youngtr01,fixed,midrange plus 15,tov36,1.070656,0.218379,1.943647,24
+offense,youngtr01,fixed,midrange plus 15,rim36,-0.331032,-0.785302,0.108674,24
+offense,youngtr01,fixed,midrange plus 15,mid36,3.567787,2.166967,5.054287,24
+offense,youngtr01,fixed,midrange plus 15,three_pct,0.008936,-0.059958,0.076132,24
+offense,youngtr01,fixed,midrange plus 15,rim_pct,0.133117,0.004481,0.256876,24
+offense,youngtr01,fixed,midrange plus 15,mid_pct,0.008197,-0.082883,0.118867,24
+offense,youngtr01,fixed,offense plus 15,shotShare,0.091274,0.091274,0.091274,24
+offense,youngtr01,fixed,offense plus 15,differential,4.333333,-1.916667,11.001042,24
+offense,youngtr01,fixed,offense plus 15,teamRank,0.000000,0.000000,0.000000,24
+offense,youngtr01,fixed,offense plus 15,ovr,6.000000,6.000000,6.000000,24
+offense,youngtr01,fixed,offense plus 15,won,0.041667,-0.208333,0.333333,24
+offense,youngtr01,fixed,offense plus 15,minutes,0.582176,-0.431856,1.537728,24
+offense,youngtr01,fixed,offense plus 15,pts36,6.840515,2.432636,10.973781,24
+offense,youngtr01,fixed,offense plus 15,fga36,4.033398,1.201918,6.775079,24
+offense,youngtr01,fixed,offense plus 15,tpa36,2.460075,0.632070,4.228449,24
+offense,youngtr01,fixed,offense plus 15,fta36,3.594666,0.755795,6.220823,24
+offense,youngtr01,fixed,offense plus 15,ast36,-0.680581,-2.798714,1.550251,24
+offense,youngtr01,fixed,offense plus 15,tov36,-1.087163,-2.117889,0.034056,24
+offense,youngtr01,fixed,offense plus 15,rim36,-0.341486,-1.033750,0.377435,24
+offense,youngtr01,fixed,offense plus 15,mid36,2.280498,0.802886,3.904380,24
+offense,youngtr01,fixed,offense plus 15,three_pct,0.034515,-0.099926,0.165034,24
+offense,youngtr01,fixed,offense plus 15,rim_pct,-0.116883,-0.330157,0.060053,24
+offense,youngtr01,fixed,offense plus 15,mid_pct,-0.118974,-0.257745,0.030102,24
+offense,youngtr01,fixed,offense minus 15,shotShare,-0.084539,-0.084539,-0.084539,24
+offense,youngtr01,fixed,offense minus 15,differential,-2.041667,-8.041667,3.375000,24
+offense,youngtr01,fixed,offense minus 15,teamRank,0.000000,0.000000,0.000000,24
+offense,youngtr01,fixed,offense minus 15,ovr,-6.000000,-6.000000,-6.000000,24
+offense,youngtr01,fixed,offense minus 15,won,-0.083333,-0.333333,0.166667,24
+offense,youngtr01,fixed,offense minus 15,minutes,-1.232067,-2.161726,-0.275140,24
+offense,youngtr01,fixed,offense minus 15,pts36,-12.444262,-15.556208,-9.499353,24
+offense,youngtr01,fixed,offense minus 15,fga36,-7.618909,-9.720384,-5.578284,24
+offense,youngtr01,fixed,offense minus 15,tpa36,-5.536127,-6.652929,-4.350356,24
+offense,youngtr01,fixed,offense minus 15,fta36,-2.759307,-5.493021,-0.265945,24
+offense,youngtr01,fixed,offense minus 15,ast36,-1.812213,-3.682927,0.026462,24
+offense,youngtr01,fixed,offense minus 15,tov36,1.078371,-0.315922,2.361942,24
+offense,youngtr01,fixed,offense minus 15,rim36,0.231840,-0.764494,1.143200,24
+offense,youngtr01,fixed,offense minus 15,mid36,-1.207963,-2.497106,0.095742,24
+offense,youngtr01,fixed,offense minus 15,three_pct,-0.262745,-0.425747,-0.044409,24
+offense,youngtr01,fixed,offense minus 15,rim_pct,-0.088312,-0.280228,0.110044,24
+offense,youngtr01,fixed,offense minus 15,mid_pct,-0.167718,-0.303846,-0.015132,24

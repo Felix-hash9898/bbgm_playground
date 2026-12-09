@@ -1,0 +1,2 @@
+8ca1bbc1834501afae7d3d51a84befe8c68d980bf0f18920b7f12dae408d9370  full__2018__PRIME_GAIN__201811.json.gz
+ae9f0bcc7c46e5bab8ae22461a373acb1119bdb6654d34eb0da5d1fe18cb2eb4  selftest.json

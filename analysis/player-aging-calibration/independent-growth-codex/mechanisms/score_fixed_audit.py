@@ -158,12 +158,19 @@ def main():
     delta = pd.concat([steps[KEY], delta], axis=1)
     factorial = factorial_entry(delta, design["entryFactors"])
     entry = factorial.groupby(["profile", "pro", "skill"], observed=True)[["full", "no_entry", *design["entryFactors"]]].mean()
+    effects = levels[levels.arm.str.startswith("ENTRY_OFF_")].merge(
+        levels[levels.arm.eq("C4")][[*ID, "ovr", *AXES]], on=ID, suffixes=("", "_c4"), validate="many_to_one")
+    measures = ["ovr", *AXES]
+    changes = pd.DataFrame({k: effects[k + "_c4"] - effects[k] for k in measures})
+    path_differences = pd.concat([effects[KEY], changes], axis=1)
+    path_differences = path_differences.groupby(["arm", "pro"], as_index=False)[measures].mean()
     old, accumulated = old_attribution(steps, levels)
     measures = ["weighted_net_body_change", "weighted_downward_body_change", "net_body_holds", "some_body_down",
                 "technical_drag_while_body_holds", *AXES]
     old_summary = old.groupby(["arm", "band", "profile"], observed=True)[measures].mean().reset_index()
     cumulative = accumulated.groupby(["profile", "arm", "age"])[["ovr", *AXES]].mean().reset_index()
-    results = [(entry.reset_index(), "entry_factorial"), (old_summary, "older_step_effects"),
+    results = [(entry.reset_index(), "entry_factorial"), (path_differences, "entry_accumulated_effects"),
+        (old_summary, "older_step_effects"),
         (cumulative, "older_cumulative_effects"), (windows_summary(career_windows(levels)), "scoring_paths")]
     for frame, name in results:
         table(frame, args.out, name)
