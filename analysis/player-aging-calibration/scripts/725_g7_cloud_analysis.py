@@ -51,6 +51,9 @@ def step(name, script, args=(), env=None):
 
 
 def build_panel(dirs):
+    if os.environ.get("G7_PANEL_READY") == "true" and PANEL.exists():  # restored from the Actions cache
+        print("panel restored", PANEL.stat().st_size, flush=True)
+        return
     new = G7 / "cloud_new_player_years.parquet"
     if step("710_ingest", "710_g7_ingest.py", dirs, {"G7_INGEST_OUT": str(new), "G7_NO_BASE": "1"}):
         raise SystemExit("ingest failed")

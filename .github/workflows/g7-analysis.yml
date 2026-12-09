@@ -38,7 +38,14 @@ jobs:
           python-version: "3.15"
       - name: Install analysis packages (same versions as the local study)
         run: python -m pip install --quiet pandas==3.1.2 numpy==2.5.5 pyarrow==26.0.1 scipy==1.18.1
+      - name: Restore the built panel (avoids re-downloading every cell: artifact egress is limited per account)
+        id: panel
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ env.STUDY }}/results/g7/all21_player_years.parquet
+          key: g7-panel-${{ env.G7_PANEL_ARMS }}-${{ env.G7_SEEDS }}
       - name: Download native runs
+        if: steps.panel.outputs.cache-hit != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -59,11 +66,19 @@ jobs:
           done
       - name: Analysis
         working-directory: ${{ env.STUDY }}
+        env:
+          G7_PANEL_READY: ${{ steps.panel.outputs.cache-hit }}
         run: |
           set -euo pipefail
           dirs=""
           for id in $RUNS; do dirs="$dirs results/g7/native/run_$id"; done
           python -I scripts/725_g7_cloud_analysis.py $dirs
+      - name: Save the built panel
+        if: always() && steps.panel.outputs.cache-hit != 'true' && hashFiles('analysis/player-aging-calibration/results/g7/all21_player_years.parquet') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ env.STUDY }}/results/g7/all21_player_years.parquet
+          key: g7-panel-${{ env.G7_PANEL_ARMS }}-${{ env.G7_SEEDS }}
       - name: Upload results (text tables only)
         if: always()
         uses: actions/upload-artifact@v4
