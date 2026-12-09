@@ -25,7 +25,8 @@ ARMS = os.environ.get("G7_PANEL_ARMS", "OLD,PD9U,R8Q,R8L,R8T").split(",")
 REPLAY = os.environ.get("G7_REPLAY_ARMS", "PD9U,R8Q,R8L,R8T").split(",")
 ACCEPT = os.environ.get("G7_ACCEPT_ARMS", "PD9U,R8Q,R8L,R8T").split(",")
 CASES = os.environ.get("G7_CASE_ARMS", "OLD,PD9U,R8L,R8T")
-CELLS = [(y, int(f"{y}{s}")) for y in (2011, 2016, 2018) for s in ("11", "29", "47", "63", "77", "89", "97")]
+SEEDS = os.environ.get("G7_SEEDS", "11,29,47,63,77,89,97").split(",")
+CELLS = [(y, int(f"{y}{s}")) for y in (2011, 2016, 2018) for s in SEEDS]
 PANEL = G7 / "all21_player_years.parquet"
 LOGS = G7 / "cloud_logs"
 
