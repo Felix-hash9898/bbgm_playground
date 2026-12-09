@@ -93,6 +93,27 @@ BASE = {
 }
 
 
+_CRN = np.random.default_rng(5).standard_normal((2, 60_000))
+
+
+def capped_mean(a, s, cap, eta, mclip):
+    """E[cap tanh(max(0, a + s e) M / cap)] by fixed draws (e, c ~ N(0, 1) clipped; M = exp(eta c - eta^2 / 2))."""
+    e, c = np.clip(_CRN[0], -3, 3), np.clip(_CRN[1], -mclip, mclip)
+    L = np.maximum(0, a + s * e) * np.exp(eta * c - eta ** 2 / 2)
+    return float(np.mean(cap * np.tanh(L / cap)))
+
+
+def solve_skill_mc(target, sigma, openness, tau, cap, eta, mclip):
+    """As solve_skill, with the capped learning: location a = openness sigma when its learning exceeds the target
+    (the excess is the mean regression rho), else the location whose learning meets the target (no regression)."""
+    a = openness * sigma
+    el = capped_mean(a, sigma, cap, eta, mclip)
+    if el > target + 1e-3:
+        return a, (inv_censored(el - target, tau) if tau > 0 else el - target)
+    lo, hi = a, a + 40
+    return brentq(lambda x: capped_mean(x, sigma, cap, eta, mclip) - max(target, 1e-3), lo, hi), (-10 * tau if tau > 0 else 0.0)
+
+
 def build(name, phys="R8L", skill_from_r8l_at=None, **over):
     p = {**BASE, **over}
     om, osd = old_moments()
@@ -106,6 +127,13 @@ def build(name, phys="R8L", skill_from_r8l_at=None, **over):
             # learning shift of the non-reading skills per 10 points of the player's reading (mean of oiq, diq) above
             # `iq_ref`: basketball sense keeps a mature player learning (absent = 0)
             "iq_learn": p.get("iq_learn", [0.0] * len(KNOTS)), "iq_ref": p.get("iq_ref", 55.0)}
+    # PX8 bounds (absent = unbounded, PX6/PX7): a year's learning of one skill is lcap tanh(L / lcap) (no one-year
+    # leap past lcap); the good-year draw is clipped to +-mclip; the reading term (iq - iq_ref) / 10 to [-iq_lo, iq_hi]
+    if "lcap" in p:
+        spec["lcap"], spec["mclip"] = p["lcap"], p.get("mclip", 3.0)
+        spec["iq_lo"], spec["iq_hi"] = p.get("iq_lo", 9.0), p.get("iq_hi", 9.0)
+    if "kappa" in p:  # the player's learning year shared by all skills (additive share of the learning shock)
+        spec["kappa"] = p["kappa"]
     for k in PHYS:
         if phys == "R8L":  # verified physical stability (EVIDENCE R6-R8)
             m = [float(np.interp(x, R8L["knots"], R8L["mean"][k])) for x in KNOTS]
@@ -117,7 +145,12 @@ def build(name, phys="R8L", skill_from_r8l_at=None, **over):
         sc = p["iq_sigma_scale"] if k in ("oiq", "diq") else 1.0
         sig = [s * sc for s in p["sigma"]]
         tau = [t * TAU_KIND[k] for t in p["tau"]]
-        sol = [solve_skill(t, s, o, u) for t, s, o, u in zip(om[k], sig, p["open"], tau)]
+        if "lcap" in p:
+            cap = [c * (p.get("iq_cap_scale", 1.2) if k in ("oiq", "diq") else 1.0) for c in p["lcap"]]
+            sol = [solve_skill_mc(t, s, o, u, c, e, p.get("mclip", 3.0)) for t, s, o, u, c, e in
+                   zip(om[k], sig, p["open"], tau, cap, p["eta"])]
+        else:
+            sol = [solve_skill(t, s, o, u) for t, s, o, u in zip(om[k], sig, p["open"], tau)]
         spec["a"][k] = [round(a, 4) for a, _ in sol]
         spec["rho"][k] = [round(r, 4) for _, r in sol]
         spec["sigma"][k] = [round(s, 4) for s in sig]
@@ -139,16 +172,23 @@ def step(spec, R, age, rng, ce=0.0):
         x = R[:, i] + m + it(spec["phys"][k]["sd"]) * clip(rng.standard_normal(n))
         out[:, i] = np.clip(np.floor(x + rng.uniform(0, 1, n)), 0, 100)
     eta, gam, mu = it(spec["eta"]), it(spec["gam"]), it(spec["mu"])
-    M = np.exp(eta * clip(rng.standard_normal(n)) - eta ** 2 / 2)  # the player's good / poor learning year
+    mc = spec.get("mclip", 3.0)
+    M = np.exp(eta * np.clip(rng.standard_normal(n), -mc, mc) - eta ** 2 / 2)  # the player's good / poor learning year
     d = clip(rng.standard_normal(n))                               # the player's declining year (mature ages)
     g = clip(rng.standard_normal((n, spec["ngroups"])))
+    kap = it(spec["kappa"]) if "kappa" in spec else 0.0
+    cc = clip(rng.standard_normal(n)) if "kappa" in spec else 0.0
     iq = (R[:, KEYS.index("oiq")] + R[:, KEYS.index("diq")]) / 2
-    shift = it(spec.get("iq_learn", [0.0] * len(spec["knots"]))) * (iq - spec.get("iq_ref", 55.0)) / 10
+    shift = it(spec.get("iq_learn", [0.0] * len(spec["knots"]))) * np.clip(
+        (iq - spec.get("iq_ref", 55.0)) / 10, -spec.get("iq_lo", 9.0), spec.get("iq_hi", 9.0))
     for j, k in enumerate(SKILLS):
         i = KEYS.index(k)
-        e = gam * g[:, spec["group"][j]] + np.sqrt(1 - gam ** 2) * clip(rng.standard_normal(n))
+        e = kap * cc + gam * g[:, spec["group"][j]] + np.sqrt(1 - gam ** 2 - kap ** 2) * clip(rng.standard_normal(n))
         sh = 0.0 if k in ("oiq", "diq") else shift
         L = np.maximum(0, it(spec["a"][k]) + sh + it(spec["sigma"][k]) * e) * M * (1 + ce)
+        if "lcap" in spec:
+            cap = it(spec["lcap"]) * (spec.get("iq_cap_scale", 1.2) if k in ("oiq", "diq") else 1.0)
+            L = cap * np.tanh(L / cap)
         v = mu * d + np.sqrt(1 - mu ** 2) * clip(rng.standard_normal(n))
         Rg = np.maximum(0, it(spec["rho"][k]) + it(spec["tau"][k]) * v) * (1 - ce)
         out[:, i] = np.clip(np.floor(R[:, i] + L - Rg + rng.uniform(0, 1, n)), 0, 100)
@@ -206,6 +246,27 @@ VARIANTS["PX7c"] = {**VARIANTS["PX7b"], "sigma": piece({19: 8, 23: 8, 25: 8, 28:
 VARIANTS["PX7d"] = {**VARIANTS["PX7b"], "tau": piece({19: 0, 24: 0, 26: 0.5, 28: 1.0, 31: 1.5, 40: 1.5})}
 VARIANTS["PX7e"] = {**VARIANTS["PX7b"], "tau": piece({19: 0, 24: 0, 26: 0.5, 28: 1.0, 31: 1.5, 40: 1.5}),
                     "open": piece({19: -0.4, 24: -0.6, 27: -0.75, 30: -0.95, 33: -1.25, 36: -1.5, 40: -1.6})}
+VARIANTS["PX7f"] = {**VARIANTS["PX7e"], "eta": piece({19: 0.8, 22: 1.2, 26: 1.2, 29: 1.0, 34: 0.7, 40: 0.6})}
+VARIANTS["PX7g"] = {**VARIANTS["PX7e"], "eta": piece({19: 0.8, 22: 1.2, 26: 1.2, 29: 1.0, 34: 0.7, 40: 0.6}),
+                    "sigma": piece({19: 8, 22: 9.5, 25: 9.5, 28: 8, 31: 5.5, 34: 3.5, 40: 3})}
+VARIANTS["PX8"] = {**VARIANTS["PX7e"], "lcap": piece({19: 12, 23: 11, 26: 9, 29: 7, 32: 5.5, 36: 4.5, 40: 4}),
+                   "mclip": 2.5, "iq_learn": piece({19: 0, 21: 0, 23: 2, 30: 2, 33: 1, 36: 0.5, 40: 0.5}),
+                   "iq_lo": 1.5, "iq_hi": 1.25}
+VARIANTS["PX8a"] = {**VARIANTS["PX8"], "lcap": piece({19: 10, 23: 9, 26: 7.5, 29: 6, 32: 5, 36: 4, 40: 3.5})}
+VARIANTS["PX8b"] = {**VARIANTS["PX8"], "kappa": piece({19: 0.6, 25: 0.6, 29: 0.55, 34: 0.45, 40: 0.4}),
+                    "gam": piece({19: 0.5, 40: 0.5}), "eta": piece({19: 0.35, 40: 0.35}),
+                    "sigma": piece({19: 9, 23: 9, 25: 9, 28: 8.5, 31: 6, 34: 4, 40: 3}),
+                    "lcap": piece({19: 13, 23: 12, 26: 10, 29: 8, 32: 6, 36: 5, 40: 4})}
+VARIANTS["PX8c"] = {**VARIANTS["PX8b"], "kappa": piece({19: 0.7, 25: 0.7, 29: 0.6, 34: 0.5, 40: 0.4}),
+                    "gam": piece({19: 0.45, 40: 0.45}),
+                    "sigma": piece({19: 10.5, 23: 10.5, 25: 10, 28: 9, 31: 6.5, 34: 4, 40: 3}),
+                    "open": piece({19: -0.55, 24: -0.75, 27: -0.9, 30: -1.1, 33: -1.35, 36: -1.55, 40: -1.6})}
+VARIANTS["PX8d"] = {**VARIANTS["PX8c"], "kappa": piece({19: 0.75, 25: 0.75, 29: 0.65, 34: 0.5, 40: 0.4}),
+                    "gam": piece({19: 0.4, 40: 0.4}),
+                    "sigma": piece({19: 13, 23: 13, 25: 12, 28: 10, 31: 7, 34: 4.5, 40: 3}),
+                    "open": piece({19: -0.65, 24: -0.8, 27: -0.95, 30: -1.15, 33: -1.35, 36: -1.55, 40: -1.6}),
+                    "lcap": piece({19: 18, 23: 16, 26: 13, 29: 10, 32: 7, 36: 5.5, 40: 4.5})}
+VARIANTS["PX8e"] = {**VARIANTS["PX8d"], "eta": piece({19: 0.6, 40: 0.5}), "mclip": 2.0}
 VARIANTS["PX6B"] = {**VARIANTS["PX6"], "phys": "OLD"}
 
 if __name__ == "__main__":

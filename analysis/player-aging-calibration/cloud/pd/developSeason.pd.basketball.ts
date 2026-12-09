@@ -242,6 +242,14 @@ type PXSpec = {
 	// learning shift of the non-reading skills per 10 points of reading (mean oiq, diq, before this year) above iq_ref
 	iq_learn?: number[];
 	iq_ref?: number;
+	// PX8 bounds: one skill's learning in a year is lcap tanh(L / lcap); the good-year draw is clipped to +-mclip; the
+	// reading term to [-iq_lo, iq_hi]; kappa = additive share of the learning shock common to all skills that year
+	lcap?: number[];
+	mclip?: number;
+	iq_lo?: number;
+	iq_hi?: number;
+	iq_cap_scale?: number;
+	kappa?: number[];
 };
 const PHYS_KEYS: Key[] = ["stre", "spd", "jmp", "endu"];
 const developPX = (ratings: PlayerRatings, age: number, coachingLevel: number) => {
@@ -257,17 +265,25 @@ const developPX = (ratings: PlayerRatings, age: number, coachingLevel: number) =
 	const eta = interp(age, P.eta);
 	const gam = interp(age, P.gam);
 	const mu = interp(age, P.mu);
-	const M = Math.exp(eta * clip3(random.realGauss(0, 1)) - (eta * eta) / 2);
+	const mc = P.mclip ?? 3;
+	const M = Math.exp(eta * Math.min(mc, Math.max(-mc, random.realGauss(0, 1))) - (eta * eta) / 2);
 	const d = clip3(random.realGauss(0, 1));
 	const g: number[] = [];
 	for (let i = 0; i < P.ngroups; i++) {
 		g.push(clip3(random.realGauss(0, 1)));
 	}
-	const iqShift = P.iq_learn ? (interp(age, P.iq_learn) * ((ratings.oiq + ratings.diq) / 2 - (P.iq_ref ?? 55))) / 10 : 0;
+	const kap = P.kappa ? interp(age, P.kappa) : 0;
+	const cc = P.kappa ? clip3(random.realGauss(0, 1)) : 0;
+	const iqTerm = Math.min(P.iq_hi ?? 9, Math.max(-(P.iq_lo ?? 9), ((ratings.oiq + ratings.diq) / 2 - (P.iq_ref ?? 55)) / 10));
+	const iqShift = P.iq_learn ? interp(age, P.iq_learn) * iqTerm : 0;
 	P.skills.forEach((key, j) => {
 		const sh = key === "oiq" || key === "diq" ? 0 : iqShift;
-		const e = gam * g[P.group[j]!]! + Math.sqrt(1 - gam * gam) * clip3(random.realGauss(0, 1));
-		const L = Math.max(0, interp(age, P.a[key]!) + sh + interp(age, P.sigma[key]!) * e) * M * (1 + ce);
+		const e = kap * cc + gam * g[P.group[j]!]! + Math.sqrt(1 - gam * gam - kap * kap) * clip3(random.realGauss(0, 1));
+		let L = Math.max(0, interp(age, P.a[key]!) + sh + interp(age, P.sigma[key]!) * e) * M * (1 + ce);
+		if (P.lcap) {
+			const cap = interp(age, P.lcap) * (key === "oiq" || key === "diq" ? (P.iq_cap_scale ?? 1.2) : 1);
+			L = cap * Math.tanh(L / cap);
+		}
 		const v = mu * d + Math.sqrt(1 - mu * mu) * clip3(random.realGauss(0, 1));
 		const R = Math.max(0, interp(age, P.rho[key]!) + interp(age, P.tau[key]!) * v) * (1 - ce);
 		ratings[key] = limitRating(Math.floor(ratings[key] + L - R + Math.random()));
