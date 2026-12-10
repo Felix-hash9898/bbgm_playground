@@ -100,14 +100,20 @@ jobs:
           done
           exit $status
 
-      - name: Reproduce the One Day defect on the base build
+      - name: Reproduce the One Day and top bar defects on the base build
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: |
           node "$V/e2e/serve.mjs" ../base 3018 &
           sleep 2
-          PORT=3018 LABEL=base node "$V/e2e/f1-deadline.mjs" 2>&1 | tee "$OUT_DIR/f1-deadline-base.log" || true
-          # The base build is expected to fail at least one check.
-          grep -q "^FAIL" "$OUT_DIR/f1-deadline-base.log"
+          status=0
+          for s in f1-deadline f4-topbar; do
+            echo "::group::$s (base)"
+            PORT=3018 LABEL=base node "$V/e2e/$s.mjs" 2>&1 | tee "$OUT_DIR/$s-base.log" || true
+            # The base build is expected to fail at least one check.
+            grep -q "^FAIL" "$OUT_DIR/$s-base.log" || status=1
+            echo "::endgroup::"
+          done
+          exit $status
 
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}

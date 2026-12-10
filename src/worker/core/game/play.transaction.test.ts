@@ -22,6 +22,7 @@ import play from "./play.ts";
 import * as playerStats from "./writePlayerStats.ts";
 import * as uiTransport from "../../util/toUI.ts";
 import playMenu from "../../api/playMenu.ts";
+import mergeUILocalGames from "../../../common/mergeUILocalGames.ts";
 
 let lid: number;
 let freeAgentPid: number;
@@ -794,4 +795,140 @@ test("a rolled-back game day keeps the rest request for the retried game", async
 		.find((p: any) => p.pid === pid);
 	expect(boxPlayer.rest).toBe(true);
 	expect((await idb.cache.teams.get(0))!.restNextGame).toBeUndefined();
+});
+
+const readGame = async (gid: number) => {
+	const tx = idb.league.transaction(["games"], "readonly");
+	const game = await tx.objectStore("games").get(gid);
+	await tx.done;
+	return game;
+};
+
+// Replays the top bar messages the way the UI applies them.
+const trackTopBar = () => {
+	const state = {
+		games: [] as any[],
+		published: [] as number[],
+		publishedBeforeSaved: [] as number[],
+	};
+	vi.spyOn(uiTransport, "default").mockImplementation((async (
+		name: string,
+		args: any[],
+	) => {
+		if (name === "mergeGames" || name === "replaceGames") {
+			const [deleteGids, games] =
+				name === "mergeGames" ? [[], args[0]] : [args[0], args[1]];
+			for (const game of games) {
+				if (game.teams[0].pts !== undefined) {
+					state.published.push(game.gid);
+					if ((await readGame(game.gid)) === undefined) {
+						state.publishedBeforeSaved.push(game.gid);
+					}
+				}
+			}
+			state.games = mergeUILocalGames(state.games, { deleteGids, games });
+		} else if (name === "deleteGames") {
+			state.games = mergeUILocalGames(state.games, { deleteGids: args[0] });
+		} else if (name === "updateLocal" && args[0]?.games) {
+			state.games = args[0].games;
+		}
+	}) as any);
+	return state;
+};
+
+const topBarSummary = (games: any[]) =>
+	games.map((game) => ({
+		gid: game.gid,
+		played: game.teams[0].pts !== undefined,
+	}));
+
+const scheduleDays = async (
+	days: { gid: number; homeTid: number; awayTid: number }[],
+) => {
+	await idb.cache.schedule.clear();
+	for (const [i, day] of days.entries()) {
+		await idb.cache.schedule.add({ ...day, day: i + 1 });
+	}
+	await idb.cache.gameAttributes.put({
+		key: "phase",
+		value: PHASE.REGULAR_SEASON,
+	});
+	await idb.cache.flush();
+};
+
+test("multi-day play puts every result in the top bar, each after its day is saved", async () => {
+	prepareDay();
+	await scheduleDays([
+		{ gid: 10, homeTid: 0, awayTid: 1 },
+		{ gid: 11, homeTid: 1, awayTid: 0 },
+		{ gid: 12, homeTid: 0, awayTid: 1 },
+		{ gid: 13, homeTid: 1, awayTid: 0 },
+		{ gid: 14, homeTid: 0, awayTid: 1 },
+	]);
+	const topBar = trackTopBar();
+
+	await play(4, {});
+
+	expect(topBarSummary(topBar.games)).toEqual([
+		{ gid: 10, played: true },
+		{ gid: 11, played: true },
+		{ gid: 12, played: true },
+		{ gid: 13, played: true },
+		{ gid: 14, played: false },
+	]);
+	expect([...new Set(topBar.published)].sort()).toEqual([10, 11, 12, 13]);
+	expect(topBar.publishedBeforeSaved).toEqual([]);
+});
+
+test("multi-day play across the trade deadline keeps results and the next game in order", async () => {
+	prepareDay();
+	await scheduleDays([
+		{ gid: 10, homeTid: 0, awayTid: 1 },
+		{ gid: 11, homeTid: 1, awayTid: 0 },
+		{ gid: 12, homeTid: -3, awayTid: -3 },
+		{ gid: 13, homeTid: 0, awayTid: 1 },
+		{ gid: 14, homeTid: 1, awayTid: 0 },
+		{ gid: 15, homeTid: 0, awayTid: 1 },
+	]);
+	const topBar = trackTopBar();
+
+	await play(5, {});
+
+	expect(g.get("phase")).toBe(PHASE.AFTER_TRADE_DEADLINE);
+	expect(topBarSummary(topBar.games)).toEqual([
+		{ gid: 10, played: true },
+		{ gid: 11, played: true },
+		{ gid: 13, played: true },
+		{ gid: 14, played: true },
+		{ gid: 15, played: false },
+	]);
+	expect(topBar.publishedBeforeSaved).toEqual([]);
+});
+
+test("stale unplayed entries never hide later results in the top bar", () => {
+	const scored = (gid: number) =>
+		({
+			gid,
+			teams: [
+				{ tid: 0, ovr: 50, pts: 100 },
+				{ tid: 1, ovr: 50, pts: 90 },
+			],
+		}) as any;
+	const unplayed = (gid: number) =>
+		({
+			gid,
+			teams: [
+				{ tid: 0, ovr: 50 },
+				{ tid: 1, ovr: 50 },
+			],
+		}) as any;
+	// 11 was shown as upcoming, then played while its result was held back
+	const merged = mergeUILocalGames([scored(10), unplayed(11)], {
+		games: [scored(12), unplayed(13)],
+	});
+	expect(topBarSummary(merged)).toEqual([
+		{ gid: 10, played: true },
+		{ gid: 12, played: true },
+		{ gid: 13, played: false },
+	]);
 });
