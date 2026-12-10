@@ -1,0 +1,919 @@
+class_year,srID,name,orig_ovr,v2_ovr,v3_ovr,final_ovr,ovr_delta,modified_attr_count,modified_attrs,audit_evidence,calibration_notes,audit_reason
+2018,adamsja01,Jaylen Adams,40,40,40,40,0,2,ft:52->62(+10); reb:49->38(-11),profile-based,,小型投射型控卫，大学有明确罚球与三分基础，保留原Hgt（未取得可靠臂展）及原运动评分；篮板不宜接近锋线。
+2018,adelde01,Deng Adel,34,34,34,34,0,0,,profile-based,fringe_de_inflated,运动型侧翼，投篮和决策不稳定；原属性已有速度弹跳、有限IQ及投射，整体角色合理。
+2018,akoonde01,DeVaughn Akoon-Purcell,38,40,40,38,0,1,ft:41->53(+12),profile-based,fringe_de_inflated,在丹麦承担得分，具备一定外线和切入威胁；不能直接按弱联赛效率赋予NBA核心能力。
+2018,alkinra01,Rawle Alkins,36,40,42,37,1,1,jmp:40->50(+10),profile-based,fringe_de_inflated,厚实的侧翼突破手，对抗是明显优势；原力量47、速度42无法体现其身体打法，保留一般投射及组织。
+2018,allengr01,Grayson Allen,40,41,41,41,1,4,jmp:63->69(+6); ins:54->35(-19); ft:50->58(+8); pss:42->47(+5),profile-based,,大学主要外线及转换进攻，非低位得分手；弹跳强且有一定辅助组织。
+2018,antetko01,Kostas Antetokounmpo,36,36,36,34,-2,7,hgt:47->60(+13); stre:45->35(-10); jmp:42->55(+13); fg:41->27(-14); tp:41->21(-20); drb:48->32(-16); pss:44->29(-15),profile-based,fringe_de_inflated,修长、轻盈的护框项目型内线；原模板像普通侧翼，错误在身材、弹跳和无投射技能。
+2018,aytonde01,Deandre Ayton,54,56,56,56,2,5,spd:42->53(+11); jmp:42->60(+18); dnk:52->58(+6); fg:45->53(+8); diq:50->43(-7),profile-based,,出色的移动、弹跳和内线触感，大学防守判断不足；不同时抬高防守IQ，保留强篮板。
+2018,baglema01,Marvin Bagley III,53,55,55,55,2,3,stre:68->58(-10); spd:51->59(+8); jmp:49->67(+18),profile-based,,快速二次起跳及机动性是优势，面对大中锋的力量有限；原Reb71和Dnk65合理。
+2018,bambamo01,Mo Bamba,38,47,47,46,8,4,spd:39->49(+10); jmp:38->55(+17); ft:30->36(+6); diq:32->42(+10),profile-based,,超长臂展已由Hgt75体现；移动、护框潜力和大学防守产量明显高于原模板，但避免再提高Hgt；外线保持发展级别。
+2018,bateske01,Keita Bates-Diop,43,40,40,40,-3,5,spd:62->53(-9); jmp:62->51(-11); ins:30->39(+9); fg:41->49(+8); reb:44->53(+9),profile-based,,长臂但普通爆发力，多位置防守与中距离进攻，大学篮板贡献不错；原速度弹跳62虚高。
+2018,bertada02,Dairis Bertāns,35,35,35,35,0,0,,profile-based,fringe_de_inflated,成熟的欧洲投射后卫，TP60和低篮板、低内线已体现特点；不按欧洲成就抬高NBA水平，POT等于OVR。
+2018,blossja01,Jaron Blossomgame,38,38,38,38,0,0,,profile-based,,强壮、长臂、切入型锋线，原身高、篮板与低投射方向合理；早期精细能力缺少足够新证据。
+2018,boldejo01,Jonah Bolden,41,43,43,43,2,2,spd:45->52(+7); jmp:47->53(+6),profile-based,,移动和顺下弹跳是球探认可的特点，投射已有49；保留原传球和较低IQ。
+2018,bongais01,Isaac Bonga,39,40,40,38,-1,2,stre:46->35(-11); ft:35->54(+19),profile-based,fringe_de_inflated,高个持球组织项目，德国阶段罚球显著好于原35，能处理球但失误多、体格瘦弱；不把他改成得分手。
+2018,bridgmi01,Mikal Bridges,57,58,58,58,1,2,tp:54->59(+5); oiq:41->48(+7),profile-based,,大学43.5%三分、成熟无球决策，原TP54偏低；原移动与防守足够，不追加强化。
+2018,bridgmi02,Miles Bridges,52,54,54,54,2,3,stre:53->58(+5); jmp:64->74(+10); dnk:50->53(+3),profile-based,,运动型强壮前锋，爆发与篮下威胁优于原值；不提前给予未来持球得分能力。
+2018,briscis01,Isaiah Briscoe,35,35,35,35,0,3,stre:39->47(+8); ft:34->39(+5); tp:36->25(-11),profile-based,,大学投射弱、善于运球突破及对抗；原高控传合理，三分与体格方向需要加强区分。
+2018,broekry01,Ryan Broekhoff,41,41,41,41,0,0,,profile-based,,职业射手、有限创造；TP72已经很高，原强弱结构合理，保留。
+2018,brownbr01,Bruce Brown,40,47,47,45,5,4,stre:47->52(+5); diq:36->45(+9); pss:43->51(+8); reb:39->57(+18),profile-based,,大学兼具防守、后卫篮板和二次组织，投篮弱；原Reb39和dIQ36没有呈现其特色，保持低TP。
+2018,browntr01,Troy Brown Jr.,43,45,45,45,2,2,spd:46->52(+6); pss:52->54(+2),profile-based,,有控卫背景的高个连接者，篮板和低投射已有合理体现；增加组织与有限移动能力。
+2018,brunsja01,Jalen Brunson,46,50,50,50,4,4,stre:50->55(+5); ins:42->56(+14); tp:45->50(+5); oiq:46->55(+9),profile-based,,成熟脚步与低位错位、良好决策、厚实体型和大学稳定投射；不提高原速度弹跳，也不预先赋予明星级得分。
+2018,burtode02,Deonte Burton,37,41,41,37,0,1,jmp:57->64(+7),profile-based,fringe_de_inflated,矮壮、爆发型前锋，原Str47及Jmp57偏低；保留不稳定投篮和一般组织。
+2018,carteje01,Jevon Carter,45,52,52,49,4,3,diq:41->49(+8); oiq:36->39(+3); pss:56->59(+3),profile-based,manual_archetype_tune,大学最突出的压迫防守和抢断、成熟控卫能力；原dIQ41甚至低于普通年轻后卫，需重估。
+2018,cartewe01,Wendell Carter Jr.,42,49,49,46,4,3,jmp:45->49(+4); fg:37->45(+8); diq:36->45(+9),profile-based,reverted_low_3pa_tp,内线防守位置感、投射触感和辅助传球是其成熟特征；保留力量、身高和篮板，不追求状元级OVR。
+2018,caupatr01,Troy Caupain,39,43,43,40,1,1,ft:40->57(+17),profile-based,fringe_de_inflated,2017-18 G League 5.8助攻、7.5篮板和84.1%罚球，较成熟的高个控卫；保留普通三分及爆发力。
+2018,chealjo01,Joe Chealey,38,39,39,39,1,1,ft:41->57(+16),profile-based,fringe_de_inflated,大学长期造罚球和可靠罚球表现，兼具一定组织；不抬高有限的NBA对抗及运动能力。
+2018,chiozch01,Chris Chiozza,38,37,37,33,-5,3,hgt:45->23(-22); pss:46->54(+8); reb:46->35(-11),profile-based,fringe_de_inflated,小个控卫、大学208次助攻，擅长持球传球；原Hgt45近似锋卫摇摆人，必须修正，不用身高虚增其篮板和内线。
+2018,clarkga01,Gary Clark,46,49,49,48,2,4,ins:13->27(+14); tp:78->60(-18); diq:37->47(+10); reb:41->58(+17),profile-based,,主要价值为防守、篮板、空间四号位；原TP78强过大多数专业射手而dIQ37/Reb41偏低，且完全无低位不符合大学角色。
+2018,colsobo01,Bonzie Colson,42,41,41,41,-1,3,spd:47->41(-6); jmp:45->41(-4); ins:42->56(+14),profile-based,,矮壮低位技术型前锋，运动和位置限制明显；原Ins42没有体现低位技能，保留有限三分和防守。
+2018,creekmi01,Mitch Creek,39,39,39,39,0,0,,profile-based,fringe_de_inflated,NBL有对抗切入、转换得分，有限NBA投射；原通用模板可做小幅角色分化。
+2018,davisty01,Tyler Davis,38,39,39,36,-2,5,hgt:47->60(+13); spd:49->40(-9); jmp:47->36(-11); ins:38->50(+12); tp:41->24(-17),profile-based,fringe_de_inflated,大学265磅低位型中锋，原模板像普通侧翼；恢复体格、低位和篮板，同时削弱外线与爆发。
+2018,delgaan01,Ángel Delgado,38,42,42,39,1,3,hgt:47->59(+12); tp:40->20(-20); reb:48->58(+10),profile-based,fringe_de_inflated,强项是长期稳定的篮板及内线对抗，缺乏外线和护框爆发；原通用模板严重丢失角色。
+2018,derrima01,Marcus Derrickson,38,40,40,38,0,0,,profile-based,fringe_de_inflated,强壮、能投的矮个内线，大学三分46.5%；有限样本和级别限制下不用极端高TP。
+2018,diallha01,Hamidou Diallo,37,46,46,46,9,4,spd:48->70(+22); jmp:46->79(+33); dnk:57->63(+6); drb:41->36(-5),profile-based,,大学和体测显示顶级运动能力（2018最大弹跳40.5英寸），但半场技能弱；原速度48、弹跳46严重错配。
+2018,divindo01,Donte DiVincenzo,43,51,51,49,6,5,spd:53->63(+10); jmp:53->75(+22); diq:38->40(+2); pss:47->50(+3); reb:46->51(+5),profile-based,,2018体测42英寸，能防守、二次组织和抢篮板；原TP64已足够，不因后来命中率再加。
+2018,doncilu01,Luka Dončić,64,63,63,62,-2,7,stre:76->65(-11); spd:62->55(-7); jmp:59->48(-11); ins:79->70(-9); fg:40->51(+11); oiq:56->62(+6); pss:75->79(+4),profile-based,tov_drop_moderated,欧洲顶级组织者，靠节奏、力量与判断而非爆发；原Str76/Ins79过度偏向低位与身体，改善判断和中距离而不制造巅峰版。
+2018,duvaltr01,Trevon Duval,39,46,46,41,2,4,spd:48->60(+12); jmp:46->58(+12); ft:41->28(-13); tp:41->28(-13),profile-based,fringe_de_inflated,大学极快突破型控卫，投射和决策明显弱；原通用速度/弹跳48/46及投射42掩盖特长与短板。
+2018,edwarvi01,Vince Edwards,38,42,42,39,1,1,tp:44->50(+6),profile-based,fringe_de_inflated,成熟空间前锋，有辅助分球；原TP44偏低，不额外提高运动能力。
+2018,eubandr01,Drew Eubanks,37,37,37,37,0,4,hgt:54->58(+4); jmp:44->52(+8); dnk:45->52(+7); tp:35->17(-18),profile-based,fringe_de_inflated,低使用率顺下、跑动与篮板中锋，基本不投跳投；原中距离/三分接近普通射手模板，需分化。
+2018,evansja02,Jacob Evans,34,39,39,36,2,3,stre:42->48(+6); tp:38->46(+8); diq:33->36(+3),profile-based,,大学防守型连接侧翼，有一定定点投射；原dIQ33与TP38过低，保留有限主攻能力。
+2018,frazime01,Melvin Frazier,37,48,48,41,4,3,hgt:46->49(+3); spd:47->55(+8); jmp:45->56(+11),profile-based,fringe_de_inflated,长臂、弹跳与防守是选秀卖点，大学末年投射进步；原平均模板不合理。
+2018,garrebi01,Billy Garrett,39,42,42,40,1,1,ft:46->61(+15),profile-based,fringe_de_inflated,DePaul持续高罚球命中与一定持球组织；不提升防守和运动能力。
+2018,gilesha01,Harry Giles,42,42,42,42,0,1,ins:73->58(-15),profile-based,,受伤后移动受限合理；低位主攻原Ins73过高，回调并有限提高近筐终结。同期传球证据不足，保留原Pss。
+2018,gilgesh01,Shai Gilgeous-Alexander,55,56,56,56,1,6,spd:74->67(-7); jmp:75->57(-18); dnk:50->53(+3); ft:51->58(+7); oiq:37->49(+12); drb:62->66(+4),profile-based,,大学靠节奏、身长和持球角度而非爆发跳跃；原Jmp75高于更具爆发力后卫，oIQ37又忽略其成熟决策。
+2018,goodwbr01,Brandon Goodwin,36,41,41,37,1,1,ft:43->50(+7),profile-based,fringe_de_inflated,大学末年主要通过突破、造犯规及组织得分，三分不稳定；不凭得分抬高TP。
+2018,grahade01,Devonte' Graham,46,48,48,48,2,3,dnk:36->28(-8); oiq:48->52(+4); pss:63->70(+7),profile-based,,大学7.2助攻、持球传球及三分，篮下效率是明确弱点；原TP59足够，减少终结并加强组织。
+2018,grantdo01,Donte Grantham,38,40,40,38,0,0,,profile-based,fringe_de_inflated,大学末年41.9%三分，具备体型篮板，但有伤病不确定性；保留一般运动能力。
+2018,hannadu01,Dusty Hannahs,39,42,42,40,1,4,ft:44->69(+25); tp:42->52(+10); pss:46->35(-11); reb:46->30(-16),profile-based,fringe_de_inflated,投射及罚球是主要职业技能，大学两年三分38.7%和43.3%；原各项均衡模板无法模拟低篮板专门射手。
+2018,harteis01,Isaiah Hartenstein,34,39,39,35,1,2,hgt:60->65(+5); dnk:39->46(+7),profile-based,fringe_de_inflated,在本文件按2018入NBA时点校准（现实2017被选）；G联赛已有强篮板、篮下和部分传球，不赋予后来巅峰水平。
+2018,highsha01,Haywood Highsmith,38,40,40,38,0,0,,profile-based,fringe_de_inflated,大学低级别联赛的强篮板前锋；后续防守及外线角色提供方向但不能倒推精英级防守；仅有限提升。
+2018,holidaa01,Aaron Holiday,46,46,46,46,0,0,,profile-based,,大学投射和组织突出，原TP59/Drb61/Pss59、有限身材已经表现；不因大学高得分补强低位。
+2018,huertke01,Kevin Huerter,54,51,53,53,-1,1,jmp:66->54(-12),profile-based,,优秀射手与连接传球者，运动能力足够但不是主要优势；保持TP66和Pss59，修正过高弹跳。
+2018,humphis01,Isaac Humphries,37,36,36,35,-2,5,hgt:51->64(+13); fg:44->40(-4); tp:45->12(-33); drb:45->33(-12); pss:40->35(-5),profile-based,fringe_de_inflated; mid_floor_restored,年轻7尺传统中锋，2017-18 NBL没有三分尝试；原模板的Hgt51、TP45和控球不合理。
+2018,hutchch01,Chandler Hutchison,39,44,44,43,4,3,spd:46->56(+10); jmp:44->53(+9); pss:39->41(+2),profile-based,,大学成熟切入型侧翼及不错二次传球；原速度46、弹跳44偏低，外线投射保持发展级。
+2018,jacksfr01,Frank Jackson,41,45,45,45,4,3,spd:58->67(+9); jmp:56->74(+18); pss:43->39(-4),profile-based,,2017体测42英寸弹跳、优异速度，得分后卫而非成熟组织者；2018年进入NBA前保持有限主控能力。
+2018,jacksja02,Jaren Jackson Jr.,51,55,55,55,4,4,spd:53->56(+3); ins:59->48(-11); tp:38->48(+10); diq:42->49(+7),profile-based,,大学高产护框和39.6%三分；原Ins59较高，与外弹/顺下角色错配，保留Hgt68和DnK64。
+2018,jeffeam01,Amile Jefferson,39,37,37,37,-2,6,hgt:51->56(+5); ft:40->46(+6); fg:39->26(-13); tp:38->12(-26); pss:42->40(-2); reb:50->58(+8),profile-based,fringe_de_inflated,2017-18 G联赛17.8分12.8板2.5助攻、三分很少，篮板与篮下能力明显；保留NBA边缘级水平。
+2018,johnsal02,Alize Johnson,37,38,38,36,-1,2,tp:37->31(-6); reb:49->57(+8),profile-based,fringe_de_inflated,大学抢篮板后能发起推进，外线不稳定且护框不足；原通用模板遗漏篮板特长。
+2018,johnsbj01,B.J. Johnson,39,39,39,37,-2,1,stre:46->37(-9),profile-based,fringe_de_inflated,瘦长侧翼、大学不错的投射与篮板；不根据得分总量升高整体球权。
+2018,jonesje01,Jemerrio Jones,40,38,38,37,-3,3,ft:34->33(-1); tp:36->17(-19); reb:60->68(+8),profile-based,fringe_de_inflated,大学13.2篮板/3.1助攻，以小个锋线篮板为特殊技能、投射明显不足；原Reb60与TP36不足以体现差异。
+2018,kingge03,George King,38,42,42,38,0,0,,profile-based,fringe_de_inflated,年长而强壮的防守/投射侧翼，大学39.5%三分且7.8篮板；原模板不具辨识度。
+2018,knoxke01,Kevin Knox,49,45,45,45,-4,4,stre:61->49(-12); spd:56->51(-5); ins:53->42(-11); dnk:64->54(-10),profile-based,,年轻长侧翼，主要定点进攻、动作较僵硬；原力量61和低位/篮下评分过高，保持外线与潜在成长。
+2018,kurucro01,Rodions Kurucs,46,46,46,46,0,4,stre:55->43(-12); spd:51->57(+6); jmp:50->54(+4); ins:49->40(-9),profile-based,,轻盈跑动切入型锋线，原力量55和低位49偏重，保留有限持球和不稳定投射。
+2018,loftoza01,Zach Lofton,37,39,39,37,0,1,ft:41->55(+14),profile-based,fringe_de_inflated,大学成熟得分侧翼、具备一定外线；年龄大、样本来自较弱联赛，避免提高身体/防守和整体水平过多。
+2018,loydjo01,Jordan Loyd,38,40,40,39,1,1,ft:43->61(+18),profile-based,fringe_de_inflated,2016-17 G联赛已有不错的组织和罚球，保留NBA边缘级运动能力及防守。
+2018,maconda01,Daryl Macon,36,40,40,38,2,2,ft:40->64(+24); tp:43->51(+8),profile-based,fringe_de_inflated,大学末年42.1%三分、87.5%罚球和3.9助攻；模板TP43、FT40明显过低。
+2018,macurjp01,J.P. Macura,38,41,41,38,0,0,,profile-based,fringe_de_inflated,有投射和一定连接的侧翼，原普通模板缺少其进攻特点，不增加运动能力。
+2018,matenya01,Yante Maten,38,38,38,36,-2,3,spd:48->40(-8); jmp:46->39(-7); ins:39->47(+8),profile-based,fringe_de_inflated,低位及前场篮板型强壮矮个内线，速度弹跳有限；保留中等外线发展能力。
+2018,mccalta01,Tahjere McCall,38,38,38,38,0,0,,limited,limited_evidence_reined,防守/切入型后卫的定量证据本轮不足，暂不使用后来海外联赛数据推高新秀。
+2018,meltode01,De'Anthony Melton,44,48,48,47,3,4,spd:54->61(+7); dnk:31->34(+3); diq:52->56(+4); reb:43->49(+6),profile-based,,防守、长臂、转换价值高，但不是主得分手；原Pss66已有较强组织权重，不再提升。
+2018,metuch01,Chimezie Metu,39,44,44,40,1,1,jmp:41->51(+10),profile-based,fringe_de_inflated,运动型内线和发展中的面框中投，原Jmp41/Spd42太低；保持较低防守IQ及有限控球。
+2018,miltosh01,Shake Milton,40,44,44,43,3,3,tp:54->59(+5); drb:46->54(+8); pss:39->50(+11),profile-based,,大学多年42%以上三分，持球和辅助组织；不是顶级爆发控卫，原TP54、Pss39偏低。
+2018,musadz01,Džanan Musa,39,42,42,41,2,2,tp:42->47(+5); drb:48->56(+8),profile-based,,欧洲青年阶段的持球侧翼得分手，原模板缺少创造力；保持低防守和力量。
+2018,mykhasv01,Svi Mykhailiuk,48,44,44,44,-4,2,spd:65->55(-10); jmp:64->50(-14),profile-based,,精于外线并能连接传球，原TP66合理；大学运动能力非优势，修正过高Jmp64/Spd65。
+2018,okoboel01,Elie Okobo,41,42,42,41,0,1,drb:60->64(+4),profile-based,,法国联赛持球和三分是明确优势，原Pss61足够；保留年轻控卫判断和对抗问题。
+2018,okogijo01,Josh Okogie,51,54,54,54,3,2,jmp:65->74(+9); diq:48->52(+4),profile-based,,顶级体测弹跳42英寸，长臂运动型防守侧翼，原Str54和Spd66已较好，保留投射弱项。
+2018,pinsoth01,Theo Pinson,42,42,42,40,-2,3,tp:56->30(-26); drb:53->57(+4); pss:52->61(+9),profile-based,,大学从未超过29%三分，助攻5.1，典型传球防守连接者；原TP56/Pss52明显方向颠倒。
+2018,portemi01,Michael Porter Jr.,49,49,49,49,0,3,fg:51->57(+6); tp:46->55(+9); pss:45->34(-11),profile-based,,选秀前强项是大尺寸跳投得分而非传控/防守；腰背恢复限制运动能力，原Spd37/Jmp37暂保留。
+2018,reynoca01,Cameron Reynolds,42,42,42,42,0,1,reb:40->49(+9),profile-based,,具备定点三分和侧翼篮板，大学末年35.3%三分6.3篮板；原TP65不必过高，Reb40偏低。
+2018,robindu01,Duncan Robinson,42,39,39,39,-3,5,ft:47->62(+15); tp:58->69(+11); diq:38->29(-9); drb:46->37(-9); pss:40->32(-8),profile-based,,大学及早期职业投射专家，控球、防守和组织受限；TP58偏低但不预赋后来最强投射巅峰。
+2018,robinje01,Jerome Robinson,38,40,40,39,1,3,fg:52->55(+3); drb:47->54(+7); pss:41->46(+5),profile-based,,大学三层得分和少量组织，原低持球能力不能体现风格；保留薄弱力量、防守，不提升为首发级。
+2018,robinmi01,Mitchell Robinson,37,53,53,50,13,6,spd:25->53(+28); jmp:8->70(+62); ins:37->30(-7); dnk:51->64(+13); diq:52->48(-4); reb:56->62(+6),profile-based,manual_archetype_tune,选秀时期敏捷弹跳长人，大学未出赛但高中新秀年证据一致；NBA首季2.4盖帽/20.6分钟；原25/8严重失真。保留弱投射和纪律问题。
+2018,sampsbr01,Brandon Sampson,38,38,38,38,0,0,,profile-based,fringe_de_inflated,已有较高移动和弹跳、有限IQ与控球的运动型侧翼结构；额外证据不足，不扩大修改。
+2018,sextoco01,Collin Sexton,47,50,50,49,2,2,spd:61->70(+9); ins:60->42(-18),profile-based,,侵略性突破得分手，非高低位使用；原力量63已经高，调整以速度和终结为主，不提高组织。
+2018,shamela01,Landry Shamet,51,46,47,47,-4,4,spd:67->57(-10); jmp:66->59(-7); tp:82->71(-11); pss:45->50(+5),profile-based,,大学44.2%三分、5.2助攻；原TP82相当极端，体测/球探显示爆发普通；保留优秀射手定位。
+2018,siberjo01,Jordan Sibert,38,38,38,38,0,0,,limited,limited_evidence_reined,职业射手方向值得调查，但本轮未取得2018之前足够命中率/出手分布，不仅凭后续G联赛得分修改。
+2018,simonan01,Anfernee Simons,37,42,42,42,5,5,stre:48->39(-9); spd:52->64(+12); jmp:50->68(+18); tp:47->52(+5); drb:52->56(+4),profile-based,,高中毕业时的爆发型得分后卫，已有投射/控球基础但对抗及判断未成熟；原模板过于平均。
+2018,smithzh01,Zhaire Smith,37,46,46,43,6,6,spd:54->68(+14); jmp:53->78(+25); dnk:43->53(+10); diq:33->36(+3); drb:51->40(-11); pss:47->38(-9),profile-based,,41.5英寸弹跳、快速防守和无球终结，持球创造未成熟；原Jmp53远低于体测及球探相对评价。
+2018,spaldra01,Ray Spalding,37,41,41,37,0,2,stre:52->46(-6); jmp:35->44(+9),profile-based,fringe_de_inflated,细长机动的护框篮板项目，原速度37/弹跳35偏低、力量52稍高；不提高投射。
+2018,spellom01,Omari Spellman,48,47,47,47,-1,3,stre:48->59(+11); spd:51->44(-7); jmp:52->45(-7),profile-based,,重型空间内线，体重和力量、外弹与有限移动才是特点；原平均运动评分和普通力量需分化。
+2018,terreja01,Jared Terrell,37,39,39,37,0,0,,profile-based,fringe_de_inflated,厚实后卫，大学41.4%三分，擅长对抗及定点；原Str44/TP45略低，保留有限突破。
+2018,terryem01,Emanuel Terry,37,40,40,38,1,1,jmp:40->50(+10),profile-based,fringe_de_inflated,DII强篮板及内线运动型球员；原模板外线及弹跳组合不符，低级别比赛证据限制强度。
+2018,thomakh01,Khyri Thomas,38,45,45,38,0,0,,profile-based,fringe_de_inflated,大学高水平外线防守与投射（41.1%三分），原dIQ34不合理；保持较弱主动创造。
+2018,trentga02,Gary Trent Jr.,36,38,38,37,1,4,ft:41->56(+15); tp:45->52(+7); drb:45->43(-2); pss:40->35(-5),profile-based,fringe_de_inflated,大学40.2%三分，主要接球投射，非传控型后卫；原TP45无法呈现特点。
+2018,trieral01,Allonzo Trier,47,46,46,46,-1,3,ins:58->49(-9); tp:38->45(+7); pss:52->43(-9),profile-based,tov_drop_moderated,得分型后卫、大学38%三分、球权停滞倾向；原Ins58不代表真实低位进攻，原Pss52偏高。
+2018,vandeja01,Jarred Vanderbilt,37,41,41,38,1,5,spd:37->47(+10); jmp:36->49(+13); ft:36->30(-6); tp:37->20(-17); reb:56->64(+8),profile-based,fringe_de_inflated,高能量篮板及转换前锋，大学健康样本少但篮板特点显著；原运动37/36、Reb56和TP37错配，保留弱投射。
+2018,wagnemo01,Moritz Wagner,43,44,44,44,1,4,spd:49->43(-6); jmp:50->41(-9); tp:49->54(+5); oiq:30->38(+8),profile-based,,大学39.4%三分和内外结合，防守与机动性不足；原TP49偏低、Jmp50较高。
+2018,walkelo01,Lonnie Walker IV,41,45,45,45,4,3,spd:56->66(+10); jmp:56->70(+14); dnk:47->50(+3),profile-based,,爆发、切入、转换得分是主要优势，原平均运动数值不足；保持投射和判断的不确定性。
+2018,wanambr01,Brad Wanamaker,44,44,44,44,0,0,,profile-based,,成熟欧洲持球组织后卫，原Pss63/Drb65及普通运动能力合理；POT=OVR，不强制转换欧洲产量。
+2018,washbju01,Julian Washburn,41,41,41,41,0,0,,limited,limited_evidence_reined,已有较高防守、一般投射/持球，符合防守型侧翼轮廓；本轮缺少同期细分资料，不修改。
+2018,watanyu01,Yuta Watanabe,38,42,42,38,0,0,,profile-based,fringe_de_inflated,大学防守型侧翼并具备定点投射，保留普通运动和创造能力。
+2018,welshth01,Thomas Welsh,39,41,41,40,1,4,hgt:49->65(+16); spd:47->35(-12); jmp:46->34(-12); fg:44->52(+8),profile-based,fringe_de_inflated,7尺、擅长中距离/外弹和篮板，机动性与护框有限；原Hgt49及平均射程、移动模板严重失配。
+2018,willijo04,Johnathan Williams,36,37,37,36,0,2,ft:25->22(-3); reb:59->65(+6),profile-based,,Gonzaga内线篮板和近筐效率，罚球54%、三分22.9%；保持低外线与有限移动，不强制提高OVR。
+2018,willike04,Kenrich Williams,47,48,48,47,0,1,reb:54->61(+7),profile-based,,大学和早期NBA为多功能连接锋线，原dIQ50/TP55已体现防守空间，补足篮板与辅助组织。
+2018,williro04,Robert Williams,26,45,45,43,17,7,spd:6->57(+51); jmp:0->73(+73); ins:44->32(-12); dnk:45->55(+10); drb:21->23(+2); pss:24->27(+3); reb:56->65(+9),profile-based,,大学40英寸弹跳、出众顺下与护框，原Spd6/Jmp0是全届最大错误；低位主攻不强，保留弱投射、有限耐力和防守纪律，不给巅峰能力。
+2018,youngtr01,Trae Young,59,57,57,56,-3,7,stre:67->36(-31); jmp:68->49(-19); ins:72->58(-14); fg:50->60(+10); tp:45->54(+9); oiq:45->50(+5); reb:61->37(-24),profile-based,tov_drop_moderated,大学核心深远投射和顶级传控，非强壮低位/爆发型后卫；原Str67/Ins72/Jmp68/Reb61方向明显错，Pss86/Drb77已很高。
+2019,alexaky01,Kyle Alexander,38,38,38,37,-1,1,ins:65->49(-16),profile-based estimate,fringe_de_inflated,田纳西内线以护框、补篮、前场篮板为主，非低位主攻；保留长臂与有限投射。
+2019,alexani01,Nickeil Alexander-Walker,39,43,43,42,3,3,drb:48->54(+6); pss:24->40(+16); reb:27->40(+13),profile-based estimate,,双能卫，大学已承担挡拆和传球，原Pss24过低；保留有限力量。
+2019,barrerj01,RJ Barrett,52,50,50,50,-2,2,fg:63->55(-8); tp:50->42(-8),profile-based estimate,,强左手、高球权突破，大学投射效率不足；保留突破、传球和篮板基础，减轻跳投过强。
+2019,bazleda01,Darius Bazley,35,37,37,35,0,2,drb:33->36(+3); pss:21->26(+5),profile-based estimate,,长身持球前锋，未打NCAA，有限提高持球与连接能力，不按后来发展赋值。
+2019,bitadgo01,Goga Bitadze,38,45,45,43,5,4,spd:37->44(+7); dnk:46->51(+5); fg:55->41(-14); diq:35->44(+9),profile-based estimate,,欧洲已具有成熟挡拆终结与护框，原移动和防守不足；不是中投专家。
+2019,bolbo01,Bol Bol,38,39,39,38,0,3,jmp:31->39(+8); tp:41->47(+6); diq:49->43(-6),profile-based estimate,fringe_de_inflated,极长射手型中锋，有投射手感和封盖但移动及健康有疑问，防守判断不等同盖帽。
+2019,boldema01,Marques Bolden,33,33,33,33,0,1,ins:57->45(-12),profile-based estimate,fringe_de_inflated,传统护框吃饼内线，低位自主产量有限；保留零三分。
+2019,bonejo01,Jordan Bone,38,44,44,42,4,2,spd:62->72(+10); jmp:56->69(+13),profile-based estimate,fringe_de_inflated,联合试训速度、敏捷、站立弹跳均领先，42.5英寸最大弹跳；明确修正运动能力。
+2019,bowenbr02,Brian Bowen,39,39,39,39,0,0,,limited,limited_evidence_reined,有尺寸与投篮潜力、非成熟持球创造者，证据不足以大改。
+2019,bowmaky01,Ky Bowman,38,40,40,40,2,2,jmp:49->64(+15); reb:39->52(+13),profile-based estimate,,小个强爆发控卫，大学篮板突出，保留持球得分与有限防守。
+2019,brantja01,Jarrell Brantley,34,38,38,34,0,0,,profile-based estimate,fringe_de_inflated,大学强壮全能前锋，具备一定投射传球，原力量33和外线31过低。
+2019,brazdig01,Ignas Brazdeikis,38,38,38,38,0,0,,profile-based estimate,fringe_de_inflated,强壮左手得分侧翼、普通运动与防守、可投射；原型大致合理。
+2019,brissos01,Oshae Brissett,38,39,39,38,0,1,ins:40->34(-6),profile-based estimate,fringe_de_inflated,长臂能跑跳、抢板、定点终结，非低位得分手；保留有限投射。
+2019,brownch02,Charlie Brown Jr.,35,36,36,36,1,1,ft:24->57(+33),profile-based estimate,fringe_de_inflated,圣约瑟夫侧翼具有罚球和篮板基础；原FT24与Reb24不匹配。
+2019,brownmo01,Moses Brown,34,34,34,33,-1,1,ins:56->44(-12),profile-based estimate,fringe_de_inflated,高大生猛篮板终结者，低位技术粗糙、罚球弱；保留极低投射。
+2019,cacokde01,Devontae Cacok,38,39,39,38,0,2,ins:84->70(-14); dnk:52->63(+11),profile-based estimate,fringe_de_inflated; tov_drop_moderated,大学高效篮下和篮板型内线，非高级背身得分者；原Ins84与Dnk52倒置。
+2019,cancavl01,Vlatko Čančar,38,41,41,40,2,2,ft:75->65(-10); tp:22->37(+15),limited,limited_evidence_reined,欧洲空间型前锋，能投三分但并非极端罚球专家；保留连接型属性。
+2019,cheatzy01,Zylan Cheatham,39,38,38,37,-2,1,tp:41->28(-13),profile-based estimate,fringe_de_inflated,高运动能力的防守篮板前锋，大学具备传球，跳投有限；强化角色。
+2019,clarkbr01,Brandon Clarke,48,52,53,52,4,7,jmp:64->75(+11); ins:68->56(-12); dnk:70->73(+3); ft:30->41(+11); fg:31->45(+14); diq:49->50(+1); oiq:36->40(+4),profile-based estimate,manual_archetype_tune,大学顶级盖帽效率与弹跳、切入终结，背身并非主要进攻方式。
+2019,claxtni01,Nic Claxton,37,45,45,41,4,6,stre:54->44(-10); spd:40->52(+12); jmp:41->55(+14); ins:61->51(-10); drb:37->39(+2); pss:35->39(+4),profile-based estimate,reverted_low_3pa_tp; manual_archetype_tune,瘦长可换防、有持球传球潜力的内线，原力量偏高而运动和连接能力偏低；保留弱投射。
+2019,clemoch01,Chris Clemons,35,35,35,35,0,3,jmp:67->76(+9); ins:46->31(-15); tp:69->68(-1),profile-based estimate,,身高极小却爆发力惊人的高产射手，不应成为背身攻击手；保留高三分。
+2019,coffeam01,Amir Coffey,35,44,44,37,2,2,ft:32->52(+20); pss:28->36(+8),profile-based estimate,fringe_de_inflated,明尼苏达长身持球侧翼，大学组织明显强于Pss28，罚球也不差；保留有限三分。
+2019,cookty01,Tyler Cook,29,30,30,27,-2,2,ft:62->38(-24); tp:28->8(-20),profile-based estimate,fringe_de_inflated,运动型内线，几乎无三分且罚球偏弱；原FT62与TP28不符。
+2019,culveja01,Jarrett Culver,44,45,45,44,0,3,jmp:62->54(-8); tp:41->34(-7); diq:39->45(+6),profile-based estimate,,大学两端持球侧翼、决策不错但非顶级爆发、三分不稳定。
+2019,daviste02,Terence Davis,44,47,48,46,2,2,jmp:46->62(+16); ft:43->54(+11),profile-based estimate,,有爆发力、体格和防守竞争性的侧翼，原弹跳46偏低；保留可用三分。
+2019,dortlu01,Luguentz Dort,39,46,46,43,4,4,stre:55->66(+11); spd:56->65(+9); ins:39->30(-9); diq:42->45(+3),profile-based estimate,,体格强壮的外线防守人，选秀时投射不稳定、突破依靠对抗；不能用后来三分倒推。
+2019,doumbse01,Sekou Doumbouya,43,43,43,43,0,0,,profile-based estimate,,年轻长身运动型前锋，投射和决策仍不成熟，原型合理。
+2019,dp_2015_levi_randolph,Levi Randolph,30,31,31,30,0,0,,profile-based estimate,fringe_de_inflated,2018-19 G联赛具有效率的外线得分手及一定篮板，原TP55尚可，适度上调。
+2019,dp_2015_sir'dominic_pointer,Sir'Dominic Pointer,33,33,33,33,0,0,,limited,limited_evidence_reined,防守型侧翼原DIQ44有体现；缺少完整同期效率证据，暂不改。
+2019,dp_2016_cody_demps,Cody Demps,33,33,33,32,-1,1,pss:52->48(-4),profile-based estimate,fringe_de_inflated,G联赛为有篮板的后卫，组织普通而非纯主控；原Reb28偏低。
+2019,dp_2017_tarik_phillip,Tarik Phillip,23,31,31,26,3,3,fg:55->45(-10); diq:6->17(+11); reb:14->24(+10),profile-based estimate,fringe_de_inflated; mid_floor_restored,2018-19 G联赛14.1分5板4.2助1.6抢断，原DIQ6和Reb14明显失真；保留边缘NBA水平。
+2019,dp_2018_billy_preston,Billy Preston,25,25,25,25,0,0,,limited,limited_evidence_reined,样本非常有限的年轻运动型内线，无法确认极低三分之外的确切偏差。
+2019,dp_2018_keenan_evans,Keenan Evans,26,26,26,26,0,0,,limited,limited_evidence_reined,低体重得分控卫，原力量13偏低的可能性存在，但同期职业证据不足，保留。
+2019,dp_2018_terry_larrier,Terry Larrier,33,33,33,33,0,0,,limited,limited_evidence_reined,大学长身得分侧翼，原Reb21过低；不假设伤后爆发力。
+2019,dp_2019_ahmed_hill,Ahmed Hill,32,32,32,31,-1,1,drb:51->41(-10),profile-based estimate,fringe_de_inflated,弗吉尼亚理工偏无球射手，原控球51与投射48角色不符。
+2019,dp_2019_aric_holman,Aric Holman,32,34,34,32,0,0,,profile-based estimate,fringe_de_inflated,密西西比州大空间护框内线，原Dnk37过低，三分与连接有基础。
+2019,dp_2019_jaylen_hands,Jaylen Hands,33,36,36,34,1,1,jmp:49->59(+10),profile-based estimate,fringe_de_inflated,UCLA快节奏控卫，传球和爆发力有证据；保留低防守与有限力量。
+2019,dp_2019_jessie_govan,Jessie Govan,24,29,29,26,2,4,stre:74->62(-12); spd:16->23(+7); ins:36->47(+11); tp:0->19(+19),profile-based estimate,fringe_de_inflated,乔治城大体格低位兼空间中锋，有真实外线投射，TP0与Ins36均不符合；速度依旧很慢。
+2019,dp_2019_joshua_obiesie,Joshua Obiesie,29,29,29,29,0,0,,limited,limited_evidence_reined,高个年轻持球后卫、技术不成熟；原型合理，职业样本不足。
+2019,dp_2019_kenny_wooten,Kenny Wooten,36,39,39,36,0,2,ins:52->38(-14); dnk:51->59(+8),profile-based estimate,fringe_de_inflated,顶级跳跃护框特长，进攻技术粗糙；强化吃饼而非背身。
+2019,dp_2019_kris_wilkes,Kris Wilkes,33,34,34,34,1,2,ins:56->40(-16); ft:23->44(+21),profile-based estimate,fringe_de_inflated,UCLA侧翼得分手，大学罚球与三分好于极低评分，非背身主攻者。
+2019,dp_2019_simisola_shittu,Simisola Shittu,33,33,33,32,-1,2,jmp:39->46(+7); tp:22->10(-12),profile-based estimate,fringe_de_inflated,身体和传球有一定基础的年轻内线，大学几乎不投三分，保留低IQ。
+2019,dp_2019_vanja_marinkovic,Vanja Marinkovic,30,30,30,30,0,0,,profile-based estimate,fringe_de_inflated,欧洲无球投射侧翼，低防守与组织、可用三分原型合理。
+2019,dp_2019_william_mcdowell-white,William McDowell-White,33,34,34,33,0,0,,limited,limited_evidence_reined,大个组织控卫，主要贡献传球，终结有限但原Dnk23偏低。
+2019,edwarca01,Carsen Edwards,37,39,39,38,1,4,jmp:55->65(+10); ins:38->28(-10); tp:50->59(+9); pss:44->37(-7),profile-based estimate,,小个持球射手，大学超高三分产量、爆发力强，非组织者或低位手。
+2019,fallta01,Tacko Fall,30,30,30,30,0,0,,profile-based estimate,fringe_de_inflated,极端身高、笨重移动、罚球与三分很差；原型相符，不因夏联或身高再抬。
+2019,fernabr01,Bruno Fernando,38,44,44,40,2,4,jmp:45->57(+12); ins:69->56(-13); dnk:59->63(+4); diq:29->32(+3),profile-based estimate,,强壮运动型中锋，有护框、篮板与顺下终结，背身非主要NBA特长。
+2019,frazimi01,Michael Frazier,34,34,34,34,0,1,pss:56->49(-7),limited,limited_evidence_reined,2018-19发展联盟16.9分5.5板3.4助攻，原Reb24过低；不是主要控卫。
+2019,gabriwe01,Wenyen Gabriel,38,40,40,36,-2,2,ins:54->38(-16); tp:59->47(-12),profile-based estimate,fringe_de_inflated,移动活跃的空间防守前锋，有限三分、非低位主攻，防守原27过低。
+2019,gaffoda01,Daniel Gafford,39,44,44,43,4,5,jmp:54->70(+16); ins:66->49(-17); dnk:59->65(+6); ft:9->24(+15); diq:45->48(+3),profile-based estimate,,纵向运动和护框型中锋，大学罚球弱但FT9过低，强化篮下而非背身。
+2019,garlada01,Darius Garland,42,45,45,45,3,4,ft:49->58(+9); fg:43->51(+8); tp:52->57(+5); drb:57->64(+7),profile-based estimate,,精巧运球和投射是入联盟前优势，保留有限组织与防守，不按后来全明星表现抬。
+2019,greenja02,Javonte Green,39,47,47,46,7,4,spd:51->62(+11); jmp:53->73(+20); dnk:53->58(+5); diq:39->44(+5),profile-based estimate,,欧洲成熟高爆发力运动翼，夏联扣篮与防守突出；原运动评分不足。
+2019,gudurma01,Marko Gudurić,38,40,40,39,1,4,dnk:4->14(+10); tp:72->63(-9); drb:46->49(+3); pss:34->42(+8),profile-based estimate,,欧洲成熟持球投射侧翼，篮下终结有限而非几乎为零；三分较强，原72略高。
+2019,guyky01,Kyle Guy,32,32,32,32,0,0,,profile-based estimate,fringe_de_inflated,大学顶级无球射手，保留原弱身体与组织；仅轻度强化投射。
+2019,hachiru01,Rui Hachimura,44,44,45,45,1,3,ins:52->45(-7); ft:38->50(+12); fg:64->62(-2),profile-based estimate,,中距离与转换终结为主要特长，保留低防守与有限三分；略回调背身。
+2019,hallde01,Devon Hall,34,35,35,33,-1,1,dnk:62->46(-16),limited,limited_evidence_reined,防守型高个后卫，大学角色偏连接和外线；原Dnk62过高。
+2019,halldo01,Donta Hall,38,37,37,36,-2,4,jmp:51->61(+10); ins:53->42(-11); dnk:52->61(+9); tp:30->5(-25),profile-based estimate,fringe_de_inflated,阿拉巴马弹跳护框吃饼中锋，几乎不投三分，原角色失真。
+2019,harpeja01,Jared Harper,39,43,43,39,0,0,,profile-based estimate,fringe_de_inflated,小个爆发型挡拆控卫；保持较强控球、传球及极弱篮板。
+2019,hayesja02,Jaxson Hayes,48,50,50,50,2,3,spd:49->57(+8); ins:68->49(-19); dnk:63->73(+10),profile-based estimate,,年轻轻盈跑跳中锋，顺下与盖帽为主而非成熟低位得分者。
+2019,hernade01,Dewan Hernandez,34,36,36,34,0,3,jmp:38->46(+8); ins:61->52(-9); fg:61->42(-19),profile-based estimate,fringe_de_inflated,运动型大个，有近筐得分但缺少成熟跳投；原运动评分偏低。
+2019,herroty01,Tyler Herro,49,46,46,46,-3,4,ins:51->33(-18); dnk:75->44(-31); ft:63->72(+9); reb:67->48(-19),profile-based estimate,,年轻高水平投射侧翼，非爆发型篮下或背身主攻者；大学罚球强，保持高TP。
+2019,herveke01,Kevin Hervey,39,38,38,37,-2,2,tp:61->50(-11); reb:24->36(+12),profile-based estimate,fringe_de_inflated,长身投射前锋，大学篮板强于原Reb24，三分可用而非顶尖。
+2019,hoardja01,Jaylen Hoard,39,39,39,39,0,0,,profile-based estimate,fringe_de_inflated,年轻运动型前锋，原篮板、弱三分与低组织相符。
+2019,hortota01,Talen Horton-Tucker,34,38,38,34,0,1,reb:28->36(+8),profile-based estimate,fringe_de_inflated,长臂壮实持球翼，大学篮板和处理球能力被低估；保留不稳定三分。
+2019,howarwi01,William Howard,39,39,39,39,0,0,,limited,limited_evidence_reined,欧洲空间侧翼、普通移动与有限持球；原型可用。
+2019,huntede01,De'Andre Hunter,48,52,52,50,2,3,stre:45->55(+10); ins:61->43(-18); diq:47->48(+1),profile-based estimate,,体格与换防成熟的3D前锋，原Ins61不符合角色；不夸大持球。
+2019,jamesju01,Justin James,39,41,41,39,0,1,reb:34->41(+7),profile-based estimate,fringe_de_inflated,怀俄明高产侧翼主攻且有篮板和组织贡献，原相应属性偏低。
+2019,jeffrda01,DaQuan Jeffries,38,44,44,39,1,1,jmp:43->59(+16),profile-based estimate,fringe_de_inflated,体格与弹跳出色的防守侧翼，原Jmp43过低；保留普通投射。
+2019,jeromty01,Ty Jerome,39,43,43,42,3,4,spd:54->45(-9); tp:50->58(+8); oiq:41->53(+12); pss:56->63(+7),profile-based estimate,,比赛阅读、投射和传球是核心特长，运动能力平庸；原OIq41与TP50偏低。
+2019,johnsca02,Cameron Johnson,44,46,46,45,1,3,ins:49->30(-19); ft:49->61(+12); tp:55->66(+11),profile-based estimate,,大学顶级高个定点射手，原TP55与低位49不符合。
+2019,johnske04,Keldon Johnson,38,43,43,42,4,3,stre:36->50(+14); tp:68->53(-15); diq:19->31(+12),profile-based estimate,,强硬突破和防守竞争性侧翼，原DIQ19明显偏低，三分不错但非顶级射手。
+2019,kabenmf01,Mfiondu Kabengele,39,45,45,42,3,3,spd:38->46(+8); jmp:45->55(+10); diq:35->37(+2),profile-based estimate,,大学具备投射与盖帽的强壮内线，运动与护框略低，保留有限组织。
+2019,kiddst01,Stanton Kidd,33,33,33,33,0,0,,limited,limited_evidence_reined,成熟欧洲3D侧翼，评分上限有限；证据不足以重新定量。
+2019,kinglo02,Louis King,37,37,37,37,0,0,,profile-based estimate,fringe_de_inflated,有尺寸及投射潜力的年轻翼，原型合理，保留低进攻判断。
+2019,konchjo01,John Konchar,38,47,47,41,3,3,ft:74->53(-21); diq:14->26(+12); reb:38->52(+14),profile-based estimate,fringe_de_inflated,大学全面高效传球篮板翼，原Reb38及DIQ14显著偏低；罚球74偏高。
+2019,langfro01,Romeo Langford,38,38,38,38,0,3,jmp:48->58(+10); dnk:54->58(+4); tp:47->35(-12),profile-based estimate,,突破终结特长，选秀时受手伤影响且跳投未成熟；降低三分，强化近筐。
+2019,lawvi01,Vic Law,39,39,39,39,0,0,,limited,limited_evidence_reined,尺寸、篮板与投射兼具，原型整体符合；有限证据不强行调整。
+2019,lecquja01,Jalen Lecque,27,29,29,28,1,3,spd:61->68(+7); jmp:63->74(+11); tp:42->29(-13),profile-based estimate,fringe_de_inflated,43英寸最大弹跳、爆发力出色但跳投粗糙的年轻后卫。
+2019,littlna01,Nassir Little,38,41,41,39,1,2,diq:34->35(+1); reb:32->48(+16),profile-based estimate,,身体条件和活力突出的侧翼，大学篮板强于原Reb32；保留低创造力。
+2019,louzama01,Didi Louzada,32,35,35,33,1,1,pss:11->19(+8),profile-based estimate,fringe_de_inflated,巴西年轻防守投射侧翼，原传球11极低，保留普通持球及不稳定投射。
+2019,mannte01,Terance Mann,30,41,41,36,6,6,spd:47->56(+9); dnk:38->46(+8); diq:30->35(+5); drb:39->46(+7); pss:20->36(+16); reb:48->60(+12),profile-based estimate,,大学成熟全能防守翼、擅长切入和连接，原Pss20及Dnk38明显失真。
+2019,martica02,Caleb Martin,38,43,43,42,4,2,stre:32->41(+9); diq:27->35(+8),profile-based estimate,,大学有得分和运动基础的侧翼，保留持球与三分，防守原27稍低。
+2019,martico01,Cody Martin,43,46,46,43,0,5,jmp:72->58(-14); dnk:74->50(-24); diq:41->46(+5); drb:39->43(+4); pss:39->46(+7),profile-based estimate,,大学主要组织与防守连接，原Dnk74和Jmp72过强而Pss39过低。
+2019,martije02,Jeremiah Martin,37,40,40,39,2,2,ft:35->50(+15); tp:32->38(+6),profile-based estimate,fringe_de_inflated,孟菲斯大学高产持球后卫，三分和罚球能力比原值更可靠。
+2019,martike03,Kelan Martin,38,40,40,38,0,1,ins:39->33(-6),limited,limited_evidence_reined,强壮的外线得分前锋，投射优于低位；保留篮板与有限持球。
+2019,mathega01,Garrison Mathews,30,32,32,29,-1,2,ins:38->24(-14); dnk:57->40(-17),profile-based estimate,fringe_de_inflated,大学高产无球三分射手，不能用高近筐或低位能力代表得分；防守仍普通。
+2019,mcdanja01,Jalen McDaniels,39,40,40,39,0,2,ins:66->52(-14); drb:19->24(+5),profile-based estimate,tov_drop_moderated,瘦长运动型前锋，非高强度低位主攻，具备基本持球；保留篮板、弱三分。
+2019,mclaujo01,Jordan McLaughlin,39,40,40,40,1,3,ins:41->26(-15); ft:33->48(+15); pss:55->63(+8),profile-based estimate,,成熟小个传球控卫，原低位41明显过高；提升传球而非整体得分。
+2019,mellini01,Nicolò Melli,47,48,48,48,1,1,ft:46->60(+14),profile-based estimate,,成熟欧洲空间内线，2018-19欧冠81.6%罚球；保留投射、传球和防守，POT仅49。
+2019,mikaer01,Eric Mika,34,34,34,34,0,1,ft:30->43(+13),limited,limited_evidence_reined,大学与职业传统内线，罚球并非极差；保留弱投射和慢速。
+2019,mokokad01,Adam Mokoka,38,39,39,36,-2,1,tp:59->41(-18),profile-based estimate,fringe_de_inflated,法国身体防守侧翼，投射不稳定；原TP59与DIQ28错配。
+2019,moonema01,Matt Mooney,37,40,40,36,-1,1,tp:66->59(-7),profile-based estimate,fringe_de_inflated,得分投射兼防守型成熟后卫，大学在德州理工有良好防守，三分非顶尖。
+2019,moranja01,Ja Morant,56,57,57,57,1,5,ins:66->42(-24); fg:72->60(-12); drb:66->74(+8); pss:68->78(+10); reb:75->58(-17),profile-based estimate,,选秀时已是出色挡拆传球手，原传球与控球不足；背身与中投过高、篮板过强，保留顶级爆发与弱三分。
+2019,morgaju01,Juwan Morgan,38,39,39,38,0,2,ins:55->51(-4); ft:24->41(+17),profile-based estimate,fringe_de_inflated,强壮多功能内线，有限三分、篮板与防守，原罚球24过低。
+2019,muldemy01,Mychal Mulder,38,37,37,37,-1,2,dnk:62->46(-16); reb:53->39(-14),profile-based estimate,fringe_de_inflated,主要是投射侧翼，原篮下与篮板较高；保留三分专长。
+2019,newmama01,Malik Newman,32,33,33,33,1,1,ft:41->53(+12),limited,limited_evidence_reined,大学投射得分后卫，有罚球与突破基础，原Dnk28、FT41偏低。
+2019,norveza01,Zach Norvell,33,36,36,33,0,0,,profile-based estimate,fringe_de_inflated,大学成熟投射和传球型侧翼，原力量15和Pss31偏低。
+2019,nowelja01,Jaylen Nowell,39,41,41,40,1,3,dnk:66->54(-12); ft:34->54(+20); tp:44->50(+6),profile-based estimate,fringe_de_inflated,大学高效得分后卫且投射表现好，罚球34过低；不将其当作纯冲筐球员。
+2019,nunnke01,Kendrick Nunn,55,53,54,54,-1,4,ins:63->49(-14); dnk:81->59(-22); ft:48->64(+16); fg:73->57(-16),profile-based estimate,tov_drop_moderated,成熟左手持球得分后卫，原低位、篮下爆发与中投过高；保留外线得分能力。
+2019,okekech01,Chuma Okeke,33,39,39,35,2,4,ins:59->42(-17); ft:20->40(+20); tp:30->45(+15); diq:33->37(+4),profile-based estimate,,大学3D前锋，投射与防守贡献明确，原TP30与DIQ33太低，非背身攻击手；保留伤后运动限制。
+2019,okpalkz01,KZ Okpala,38,39,39,37,-1,1,dnk:73->56(-17),profile-based estimate,fringe_de_inflated,长臂运动翼但力量弱，原力量21过低而Dnk73过高；保留有限创造力。
+2019,onimi01,Miye Oni,39,41,41,38,-1,1,dnk:66->51(-15),profile-based estimate,fringe_de_inflated,耶鲁全能外线，大学有投射与传球，非高爆发终结者。
+2019,owensta01,Tariq Owens,42,44,44,43,1,2,jmp:61->69(+8); ins:52->39(-13),profile-based estimate,,瘦长护框前锋，低位进攻有限，强化纵向防守。
+2019,pascher01,Eric Paschall,52,51,51,51,-1,2,ins:65->55(-10); tp:48->44(-4),profile-based estimate,,体格强壮的冲筐前锋、有有限跳投；保留力量、Dnk与有限防守。
+2019,pasecan01,Anžejs Pasečņiks,27,27,27,27,0,3,ins:70->55(-15); ft:5->19(+14); fg:59->43(-16),limited,limited_evidence_reined,高瘦顺下中锋，原低位70、中投59、罚球5不符合；保留速度与防守弱点。
+2019,pelleno01,Norvel Pelle,34,36,36,34,0,3,jmp:53->61(+8); ins:62->45(-17); fg:54->31(-23),profile-based estimate,fringe_de_inflated; mid_floor_restored,护框扣篮内线，跳投与低位技术有限，原FG54偏高。
+2019,poirivi01,Vincent Poirier,45,45,45,45,0,1,ft:22->40(+18),profile-based estimate,,欧洲成熟篮板终结中锋，原罚球22偏低；保留体格、篮板及低投射。
+2019,pondssh01,Shamorie Ponds,26,33,33,28,2,2,spd:48->56(+8); tp:26->34(+8),profile-based estimate,fringe_de_inflated,大学高产小个主控，原移动与三分太低；保留弱身体、低位与篮板。
+2019,poolejo01,Jordan Poole,37,38,38,38,1,2,fg:57->52(-5); drb:54->58(+4),profile-based estimate,,大学投射持球有潜力，但效率和决策不稳定；原总体合理，仅调整运球与中投。
+2019,porteke02,Kevin Porter Jr.,39,41,41,41,2,3,ft:30->32(+2); drb:42->53(+11); pss:40->44(+4),profile-based estimate,,大学持球和自主创造能力比原Drb42更强，保留投射与决策风险。
+2019,reavejo02,Josh Reaves,39,43,43,39,0,0,,profile-based estimate,fringe_de_inflated,大学防守和抢断强项明确，并有连接传球，保留低得分。
+2019,reddica01,Cam Reddish,48,49,49,48,0,3,ft:41->53(+12); tp:38->43(+5); pss:48->41(-7),profile-based estimate,,高身材投射潜力翼，大学效率较差，原TP38可稍修，非成熟传球人。
+2019,reidna01,Naz Reid,39,41,41,39,0,3,stre:73->63(-10); tp:33->41(+8); drb:31->35(+4),profile-based estimate,,体格大且有面筐持球投射的中锋，原力量73略过高、运球偏低；保留低防守。
+2019,robinju01,Justin Robinson,33,36,36,33,0,1,ft:48->57(+9),profile-based estimate,fringe_de_inflated,弗吉尼亚理工主要组织控卫，大学传球及罚球有依据；保留普通运动能力。
+2019,robyis01,Isaiah Roby,39,42,42,40,1,2,ins:55->43(-12); tp:20->30(+10),profile-based estimate,fringe_de_inflated,有移动与面筐能力的前锋，三分有潜力、非低位主攻。
+2019,samanlu01,Luka Šamanić,39,42,42,42,3,2,spd:46->55(+9); jmp:54->63(+9),profile-based estimate,,欧洲面筐运动型前锋，体测移动与弹跳突出；保留较弱对抗和防守判断。
+2019,schofad01,Admiral Schofield,39,40,40,39,0,2,dnk:73->54(-19); tp:43->55(+12),profile-based estimate,,强壮外线射手，大学投射基础比原TP43更强，非顶级冲筐终结者。
+2019,shayoma01,Marial Shayok,32,35,35,32,0,1,ft:62->65(+3),profile-based estimate,fringe_de_inflated,大学成熟得分射手，有罚球与三分，原DIQ21偏低但保留普通防守。
+2019,silvach01,Chris Silva,39,39,39,38,-1,1,ins:71->52(-19),profile-based estimate,,身体型防守篮板内线，背身进攻非核心，增强吃饼。
+2019,sirvyde01,Deividas Sirvydis,30,29,29,29,-1,1,pss:56->38(-18),profile-based estimate,fringe_de_inflated,高个左手外线射手，传球非主要特长；保留弱对抗、防守和终结。
+2019,smailal01,Alen Smailagić,39,39,39,39,0,0,,profile-based estimate,fringe_de_inflated,年轻发展联盟内线，技术与投射不成熟，原型大致合理。
+2019,strusma01,Max Strus,38,38,38,37,-1,1,dnk:58->43(-15),profile-based estimate,fringe_de_inflated,大学高产射手，具备一定篮板，原Dnk58偏高且Reb22偏低。
+2019,thomama02,Matt Thomas,38,36,36,36,-2,1,drb:64->43(-21),profile-based estimate,,欧洲成熟精英无球射手，原Drb64更像主控；保留顶级三分与弱身体。
+2019,thybuma01,Matisse Thybulle,39,49,49,47,8,4,spd:47->64(+17); jmp:46->60(+14); ft:38->54(+16); diq:54->58(+4),profile-based estimate,,大学历史级破坏球权防守翼，原移动、弹跳、防守均不足；保留有限进攻。
+2019,toscaju01,Juan Toscano-Anderson,32,35,35,34,2,2,diq:25->34(+9); pss:34->42(+8),profile-based estimate,,2018-19发展联盟7板2.2助1.3抢断0.9帽，原防守及连接不足；POT35限制仅作小幅改善。
+2019,tuckera01,Rayjon Tucker,38,41,41,39,1,1,jmp:64->71(+7),profile-based estimate,fringe_de_inflated,爆发力为突出特长的攻击翼，保留投射潜力。
+2019,vincega01,Gabe Vincent,39,39,39,39,0,0,,profile-based estimate,fringe_de_inflated,大学及早期职业投射后卫，保留现有原型，不按后来防守进步倒推。
+2019,wadede01,Dean Wade,39,42,42,39,0,1,dnk:46->42(-4),profile-based estimate,fringe_de_inflated,大学空间与防守型前锋，投射基础和团队防守略低；保留有限创造力。
+2019,washipj01,P.J. Washington,50,50,50,50,0,0,,profile-based estimate,,强壮空间四号位，原三分、篮板、防守均有体现，保留。
+2019,watertr01,Tremont Waters,38,41,42,38,0,1,jmp:52->57(+5),profile-based estimate,fringe_de_inflated,大学小个控卫，传球和抢断是核心特长；保持高DIQ50和极弱身体。
+2019,watsopa01,Paul Watson,38,38,38,38,0,0,,limited,limited_evidence_reined,发展联盟长臂投射翼，原型基本合理；同期资料有限。
+2019,weathqu01,Quinndary Weatherspoon,39,42,42,39,0,0,,profile-based estimate,fringe_de_inflated,大学得分型双能卫，有一定持球与组织，原Drb34、Pss31偏低。
+2019,whiteco01,Coby White,48,49,49,49,1,3,spd:61->70(+9); ins:51->32(-19); reb:52->43(-9),profile-based estimate,,高速度转换与持球投射后卫，原低位与篮板过高；组织保持未成熟。
+2019,willigr01,Grant Williams,39,49,49,46,7,4,ins:68->59(-9); diq:32->44(+12); oiq:43->53(+10); pss:42->45(+3),profile-based estimate,,大学高智商强对抗内线，传球和团队防守明显，三分仍未成熟；避免强化背身过多。
+2019,willini01,Nigel Williams-Goss,29,33,33,26,-3,3,fg:70->52(-18); tp:68->53(-15); drb:76->62(-14),profile-based estimate,fringe_de_inflated,欧冠成熟主控，2018-19四助攻、37%三分，原Strength7、DIQ10与极高投射/运球失衡；保留边缘NBA水平。
+2019,willizi01,Zion Williamson,61,61,61,61,0,0,,profile-based estimate,,罕见力量、弹跳及近筐能力已获体现，三分较弱合理；保留原型。
+2019,windldy01,Dylan Windler,37,39,39,39,2,2,ft:46->59(+13); reb:39->64(+25),profile-based estimate,,大学高产空间翼，篮板同样出色；原Reb39明显偏低，提升罚球。
+2019,wrighju02,Justin Wright-Foreman,34,33,33,31,-3,2,diq:46->32(-14); reb:50->35(-15),profile-based estimate,fringe_de_inflated,霍夫斯特拉高产持球投射手，原防守46与篮板50过高，运球三分低估。
+2020,achiupr01,Precious Achiuwa,43,46,46,46,3,3,jmp:52->66(+14); ins:74->60(-14); diq:37->42(+5),profile-based estimate,tov_drop_moderated,运动型防守篮板内线，大学低位技术并非成熟强项；保留高篮下终结和力量。
+2020,alexaty01,Ty-Shon Alexander,38,41,41,37,-1,1,reb:63->40(-23),profile-based estimate,fringe_de_inflated,大学防守与外线投射为优势，原Reb63远超实际角色。
+2020,anthoco01,Cole Anthony,47,50,50,50,3,3,ft:35->53(+18); drb:58->63(+5); pss:41->48(+7),profile-based estimate,,高产持球攻击型控卫，大学罚球和组织比原值好；保留强篮板与有限效率。
+2020,avdijde01,Deni Avdija,39,45,45,42,3,4,spd:48->56(+8); ft:16->23(+7); tp:54->42(-12); diq:24->29(+5),profile-based estimate,,选秀时已具备团队防守和处理球基础，移动不差，投射尤其罚球不稳定；不把后来进步提前。
+2020,azubuud01,Udoka Azubuike,38,38,39,39,1,5,jmp:53->59(+6); ins:56->49(-7); dnk:49->71(+22); ft:48->8(-40); reb:60->72(+12),profile-based estimate,,极高效率的吃饼和篮板中锋，大学罚球低至四成左右；原FT48与Dnk49严重错位。
+2020,ballla01,LaMelo Ball,53,56,56,55,2,5,spd:57->62(+5); ft:38->49(+11); tp:56->43(-13); drb:58->67(+9); pss:54->70(+16),profile-based estimate,,高大优秀传球主控，NBL投射效率较差，原Pss54严重低估；保留篮板和防守限制。
+2020,banede01,Desmond Bane,49,51,51,51,2,4,stre:42->57(+15); dnk:60->46(-14); tp:63->68(+5); reb:61->48(-13),profile-based estimate,,强壮成熟高效射手，短臂普通弹跳，原力量偏低且篮下和篮板过高。
+2020,beysa01,Saddiq Bey,48,53,51,48,0,3,ins:43->33(-10); dnk:67->48(-19); diq:24->27(+3),profile-based estimate,,成熟强壮3D前锋，原DIQ24与角色不符；非爆发型低位主攻。
+2020,beyty01,Tyler Bey,38,43,43,38,0,0,,profile-based estimate,fringe_de_inflated,大学强防守篮板与弹跳，43.5英寸最大垂直；保留弱三分。
+2020,blevike01,Keljin Blevins,34,34,34,34,0,0,,limited,limited_evidence_reined,职业边缘侧翼，同期角色证据不足以调整；保留原型。
+2020,bolmale01,Leandro Bolmaro,31,36,36,32,1,4,tp:55->40(-15); diq:17->24(+7); drb:52->58(+6); pss:54->59(+5),profile-based estimate,,欧洲高大持球传球和积极防守翼，投射尚未成熟，原DIQ17错位。
+2020,brimaam01,Amida Brimah,35,34,34,35,0,3,stre:73->61(-12); jmp:35->47(+12); ins:59->45(-14),limited,limited_evidence_reined,长臂护框终结内线，原力量73不符合瘦长体型；保留低位技术不足。
+2020,brookar01,Armoni Brooks,38,38,38,38,0,0,,profile-based estimate,,远投型后卫，原TP62与低持球基本符合；保留普通运动。
+2020,bryanel01,Elijah Bryant,39,39,39,39,0,0,,limited,limited_evidence_reined,成熟欧洲双能卫，投射、体格与有限创造力均有体现；保留。
+2020,campafa01,Facundo Campazzo,38,42,42,41,3,6,dnk:58->30(-28); fg:66->65(-1); tp:60->47(-13); diq:30->38(+8); oiq:61->66(+5); pss:60->74(+14),profile-based estimate,mid_floor_restored,2019-20欧冠场均7.1助攻且1.4抢断，成熟挡拆大师、极小身材，原传球与防守不足而近筐、跳投过高。
+2020,cannade01,Devin Cannady,32,33,33,33,1,1,ft:60->68(+8),profile-based estimate,fringe_de_inflated,大学及发展联盟外线投射特长，保留有限创造力；强化罚球与三分。
+2020,careyve01,Vernon Carey Jr.,39,39,39,39,0,2,ins:66->62(-4); ft:28->36(+8),profile-based estimate,fringe_de_inflated,强壮传统低位和篮板中锋，移动有限，大学罚球比原值略好；原角色合理。
+2020,darlina01,Nate Darling,39,38,38,37,-2,1,pss:52->40(-12),profile-based estimate,fringe_de_inflated,大学高产高效射手，组织非强项；保留弱防守身体。
+2020,deckga01,Gabriel Deck,42,43,43,42,0,3,tp:47->35(-12); oiq:45->50(+5); pss:43->48(+5),profile-based estimate,,欧洲成熟对抗切入与连接前锋，2019-20欧冠三分26%且量少；保留身体终结。
+2020,diakima01,Mamadi Diakite,38,41,41,37,-1,1,tp:42->35(-7),profile-based estimate,fringe_de_inflated,长臂防守护框和顺下是核心能力，外线投射尚有限。
+2020,dotsode01,Devon Dotson,38,42,42,39,1,2,spd:57->67(+10); tp:55->45(-10),profile-based estimate,fringe_de_inflated,大学快速冲筐控卫，运动表现好于原值，外线未成熟。
+2020,dp_2020_caleb_homesley,Caleb Homesley,38,38,38,38,0,0,,limited,limited_evidence_reined,大学多功能得分翼，原整体角色与投射相符，保留。
+2020,dp_2020_ej_montgomery,E.J. Montgomery,33,33,33,33,0,1,ft:15->27(+12),limited,limited_evidence_reined,年轻传统内线，技术粗糙但罚球与中投原值极低；保留护框和低组织。
+2020,dp_2020_justinian_jessup,Justinian Jessup,33,34,34,33,0,1,reb:50->38(-12),profile-based estimate,fringe_de_inflated,成熟左手无球射手，原篮板50偏高；保留高FT与有限持球。
+2020,dp_2020_kahlil_whitney,Kahlil Whitney,30,33,33,32,2,3,spd:41->50(+9); jmp:44->55(+11); tp:42->30(-12),profile-based estimate,fringe_de_inflated,大学失败的原高评级运动翼，身体工具是强项而跳投粗糙；原运动力偏低。
+2020,dp_2020_lamine_diane,Lamine Diane,29,30,30,30,1,3,dnk:45->52(+7); ft:7->25(+18); reb:47->54(+7),profile-based estimate,fringe_de_inflated,大学高产篮板得分前锋，原Reb47与Dnk45未体现，罚球弱但非接近零；不提高组织。
+2020,dp_2020_paul_eboua,Paul Eboua,32,31,32,32,0,2,stre:60->52(-8); spd:48->52(+4),limited,limited_evidence_reined,年轻运动型篮板前锋，体格不应接近强壮中锋；保留技术短板。
+2020,dp_2020_rayshaun_hammonds,Rayshaun Hammonds,33,34,34,33,0,2,dnk:62->46(-16); tp:26->34(+8),profile-based estimate,fringe_de_inflated,大学有空间潜力的内线，原TP26与Dnk62不符投射型角色。
+2020,dp_2020_yam_madar,Yam Madar,29,33,33,29,0,0,,profile-based estimate,fringe_de_inflated,年轻以色列持球后卫，组织和速度是主要优势；保留弱体格。
+2020,edwaran01,Anthony Edwards,56,57,57,56,0,1,pss:29->38(+9),profile-based estimate,,大学自主得分强、传球不成熟但Pss29过低；保留已有顶级运动与力量，不提前增加投射。
+2020,ellebcj01,CJ Elleby,38,38,38,38,0,0,,profile-based estimate,fringe_de_inflated,大学产量高的篮板投射翼，原型合理；保留普通运动和有限传球。
+2020,fittsma01,Malik Fitts,33,34,34,33,0,0,,profile-based estimate,fringe_de_inflated,大学强壮空间前锋，投射表现好于原TP46，保留低创造。
+2020,flynnma01,Malachi Flynn,38,43,43,42,4,3,tp:43->56(+13); oiq:43->49(+6); pss:58->63(+5),profile-based estimate,,大学挡拆主控、投射与决策出色；TP43明显偏低，保留普通身体。
+2020,forretr01,Trent Forrest,38,46,46,42,4,3,diq:37->40(+3); drb:36->48(+12); pss:37->53(+16),profile-based estimate,,大学大型防守组织控卫、三分差，原Pss37和Drb36低估主要技能。
+2020,frankro01,Robert Franks,36,35,35,35,-1,2,tp:26->50(+24); diq:54->39(-15),limited,limited_evidence_reined,大学及G联赛空间大前锋，原TP26与FG22过低、DIQ54过高，调整角色而非单纯加总评。
+2020,gillan01,Anthony Gill,38,36,36,36,-2,2,fg:64->46(-18); tp:53->46(-7),profile-based estimate,fringe_de_inflated; mid_floor_restored,成熟欧洲强壮内线，能空间但并非中投专家；保留身体篮板和有限持球。
+2020,gillefr01,Freddie Gillespie,38,37,37,36,-2,4,ins:60->44(-16); dnk:45->53(+8); ft:18->30(+12); tp:25->6(-19),profile-based estimate,,大学防守篮板吃饼中锋，几乎无三分，原Dnk45低估角色，低位偏高。
+2020,greenjo02,Josh Green,38,45,45,41,3,3,jmp:60->69(+9); ft:25->43(+18); diq:30->35(+5),profile-based estimate,,联合试训39.5英寸弹跳，防守为主要选秀价值，原FT25及DIQ30偏低。
+2020,haganas01,Ashton Hagans,32,36,36,32,0,1,tp:26->21(-5),profile-based estimate,fringe_de_inflated,大学防守传球控卫，抢断出色且三分短板真实；原DIQ32明显过低。
+2020,halibty01,Tyrese Haliburton,44,52,52,50,6,4,ft:42->56(+14); tp:39->54(+15); diq:35->41(+6); pss:64->70(+6),profile-based estimate,,大学高效外线与传球抢断，原TP39和FT42不符合；保留非爆发运动。
+2020,halljo01,Josh Hall,37,37,37,37,0,0,,limited,limited_evidence_reined,年轻未成熟运动翼，原型合理；有限职业样本不足以大改。
+2020,hamptrj01,R.J. Hampton,39,41,41,41,2,2,spd:64->74(+10); tp:32->26(-6),profile-based estimate,,速度是核心身体特长，NBL跳投不稳定，保留潜在控球与有限防守。
+2020,harrija01,Jalen Harris,33,36,37,35,2,2,jmp:38->59(+21); fg:28->37(+9),profile-based estimate,fringe_de_inflated,大学得分双能卫，原中投28及弹跳38偏低；保留有限防守。
+2020,hayeski01,Killian Hayes,44,44,44,44,0,3,spd:55->52(-3); ft:63->67(+4); pss:58->64(+6),profile-based estimate,,欧洲年轻传球控卫，罚球与组织是优势，爆发速度普通；保持三分限制。
+2020,hintona01,Nate Hinton,39,47,47,42,3,1,diq:25->34(+9),profile-based estimate,fringe_de_inflated,大学活力型篮板防守翼，原DIQ25与其主要角色严重错位；保留运动和篮板。
+2020,howarma02,Markus Howard,38,40,40,38,0,3,ft:66->73(+7); tp:56->64(+8); pss:47->37(-10),profile-based estimate,fringe_de_inflated,大学极高产精英小个射手，组织普通；TP56显著低估投射。
+2020,hugheel01,Elijah Hughes,39,41,41,39,0,0,,limited,limited_evidence_reined,大学持球得分翼，有三分与一定持球，原能力略低；保留非强组织。
+2020,joeis01,Isaiah Joe,39,42,42,41,2,3,dnk:54->40(-14); ft:47->61(+14); tp:53->66(+13),profile-based estimate,,大学高产射手，原TP53和FT47低估其手感，非冲筐得分手。
+2020,jonesma05,Mason Jones,33,36,36,35,2,3,ft:54->65(+11); oiq:40->46(+6); drb:36->46(+10),profile-based estimate,,大学高产高效持球得分后卫，原控球36偏低；保留运动、防守局限。
+2020,jonestr01,Tre Jones,38,41,41,41,3,3,oiq:47->53(+6); pss:59->65(+6); reb:17->31(+14),profile-based estimate,,大学成熟组织防守控卫，原Reb17过低且传球判断不足；三分有限。
+2020,knighna01,Nathan Knight,38,39,39,38,0,2,ins:58->64(+6); pss:29->32(+3),profile-based estimate,,大学高产内线兼一定传球，原Pss29偏低；保留普通移动。
+2020,krejcvi01,Vít Krejčí,33,33,33,33,0,0,,limited,limited_evidence_reined,欧洲高个年轻连接型持球者，原传球与较弱身体相符；同期证据有限。
+2020,lamban01,Anthony Lamb,38,39,39,39,1,1,tp:47->52(+5),profile-based estimate,,大学得分空间前锋，三分可用，原其他角色基本合理。
+2020,leesa01,Saben Lee,39,42,42,42,3,3,spd:59->70(+11); jmp:49->65(+16); tp:48->37(-11),profile-based estimate,,快速爆发突破控卫，大学投射不稳定，原运动低估。
+2020,lewiski01,Kira Lewis Jr.,39,42,42,42,3,2,spd:67->80(+13); ins:46->28(-18),profile-based estimate,,选秀速度是核心特长，小个控卫不应拥有原Ins46的背身能力。
+2020,magnawi01,Will Magnay,30,31,31,30,0,0,,limited,limited_evidence_reined,NBL防守护框内线，原Reb37偏低；保留有限进攻。
+2020,maledth01,Théo Maledon,44,44,44,44,0,0,,profile-based estimate,,年轻欧洲控卫，组织与投射中等、身体一般；原型相符。
+2020,maneka01,Karim Mané,33,33,33,33,0,1,fg:58->44(-14),limited,limited_evidence_reined,长臂强壮但技术粗糙年轻后卫，原FG58高估跳投。
+2020,mannini01,Nico Mannion,38,41,41,40,2,3,tp:42->47(+5); drb:57->61(+4); pss:58->63(+5),profile-based estimate,,技巧型组织控卫，原运动弱点合理，传球与外线基础略低。
+2020,marshna01,Naji Marshall,38,43,43,42,4,3,diq:43->47(+4); drb:37->45(+8); pss:34->46(+12),profile-based estimate,,强硬防守持球连接翼，大学有明显组织任务；保留弱投射。
+2020,martike04,KJ Martin,43,42,42,42,-1,3,ins:51->40(-11); dnk:59->65(+6); tp:41->30(-11),profile-based estimate,,顶级弹跳终结前锋，技术与投射粗糙；原Dnk59偏低，低位偏高。
+2020,mathida01,Dakota Mathias,33,33,33,33,0,1,reb:50->36(-14),limited,limited_evidence_reined,成熟定点射手，原篮板50高于实际角色；保留高三分、较差运动。
+2020,maxeyty01,Tyrese Maxey,44,50,50,47,3,7,ins:60->37(-23); dnk:74->62(-12); ft:57->64(+7); tp:34->42(+8); diq:27->29(+2); drb:55->62(+7); pss:47->52(+5),profile-based estimate,,大学已经具有突破、罚球、持球和防守基础，三分仅29.2%但手感优于TP34；非低位得分手。
+2020,mayssk01,Skylar Mays,38,41,42,41,3,3,jmp:39->46(+7); drb:45->49(+4); pss:29->42(+13),profile-based estimate,,成熟双能卫，大学助攻与决策基础比原Pss29更强，保留普通运动。
+2020,mcdanja02,Jaden McDaniels,39,43,43,41,2,3,ins:51->35(-16); diq:35->42(+7); drb:34->36(+2),profile-based estimate,,长身有防守潜力与面筐技术，原Ins51不符角色；保留投射不稳定。
+2020,mcderse01,Sean McDermott,39,38,38,37,-2,1,dnk:57->38(-19),profile-based estimate,fringe_de_inflated,大学高效无球射手，篮下爆发非优势；保留较弱身体和传球。
+2020,merrisa01,Sam Merrill,39,39,39,38,-1,2,dnk:54->37(-17); reb:56->35(-21),profile-based estimate,fringe_de_inflated,成熟高效投射兼一定组织后卫，原Dnk54、Reb56过高；保持高FT与TP。
+2020,nesmiaa01,Aaron Nesmith,42,43,43,43,1,2,ins:52->38(-14); tp:61->67(+6),profile-based estimate,tov_drop_moderated,大学出色定点投射，低位进攻不属优势；原TP61合理偏低。
+2020,nnajize01,Zeke Nnaji,39,42,42,42,3,3,stre:40->50(+10); fg:29->40(+11); tp:28->34(+6),profile-based estimate,,年轻运动内线有柔和跳投和一定对抗，原中投29过低；保留有限防守组织。
+2020,nworajo01,Jordan Nwora,38,36,36,36,-2,2,dnk:65->44(-21); reb:62->55(-7),profile-based estimate,,外线投射得分型前锋，原Dnk65偏高；保留高TP与防守限制。
+2020,okongon01,Onyeka Okongwu,42,49,49,49,7,4,spd:43->51(+8); jmp:54->70(+16); dnk:48->66(+18); diq:50->55(+5),profile-based estimate,,大学机动护框和高效篮下终结是核心价值，原Dnk48、Jmp54偏低。
+2020,okorois01,Isaac Okoro,47,50,50,48,1,2,ft:33->37(+4); pss:30->37(+7),profile-based estimate,,大学强防守切入翼，组织基础比原Pss30更好；保留弱三分。
+2020,oliveca01,Cameron Oliver,36,43,43,37,1,1,jmp:45->59(+14),limited,limited_evidence_reined,运动型职业内线，具有外线潜力，原Jmp45与速度36偏低；保留有限持球。
+2020,oturuda01,Daniel Oturu,38,43,43,39,1,1,ft:34->44(+10),profile-based estimate,fringe_de_inflated,大学大体格高产篮板护框中锋，原DIQ28和FT34偏低；保留有限组织。
+2020,perryre01,Reggie Perry,39,43,43,39,0,0,,profile-based estimate,fringe_de_inflated,强壮大学内线具有连接和持球潜力，原Drb23和Pss29偏低；保留普通防守。
+2020,pokusal01,Aleksej Pokusevski,39,42,42,40,1,1,pss:42->47(+5),profile-based estimate,,极瘦长身传球持球前锋，组织潜力原值不足；保留弱力量和移动。
+2020,portejo01,Jontay Porter,41,45,45,43,2,4,jmp:40->34(-6); dnk:51->39(-12); oiq:36->44(+8); pss:27->34(+7),profile-based estimate,,伤病影响后的空间组织内线，大学传球是强项，原Pss27明显错位；不假定运动恢复。
+2020,pritcpa01,Payton Pritchard,48,49,49,49,1,2,pss:52->61(+9); reb:57->42(-15),profile-based estimate,,成熟持球挡拆投射控卫，原Reb57略高、传球偏低；保留高三分和普通运动。
+2020,quickim01,Immanuel Quickley,49,48,49,49,0,3,ins:50->31(-19); dnk:70->55(-15); pss:38->44(+6),profile-based estimate,,大学精英罚球三分后卫，非高爆发冲筐或背身得分；原Dnk70显著错位。
+2020,ramseja01,Jahmi'us Ramsey,38,38,38,38,0,2,ft:26->40(+14); tp:65->59(-6),profile-based estimate,fringe_de_inflated,年轻得分后卫，大学三分高但罚球一般，原FT26偏低；保留有限组织。
+2020,reedpa01,Paul Reed,39,44,44,43,4,4,jmp:53->66(+13); dnk:55->59(+4); diq:37->44(+7); reb:62->69(+7),profile-based estimate,,运动防守抢断盖帽篮板内线，原运动、防守、终结偏低；保留投射局限。
+2020,richani01,Nick Richards,38,40,40,39,1,4,jmp:42->52(+10); ins:66->48(-18); dnk:57->64(+7); fg:47->39(-8),profile-based estimate,fringe_de_inflated; mid_floor_restored,大学传统护框吃饼内线，原低位、中投过高，弹跳和篮下过低。
+2020,rillegr01,Grant Riller,38,39,40,39,1,1,jmp:44->52(+8),profile-based estimate,fringe_de_inflated,大学成熟挡拆得分控卫，持球技术与自主跳投是强项，保留防守限制。
+2020,scrubja01,Jay Scrubb,38,38,38,38,0,0,,limited,limited_evidence_reined,年轻JUCO运动得分翼，原型基本合理；样本不足以进一步定量。
+2020,simonma01,Marko Simonovic,35,35,35,35,0,2,fg:54->40(-14); tp:51->45(-6),profile-based estimate,fringe_de_inflated,欧洲面筐空间内线，投射有潜力但原跳投过高，保留篮板和普通运动。
+2020,smithja04,Jalen Smith,38,42,42,40,2,2,ft:33->47(+14); tp:36->45(+9),profile-based estimate,,大学护框、篮板兼外线潜力，原投射偏低；保留较弱力量与创造。
+2020,stanlca01,Cassius Stanley,39,41,41,38,-1,1,fg:63->50(-13),profile-based estimate,fringe_de_inflated; mid_floor_restored,44英寸最大弹跳，大学角色为运动切入翼、非高水平中投专家。
+2020,stevela01,Lamar Stevens,39,42,44,44,5,4,spd:48->55(+7); jmp:51->59(+8); ins:65->51(-14); diq:36->44(+8),profile-based estimate,,大学强壮得分前锋，NBA角色更偏对抗防守和切入；原Ins65过高。
+2020,stewais01,Isaiah Stewart,43,45,45,45,2,3,ins:60->57(-3); dnk:52->57(+5); diq:40->45(+5),profile-based estimate,,强壮高活力篮板内线，原Dnk52偏低，防守能力已有基础；保留原三分不足。
+2020,tateja01,Jae'Sean Tate,48,49,49,48,0,2,tp:43->33(-10); diq:40->46(+6),profile-based estimate,,成熟强壮矮个前锋，防守连接和切入贡献明显，外线不稳定。
+2020,terryty01,Tyrell Terry,38,40,40,39,1,2,tp:47->55(+8); reb:54->36(-18),profile-based estimate,fringe_de_inflated,年轻高效小个射手，大学三分是优势，篮板原54高于角色。
+2020,thomabr01,Brodric Thomas,39,41,41,39,0,0,,limited,limited_evidence_reined,大学多功能射手和连接翼，有传球及一定投射；普通NBA边缘级。
+2020,tilliki02,Killian Tillie,38,41,41,39,1,2,ins:49->39(-10); tp:38->48(+10),profile-based estimate,fringe_de_inflated,大学空间传球型内线，高效三分明确，原TP38严重低估；保留伤病后的运动限制。
+2020,tillmxa01,Xavier Tillman Sr.,39,50,50,46,7,5,spd:42->49(+7); ins:61->48(-13); diq:45->52(+7); oiq:34->42(+8); pss:41->46(+5),profile-based estimate,manual_archetype_tune,大学顶级团队防守与短挡拆传球，非背身主攻和弹跳型中锋；原Pss41、DIQ45偏低。
+2020,toppiob01,Obi Toppin,39,48,47,46,7,4,jmp:62->76(+14); dnk:58->75(+17); tp:39->46(+7); oiq:40->49(+9),profile-based estimate,,大学扣篮数量领先，投射与传球有基础；原Dnk58及进攻判断偏低，保持弱防守。
+2020,vassede01,Devin Vassell,43,47,47,46,3,2,tp:49->57(+8); diq:48->53(+5),profile-based estimate,,大学3D防守翼，投射、防守特长原值偏低；保留有限持球。
+2020,whittgr01,Greg Whittington,33,33,33,33,0,0,,limited,limited_evidence_reined,成熟职业空间前锋，伤病与同期数据不足，保留现有原型。
+2020,willipa01,Patrick Williams,54,55,55,55,1,1,pss:29->32(+3),profile-based estimate,,年轻强壮运动防守前锋，具备一定连接能力但尚不成熟；保留现有身体评分。
+2020,winstca01,Cassius Winston,38,39,39,37,-1,2,dnk:71->37(-34); tp:51->58(+7),profile-based estimate,fringe_de_inflated,大学成熟技术型挡拆主控、强投射和传球，原Dnk71严重错位，弱身体真实。
+2020,wisemja01,James Wiseman,49,48,48,48,-1,4,ins:80->62(-18); dnk:81->79(-2); tp:38->24(-14); diq:31->36(+5),profile-based estimate,,年轻跑跳吃饼护框内线，大学样本很小，原Ins80与TP38高估低位及外线。
+2020,woodaro01,Robert Woodard II,37,43,43,38,1,1,jmp:45->52(+7),profile-based estimate,fringe_de_inflated,强壮长臂3D翼，运动工具及外线潜力比原值高，保留低创造。
+2021,aldamsa01,Santi Aldama,46,49,49,48,2,3,ins:62->46(-16); ft:32->42(+10); tp:32->47(+15),profile-based estimate,,大学长身空间组织内线，投射与传球比背身更具辨识度；保留较弱防守。
+2021,alvarjo01,Jose Alvarado,46,47,47,46,0,4,dnk:70->39(-31); fg:66->51(-15); diq:49->54(+5); pss:53->58(+5),profile-based estimate,mid_floor_restored,小个持球防守控卫，原Dnk70和FG66夸大得分方式，强化传球与防守特长。
+2021,antetal01,Alex Antetokounmpo,38,36,36,37,-1,2,pss:41->31(-10); reb:68->57(-11),limited,limited_evidence_reined,身体型年轻前锋，技术粗糙，原Reb68与Pss41缺少依据；保持运动潜力。
+2021,ayayijo01,Joel Ayayi,38,41,41,38,0,0,,profile-based estimate,fringe_de_inflated,大学无球切入、篮板及连接型后卫，原进攻判断低估角色；不增加自主得分。
+2021,bantoda01,Dalano Banton,55,55,55,54,-1,4,ins:56->33(-23); ft:25->30(+5); tp:40->29(-11); pss:48->60(+12),profile-based estimate,,长身持球组织前锋，跳投弱且低位并非优势，原Pss48过低。
+2021,barbeca01,Cat Barber,32,32,32,32,0,1,ins:25->23(-2),profile-based estimate,fringe_de_inflated,小个高速职业挡拆控卫，原角色大致符合，保留低防守和得分限制。
+2021,barnesc01,Scottie Barnes,61,63,63,62,1,6,ins:72->56(-16); dnk:88->76(-12); diq:47->51(+4); drb:52->57(+5); pss:53->61(+8); reb:84->72(-12),profile-based estimate,manual_archetype_tune,大学组织防守前锋，原Pss53、Drb52偏低而Ins72、Dnk88、Reb84偏高；保持运动和投射短板。
+2021,bassech01,Charles Bassey,41,44,44,43,2,3,dnk:60->64(+4); ft:30->43(+13); diq:43->47(+4),profile-based estimate,,大学篮板护框与顺下中锋，原FT30和终结60偏低；无外线合理。
+2021,basspa01,Paris Bass,35,38,37,35,0,0,,limited,limited_evidence_reined,高个职业持球得分前锋，原Drb26、Pss22不符合连接能力；资料有限，不改身体。
+2021,begarju01,Juhann Begarin,34,35,35,33,-1,1,tp:41->35(-6),profile-based estimate,fringe_de_inflated,年轻身体型防守翼，投射粗糙，防守竞争性比原值高。
+2021,bostobr01,Brandon Boston Jr.,46,47,47,47,1,3,dnk:70->53(-17); tp:36->41(+5); drb:42->50(+8),profile-based estimate,,瘦长投射得分潜力翼，原Dnk70过高且持球42偏低；保留低成熟度。
+2021,bouknja01,James Bouknight,46,47,47,46,0,3,fg:69->56(-13); pss:27->36(+9); reb:61->46(-15),profile-based estimate,,爆发型自主得分侧翼，但非高篮板、顶级中投球员；原Pss27亦过低。
+2021,brownch05,Chaundee Brown Jr.,32,37,37,34,2,2,diq:21->29(+8); reb:59->39(-20),profile-based estimate,fringe_de_inflated,大学成熟强壮3D翼，原DIQ21与篮板59角色颠倒。
+2021,browngr01,Greg Brown III,46,47,47,46,0,3,jmp:65->82(+17); dnk:52->59(+7); pss:48->29(-19),profile-based estimate,,顶级运动潜力前锋，原Jmp65和Dnk52低估，原传球48过高。
+2021,buchash01,Shaq Buchanan,32,32,32,32,0,0,,limited,limited_evidence_reined,职业发展联盟运动型翼，资料不足以确认具体异常；保留。
+2021,butleja02,Jared Butler,47,47,47,47,0,4,jmp:65->51(-14); dnk:65->47(-18); oiq:43->50(+7); pss:57->62(+5),profile-based estimate,,大学成熟投射组织控卫，非爆发篮下手；原运动过高，传球阅读偏低。
+2021,caverah01,Ahmad Caver,33,34,34,33,0,1,reb:53->43(-10),limited,limited_evidence_reined,发展联盟组织后卫，原篮板53偏高且传球46偏低；不夸大得分。
+2021,champju01,Justin Champagnie,45,44,44,44,-1,2,tp:56->44(-12); reb:67->76(+9),profile-based estimate,,大学高产篮板防守翼，篮板应突出而投射并非稳定优势。
+2021,chrisjo01,Josh Christopher,46,47,47,47,1,2,drb:43->52(+9); pss:45->39(-6),profile-based estimate,,大学身体型持球得分后卫，原Drb43不够体现单打，非主要组织。
+2021,coopesh01,Sharife Cooper,46,42,42,40,-6,6,endu:37->33(-4); dnk:65->46(-19); tp:47->31(-16); diq:27->25(-2); oiq:58->54(-4); reb:47->32(-15),profile-based estimate,2021_fringe_debloated,大学优异的小个传球主控，原3Pt47、Dnk65、Reb47高估；保留Pss74。
+2021,cornepe01,Petr Cornelie,33,35,35,34,1,2,ins:48->39(-9); tp:31->45(+14),limited,limited_evidence_reined,成熟欧洲空间内线，原TP31过低；回调低位保持边缘NBA水平。
+2021,cumbeja01,Jarron Cumberland,35,38,38,35,0,0,,limited,limited_evidence_reined,大学壮实持球得分翼，原力量21严重低估体格；保留低爆发。
+2021,cunnica01,Cade Cunningham,58,59,59,58,0,6,stre:61->50(-11); dnk:79->60(-19); tp:45->57(+12); drb:50->60(+10); pss:60->65(+5); reb:74->55(-19),profile-based estimate,,高大技术型主控，大学投射基础明显；原力量、篮板、篮下终结过高，控球投射偏低。
+2021,delauja01,Javin DeLaurier,33,31,31,31,-2,3,dnk:39->47(+8); ft:22->30(+8); tp:41->10(-31),profile-based estimate,fringe_de_inflated,传统护框运动内线、几乎不投三分；原TP41异常，提升篮下终结。
+2021,dosunay01,Ayo Dosunmu,59,59,59,59,0,4,ft:33->49(+16); diq:54->49(-5); pss:54->59(+5); reb:63->48(-15),profile-based estimate,,大学成熟突破组织后卫，罚球原33低估，篮板及防守原评分偏强；保持高运动。
+2021,dowtije01,Jeff Dowtin Jr.,32,34,34,33,1,1,ft:37->51(+14),profile-based estimate,fringe_de_inflated,大学及职业有控球组织基础的后卫，原Pss42与FT37偏低。
+2021,dp_2018_justin_tillman,Justin Tillman,25,27,27,25,0,0,,limited,limited_evidence_reined,职业前场篮板终结内线，发展联盟产量明确；原Pss7不合理但非组织者。
+2021,dp_2019_daulton_hommes,Daulton Hommes,33,34,34,33,0,0,,limited,limited_evidence_reined,大学及职业高个投射前锋，原TP47低估其专长；保留弱运动。
+2021,dp_2020_malik_ellison,Malik Ellison,22,22,22,22,0,0,,limited,limited_evidence_reined,职业侧翼样本不足，原低总评合理，暂不重估。
+2021,dp_2021_chris_smith,Chris Smith,38,38,38,38,0,0,,limited,limited_evidence_reined,长身年轻侧翼、有限投射和处理球，伤病前后数据不足；保留。
+2021,dp_2021_dj_steward,DJ Steward,38,39,39,37,-1,1,reb:68->36(-32),profile-based estimate,fringe_de_inflated,小型得分射手，原Reb68严重虚高，大学投射基础好于TP39。
+2021,dp_2021_dj_stewart_jr,D.J. Stewart Jr.,45,45,45,42,-3,3,endu:31->27(-4); diq:39->35(-4); oiq:42->38(-4),profile-based estimate,2021_fringe_debloated,运动型得分翼，三分与创造力一般，原型合理。
+2021,dp_2021_john_petty_jr,John Petty Jr.,38,39,39,37,-1,2,dnk:62->43(-19); reb:54->46(-8),profile-based estimate,fringe_de_inflated,大学远投与无球防守翼，原Dnk62及篮板54偏高，投射应突出。
+2021,dp_2021_kyree_walker,Kyree Walker,37,37,37,37,0,0,,limited,limited_evidence_reined,年轻高运动潜力翼但没有正常大学样本，缺少依据，不强改。
+2021,duartch01,Chris Duarte,60,57,57,57,-3,4,spd:65->55(-10); dnk:80->49(-31); fg:77->59(-18); reb:57->44(-13),profile-based estimate,mid_floor_restored,成熟无球投射防守翼，不是顶级冲筐或运动型得分手；保留高TP和判断。
+2021,dukeda01,David Duke Jr.,41,47,47,45,4,3,tp:35->41(+6); diq:27->39(+12); pss:57->50(-7),profile-based estimate,,大学强硬双能卫，防守基础与投射潜力优于原值；组织保留中等。
+2021,echenja01,Jaime Echenique,33,32,32,31,-2,2,jmp:19->28(+9); tp:32->8(-24),profile-based estimate,fringe_de_inflated,传统护框中锋，原三分32不符合角色，弹跳19极低；保留慢移动。
+2021,edwarke02,Kessler Edwards,46,49,49,48,2,4,ins:49->30(-19); tp:50->57(+7); diq:37->42(+5); reb:67->55(-12),profile-based estimate,,大学空间防守侧翼，原低位49、Reb67过高而投射和防守不足。
+2021,edwarro01,Rob Edwards,29,33,33,31,2,1,spd:28->40(+12),limited,limited_evidence_reined,大学外线得分翼，原速度28及控球22过低；资料有限。
+2021,fordal03,Aleem Ford,39,39,39,39,0,0,,profile-based estimate,fringe_de_inflated,大学空间前锋，原三分及低创造符合角色；保留。
+2021,garrema01,Marcus Garrett,38,41,41,37,-1,1,tp:36->24(-12),profile-based estimate,fringe_de_inflated,大学优秀防守与组织后卫，投射为主要限制；原Pss43偏低。
+2021,garubus01,Usman Garuba,46,46,46,45,-1,5,stre:77->63(-14); ins:68->54(-14); diq:51->55(+4); pss:38->41(+3); reb:83->69(-14),profile-based estimate,tov_drop_moderated,欧洲强防守连接型内线，不是低位主攻或超顶级篮板者，原力量77偏高。
+2021,garzalu01,Luka Garza,45,47,47,47,2,3,ins:59->74(+15); fg:43->51(+8); tp:49->54(+5),profile-based estimate,,大学背身得分和投射中锋，移动短板真实，原低位及中投未体现得分技术。
+2021,giddejo01,Josh Giddey,56,56,56,56,0,4,dnk:64->44(-20); tp:49->36(-13); drb:59->64(+5); pss:53->69(+16),profile-based estimate,,NBL顶级传球和篮板型大控卫，原Pss53明显低估而篮下爆发与三分过高。
+2021,goodwjo01,Jordan Goodwin,39,47,47,41,2,2,ft:7->30(+23); drb:27->36(+9),profile-based estimate,fringe_de_inflated,大学强防守篮板控卫，原Drb27与FT7过低；保留外线不稳定。
+2021,graveha01,Hassani Gravett,33,33,33,33,0,1,reb:60->45(-15),limited,limited_evidence_reined,小个职业得分组织后卫，原Reb60过高，资料有限，不大改其余。
+2021,grayra01,RaiQuan Gray,39,41,41,39,0,0,,profile-based estimate,fringe_de_inflated,强壮持球连接前锋，大学具备传球处理能力，原相关评分偏低。
+2021,greenja05,Jalen Green,56,55,55,55,-1,4,ins:65->51(-14); dnk:92->76(-16); fg:77->55(-22); drb:47->56(+9),profile-based estimate,tov_drop_moderated,顶级运动得分翼但非成熟背身/中投专家，原Dnk92也过高；加强自主控球。
+2021,grimequ01,Quentin Grimes,47,52,52,50,3,3,tp:59->63(+4); diq:42->48(+6); drb:39->44(+5),profile-based estimate,,大学成熟3D射手，原防守和持球能力偏低，保留普通爆发。
+2021,hallty01,Tyler Hall,33,33,33,33,0,1,reb:52->37(-15),profile-based estimate,fringe_de_inflated,职业无球射手，原Reb52偏高；保持有限身体与组织。
+2021,hausesa01,Sam Hauser,46,46,46,45,-1,2,dnk:52->33(-19); reb:62->51(-11),profile-based estimate,,大学顶级空间射手，非冲筐型，原Dnk52和Reb62偏高；保留慢移动。
+2021,henryaa01,Aaron Henry,38,40,40,38,0,0,,profile-based estimate,fringe_de_inflated,大学强防守连接型翼，具备次级组织，原Pss44偏低。
+2021,hillma01,Malcolm Hill,38,38,38,38,0,0,,limited,limited_evidence_reined,成熟职业得分翼，原中等投射、篮板及身体合理；保留。
+2021,huffja01,Jay Huff,39,45,45,40,1,3,ins:60->48(-12); dnk:46->52(+6); tp:44->51(+7),profile-based estimate,fringe_de_inflated; tov_drop_moderated,大学护框空间中锋，39%三分、84%罚球，原TP44与DIQ34偏低、低位过高。
+2021,huntfe01,Feron Hunt,45,47,47,42,-3,4,endu:33->29(-4); ins:53->32(-21); diq:51->47(-4); oiq:47->43(-4),profile-based estimate,2021_fringe_debloated,运动防守前锋、低位与投射均非强项；原Jmp47与FT18不合理。
+2021,hurtma01,Matthew Hurt,39,42,42,41,2,3,ins:47->37(-10); ft:30->50(+20); tp:54->60(+6),profile-based estimate,fringe_de_inflated,大学高效空间得分前锋，原FT30和TP54低估投射，非成熟背身得分。
+2021,hylanbo01,Bones Hyland,55,54,54,54,-1,4,ins:60->46(-14); dnk:81->47(-34); drb:47->61(+14); reb:67->40(-27),profile-based estimate,tov_drop_moderated,瘦长持球射手，原低位60、篮下81、篮板67均严重失真，控球更重要。
+2021,jacksis01,Isaiah Jackson,52,51,51,51,-1,3,ins:66->52(-14); dnk:67->70(+3); ft:57->38(-19),profile-based estimate,tov_drop_moderated,年轻护框吃饼型中锋，背身和罚球非优势，保留高弹跳和防守。
+2021,jarrede01,DeJon Jarreau,38,40,40,36,-2,1,tp:49->35(-14),profile-based estimate,fringe_de_inflated,大学大型防守传球控卫，三分不稳定而组织防守优秀。
+2021,johnsda08,David Johnson,46,47,48,43,-3,5,jmp:47->53(+6); endu:39->35(-4); diq:44->40(-4); oiq:44->40(-4); reb:61->46(-15),profile-based estimate,2021_fringe_debloated,大型持球传球后卫，原Reb61偏高；保留普通投射。
+2021,johnsja05,Jalen Johnson,47,51,51,48,1,3,dnk:58->62(+4); diq:32->34(+2); reb:40->67(+27),profile-based estimate,,大学高身体工具和全面篮板传球前锋，原Reb40严重偏低；保留投射不成熟。
+2021,johnske07,Keon Johnson,46,46,46,46,0,4,jmp:85->94(+9); dnk:47->52(+5); ft:27->36(+9); pss:54->39(-15),profile-based estimate,,48英寸联合试训最大弹跳纪录，原85已高仍可体现独特运动能力；传球并非成熟优势。
+2021,jokubro01,Rokas Jokubaitis,37,39,39,38,1,1,ft:42->52(+10),profile-based estimate,fringe_de_inflated,欧洲成熟年轻组织控卫、投射尚可；原Pss54与FT42偏低。
+2021,jonesca03,Carlik Jones,39,39,39,37,-2,2,dnk:75->40(-35); reb:53->37(-16),profile-based estimate,fringe_de_inflated,大学小个挡拆主控，原Dnk75与Reb53过高，控球和传球偏低。
+2021,joneshe01,Herbert Jones,59,59,59,59,0,3,ins:55->35(-20); pss:46->48(+2); reb:72->58(-14),profile-based estimate,,成熟多位置防守与连接翼，保持顶级dIQ64，低位55和Reb72不符合角色。
+2021,joneska01,Kai Jones,47,48,48,48,1,3,dnk:50->58(+8); fg:50->41(-9); reb:37->53(+16),profile-based estimate,mid_floor_restored,长身运动吃饼内线，原终结50和Reb37低估身体价值，中投偏高。
+2021,kalaige01,Georgios Kalaitzakis,38,42,42,38,0,1,fg:58->56(-2),profile-based estimate,fringe_de_inflated; mid_floor_restored,欧洲高个持球翼，原FG58与DIQ15夸大攻防极端；保留有限投射。
+2021,keybr01,Braxton Key,39,42,42,40,1,3,ins:57->36(-21); ft:23->39(+16); pss:14->22(+8),profile-based estimate,fringe_de_inflated,大学及职业强壮防守篮板翼，原Pss14、FT23太低，低位57偏高。
+2021,kispeco01,Corey Kispert,40,45,46,46,6,5,stre:28->39(+11); spd:36->48(+12); jmp:40->47(+7); ins:45->28(-17); tp:66->70(+4),profile-based estimate,,成熟强壮无球射手，原速度36及力量28过低、低位45过高。
+2021,kulboar01,Arnoldas Kulboka,39,39,39,38,-1,1,dnk:54->35(-19),profile-based estimate,fringe_de_inflated,欧洲高个远投前锋，冲筐不是主要特长，原TP58偏低。
+2021,kuminjo01,Jonathan Kuminga,55,56,56,55,0,3,ins:61->47(-14); ft:27->34(+7); drb:40->42(+2),profile-based estimate,,年轻身体型持球攻框前锋，原Ins61偏高，控球基础有但不成熟；保留弱投射。
+2021,landajo01,Jock Landale,40,42,42,41,1,3,ins:53->59(+6); tp:44->48(+4); pss:34->36(+2),profile-based estimate,,成熟NBL内线，背身、空间与连接比原型更完整；保留运动限制。
+2021,lewissc01,Scottie Lewis,37,37,38,36,-1,2,spd:59->63(+4); tp:44->35(-9),profile-based estimate,fringe_de_inflated,运动防守翼，弹跳突出、投射不成熟，原TP44高估。
+2021,liveris01,Isaiah Livers,45,49,49,48,3,4,tp:59->63(+4); diq:25->37(+12); pss:51->39(-12); reb:66->47(-19),profile-based estimate,,成熟空间防守前锋，原Reb66与Pss51过高、dIQ25低估角色。
+2021,lundbga01,Gabriel Lundberg,38,40,40,38,0,0,,profile-based estimate,fringe_de_inflated,欧洲成熟双能卫，传球及组织角色有体现；保留运动和投射。
+2021,mamuksa01,Sandro Mamukelashvili,46,52,52,49,3,3,tp:45->50(+5); drb:36->42(+6); pss:41->47(+6),profile-based estimate,,大学大型持球组织内线，原Drb36和Pss41严重低估其技术特点。
+2021,manntr01,Tre Mann,46,45,45,45,-1,4,ins:46->27(-19); dnk:69->47(-22); drb:58->66(+8); reb:67->39(-28),profile-based estimate,,持球技术型小后卫，原低位、篮下、篮板高估，控球偏低；保留投射。
+2021,mcbrimi01,Miles McBride,46,48,48,47,1,3,ins:50->36(-14); dnk:62->45(-17); diq:41->50(+9),profile-based estimate,tov_drop_moderated,防守型挡拆后卫，原低位50和终结62不符合角色，DIQ41偏低。
+2021,mccluma01,Mac McClung,46,49,49,41,-5,4,stre:50->37(-13); endu:38->34(-4); diq:38->34(-4); oiq:48->44(-4),profile-based estimate,2021_fringe_debloated,出色爆发型小个后卫，联合试训运动数据强，原力量50过高。
+2021,mcgrica01,Cameron McGriff,33,33,33,33,0,0,,limited,limited_evidence_reined,强壮职业篮板前锋，原Reb47偏低；其他证据有限。
+2021,mclauja01,JaQuori McLaughlin,38,38,38,38,0,0,,profile-based estimate,fringe_de_inflated,成熟大学投射控卫，现有传球和投射合理；保留。
+2021,mitchda01,Davion Mitchell,57,56,56,56,-1,4,ins:49->37(-12); dnk:64->46(-18); ft:28->41(+13); reb:59->34(-25),profile-based estimate,tov_drop_moderated,大学顶级持球防守控卫，原低位49、Dnk64和Reb59偏高，罚球28略低。
+2021,mobleev01,Evan Mobley,65,66,66,65,0,3,ins:75->57(-18); fg:62->60(-2); diq:56->58(+2),profile-based estimate,mid_floor_restored,大学机动护框连接中锋，原Ins75和FG62高估自主得分；防守特长应更突出。
+2021,moodymo01,Moses Moody,46,46,46,46,0,3,jmp:69->55(-14); tp:47->54(+7); reb:56->46(-10),profile-based estimate,,大学长臂投射防守翼，非顶级弹跳或高篮板者；原TP47偏低。
+2021,moonxa01,Xavier Moon,39,39,39,38,-1,1,dnk:76->50(-26),limited,limited_evidence_reined,职业小型组织得分控卫，原Dnk76明显过高；持球更重要。
+2021,murkead01,Ade Murkey,33,33,33,33,0,0,,limited,limited_evidence_reined,职业防守篮板翼，样本不足，保持原型。
+2021,murphtr02,Trey Murphy III,47,51,51,50,3,3,spd:53->60(+7); ins:53->39(-14); tp:50->62(+12),profile-based estimate,tov_drop_moderated,高个空间防守翼，原TP50、Ins53错配，移动较好；保留低创造。
+2021,nembhrj01,RJ Nembhard Jr.,45,45,45,42,-3,3,endu:47->43(-4); diq:41->37(-4); oiq:42->38(-4),profile-based estimate,2021_fringe_debloated,大学双能卫，现有传球与得分、投射限制整体合理。
+2021,nixda01,Daishen Nix,46,45,45,45,-1,3,stre:32->49(+17); spd:69->50(-19); pss:62->67(+5),profile-based estimate,,体格强壮但爆发慢的大控卫，原Spd69、Str32错配，传球为优势。
+2021,omorueu01,Eugene Omoruyi,39,44,44,39,0,0,,profile-based estimate,fringe_de_inflated,大学强壮防守篮板前锋，原DIQ32偏低；保留非精英投射。
+2021,paigeja01,Jaysean Paige,29,29,29,29,0,0,,limited,limited_evidence_reined,职业得分后卫，样本不足以重设原型；保留。
+2021,palmetr01,Trayvon Palmer,32,32,32,32,0,0,,limited,limited_evidence_reined,职业侧翼资料有限，保留中低原型。
+2021,pangoke01,Kevin Pangos,33,34,34,32,-1,2,dnk:43->25(-18); fg:53->44(-9),profile-based estimate,fringe_de_inflated,2020-21欧冠场均6.6助攻、39%三分，成熟挡拆组织射手，原Dnk43过高。
+2021,petrufi01,Filip Petrušev,39,39,39,38,-1,2,ins:69->60(-9); dnk:71->59(-12),profile-based estimate,fringe_de_inflated,年轻欧洲面筐得分内线，非顶级爆发终结者，空间能力有基础。
+2021,pickeja01,Jamorko Pickett,45,46,46,45,0,3,ins:48->33(-15); tp:47->52(+5); reb:63->54(-9),profile-based estimate,,高个投射防守前锋，原低位48与Reb63略高；有限自主创造。
+2021,ponsyv01,Yves Pons,47,49,50,45,-2,4,spd:59->63(+4); endu:34->30(-4); diq:52->48(-4); oiq:36->32(-4),profile-based estimate,2021_fringe_debloated,运动防守前锋，原Dnk44不足以体现空接切入；保留技术短板。
+2021,pottemi01,Micah Potter,39,44,44,39,0,2,ins:67->51(-16); tp:46->52(+6),profile-based estimate,fringe_de_inflated,大学空间内线，原TP46低估投射，dIQ20过低；保留慢移动。
+2021,powelmy01,Myles Powell,32,36,36,33,1,1,tp:52->58(+6),profile-based estimate,fringe_de_inflated,大学高产持球射手，原控球39及TP52低估进攻特色。
+2021,prestja01,Jason Preston,46,45,45,41,-5,5,endu:35->31(-4); dnk:61->39(-22); diq:33->29(-4); oiq:55->51(-4); reb:59->49(-10),profile-based estimate,2021_fringe_debloated,大学组织大型后卫，原Dnk61、Reb59过高，罚球26偏低；保留Pss70。
+2021,primojo01,Joshua Primo,47,47,47,47,0,0,,profile-based estimate,,年轻投射潜力翼，原角色与低成熟度相符；保留。
+2021,queentr01,Trevelin Queen,46,51,51,43,-3,3,endu:41->37(-4); diq:37->33(-4); oiq:54->50(-4),profile-based estimate,2021_fringe_debloated,发展联盟运动防守得分翼，原运动与连接偏低；保留投射一般。
+2021,quetane01,Neemias Queta,36,46,46,39,3,4,spd:31->38(+7); dnk:34->49(+15); ft:29->43(+14); pss:25->32(+7),profile-based estimate,fringe_de_inflated,大学15分10板2.7助3.3帽，原Dnk34、Pss25与速度31低估真实角色。
+2021,reaveau01,Austin Reaves,46,46,47,47,1,6,spd:48->54(+6); dnk:62->47(-15); fg:70->59(-11); tp:68->56(-12); drb:51->59(+8); pss:53->59(+6),profile-based estimate,mid_floor_restored,大学持球组织和造罚球为主要优势，原TP68、FG70高估投射，控球传球偏低。
+2021,robinje02,Jeremiah Robinson-Earl,47,51,51,48,1,3,ins:55->45(-10); diq:29->33(+4); reb:82->65(-17),profile-based estimate,,大学团队防守空间内线，原Reb82和Ins55高估，DIQ29偏低。
+2021,ryanma01,Matt Ryan,38,36,36,35,-3,2,dnk:55->32(-23); drb:49->32(-17),profile-based estimate,fringe_de_inflated,成熟无球射手，原控球49和篮下55过高，强化投射专长。
+2021,sarrol01,Olivier Sarr,38,39,39,39,1,2,ins:61->52(-9); dnk:44->51(+7),profile-based estimate,,高身材篮下终结内线，大学具备得分技术但原低位61与Dnk44不均衡。
+2021,schakjo01,Jordan Schakel,45,43,43,39,-6,5,endu:29->25(-4); diq:44->40(-4); oiq:45->41(-4); drb:51->35(-16); pss:43->32(-11),profile-based estimate,2021_fringe_debloated,大学高效无球射手，原持球和组织偏高，投射低估。
+2021,scotttr01,Tre Scott,24,24,24,24,0,0,,limited,limited_evidence_reined,职业篮板防守前锋，有限证据不足以确认极低总评之外的具体错误。
+2021,sengual01,Alperen Şengün,56,57,57,57,1,4,spd:56->45(-11); diq:38->42(+4); oiq:50->58(+8); pss:57->63(+6),profile-based estimate,,土超高产低位、篮板、传球内线，非高速度运动中锋；原Pss57与OIq50偏低，保留背身。
+2021,sharpda01,Day'Ron Sharpe,46,48,48,47,1,3,dnk:56->59(+3); ft:13->24(+11); pss:25->30(+5),profile-based estimate,,大学篮板强项和短传球有基础，原Pss25低估，罚球较差但FT13略极端。
+2021,simpsza01,Zavier Simpson,32,32,32,31,-1,2,dnk:57->36(-21); fg:55->46(-9),profile-based estimate,fringe_de_inflated,大学小个传球控卫，招牌勾手不等于爆发终结；原Dnk57偏高。
+2021,simsje01,Jericho Sims,46,43,43,43,-3,3,ins:71->57(-14); pss:45->25(-20); reb:87->74(-13),profile-based estimate,tov_drop_moderated,顶级运动型吃饼内线，低位71、Reb87与Pss45夸大技术和产量。
+2021,smartja01,Javonte Smart,47,41,41,41,-6,2,diq:50->36(-14); pss:55->48(-7),profile-based estimate,,大学持球投射后卫，原DIQ50高估防守，组织普通。
+2021,sneedxa01,Xavier Sneed,38,38,38,38,0,0,,limited,limited_evidence_reined,职业3D侧翼，原型大致合理，保留。
+2021,sprinja01,Jaden Springer,42,49,49,46,4,3,stre:27->45(+18); diq:43->45(+2); drb:44->50(+6),profile-based estimate,,强壮年轻防守双能卫，原Str27显著低估体格与对抗。
+2021,suggsja01,Jalen Suggs,54,58,58,57,3,4,dnk:79->64(-15); fg:77->52(-25); diq:36->48(+12); oiq:39->48(+9),profile-based estimate,,大学攻防兼备的组织控卫，原FG77与Dnk79过高、DIQ36严重低估防守。
+2021,swordcr01,Craig Sword,33,33,33,33,0,0,,limited,limited_evidence_reined,职业防守切入翼，证据有限，原投射与处理球弱合理。
+2021,sykeske01,Keifer Sykes,32,32,32,32,0,3,ins:46->25(-21); pss:52->57(+5); reb:51->29(-22),profile-based estimate,,成熟小个持球控卫，原低位46和Reb51过高，传球应更突出。
+2021,taylote01,Terry Taylor,50,48,48,48,-2,4,ins:75->63(-12); ft:67->55(-12); tp:38->30(-8); reb:94->83(-11),profile-based estimate,tov_drop_moderated,大学极强篮板与篮下得分的矮个前锋，Reb94仍过高；保留角色但不夸大低位。
+2021,teskejo01,Jon Teske,39,39,39,39,0,2,ft:68->51(-17); reb:39->47(+8),profile-based estimate,fringe_de_inflated,传统高大护框内线，原Reb39明显低估，罚球68过高；保留慢速。
+2021,thomaca02,Cam Thomas,46,50,50,49,3,3,tp:46->55(+9); drb:44->57(+13); pss:33->35(+2),profile-based estimate,,大学高产持球投射得分手，原控球44与TP46不足以体现角色，保持弱防守和有限组织。
+2021,thompet01,Ethan Thompson,34,35,35,34,0,0,,profile-based estimate,fringe_de_inflated,大学大型组织得分后卫，原控球33低估持球能力，保留普通投射。
+2021,thorjt01,JT Thor,46,46,46,46,0,0,,profile-based estimate,,年轻长身运动防守前锋，原型合理，不强行提高投射。
+2021,toddis01,Isaiah Todd,45,46,46,42,-3,4,ins:57->43(-14); diq:40->36(-4); oiq:38->34(-4); reb:69->53(-16),profile-based estimate,2021_fringe_debloated,年轻面筐空间内线，原低位57与Reb69高估，投射潜力略低。
+2021,vildolu01,Luca Vildoza,43,46,46,46,3,3,tp:48->52(+4); oiq:48->51(+3); pss:44->55(+11),profile-based estimate,,欧洲成熟持球组织后卫，原Pss44低估角色，保留有限爆发。
+2021,wagnefr01,Franz Wagner,59,60,60,58,-1,4,ins:53->36(-17); dnk:70->54(-16); tp:62->53(-9); diq:38->43(+5),profile-based estimate,,大学长身连接防守翼，原dIQ38过低而低位、三分、篮下过高；保持持球潜力。
+2021,wainris01,Ish Wainright,39,39,39,39,0,1,ins:55->37(-18),profile-based estimate,,强壮防守连接前锋，非低位主攻，原Ins55过高；保留身体。
+2021,walkemj01,M.J. Walker,38,41,41,39,1,1,tp:41->49(+8),profile-based estimate,fringe_de_inflated,大学成熟投射得分翼，原TP41不足，有限连接。
+2021,washidu02,Duane Washington Jr.,46,45,45,45,-1,3,ins:47->35(-12); dnk:68->45(-23); drb:55->59(+4),profile-based estimate,tov_drop_moderated,小型持球投射后卫，原低位与篮下偏高，控球更重要。
+2021,waterli01,Lindy Waters III,39,41,41,40,1,2,drb:29->39(+10); reb:53->40(-13),profile-based estimate,,高个无球投射翼，有基本连接，原Drb29偏低、篮板53偏高。
+2021,watfotr01,Trendon Watford,47,49,49,47,0,3,ins:66->53(-13); drb:39->42(+3); pss:43->47(+4),profile-based estimate,,大学持球传球前锋，原Pss43、Drb39未体现连接特长，回调背身。
+2021,wieskjo01,Joe Wieskamp,40,41,46,45,5,4,spd:46->55(+9); jmp:42->56(+14); ft:40->55(+15); reb:60->49(-11),profile-based estimate,fringe_de_inflated,大学优秀外线射手，原FT40低估手感，篮板60略高；保留一般运动。
+2021,wiggiaa01,Aaron Wiggins,46,46,46,46,0,3,ins:57->44(-13); tp:44->51(+7); reb:62->49(-13),profile-based estimate,tov_drop_moderated,大学投射切入型翼，原Ins57和Reb62过高；提升外线。
+2021,wiggili01,Lindell Wigginton,39,42,42,39,0,0,,limited,limited_evidence_reined,职业得分双能卫，原Drb32不符合持球角色。
+2021,willibr03,Brandon Williams,45,45,45,45,0,3,ins:47->29(-18); drb:53->59(+6); reb:58->36(-22),profile-based estimate,,小个持球得分后卫，原低位47、篮板58过高；强化控球。
+2021,willizi02,Ziaire Williams,50,49,49,49,-1,3,ins:49->33(-16); dnk:64->52(-12); tp:44->40(-4),profile-based estimate,,年轻投射侧翼潜力、瘦弱身体，原低位和篮下终结高估。
+2021,wrighmc01,McKinley Wright IV,38,38,40,39,1,2,spd:52->58(+6); reb:49->37(-12),profile-based estimate,fringe_de_inflated,大学小个组织后卫，保留传球强项，原篮板49过高。
+2021,wrighmo01,Moses Wright,45,47,47,42,-3,4,endu:32->28(-4); ins:59->48(-11); diq:45->41(-4); oiq:43->39(-4),profile-based estimate,2021_fringe_debloated,大学运动型篮板前锋，原Jmp49和Dnk58偏低，背身非主要优势。
+2021,yorkga01,Gabe York,39,38,38,38,-1,1,dnk:60->44(-16),limited,limited_evidence_reined,职业投射后卫，原Dnk60高估篮下终结，保留三分。
+2021,yurtsom01,Omer Yurtseven,36,38,38,37,1,3,ins:51->59(+8); pss:23->26(+3); reb:54->73(+19),profile-based estimate,,传统篮板低位内线，大学和早期职业篮板明显，原Reb54偏低，保留慢移动。
+2021,zegarma01,Marcus Zegarowski,39,42,42,40,1,1,tp:49->56(+7),profile-based estimate,fringe_de_inflated,大学成熟投射挡拆控卫，原TP49偏低；保持弱体格和普通运动。
+2022,agbajoc01,Ochai Agbaji,43,49,49,45,2,2,dnk:47->52(+5); diq:25->30(+5),profile-based estimate,,成熟3D侧翼，空切终结及防守高于原值
+2022,baldwpa01,Patrick Baldwin Jr.,32,35,35,33,1,2,tp:43->51(+8); diq:16->18(+2),profile-based estimate,,高大投射型前锋，大学伤病与低效率限制成熟度
+2022,banchpa01,Paolo Banchero,57,62,62,60,3,6,stre:38->52(+14); dnk:90->82(-8); diq:24->28(+4); drb:57->63(+6); pss:43->55(+12); reb:74->66(-8),profile-based estimate,manual_archetype_tune,强壮持球前锋，组织能力被低估，终结篮板过强
+2022,barlodo01,Dominick Barlow,29,34,34,33,4,2,diq:16->25(+9); oiq:20->28(+8),profile-based estimate,,年轻运动型内线，防守与基本战术执行不应极低
+2022,beaucma01,MarJon Beauchamp,38,43,43,40,2,2,dnk:53->56(+3); diq:28->32(+4),profile-based estimate,,长臂空切防守型侧翼，投射仍弱
+2022,bessohu01,Hugo Besson,29,32,32,29,0,0,,profile-based estimate,fringe_de_inflated,持球投射创造是主要特征，防守弱
+2022,boehebu01,Buddy Boeheim,38,38,38,38,0,0,,profile-based estimate,fringe_de_inflated,射手型边缘侧翼，投射强防守弱的结构合理
+2022,bouyeja01,Jamaree Bouyea,33,37,37,34,1,1,jmp:38->46(+8),profile-based estimate,fringe_de_inflated,小型持球创造后卫，爆发及组织能力
+2022,branhma01,Malaki Branham,42,44,44,44,2,4,dnk:38->41(+3); fg:62->66(+4); tp:47->52(+5); drb:41->47(+6),profile-based estimate,,中距离及投射创造，非顶级运动员
+2022,braunch01,Christian Braun,50,51,51,49,-1,1,reb:69->59(-10),profile-based estimate,,运动型防守侧翼，篮板很强但原值偏高
+2022,brownke03,Kendall Brown,32,38,38,32,0,1,dnk:50->57(+7),profile-based estimate,fringe_de_inflated,运动型防守空切，进攻创造弱
+2022,butlejo01,John Butler,28,29,29,29,1,1,ft:1->25(+24),profile-based estimate,fringe_de_inflated,瘦长型投射护框内线，极低罚球值缺乏充分样本支持
+2022,cainja01,Jamal Cain,39,43,43,39,0,0,,profile-based estimate,fringe_de_inflated,运动型锋线篮板防守与终结
+2022,champju02,Julian Champagnie,39,41,41,40,1,1,tp:55->60(+5),profile-based estimate,,高出手投射侧翼，弱自主创造
+2022,chandke01,Kennedy Chandler,26,37,37,35,9,5,spd:59->75(+16); jmp:60->68(+8); oiq:22->36(+14); drb:43->57(+14); pss:42->56(+14),profile-based estimate,reverted_low_3pa_tp,速度爆发突出的小控卫，大学具备组织投射
+2022,chrisma02,Max Christie,31,36,36,34,3,4,spd:58->63(+5); endu:19->30(+11); diq:21->24(+3); reb:21->40(+19),profile-based estimate,,长臂年轻侧翼，原始篮板与防守极弱失衡
+2022,comanch01,Chance Comanche,33,33,33,33,0,0,,limited,limited_evidence_reined,传统替补中锋，保留终结篮板与无三分
+2022,cooksxa01,Xavier Cooks,38,44,44,38,0,2,ins:54->44(-10); reb:47->55(+8),profile-based estimate,fringe_de_inflated,成熟NBL篮板策应前锋，非低位主攻
+2022,daniedy01,Dyson Daniels,43,51,51,49,6,4,diq:37->50(+13); drb:48->52(+4); pss:51->60(+9); reb:56->60(+4),profile-based estimate,,防守与组织为选秀核心优势，保留投射缺陷
+2022,davisjd01,JD Davison,28,36,36,30,2,1,diq:11->18(+7),profile-based estimate,fringe_de_inflated,爆发型控卫，传球强于原值但决策不成熟
+2022,davisjo06,Johnny Davis,39,46,46,42,3,4,ins:53->40(-13); fg:48->54(+6); diq:29->34(+5); drb:35->48(+13),profile-based estimate,,持球中距离和对抗防守，而非主要低位进攻
+2022,daysda01,Darius Days,39,39,39,39,0,0,,profile-based estimate,fringe_de_inflated,强壮空间四号位与篮板结构基本合理
+2022,diabamo01,Moussa Diabaté,34,38,38,35,1,1,dnk:49->57(+8),profile-based estimate,fringe_de_inflated,机动蓝领内线，进攻篮板与终结
+2022,diengou01,Ousmane Dieng,38,42,42,39,1,2,diq:22->24(+2); pss:42->44(+2),profile-based estimate,,高大组织侧翼的潜在传控特征，仍未成熟
+2022,diopkh01,Khalifa Diop,29,31,31,29,0,0,,profile-based estimate,fringe_de_inflated,强壮移动型中锋，挡拆终结及防守
+2022,dp_2018_liangelo_ball,LiAngelo Ball,33,33,33,33,0,0,,limited,limited_evidence_reined,纯投射型边缘后卫，无额外证据改变
+2022,dp_2022_justin_lewis,Justin Lewis,31,35,35,31,0,0,,profile-based estimate,fringe_de_inflated,强壮锋线，大学已有一定外线投射
+2022,dp_2022_kai_sotto,Kai Sotto,25,28,28,27,2,1,tp:0->16(+16),limited,limited_evidence_reined,高大技术型内线，非纯零空间型，但运动弱
+2022,dp_2022_shareef_o'neal,Shareef O'Neal,25,25,25,25,0,0,,limited,limited_evidence_reined,大学比赛少且伤病多，保留谨慎评分
+2022,durenja01,Jalen Duren,43,50,50,49,6,4,stre:57->64(+7); jmp:51->72(+21); dnk:66->76(+10); diq:37->44(+7),profile-based estimate,,力量爆发篮板是明确选秀优势
+2022,easonta01,Tari Eason,50,55,55,54,4,4,endu:8->27(+19); dnk:52->57(+5); fg:65->50(-15); diq:47->53(+6),profile-based estimate,mid_floor_restored,防守活动力强，原耐力8及中投65不匹配
+2022,elliske01,Keon Ellis,38,45,45,39,1,3,dnk:67->52(-15); diq:29->37(+8); reb:62->49(-13),profile-based estimate,fringe_de_inflated,3D后卫，防守投射强于原值，非高篮板暴扣手
+2022,fontesi01,Simone Fontecchio,42,42,42,42,0,0,,profile-based estimate,,成熟欧洲投射侧翼，原属性结构可接受
+2022,fostemi02,Michael Foster Jr.,23,26,26,23,0,0,,limited,limited_evidence_reined,发育型强壮内线，低位与基本进攻能力
+2022,gilyaja01,Jacob Gilyard,39,42,42,39,0,0,,profile-based estimate,fringe_de_inflated,大学历史级抢断产量，保持小体型限制
+2022,greenaj01,A.J. Green,38,40,40,40,2,2,tp:64->69(+5); drb:35->41(+6),profile-based estimate,,高产射手，有一定持球投射能力
+2022,griffaj01,AJ Griffin,49,46,46,47,-2,1,endu:68->56(-12),profile-based estimate,capped_endu_cut,膝伤后运动力与负荷存疑，优秀投射保留
+2022,halljo02,Jordan Hall,26,32,32,27,1,2,tp:38->45(+7); pss:41->49(+8),profile-based estimate,fringe_de_inflated,高大传球手，大学助攻和三分突出
+2022,hardyja02,Jaden Hardy,43,41,41,41,-2,3,spd:71->64(-7); jmp:73->61(-12); drb:53->58(+5),profile-based estimate,,持球投射创造好于顶级运动爆发标签
+2022,harpero02,Ron Harper Jr.,39,39,39,37,-2,2,jmp:62->48(-14); dnk:66->49(-17),profile-based estimate,fringe_de_inflated,强壮投射侧翼，原弹跳终结过高
+2022,harrike01,Kevon Harris,39,42,42,39,0,0,,limited,limited_evidence_reined,成熟对抗型防守侧翼
+2022,holmgch01,Chet Holmgren,42,56,56,54,12,7,jmp:48->56(+8); dnk:64->72(+8); fg:41->50(+9); tp:44->51(+7); diq:38->53(+15); oiq:28->38(+10); pss:41->47(+6),profile-based estimate,manual_archetype_tune,大学已是顶级护框和高效终结，空间及策应，保持瘦弱
+2022,houstca01,Caleb Houstan,38,39,39,38,0,2,dnk:52->43(-9); tp:52->58(+6),profile-based estimate,,接投型侧翼而非强力突破终结
+2022,hudgitr01,Trevor Hudgins,37,41,41,37,0,0,,profile-based estimate,fringe_de_inflated,低级别联赛成熟高产投射控卫，保留防守限制
+2022,iveyja01,Jaden Ivey,54,55,55,53,-1,3,ins:56->37(-19); dnk:82->73(-9); diq:23->25(+2),profile-based estimate,,高速突破是优势，原低位过高、防守极低
+2022,jacksqu01,Quenton Jackson,34,39,39,36,2,1,spd:45->55(+10),profile-based estimate,fringe_de_inflated,运动型后卫，以转换和防守见长
+2022,jovicni01,Nikola Jović,37,42,42,38,1,2,drb:41->45(+4); pss:49->51(+2),profile-based estimate,,高大技术型持球策应前锋
+2022,juzanjo01,Johnny Juzang,35,36,36,35,0,1,fg:33->46(+13),profile-based estimate,fringe_de_inflated,中距离投射得分是显著特征
+2022,kamagis01,Ismael Kamagate,33,37,37,33,0,0,,profile-based estimate,fringe_de_inflated,移动护框中锋、挡拆吃饼
+2022,keelstr01,Trevor Keels,27,33,33,27,0,0,,profile-based estimate,fringe_de_inflated,强壮双能卫，运动力不是唯一优势
+2022,kesslwa01,Walker Kessler,50,53,53,51,1,2,diq:39->52(+13); oiq:57->46(-11),profile-based estimate,,顶级护框，保留高弹跳对盖帽贡献，进攻智商不设过高
+2022,kolokch01,Christian Koloko,44,48,48,47,3,2,jmp:52->62(+10); diq:38->46(+8),profile-based estimate,,大学高产封盖，机动护框
+2022,laravja01,Jake LaRavia,40,46,46,41,1,3,diq:28->31(+3); drb:35->37(+2); pss:42->45(+3),profile-based estimate,,高球商策应空间锋线
+2022,lawsoaj01,A.J. Lawson,42,45,45,44,2,2,stre:23->33(+10); tp:40->45(+5),profile-based estimate,,瘦长运动侧翼，补充合理身体对抗和投射
+2022,liddeej01,E.J. Liddell,39,45,45,39,0,0,,profile-based estimate,fringe_de_inflated,大学护框与进攻成熟度较高的强壮四号位
+2022,loftoke01,Kenneth Lofton Jr.,29,33,33,29,0,1,ins:54->62(+8),profile-based estimate,fringe_de_inflated,矮壮低位得分与篮板，保留速度弹跳缺陷
+2022,martity01,Tyrese Martin,38,42,42,38,0,1,dnk:36->43(+7),profile-based estimate,fringe_de_inflated,对抗篮板型侧翼，终结不应过弱
+2022,mathube01,Bennedict Mathurin,55,55,55,55,0,3,ins:55->38(-17); dnk:96->73(-23); tp:44->53(+9),profile-based estimate,,强力攻筐和投射，但原终结96及低位55过高
+2022,matkoka01,Karlo Matković,33,35,35,33,0,0,,limited,limited_evidence_reined,运动型挡拆终结内线
+2022,mcgowbr01,Bryce McGowens,38,38,38,37,-1,2,endu:59->47(-12); drb:39->47(+8),profile-based estimate,capped_endu_cut,瘦长持球攻击侧翼，防守尚弱，耐力非优势
+2022,minayju01,Justin Minaya,33,36,36,34,1,1,ft:1->21(+20),profile-based estimate,fringe_de_inflated,防守型侧翼，罚球弱但1过于极端
+2022,minotjo01,Josh Minott,34,39,39,35,1,2,dnk:49->55(+6); reb:31->38(+7),profile-based estimate,fringe_de_inflated,运动型篮板防守前锋，非持球投手
+2022,mobleis01,Isaiah Mobley,38,43,43,38,0,0,,profile-based estimate,fringe_de_inflated,技术策应型内线，有外线尝试
+2022,monekch01,Chima Moneke,33,36,36,33,0,0,,limited,limited_evidence_reined,成熟高活动力篮板防守前锋
+2022,moorewe01,Wendell Moore Jr.,37,44,44,42,5,5,ins:63->36(-27); dnk:62->51(-11); diq:32->41(+9); drb:33->45(+12); pss:40->52(+12),profile-based estimate,,侧翼组织防守而非低位主攻
+2022,murrake02,Keegan Murray,56,55,55,54,-2,5,endu:75->63(-12); dnk:44->51(+7); fg:80->65(-15); tp:77->67(-10); diq:36->37(+1),profile-based estimate,capped_endu_cut,成熟高效得分空间四号位，原中远投和耐力过高
+2022,nembhan01,Andrew Nembhard,53,54,54,54,1,4,endu:69->57(-12); fg:73->60(-13); drb:46->56(+10); pss:48->60(+12),profile-based estimate,capped_endu_cut,成熟组织控卫，原中投耐力过高、传控偏低
+2022,nzosaya01,Yannick Nzosa,20,28,28,23,3,3,spd:37->44(+7); jmp:35->45(+10); diq:12->19(+7),profile-based estimate,fringe_de_inflated,原始进攻技术保留，年轻护框机动性不应近零
+2022,pippesc02,Scotty Pippen Jr.,35,38,38,36,1,1,jmp:42->46(+4),profile-based estimate,fringe_de_inflated,大学持球突破组织后卫，非纯终结者
+2022,prociga01,Gabriele Procida,29,32,32,30,1,2,spd:44->51(+7); jmp:50->57(+7),profile-based estimate,fringe_de_inflated,运动投射侧翼，保持组织局限
+2022,quinole01,Lester Quiñones,32,36,36,33,1,1,tp:37->45(+8),profile-based estimate,fringe_de_inflated,接投与防守型后卫
+2022,rhodeja01,Jared Rhoden,39,39,39,39,0,0,,profile-based estimate,fringe_de_inflated,成熟侧翼投射篮板属性基本合理
+2022,robinor01,Orlando Robinson,39,43,43,41,2,2,oiq:39->44(+5); pss:36->38(+2),profile-based estimate,reverted_low_3pa_tp,技术型中锋，大学低位策应及一定投射
+2022,roddyda01,David Roddy,38,43,43,41,3,3,stre:53->66(+13); drb:28->32(+4); pss:38->40(+2),profile-based estimate,,矮壮持球锋线，非纯蓝领内线
+2022,rolliry01,Ryan Rollins,29,34,34,31,2,3,spd:39->48(+9); drb:37->45(+8); reb:62->53(-9),profile-based estimate,fringe_de_inflated,流畅持球得分控卫，原运动与控球不足
+2022,santogu01,Gui Santos,24,29,29,24,0,0,,profile-based estimate,fringe_de_inflated,高大持球篮板侧翼，技术尚不成熟
+2022,seabrde01,Dereon Seabron,39,40,40,39,0,1,ins:38->29(-9),profile-based estimate,fringe_de_inflated,突破篮板型后卫，不靠低位进攻
+2022,sharpsh01,Shaedon Sharpe,47,44,44,46,-1,3,jmp:74->82(+8); endu:71->59(-12); fg:68->55(-13),profile-based estimate,capped_endu_cut,顶级弹跳但缺乏大学比赛，不能默认高耐力和中投
+2022,smithdr01,Dru Smith,47,47,47,47,0,0,,limited,limited_evidence_reined,成熟防守组织后卫，属性整体合理
+2022,smithja05,Jabari Smith Jr.,50,56,56,52,2,2,fg:55->59(+4); diq:29->36(+7),profile-based estimate,,高大投射与换防是核心特长
+2022,sochaje01,Jeremy Sochan,53,52,52,52,-1,4,endu:73->61(-12); fg:73->46(-27); diq:49->54(+5); pss:45->47(+2),profile-based estimate,capped_endu_cut; mid_floor_restored,防守组织锋线、投射弱，原中投及耐力夸张
+2022,spagnma01,Matteo Spagnolo,22,30,30,22,0,0,,profile-based estimate,fringe_de_inflated,技术型持球控卫，原传控过低
+2022,swideco01,Cole Swider,39,42,42,41,2,2,ft:61->68(+7); tp:49->57(+8),profile-based estimate,fringe_de_inflated,高大接投专家，保持运动能力限制
+2022,terryda01,Dalen Terry,39,45,45,44,5,3,diq:35->44(+9); drb:46->51(+5); pss:44->54(+10),profile-based estimate,,高大组织防守侧翼，投射非优势
+2022,travelu01,Luke Travers,25,33,32,25,0,0,,limited,limited_evidence_reined,澳洲多功能策应防守翼，非低位得分手
+2022,umudest01,Stanley Umude,32,33,33,32,0,0,,limited,limited_evidence_reined,成熟大学得分侧翼，具备投射
+2022,walkeja01,Jabari Walker,28,35,35,32,4,4,tp:35->44(+9); diq:25->28(+3); oiq:21->32(+11); reb:60->72(+12),profile-based estimate,,大学优秀篮板和一定投射，原基本能力过低
+2022,wallake01,Keaton Wallace,37,39,39,37,0,1,ins:53->39(-14),limited,limited_evidence_reined,双能卫持球防守，原低位过高
+2022,washity02,TyTy Washington Jr.,39,39,39,40,1,4,endu:69->57(-12); fg:65->57(-8); drb:47->54(+7); pss:39->55(+16),profile-based estimate,capped_endu_cut,挡拆组织及中距离，原耐力偏高
+2022,watsope01,Peyton Watson,37,43,43,41,4,1,diq:27->39(+12),profile-based estimate,,长臂运动防守是明确卖点，保留投射缺陷
+2022,weslebl01,Blake Wesley,39,37,37,38,-1,2,endu:58->46(-12); drb:54->58(+4),profile-based estimate,capped_endu_cut,年轻高速持球攻击后卫，成熟度有限
+2022,whiteja03,Jack White,38,38,38,38,0,0,,profile-based estimate,fringe_de_inflated,成熟篮板防守空间锋线，原值可接受
+2022,willial06,Alondes Williams,33,36,36,34,1,2,jmp:42->50(+8); dnk:43->49(+6),profile-based estimate,fringe_de_inflated,大学核心持球组织与爆发，原运动传控不足
+2022,willido02,Donovan Williams,38,39,39,38,0,0,,limited,limited_evidence_reined,长臂运动型侧翼，保留控球局限
+2022,willija06,Jalen Williams,56,60,60,60,4,5,jmp:52->59(+7); tp:46->53(+7); diq:43->47(+4); drb:53->60(+7); pss:41->55(+14),profile-based estimate,,大学大体型持球组织、高效投射与防守潜力
+2022,willija07,Jaylin Williams,38,46,46,41,3,3,diq:37->40(+3); oiq:40->45(+5); pss:41->45(+4),profile-based estimate,,造进攻犯规及策应为主要优势，保留爆发限制
+2022,willije02,Nate Williams,39,42,42,39,0,0,,limited,limited_evidence_reined,运动型防守侧翼，证据有限
+2022,willima07,Mark Williams,48,52,52,51,3,2,jmp:47->60(+13); diq:46->51(+5),profile-based estimate,,长臂护框与垂直终结，原弹跳偏低
+2022,willivi01,Vince Williams Jr.,39,49,49,44,5,3,diq:25->35(+10); oiq:31->35(+4); pss:49->52(+3),profile-based estimate,manual_archetype_tune,大学多功能防守策应侧翼，原防守过低
+2023,allenti01,Timmy Allen,33,34,34,33,0,0,,limited,limited_evidence_reined,大学多功能对抗型前锋，策应篮板强于投射
+2023,badjiib01,Ibou Badji,31,36,36,31,0,1,dnk:46->52(+6),profile-based estimate,fringe_de_inflated,护框长人，保持罚球和技术限制
+2023,baileam01,Amari Bailey,31,36,36,31,0,0,,profile-based estimate,fringe_de_inflated,年轻持球突破后卫，原传控过低
+2023,batesem01,Emoni Bates,38,38,38,37,-1,2,dnk:61->44(-17); reb:56->46(-10),profile-based estimate,fringe_de_inflated,瘦长跳投得分手，原终结和篮板过高
+2023,bernaju01,Jules Bernard,38,38,38,38,0,0,,limited,limited_evidence_reined,成熟持球投射后卫，整体合理
+2023,biberta01,Tarik Biberovic,32,34,34,33,1,1,tp:41->53(+12),limited,limited_evidence_reined,欧洲接投型侧翼，原三分低估
+2023,bitimon01,Onuralp Bitim,45,45,45,45,0,2,jmp:64->57(-7); pss:44->47(+3),profile-based estimate,,欧洲技术型持球翼，运动属性不宜顶级
+2023,blackan01,Anthony Black,51,52,52,53,2,4,jmp:69->59(-10); endu:78->66(-12); diq:37->46(+9); pss:42->58(+16),profile-based estimate,capped_endu_cut,高大组织防守控卫，原耐力78与弹跳偏高，传球不足
+2023,blackle01,Leaky Black,38,43,43,42,4,2,diq:40->52(+12); reb:64->54(-10),profile-based estimate,,大学防守专家，篮板不宜高于防守特长
+2023,brockiz01,Izaiah Brockington,33,34,34,33,0,0,,limited,limited_evidence_reined,大学得分篮板后卫，有中距离能力
+2023,brownko01,Kobe Brown,38,43,43,41,3,3,stre:50->61(+11); tp:48->53(+5); pss:37->41(+4),profile-based estimate,,强壮策应型空间前锋，原力量和组织低估
+2023,bufkiko01,Kobe Bufkin,38,44,44,43,5,3,diq:27->36(+9); drb:43->53(+10); pss:41->49(+8),profile-based estimate,,攻筐持球与防守潜力，原传控偏低
+2023,camarto01,Toumani Camara,49,55,55,53,4,4,jmp:42->54(+12); dnk:53->56(+3); ft:33->40(+7); diq:43->48(+5),profile-based estimate,manual_archetype_tune,运动型防守和篮板前锋，原弹跳及终结低估
+2023,cartodj01,D.J. Carton,42,44,44,43,1,4,ins:47->31(-16); drb:45->51(+6); pss:47->55(+8); reb:60->43(-17),profile-based estimate,,爆发控卫，原低位篮板过高
+2023,castlco01,Colin Castleton,39,45,45,39,0,0,,profile-based estimate,fringe_de_inflated,大学护框低位及策应中锋
+2023,cazalma01,Malcolm Cazalon,25,29,29,25,0,0,,limited,limited_evidence_reined,欧洲年轻侧翼，保持尚不成熟的进攻
+2023,cissosi01,Sidy Cissoko,35,39,39,35,0,0,,profile-based estimate,fringe_de_inflated,强壮防守策应侧翼，原力量不足
+2023,clarkja02,Jaylen Clark,38,43,43,38,0,0,,profile-based estimate,fringe_de_inflated,大学顶级外围防守，伤病限制耐力，不提高进攻
+2023,clownno01,Noah Clowney,36,40,40,38,2,2,dnk:46->51(+5); diq:30->39(+9),profile-based estimate,,长臂护框运动内线，原终结防守不足
+2023,coulibi01,Bilal Coulibaly,52,52,52,51,-1,3,dnk:55->59(+4); diq:40->46(+6); oiq:50->39(-11),profile-based estimate,,年轻运动防守翼，原进攻成熟度过高
+2023,councri01,Ricky Council IV,38,43,43,40,2,3,jmp:46->69(+23); fg:70->46(-24); diq:30->32(+2),profile-based estimate,mid_floor_restored,突破扣篮型侧翼，原弹跳与中投颠倒
+2023,crutcja01,Jalen Crutcher,38,40,40,38,0,1,ins:38->29(-9),limited,limited_evidence_reined,控卫挡拆组织和投射，非低位进攻
+2023,dennide01,Dexter Dennis,33,35,35,33,0,0,,profile-based estimate,fringe_de_inflated,大学防守侧翼，原防守与篮板不足
+2023,dickgr01,Gradey Dick,40,39,39,39,-1,2,endu:57->45(-12); tp:63->68(+5),profile-based estimate,capped_endu_cut,高水平接投，原耐力不宜过高
+2023,dp_2022_jaylin_galloway,Jaylin Galloway,26,29,29,26,0,0,,limited,limited_evidence_reined,年轻运动型侧翼，身体对抗不应极低
+2023,dp_2023_azuolas_tubelis,Azuolas Tubelis,30,33,33,30,0,0,,profile-based estimate,fringe_de_inflated,大学内线高效得分篮板，原成熟度不足
+2023,dp_2023_charles_bediako,Charles Bediako,32,37,37,32,0,0,,profile-based estimate,fringe_de_inflated,护框吃饼中锋，耐力13偏低
+2023,dp_2023_setric_millner_jr,Setric Millner Jr.,32,34,34,32,0,0,,limited,limited_evidence_reined,成熟全能锋线，篮板低于实际角色
+2023,dp_2023_sir'jabari_rice,Sir'Jabari Rice,33,35,35,34,1,1,tp:43->49(+6),profile-based estimate,fringe_de_inflated,投射与假动作创造，原外线能力低估
+2023,drellhe01,Henri Drell,37,39,39,37,0,0,,limited,limited_evidence_reined,高大外线侧翼，具有投射尝试，保持低创造
+2023,evbuoto01,Tosan Evbuomwan,38,44,44,42,4,3,oiq:38->47(+9); drb:47->49(+2); pss:46->53(+7),profile-based estimate,,大学进攻组织枢纽，原策应能力严重不足
+2023,flaglad01,Adam Flagler,39,43,43,39,0,0,,profile-based estimate,fringe_de_inflated,成熟投射持球后卫，兼具组织
+2023,fordjo01,Jordan Ford,38,40,40,38,0,0,,profile-based estimate,fringe_de_inflated,小型持球得分后卫，投射与控球是特长
+2023,freemja01,Javon Freeman-Liberty,38,40,40,38,0,3,tp:60->50(-10); diq:33->34(+1); drb:41->51(+10),profile-based estimate,,突破篮板型后卫，非高水平定点射手
+2023,fudgeal01,Alex Fudge,39,39,39,36,-3,2,tp:39->30(-9); drb:50->35(-15),profile-based estimate,fringe_de_inflated,运动防守锋线，持球及外线尚不成熟
+2023,funkan01,Andrew Funk,38,35,35,35,-3,2,drb:47->35(-12); pss:47->32(-15),profile-based estimate,fringe_de_inflated,接投专家，原传控过高
+2023,gateska01,Kaiser Gates,33,36,36,33,0,2,jmp:81->47(-34); tp:17->45(+28),limited,limited_evidence_reined,成熟空间锋线，原弹跳81及三分17明显相反
+2023,georgke01,Keyonte George,53,52,52,53,0,3,endu:75->63(-12); drb:48->58(+10); pss:51->56(+5),profile-based estimate,capped_endu_cut,持球投射创造后卫，原耐力75过高
+2023,gilleco01,Collin Gillespie,41,44,44,43,2,3,tp:53->60(+7); drb:54->59(+5); pss:54->61(+7),profile-based estimate,,大学成熟挡拆组织与投射
+2023,gueyemo01,Mouhamadou Gueye,33,37,37,34,1,1,jmp:38->52(+14),limited,limited_evidence_reined,机动长臂护框前锋，弹跳原值偏低
+2023,gueyemo02,Mouhamed Gueye,35,39,39,35,0,0,,profile-based estimate,fringe_de_inflated,年轻长臂活动型内线，防守终结为卖点
+2023,hausejo01,Joey Hauser,33,35,35,33,0,0,,profile-based estimate,fringe_de_inflated,高大投射策应前锋，原传球偏低
+2023,hawkijo01,Jordan Hawkins,50,49,49,49,-1,2,endu:58->48(-10); fg:68->56(-12),profile-based estimate,mid_floor_restored,高水平移动接投，原中投能力夸大
+2023,hendesc01,Scoot Henderson,51,53,53,52,1,5,endu:63->51(-12); ins:53->33(-20); fg:66->58(-8); drb:53->65(+12); pss:50->65(+15),profile-based estimate,capped_endu_cut,爆发挡拆组织控卫，非低位得分手
+2023,hendrta01,Taylor Hendricks,42,49,49,47,5,3,dnk:38->58(+20); tp:49->53(+4); diq:38->47(+9),profile-based estimate,,护框空间四号位，终结防守原值低估
+2023,hodgedm01,D'Moi Hodge,33,36,36,35,2,2,ft:38->50(+12); tp:38->48(+10),profile-based estimate,fringe_de_inflated,大学抢断与三分特长，原三分38过低
+2023,hoodsja01,Jalen Hood-Schifino,38,41,41,41,3,3,ins:44->29(-15); drb:51->58(+7); pss:46->58(+12),profile-based estimate,,挡拆控卫，中距离强于低位
+2023,howarje01,Jett Howard,38,38,38,37,-1,2,jmp:59->48(-11); tp:60->65(+5),profile-based estimate,,投射型侧翼，运动能力非突出优势
+2023,jacksan01,Andre Jackson Jr.,43,54,54,48,5,6,jmp:53->72(+19); dnk:23->37(+14); fg:52->48(-4); tp:41->28(-13); diq:33->40(+7); pss:51->60(+9),profile-based estimate,mid_floor_restored,优秀运动防守和组织、投射弱，原终结23及中投52相反
+2023,jacksgg01,GG Jackson II,47,42,42,42,-5,2,fg:73->54(-19); oiq:53->35(-18),profile-based estimate,,年轻持球得分前锋，选择和效率不成熟
+2023,jackstr02,Trayce Jackson-Davis,49,55,55,53,4,3,dnk:83->78(-5); diq:41->52(+11); pss:43->47(+4),profile-based estimate,,大学护框与短挡拆传球，保持高终结低投射
+2023,jaqueja01,Jaime Jaquez Jr.,54,55,56,55,1,4,jmp:41->53(+12); ins:53->59(+6); fg:83->64(-19); drb:40->44(+4),profile-based estimate,,成熟脚步低位持球前锋，原中投83过高
+2023,jemistr01,Trey Jemison,34,36,36,36,2,2,dnk:56->59(+3); diq:31->39(+8),profile-based estimate,,强壮护框篮板中锋
+2023,johnske08,Keyontae Johnson,39,42,42,39,0,0,,profile-based estimate,fringe_de_inflated,对抗运动侧翼，大学具备投射
+2023,jonesco02,Colby Jones,39,44,44,39,0,1,fg:60->49(-11),profile-based estimate,fringe_de_inflated,多功能防守策应侧翼，原中投过高
+2023,kingmo01,Mojave King,25,28,29,26,1,1,jmp:49->59(+10),limited,limited_evidence_reined,年轻投射运动侧翼，证据有限
+2023,kinseta02,Taevion Kinsey,25,29,29,25,0,2,jmp:49->56(+7); dnk:52->59(+7),profile-based estimate,fringe_de_inflated,大学运动突破得分手，保留三分短板
+2023,lewisma05,Maxwell Lewis,34,37,37,34,0,0,,profile-based estimate,fringe_de_inflated,持球攻击侧翼，原运动与控球偏低
+2023,livelde01,Dereck Lively II,53,51,51,54,1,5,jmp:56->64(+8); endu:80->68(-12); dnk:68->75(+7); diq:41->53(+12); oiq:53->43(-10),profile-based estimate,capped_endu_cut,护框空接中锋，原耐力80不符合成熟度
+2023,livinch01,Chris Livingston,28,32,32,28,0,1,dnk:41->47(+6),profile-based estimate,fringe_de_inflated,年轻运动防守篮板翼，保持投射局限
+2023,lundyse01,Seth Lundy,38,39,39,38,0,0,,profile-based estimate,fringe_de_inflated,接投侧翼，原其他属性合理
+2023,mensana01,Nathan Mensah,32,32,32,32,0,2,ins:61->47(-14); dnk:39->46(+7),profile-based estimate,tov_drop_moderated,防守型中锋而非低位主攻，改善终结结构
+2023,micicva01,Vasilije Micić,43,51,51,48,5,4,oiq:48->59(+11); drb:62->67(+5); pss:58->71(+13); reb:28->34(+6),profile-based estimate,,成熟欧洲主控，原组织明显不足
+2023,milesmi01,Mike Miles Jr.,33,35,35,33,0,2,ins:43->27(-16); tp:33->39(+6),profile-based estimate,fringe_de_inflated,强壮持球小后卫，非低位进攻
+2023,millebr02,Brandon Miller,54,57,57,54,0,3,dnk:53->56(+3); fg:71->61(-10); diq:32->35(+3),profile-based estimate,,高大投射锋线兼防守传球，原中投过高
+2023,millejo02,Jordan Miller,38,44,44,38,0,0,,profile-based estimate,fringe_de_inflated,多功能左手攻击防守翼，大学策应成熟
+2023,millele01,Leonard Miller,32,36,36,32,0,2,dnk:40->50(+10); fg:58->42(-16),profile-based estimate,fringe_de_inflated,年轻运动篮板前锋，原中投偏高
+2023,mooreom01,Omari Moore,33,37,37,33,0,0,,profile-based estimate,fringe_de_inflated,高大组织后卫，大学持球创造
+2023,mooreta02,Taze Moore,32,36,36,33,1,1,jmp:45->59(+14),limited,limited_evidence_reined,爆发运动型后卫，原运动值偏低
+2023,murrakr01,Kris Murray,44,46,46,45,1,1,diq:38->43(+5),profile-based estimate,,成熟空间防守前锋，保持中等创造
+2023,nancepe01,Pete Nance,39,41,41,39,0,1,reb:65->57(-8),profile-based estimate,fringe_de_inflated,空间策应内线，原篮板偏高
+2023,nnajija01,James Nnaji,24,31,31,26,2,1,diq:15->23(+8),profile-based estimate,fringe_de_inflated,年轻运动护框内线，原防守耐力过低
+2023,nowelma01,Markquis Nowell,32,41,41,34,2,2,tp:33->43(+10); pss:55->64(+9),profile-based estimate,fringe_de_inflated,大学精英小控卫，原组织投射严重低估，保持身高限制
+2023,pereima01,Mãozinha Pereira,32,36,36,35,3,3,spd:38->49(+11); jmp:44->57(+13); reb:84->77(-7),limited,limited_evidence_reined,运动篮板防守前锋，原机动过低且篮板极高
+2023,peterdr01,Drew Peterson,38,42,42,38,0,0,,profile-based estimate,fringe_de_inflated,高大投射策应侧翼
+2023,phillju01,Julian Phillips,39,42,42,39,0,2,tp:42->32(-10); diq:31->35(+4),profile-based estimate,,运动防守侧翼，大学三分弱
+2023,pickeja02,Jalen Pickett,39,42,42,42,3,3,ins:40->49(+9); drb:48->55(+7); pss:49->62(+13),profile-based estimate,tov_spike_moderated,背身组织控卫，大学组织是突出特长
+2023,podzibr01,Brandin Podziemski,55,53,53,55,0,4,endu:87->75(-12); tp:59->65(+6); drb:41->49(+8); reb:78->66(-12),profile-based estimate,capped_endu_cut,大学射手篮板组织型后卫，原耐力87过高
+2023,portecr01,Craig Porter Jr.,44,45,45,44,0,4,jmp:87->66(-21); fg:76->57(-19); diq:43->48(+5); pss:51->57(+6),profile-based estimate,mid_floor_restored,小后卫护框爆发与传球，原弹跳87和中投76过高
+2023,prospol01,Olivier-Maxence Prosper,38,47,47,45,7,3,spd:50->60(+10); jmp:35->60(+25); diq:35->38(+3),profile-based estimate,,运动换防锋线，原弹跳35与速度偏低
+2023,reathdu01,Duop Reath,45,46,46,45,0,3,dnk:32->41(+9); fg:74->49(-25); tp:55->60(+5),profile-based estimate,mid_floor_restored,成熟空间中锋，不是精英中距离球员
+2023,ruperra01,Rayan Rupert,30,34,34,32,2,2,endu:10->20(+10); diq:33->36(+3),profile-based estimate,,年轻长臂防守侧翼，保留投射及创造局限
+2023,samueje01,Jermaine Samuels,38,41,41,38,0,1,ins:52->42(-10),limited,limited_evidence_reined,成熟多功能防守前锋，非低位主攻
+2023,sanogad01,Adama Sanogo,36,40,40,36,0,2,ins:52->58(+6); dnk:46->52(+6),profile-based estimate,fringe_de_inflated,大学冠军内线核心，低位终结与成熟度
+2023,sassema01,Marcus Sasser,40,50,50,45,5,5,endu:18->32(+14); dnk:31->36(+5); diq:33->37(+4); drb:42->54(+12); pss:47->52(+5),profile-based estimate,,投射防守双能卫，原防守传控耐力不足
+2023,sensabr01,Brice Sensabaugh,34,36,36,34,0,3,ins:54->40(-14); fg:50->65(+15); diq:15->18(+3),profile-based estimate,,强壮中距离投射得分手，防守弱但非极低
+2023,sheppbe01,Ben Sheppard,43,43,43,42,-1,3,endu:67->55(-12); tp:58->63(+5); diq:38->39(+1),profile-based estimate,capped_endu_cut,接投防守侧翼，原耐力偏高
+2023,skapidm01,Dmytro Skapintsev,29,29,29,29,0,0,,limited,limited_evidence_reined,传统高大内线，保留弱外线与低机动
+2023,slawsja01,Jalen Slawson,39,45,45,39,0,0,,profile-based estimate,fringe_de_inflated,成熟防守策应前锋，大学全能
+2023,smithni01,Nick Smith Jr.,38,40,40,39,1,3,ins:47->30(-17); dnk:29->35(+6); drb:42->54(+12),profile-based estimate,,年轻持球投射后卫，非低位得分型
+2023,smithte01,Terquavion Smith,31,34,34,31,0,0,,profile-based estimate,fringe_de_inflated,高产远投持球后卫，保持力量防守限制
+2023,spencpa01,Pat Spencer,38,40,40,38,0,0,,limited,limited_evidence_reined,成熟组织后卫，传球是重要能力
+2023,strawju01,Julian Strawther,42,45,45,44,2,3,endu:17->31(+14); dnk:29->37(+8); fg:75->57(-18),profile-based estimate,mid_floor_restored,接投与空切侧翼，原中投75终结29失衡
+2023,thompam01,Amen Thompson,53,59,59,57,4,6,jmp:67->81(+14); endu:18->30(+12); dnk:64->74(+10); drb:51->61(+10); pss:51->65(+14); reb:77->69(-8),profile-based estimate,manual_archetype_tune,顶尖爆发及主要持球组织，原耐力18及传控不足
+2023,thompau01,Ausar Thompson,47,57,57,54,7,7,jmp:75->83(+8); endu:13->25(+12); dnk:45->59(+14); tp:35->24(-11); diq:37->49(+12); pss:43->48(+5); reb:88->80(-8),profile-based estimate,manual_archetype_tune,顶尖运动防守翼，原终结防守耐力严重低估
+2023,toppija01,Jacob Toppin,35,40,40,37,2,2,spd:44->51(+7); jmp:54->65(+11),profile-based estimate,fringe_de_inflated,运动型锋线，弹跳是主要特长
+2023,tshieos01,Oscar Tshiebwe,39,39,39,39,0,0,,profile-based estimate,fringe_de_inflated,大学顶级篮板低位中锋，原结构合理
+2023,tysonhu01,Hunter Tyson,38,39,39,38,0,3,dnk:23->31(+8); fg:70->51(-19); reb:70->62(-8),profile-based estimate,fringe_de_inflated; mid_floor_restored,高大接投篮板锋线，非精英中距离
+2023,vezenal01,Sasha Vezenkov,48,49,49,49,1,3,endu:16->29(+13); fg:82->64(-18); tp:79->75(-4),profile-based estimate,,成熟欧洲顶级无球得分手，原耐力16及中投82失衡
+2023,vukcetr01,Tristan Vukcevic,34,37,37,34,0,0,,profile-based estimate,fringe_de_inflated,空间型中锋，保留防守限制
+2023,walkeja02,Jarace Walker,40,50,50,47,7,4,endu:16->29(+13); dnk:41->49(+8); diq:36->48(+12); pss:38->48(+10),profile-based estimate,,强壮防守策应前锋，原终结耐力组织不足
+2023,wallaca01,Cason Wallace,54,58,58,57,3,5,dnk:13->27(+14); fg:68->55(-13); tp:71->60(-11); diq:43->54(+11); pss:40->50(+10),profile-based estimate,mid_floor_restored,防守型双能卫，原终结13和中远投过高
+2023,walshjo01,Jordan Walsh,35,38,38,35,0,0,,profile-based estimate,fringe_de_inflated,长臂运动防守翼，保持投射弱项
+2023,wembavi01,Victor Wembanyama,61,64,64,63,2,5,ins:69->55(-14); dnk:61->71(+10); fg:76->66(-10); diq:50->58(+8); pss:45->50(+5),profile-based estimate,mid_floor_restored,顶级护框与高大终结，非成熟低位或精英中投
+2023,whiteda01,Dariq Whitehead,32,35,35,33,1,3,jmp:63->53(-10); tp:45->54(+9); diq:19->22(+3),profile-based estimate,,有伤病的投射锋线，运动力保守
+2023,whitmca01,Cam Whitmore,49,51,51,50,1,4,jmp:60->76(+16); fg:75->50(-25); tp:60->53(-7); drb:34->37(+3),profile-based estimate,,爆发强壮攻击翼，原中投75过高且弹跳低估
+2023,willima11,Malik Williams,35,35,35,35,0,0,,limited,limited_evidence_reined,成熟防守篮板中锋，保留整体限制
+2023,wilsoja03,Jalen Wilson,38,44,44,40,2,3,tp:41->48(+7); diq:31->34(+3); drb:34->36(+2),profile-based estimate,,成熟大学得分篮板锋线，有持球与防守
+2023,wongis01,Isaiah Wong,38,40,40,38,0,0,,profile-based estimate,fringe_de_inflated,大学核心持球攻击后卫，传控偏低
+2024,ajincme01,Melvin Ajinça,26,32,32,27,1,2,jmp:28->40(+12); dnk:24->35(+11),profile-based estimate,fringe_de_inflated,年轻3D侧翼，原弹跳终结和防守偏低
+2024,alexatr01,Trey Alexander,31,34,34,31,0,1,fg:44->50(+6),profile-based estimate,fringe_de_inflated,成熟持球投射后卫，原传控投射不足
+2024,armeltr01,Armel Traoré,27,30,30,27,0,0,,profile-based estimate,fringe_de_inflated,运动防守篮板锋线，保持进攻限制
+2024,armstta02,Taran Armstrong,38,41,41,38,0,0,,limited,limited_evidence_reined,高大组织控卫，传球是显著优势
+2024,baglema02,Marcus Bagley,26,26,26,26,0,0,,limited,limited_evidence_reined,大学伤病及比赛样本有限，保留
+2024,battlja01,Jamison Battle,39,36,36,37,-2,3,endu:70->58(-12); dnk:12->23(+11); fg:69->55(-14),profile-based estimate,capped_endu_cut; mid_floor_restored,高大接投锋线，原耐力70终结12中投69失衡
+2024,baughda01,Damion Baugh,38,40,40,38,0,1,fg:57->47(-10),limited,limited_evidence_reined,防守组织后卫，非高水平中投手
+2024,beekmre01,Reece Beekman,39,45,45,44,5,3,diq:44->54(+10); drb:47->51(+4); pss:51->59(+8),profile-based estimate,,大学顶级防守组织控卫，保留投射限制
+2024,bonaad01,Adem Bona,39,45,45,43,4,4,stre:55->60(+5); dnk:65->71(+6); diq:27->42(+15); drb:43->28(-15),profile-based estimate,,运动护框吃饼中锋，原防守过低，控球过高
+2024,bridgja01,Jalen Bridges,39,41,41,39,0,0,,profile-based estimate,fringe_de_inflated,大学高效3D锋线，终结与接投
+2024,brookke02,Keion Brooks Jr.,34,37,37,34,0,1,ins:57->47(-10),limited,limited_evidence_reined,大学持球中距离得分锋线，非纯低位
+2024,buiebo01,Boo Buie,29,33,33,30,1,1,endu:7->16(+9),profile-based estimate,fringe_de_inflated,大学成熟持球创造后卫，耐力7不合理
+2024,buzelma01,Matas Buzelis,45,51,54,51,6,4,stre:20->32(+12); spd:48->56(+8); dnk:56->60(+4); diq:33->39(+6),profile-based estimate,manual_archetype_tune,瘦长运动型护框锋线，保留力量限制但20偏低
+2024,carlsbr01,Branden Carlson,39,41,41,39,0,0,,profile-based estimate,fringe_de_inflated,成熟空间型中锋，大学三分特长
+2024,carrica01,Bub Carrington,40,46,46,45,5,5,stre:15->28(+13); dnk:29->35(+6); fg:67->60(-7); drb:47->58(+11); pss:48->57(+9),profile-based estimate,,年轻持球挡拆中距离后卫，原力量终结及传控失衡
+2024,cartede02,Devin Carter,40,52,52,47,7,4,spd:64->74(+10); jmp:59->73(+14); diq:37->45(+8); drb:46->51(+5),profile-based estimate,manual_archetype_tune,联合试训顶级速度与弹跳，大学优秀防守及持球
+2024,castlst01,Stephon Castle,53,58,58,56,3,6,stre:13->48(+35); fg:81->49(-32); diq:38->46(+8); oiq:63->52(-11); drb:58->59(+1); pss:45->51(+6),profile-based estimate,mid_floor_restored; tov_spike_moderated; manual_archetype_tune,强壮组织防守后卫，原力量13及中投81明显颠倒
+2024,chomcul01,Ulrich Chomche,24,30,30,24,0,0,,profile-based estimate,fringe_de_inflated,年轻护框内线，保留原始进攻局限
+2024,chrisca02,Cam Christie,26,31,31,26,0,0,,profile-based estimate,fringe_de_inflated,年轻射手侧翼，原终结耐力及防守过低
+2024,clingdo01,Donovan Clingan,45,49,49,47,2,3,dnk:65->71(+6); tp:31->12(-19); diq:36->51(+15),profile-based estimate,,大学顶级护框篮板，非空间型中锋
+2024,colliis01,Isaiah Collier,38,43,43,42,4,4,stre:39->53(+14); ins:36->30(-6); drb:53->63(+10); pss:51->60(+9),profile-based estimate,,强壮突破组织控卫，传控被低估
+2024,colliyu01,Yuri Collins,33,34,34,33,0,0,,profile-based estimate,fringe_de_inflated,大学精英助攻组织控卫，保留身材限制
+2024,crawfis01,Isaiah Crawford,39,45,45,40,1,1,tp:44->50(+6),profile-based estimate,fringe_de_inflated,大学投射防守锋线，原防守投射低估
+2024,cuiyo01,Cui Yongxi,26,29,29,26,0,0,,limited,limited_evidence_reined,CBA年轻全能侧翼，投射与外围持球略强
+2024,dadiepa01,Pacôme Dadiet,39,39,39,39,0,2,dnk:34->39(+5); fg:66->52(-14),profile-based estimate,mid_floor_restored,年轻运动投射翼，非成熟中距离得分手
+2024,dasiltr01,Tristan Da Silva,49,51,54,51,2,5,spd:43->54(+11); endu:65->53(-12); dnk:31->38(+7); fg:67->56(-11); diq:29->33(+4),profile-based estimate,capped_endu_cut,成熟空间防守锋线，原耐力及中投过高
+2024,dennira01,RayJ Dennis,34,36,36,34,0,0,,profile-based estimate,fringe_de_inflated,大学成熟组织控卫，挡拆传控为优势
+2024,dilliro01,Rob Dillingham,38,49,49,44,6,9,stre:12->20(+8); ins:54->38(-16); dnk:7->34(+27); fg:83->64(-19); tp:48->61(+13); diq:35->32(-3); oiq:60->54(-6); drb:39->65(+26); pss:48->62(+14),profile-based estimate,tov_drop_moderated; manual_archetype_tune,灵活持球投射控卫，原低位及中投过高、终结控球过低
+2024,djurini01,Nikola Djurisic,26,31,32,27,1,1,spd:50->54(+4),profile-based estimate,fringe_de_inflated,高大持球组织侧翼，原防守传控过低
+2024,dp_2023_erik_stevenson,Erik Stevenson,25,25,25,25,0,0,,limited,limited_evidence_reined,成熟得分投射后卫，保持弱运动防守
+2024,dp_2024_gabe_wiznitzer,Gabe Wiznitzer,14,14,14,14,0,0,,limited,limited_evidence_reined,大学出场与角色有限，保留低成熟度估计
+2024,dp_2024_keion_brooks,Keion Brooks,34,37,37,34,0,1,ins:57->47(-10),limited,limited_evidence_reined,疑似同一球员另一条记录，给予一致调整，未删除
+2024,ducasal01,Alex Ducas,38,38,38,38,0,1,ins:43->25(-18),profile-based estimate,fringe_de_inflated,接投型锋线，原低位偏高
+2024,dunnry01,Ryan Dunn,43,44,44,45,2,6,endu:18->29(+11); dnk:18->42(+24); fg:74->46(-28); tp:52->24(-28); diq:37->52(+15); oiq:56->51(-5),profile-based estimate,mid_floor_restored; tov_spike_moderated,顶级运动防守，投射极弱，原中投74防守37终结18失衡
+2024,edeyza01,Zach Edey,49,56,56,54,5,6,stre:68->78(+10); endu:3->25(+22); ins:56->64(+8); dnk:54->61(+7); tp:30->9(-21); diq:40->46(+6),profile-based estimate,tov_spike_moderated,大学高负荷高效低位篮板中锋，原耐力3及低位不足
+2024,edwarje01,Jesse Edwards,38,42,42,39,1,2,dnk:49->57(+8); ft:14->24(+10),profile-based estimate,fringe_de_inflated,大学护框吃饼中锋，原终结偏低
+2024,edwarju01,Justin Edwards,43,43,43,42,-1,3,dnk:19->33(+14); fg:76->57(-19); diq:41->37(-4),profile-based estimate,mid_floor_restored,运动投射侧翼，原中投76终结19异常
+2024,etienty01,Tyson Etienne,38,40,40,39,1,1,tp:41->52(+11),limited,limited_evidence_reined,得分投射后卫，原外线偏低
+2024,filipky01,Kyle Filipowski,40,49,49,44,4,4,stre:29->43(+14); diq:31->34(+3); drb:38->41(+3); pss:42->45(+3),profile-based estimate,,技术策应空间内线，原力量传控防守偏低
+2024,flowetr01,Trentyn Flowers,23,29,30,25,2,3,spd:45->53(+8); jmp:55->63(+8); dnk:44->51(+7),profile-based estimate,fringe_de_inflated,年轻运动侧翼，防守成熟度低但非11
+2024,freemen01,Enrique Freeman,39,43,43,39,0,0,,profile-based estimate,fringe_de_inflated,大学顶级篮板与护框，保留身材限制
+2024,furphjo01,Johnny Furphy,38,41,41,40,2,3,stre:22->30(+8); dnk:38->44(+6); tp:48->55(+7),profile-based estimate,,运动接投空切侧翼，保持瘦弱但改善终结
+2024,georgky01,Kyshawn George,40,44,44,43,3,4,fg:69->54(-15); tp:45->57(+12); drb:39->47(+8); pss:40->47(+7),profile-based estimate,mid_floor_restored,高大空间持球翼，原中投高于三分不合理
+2024,hallpj01,PJ Hall,38,41,41,38,0,1,dnk:43->51(+8),profile-based estimate,fringe_de_inflated,大学空间低位得分中锋，原终结不足
+2024,harklej01,Elijah Harkless,30,36,36,32,2,1,diq:21->30(+9),profile-based estimate,fringe_de_inflated,防守持球后卫，原防守21过低
+2024,hollaro01,Ron Holland,44,50,50,49,5,4,jmp:45->65(+20); dnk:52->59(+7); fg:69->50(-19); diq:38->47(+9),profile-based estimate,mid_floor_restored,高活动力运动防守突破前锋，原中投69及弹跳45颠倒
+2024,holmeda01,DaRon Holmes,38,47,47,41,3,2,tp:32->42(+10); diq:30->36(+6),profile-based estimate,,大学护框策应及一定空间能力
+2024,hukpoar01,Ariel Hukporti,39,44,44,39,0,0,,profile-based estimate,fringe_de_inflated,成熟运动护框吃饼中锋
+2024,ighodos01,Oso Ighodaro,42,47,47,45,3,5,spd:39->48(+9); jmp:47->53(+6); endu:76->56(-20); drb:29->35(+6); pss:40->50(+10),profile-based estimate,capped_endu_cut; manual_archetype_tune,机动短挡拆策应中锋，原耐力76和传控偏低失衡
+2024,ingraha01,Harrison Ingram,35,41,41,35,0,0,,profile-based estimate,fringe_de_inflated,强壮篮板防守组织翼，原传控及投射偏低
+2024,jamesbr02,Bronny James,30,32,33,31,1,2,spd:53->59(+6); fg:58->48(-10),profile-based estimate,fringe_de_inflated; mid_floor_restored,年轻防守连接型后卫，原中投高估，保留持球得分局限
+2024,jenkida01,Daniss Jenkins,37,39,39,37,0,0,,profile-based estimate,fringe_de_inflated,成熟挡拆控卫，具备投射
+2024,johnsaj01,AJ Johnson,38,38,38,38,0,2,fg:60->52(-8); drb:50->56(+6),profile-based estimate,mid_floor_restored,年轻速度持球后卫，跳投未成熟
+2024,johnske10,Keshad Johnson,39,44,45,41,2,1,jmp:51->64(+13),profile-based estimate,fringe_de_inflated,运动强壮防守前锋，原弹跳终结偏低
+2024,jonesdi01,Dillon Jones,38,43,43,41,3,3,jmp:28->40(+12); drb:48->51(+3); pss:41->47(+6),profile-based estimate,,强壮篮板持球策应前锋，非纯低位
+2024,jonesis01,Isaac Jones,38,37,37,37,-1,2,endu:57->45(-12); pss:19->23(+4),profile-based estimate,capped_endu_cut,成熟吃饼内线，原耐力57和传球19失衡
+2024,jonessp01,Spencer Jones,39,43,43,39,0,0,,profile-based estimate,fringe_de_inflated,成熟3D侧翼，接投防守特长
+2024,kawamyu01,Yuki Kawamura,39,40,40,37,-2,2,ins:31->21(-10); dnk:63->43(-20),limited,limited_evidence_reined,小型高水平国际组织控卫，原篮下终结63不合理
+2024,kelleky01,Kylor Kelley,29,33,33,29,0,0,,limited,limited_evidence_reined,长人护框为核心技能，原防守偏低
+2024,klintbo01,Bobi Klintman,38,41,41,38,0,0,,profile-based estimate,fringe_de_inflated,年轻空间策应锋线，保持持球限制
+2024,knechda01,Dalton Knecht,44,42,47,49,5,5,spd:43->57(+14); jmp:41->59(+18); dnk:38->45(+7); fg:81->64(-17); oiq:62->58(-4),profile-based estimate,manual_archetype_tune,高产投射运动得分翼，原中投81及终结38失衡
+2024,kolekty01,Tyler Kolek,39,46,46,44,5,4,fg:69->53(-16); tp:39->51(+12); drb:48->59(+11); pss:52->68(+16),profile-based estimate,,大学顶级组织控卫，原中投69与三分39传球52颠倒
+2024,larsspe01,Pelle Larsson,44,47,49,46,2,4,jmp:35->47(+12); dnk:65->53(-12); diq:38->40(+2); pss:45->51(+6),profile-based estimate,,成熟强壮连接型侧翼，原终结偏高
+2024,leonsma01,Malevy Leons,33,38,38,33,0,0,,profile-based estimate,fringe_de_inflated,大学优秀防守型空间前锋，防守偏低
+2024,martija02,Jaylen Martin,28,30,30,28,0,0,,limited,limited_evidence_reined,年轻运动防守翼，保留投射限制
+2024,mccaija01,Jared McCain,49,46,47,47,-2,4,ins:55->29(-26); fg:91->67(-24); oiq:65->56(-9); drb:47->55(+8),profile-based estimate,,优秀持球投射后卫，原中投91低位55夸大
+2024,mccoyja01,Javante McCoy,29,29,29,29,0,0,,limited,limited_evidence_reined,边缘得分后卫，保留谨慎评分
+2024,mcculke01,Kevin McCullar Jr.,38,45,45,38,0,0,,profile-based estimate,fringe_de_inflated,大学防守策应锋线，保持外线弱点
+2024,mcveija01,Jack McVeigh,38,41,41,39,1,1,tp:45->54(+9),profile-based estimate,fringe_de_inflated,成熟NBL高效投射得分锋线
+2024,milleem01,Emanuel Miller,29,33,33,30,1,1,dnk:38->45(+7),profile-based estimate,fringe_de_inflated,成熟篮板防守得分前锋，原耐力终结不足
+2024,minixri01,Riley Minix,35,36,36,35,0,1,ins:31->37(+6),profile-based estimate,fringe_de_inflated,大学成熟高效得分锋线，投射与内线技术
+2024,missiyv01,Yves Missi,49,46,46,49,0,4,endu:58->46(-12); fg:51->38(-13); diq:34->45(+11); oiq:60->55(-5),profile-based estimate,capped_endu_cut; mid_floor_restored; tov_spike_moderated,年轻运动护框内线，原进攻智商60及中投51过高
+2024,mitchaj01,Ajay Mitchell,49,54,54,52,3,4,dnk:21->30(+9); fg:66->60(-6); drb:50->56(+6); pss:45->53(+8),profile-based estimate,manual_archetype_tune,持球组织攻击后卫，原终结21传控偏低
+2024,mogbojo01,Jonathan Mogbo,39,52,52,46,7,5,stre:22->40(+18); endu:0->22(+22); dnk:51->61(+10); fg:50->42(-8); pss:40->48(+8),profile-based estimate,manual_archetype_tune,强壮运动策应中锋，原耐力0力量22与中投50明显异常
+2024,newtotr01,Tristen Newton,39,45,45,39,0,0,,profile-based estimate,fringe_de_inflated,大学冠军成熟组织防守后卫，适度改善传投
+2024,nfalyda01,N'Faly Dante,29,36,36,30,1,1,dnk:57->64(+7),profile-based estimate,fringe_de_inflated,大学成熟护框终结中锋
+2024,norrimi01,Miles Norris,36,40,40,37,1,1,tp:37->49(+12),limited,limited_evidence_reined,空间型长臂防守锋线，外线偏低
+2024,nunezju01,Juan Nunez,30,33,33,30,0,0,,profile-based estimate,fringe_de_inflated,欧洲年轻组织控卫，投射与运动限制保留
+2024,olivaqu01,Quincy Olivari,33,35,35,34,1,1,tp:49->56(+7),profile-based estimate,fringe_de_inflated,大学高产外线得分后卫，原投射不足
+2024,plowdda01,Daeqwon Plowden,39,43,43,39,0,0,,limited,limited_evidence_reined,成熟运动3D侧翼，终结防守偏低
+2024,postqu01,Quinten Post,48,48,48,46,-2,4,endu:8->23(+15); dnk:8->22(+14); fg:84->53(-31); oiq:66->49(-17),profile-based estimate,mid_floor_restored,空间策应中锋，原终结8耐力8及中投84失衡
+2024,pullizy01,Zyon Pullin,38,41,41,38,0,0,,profile-based estimate,fringe_de_inflated,成熟大学挡拆组织控卫，原传控偏低
+2024,reeseal01,Alex Reese,46,47,47,46,0,1,reb:70->61(-9),limited,limited_evidence_reined,成熟空间型内线，非突出篮板手
+2024,reevean01,Antonio Reeves,38,43,43,41,3,3,dnk:21->32(+11); tp:55->62(+7); drb:38->45(+7),profile-based estimate,,大学高效投射得分后卫，原终结21过低
+2024,risacza01,Zaccharie Risacher,51,52,52,49,-2,3,stre:17->34(+17); fg:76->51(-25); oiq:55->43(-12),profile-based estimate,mid_floor_restored,高大投射防守侧翼，原力量17及中投76异常
+2024,robbili01,Liam Robbins,33,38,38,33,0,1,jmp:32->39(+7),profile-based estimate,fringe_de_inflated,大学高产封盖空间中锋，防守偏低
+2024,roweja01,Jackson Rowe,38,38,38,38,0,0,,limited,limited_evidence_reined,成熟对抗篮板多功能前锋，结构可接受
+2024,salauti01,Tidjane Salaün,39,40,40,40,1,3,jmp:30->52(+22); endu:49->37(-12); dnk:39->44(+5),profile-based estimate,capped_endu_cut,年轻高活动力长臂锋线，原弹跳30偏低
+2024,sarral01,Alex Sarr,49,51,51,50,1,5,stre:20->34(+14); dnk:47->54(+7); fg:83->51(-32); diq:39->51(+12); oiq:60->42(-18),profile-based estimate,mid_floor_restored,机动护框内线，原中投83和进攻智商60夸大
+2024,scheiba01,Baylor Scheierman,40,52,53,44,4,8,spd:52->55(+3); endu:15->25(+10); dnk:1->15(+14); fg:68->60(-8); tp:58->63(+5); oiq:60->54(-6); drb:20->28(+8); pss:40->48(+8),profile-based estimate,mid_floor_restored; manual_archetype_tune,高大射手组织篮板翼，原终结1控球20严重偏低
+2024,shannte01,Terrence Shannon Jr.,39,47,47,46,7,4,stre:35->44(+9); spd:54->69(+15); dnk:61->66(+5); drb:40->49(+9),profile-based estimate,,成熟高速对抗攻击侧翼，原运动持球偏低
+2024,sheadja01,Jamal Shead,39,49,52,48,9,6,spd:53->65(+12); dnk:27->40(+13); fg:80->52(-28); diq:39->49(+10); drb:49->55(+6); pss:49->59(+10),profile-based estimate,mid_floor_restored; manual_archetype_tune,大学顶级防守组织控卫，原中投80异常
+2024,sheppre01,Reed Sheppard,39,49,52,47,8,7,spd:51->60(+9); dnk:17->27(+10); fg:76->62(-14); tp:64->71(+7); diq:37->43(+6); drb:34->42(+8); pss:50->56(+6),profile-based estimate,manual_archetype_tune,大学顶尖投射与抢断，原中投76终结17传控不足
+2024,simpskj01,KJ Simpson,39,43,44,43,4,4,jmp:51->58(+7); tp:43->54(+11); drb:51->57(+6); pss:50->56(+6),profile-based estimate,,大学持球得分组织控卫，原外线偏低
+2024,simsja01,Jaylen Sims,33,34,34,33,0,0,,limited,limited_evidence_reined,成熟G联赛投射侧翼，原三分偏低
+2024,smithto05,Tolu Smith,31,34,34,31,0,1,dnk:45->53(+8),profile-based estimate,fringe_de_inflated,大学低位篮板内线，终结防守略强
+2024,smithty02,Tyler Smith,32,35,35,33,1,1,dnk:32->40(+8),profile-based estimate,fringe_de_inflated,年轻空间型运动锋线，原终结耐力偏低
+2024,spencca01,Cam Spencer,38,42,42,41,3,3,dnk:28->33(+5); drb:39->45(+6); pss:39->50(+11),profile-based estimate,,成熟射手与连接型组织，原终结和传球不足
+2024,steveis01,Isaiah Stevens,37,39,39,37,0,0,,profile-based estimate,fringe_de_inflated,大学成熟高水平组织与投射控卫
+2024,timmedr01,Drew Timme,34,37,37,36,2,2,ins:58->70(+12); oiq:42->49(+7),profile-based estimate,,成熟低位脚步与策应内线，保留运动和外线弱项
+2024,tomlina01,Nae'Qwan Tomlin,38,42,42,38,0,0,,profile-based estimate,fringe_de_inflated,运动终结锋线，原进攻成熟度22偏低
+2024,topicni01,Nikola Topić,37,44,44,42,5,6,ins:46->29(-17); dnk:68->57(-11); fg:60->50(-10); diq:17->20(+3); oiq:32->43(+11); pss:57->69(+12),profile-based estimate,mid_floor_restored,高大挡拆组织控卫，低位与中投不突出
+2024,tysonja01,Jaylon Tyson,43,46,46,45,2,3,fg:75->54(-21); drb:38->52(+14); pss:47->53(+6),profile-based estimate,,持球组织得分翼，原中投75和控球38失衡
+2024,walteja01,Ja'Kobe Walter,39,38,40,40,1,5,spd:54->62(+8); fg:70->52(-18); tp:45->54(+9); oiq:54->43(-11); drb:39->43(+4),profile-based estimate,mid_floor_restored,接投攻击侧翼，原中投70及进攻智商偏高
+2024,wareke01,Kel'el Ware,48,55,55,53,5,5,jmp:53->66(+13); endu:18->31(+13); dnk:48->64(+16); fg:81->55(-26); diq:42->45(+3),profile-based estimate,mid_floor_restored; manual_archetype_tune,长臂运动护框空间中锋，原中投81与终结48颠倒
+2024,watsoan02,Anton Watson,38,43,43,38,0,0,,profile-based estimate,fringe_de_inflated,成熟防守连接型前锋，原防守策应偏低
+2024,wellsja01,Jaylen Wells,53,49,49,52,-1,5,endu:73->62(-11); fg:67->58(-9); tp:67->65(-2); diq:34->40(+6); oiq:59->53(-6),profile-based estimate,capped_endu_cut; manual_archetype_tune,接投防守型侧翼，原耐力73与中投67过高
+2024,wheelph02,Phillip Wheeler,24,24,24,24,0,0,,limited,limited_evidence_reined,有限高水平样本，保留
+2024,willico04,Cody Williams,39,41,41,38,-1,4,stre:22->31(+9); dnk:38->46(+8); diq:30->32(+2); oiq:51->38(-13),profile-based estimate,,瘦长终结防守翼，原终结不足及成熟度偏高
+2024,youngja05,Jahmir Young,38,42,42,38,0,0,,profile-based estimate,fringe_de_inflated,大学高产持球组织攻击控卫
+2025,baileac01,Ace Bailey,43,48,48,46,3,4,jmp:40->63(+23); ins:54->38(-16); dnk:29->41(+12); drb:36->39(+3),profile-based estimate,,高大跳投得分侧翼，运动及终结被低估，非低位主攻
+2025,balad01,Adama-Alpha Bal,30,34,34,30,0,0,,profile-based estimate,fringe_de_inflated,高大持球组织攻击侧翼，保持防守不足
+2025,barnhbr01,Brooks Barnhizer,39,45,45,39,0,1,dnk:33->41(+8),profile-based estimate,fringe_de_inflated,大学多功能篮板防守组织翼，原传控终结不足
+2025,batesta01,Tamar Bates,32,35,35,33,1,2,ins:62->48(-14); tp:43->51(+8),profile-based estimate,fringe_de_inflated; tov_drop_moderated,高效投射后卫，原低位62异常
+2025,berinjo01,Joan Beringer,29,36,36,33,4,4,jmp:55->67(+12); endu:15->26(+11); dnk:51->56(+5); diq:25->31(+6),profile-based estimate,,年轻运动护框中锋，原防守及终结偏低
+2025,breako01,Koby Brea,37,40,40,39,2,1,tp:60->68(+8),profile-based estimate,fringe_de_inflated,大学顶尖接投专家，保持持球与防守限制
+2025,broomjo01,Johni Broome,39,47,47,39,0,1,ins:42->54(+12),profile-based estimate,fringe_de_inflated,成熟大学低位护框策应中锋，原技术能力不足
+2025,brownda04,Darius Brown II,33,33,33,33,0,0,,limited,limited_evidence_reined,成熟组织控卫，传球特长与低运动能力合理
+2025,bryanca01,Carter Bryant,38,46,46,42,4,3,endu:17->30(+13); tp:45->54(+9); diq:32->37(+5),profile-based estimate,,年轻运动3D锋线，防守投射卖点
+2025,burtoty01,Tyler Burton,33,33,33,33,0,0,,limited,limited_evidence_reined,成熟篮板型侧翼，保留
+2025,cardwdy01,Dylan Cardwell,38,43,43,39,1,1,ft:0->12(+12),profile-based estimate,fringe_de_inflated,运动护框蓝领内线，保持差罚球但原0极端
+2025,cissemo01,Moussa Cisse,37,41,41,38,1,1,dnk:49->57(+8),profile-based estimate,fringe_de_inflated,长臂运动护框吃饼内线，保持弱外线
+2025,claytwa01,Walter Clayton,38,46,46,44,6,4,endu:18->34(+16); tp:60->67(+7); drb:50->61(+11); pss:49->56(+7),profile-based estimate,,成熟大学核心持球投射控卫，原耐力18与传控低估
+2025,cliffni01,Nique Clifford,47,53,55,50,3,5,spd:51->56(+5); dnk:39->44(+5); diq:40->41(+1); drb:39->45(+6); pss:48->51(+3),profile-based estimate,manual_archetype_tune,成熟多功能篮板持球侧翼，原终结及传控不足
+2025,cookeja01,Javonte Cooke,33,34,34,33,0,1,fg:58->52(-6),limited,limited_evidence_reined; mid_floor_restored,发展联盟投射型攻击翼，原中投高于外线
+2025,cowarce01,Cedric Coward,55,53,55,55,0,5,spd:54->62(+8); endu:23->34(+11); dnk:71->63(-8); fg:69->55(-14); oiq:60->48(-12),profile-based estimate,,接投与长臂防守，原中投及进攻成熟度过高
+2025,cryerlj01,LJ Cryer,38,37,37,36,-2,5,dnk:61->42(-19); fg:74->56(-18); tp:55->61(+6); pss:65->52(-13); reb:56->40(-16),profile-based estimate,fringe_de_inflated,小型投射得分后卫，原低位终结篮板组织失衡
+2025,demineg01,Egor Dёmin,38,41,41,40,2,7,stre:16->27(+11); endu:59->47(-12); dnk:8->22(+14); fg:71->52(-19); tp:59->41(-18); drb:39->52(+13); pss:50->66(+16),profile-based estimate,capped_endu_cut; mid_floor_restored,高大传球控卫，原投射过高、终结传控严重不足
+2025,diawamo01,Mohamed Diawara,38,40,40,38,0,1,dnk:44->50(+6),profile-based estimate,fringe_de_inflated,年轻长臂运动防守锋线，保持外线局限
+2025,dickihu01,Hunter Dickinson,39,43,43,41,2,3,ins:59->65(+6); dnk:26->38(+12); tp:21->28(+7),profile-based estimate,fringe_de_inflated,大学成熟低位技术策应内线，原终结26偏低
+2025,dixoner01,Eric Dixon,32,37,37,34,2,2,fg:30->40(+10); tp:43->55(+12),profile-based estimate,fringe_de_inflated,强壮成熟空间低位得分锋线，大学高产三分
+2025,dp_2025_jaxson_robinson,Jaxson Robinson,30,34,34,31,1,1,dnk:31->37(+6),profile-based estimate,fringe_de_inflated,高大接投侧翼，原终结防守低估
+2025,dp_2025_lamont_butler,Lamont Butler,33,39,39,34,1,1,diq:30->38(+8),profile-based estimate,fringe_de_inflated,大学防守与组织控卫，原防守30篮板24过低
+2025,dp_2025_viktor_lakhin,Viktor Lakhin,33,37,37,33,0,1,dnk:40->47(+7),profile-based estimate,fringe_de_inflated,大学策应护框空间内线，原基本进攻防守低估
+2025,edgecvj01,VJ Edgecombe,57,60,60,59,2,7,jmp:67->78(+11); ins:51->41(-10); dnk:59->72(+13); fg:83->60(-23); diq:44->51(+7); oiq:60->56(-4); drb:42->50(+8),profile-based estimate,mid_floor_restored; tov_drop_moderated; manual_archetype_tune,顶级运动防守攻击后卫，非精英中投低位手
+2025,enarutr01,Tristan Enaruna,37,41,41,38,1,1,ft:13->36(+23),profile-based estimate,fringe_de_inflated,成熟运动篮板锋线，原罚球13偏低
+2025,essenno01,Noa Essengue,36,41,41,38,2,3,jmp:49->61(+12); endu:16->28(+12); diq:30->32(+2),profile-based estimate,,年轻运动终结锋线，原防守耐力不足
+2025,fearsje01,Jeremiah Fears,44,49,49,49,5,5,stre:17->27(+10); ins:57->28(-29); fg:76->62(-14); drb:50->63(+13); pss:43->57(+14),profile-based estimate,mid_floor_restored,突破变速持球组织后卫，原低位中投高估、传控不足
+2025,flaggco01,Cooper Flagg,57,63,63,60,3,6,dnk:61->67(+6); fg:76->64(-12); tp:43->47(+4); diq:47->54(+7); drb:44->50(+6); pss:46->54(+8),profile-based estimate,manual_archetype_tune,全能防守持球策应锋线，原防守组织与终结不足，非精英中投
+2025,flemira01,Rasheer Fleming,38,47,47,40,2,2,jmp:42->53(+11); dnk:39->50(+11),profile-based estimate,fringe_de_inflated,运动护框空间前锋，原弹跳终结与投射偏低
+2025,garcian01,Andersson Garcia,33,35,35,33,0,0,,profile-based estimate,fringe_de_inflated,大学优秀篮板防守锋线，保持进攻限制
+2025,gardnmy01,Myron Gardner,39,42,42,39,0,0,,limited,limited_evidence_reined,对抗篮板运动翼，原终结不足
+2025,gilbeke01,Keshon Gilbert,38,42,42,38,0,0,,profile-based estimate,fringe_de_inflated,成熟突破防守组织后卫，保持投射弱点
+2025,goldivl01,Vladislav Goldin,39,43,43,39,0,1,dnk:56->62(+6),profile-based estimate,fringe_de_inflated,大学高效低位终结护框中锋，原能力不足
+2025,gonzahu01,Hugo González,43,46,46,45,2,4,dnk:28->41(+13); tp:52->44(-8); drb:34->42(+8); pss:35->41(+6),profile-based estimate,,运动防守攻击翼，原终结28不合理，投射不稳定
+2025,gortmja01,Jazian Gortman,25,26,26,25,0,0,,limited,limited_evidence_reined,年轻速度持球控卫，证据有限
+2025,grayha01,Hayden Gray,29,34,34,30,1,2,endu:7->15(+8); dnk:14->26(+12),profile-based estimate,fringe_de_inflated,大学抢断组织后卫，原耐力7终结14异常
+2025,harpedy01,Dylan Harper,51,55,55,55,4,6,stre:40->53(+13); ins:48->32(-16); dnk:64->68(+4); fg:79->59(-20); drb:57->67(+10); pss:48->59(+11),profile-based estimate,,强壮持球突破组织后卫，原中投79高估
+2025,hepbuch01,Chucky Hepburn,37,46,46,39,2,1,tp:30->39(+9),profile-based estimate,fringe_de_inflated,大学防守组织控卫，三分30过低
+2025,hinsobl01,Blake Hinson,32,34,34,32,0,0,,limited,limited_evidence_reined,成熟高产投射锋线，罚球与投射略强
+2025,huntlcj01,CJ Huntley,38,42,42,39,1,1,jmp:39->47(+8),profile-based estimate,fringe_de_inflated,长臂运动空间前锋，原弹跳及防守偏低
+2025,jakucka01,Kasparas Jakučionis,38,40,40,39,1,4,ins:43->27(-16); dnk:67->48(-19); drb:48->59(+11); pss:52->65(+13),profile-based estimate,,年轻挡拆投射组织控卫，原终结过高，传控不足
+2025,jamessi01,Sion James,49,53,54,51,2,5,stre:46->52(+6); spd:59->61(+2); jmp:72->59(-13); drb:33->39(+6); pss:46->49(+3),profile-based estimate,manual_archetype_tune,强壮防守连接型侧翼，原弹跳高、力量传控不足
+2025,johnsch06,Chaney Johnson,37,40,40,37,0,1,ins:63->49(-14),profile-based estimate,fringe_de_inflated; tov_drop_moderated,运动防守型前锋，非低位主攻
+2025,johnstr03,Tre Johnson,45,47,47,45,0,4,ins:50->37(-13); dnk:31->39(+8); fg:86->65(-21); drb:43->52(+9),profile-based estimate,tov_drop_moderated,高水平持球跳投后卫，原中投86低位50终结31失衡
+2025,jonescu01,Curtis Jones,39,42,42,39,0,0,,profile-based estimate,fringe_de_inflated,成熟高产投射后卫，原耐力偏低
+2025,jonesda06,David Jones García,32,34,34,32,0,0,,limited,limited_evidence_reined,大学持球得分篮板侧翼，原自主进攻能力不足
+2025,joneska03,Kam Jones,38,47,47,40,2,3,dnk:14->33(+19); fg:63->54(-9); drb:39->49(+10),profile-based estimate,fringe_de_inflated,成熟持球组织得分后卫，原终结14控球39严重不足
+2025,kalkbry01,Ryan Kalkbrenner,48,54,54,49,1,3,endu:65->56(-9); tp:6->12(+6); diq:46->48(+2),profile-based estimate,capped_endu_cut; manual_archetype_tune,大学顶级护框终结中锋，保留弹跳对护框贡献，原耐力过高
+2025,kellymi02,Miles Kelly,33,35,35,34,1,1,dnk:15->29(+14),profile-based estimate,fringe_de_inflated,运动投射侧翼，原终结15偏低
+2025,kentja01,Jayson Kent,38,40,40,39,1,1,dnk:23->37(+14),profile-based estimate,fringe_de_inflated,空切防守锋线，原终结23异常
+2025,keyty01,Tyreke Key,29,30,30,29,0,0,,limited,limited_evidence_reined,成熟得分后卫，原耐力7偏低
+2025,knuepko01,Kon Knueppel,53,54,54,53,0,4,fg:79->63(-16); oiq:53->55(+2); pss:51->53(+2); reb:67->52(-15),profile-based estimate,,高效投射策应翼，原中投79篮板67过高
+2025,konanya01,Yanic Konan Niederhäuser,38,44,44,41,3,5,jmp:61->73(+12); dnk:49->57(+8); fg:56->37(-19); diq:32->35(+3); reb:53->62(+9),profile-based estimate,mid_floor_restored,运动护框吃饼中锋，原中投56与终结49失衡
+2025,laniech01,Chaz Lanier,38,39,40,39,1,2,jmp:48->55(+7); dnk:26->36(+10),profile-based estimate,fringe_de_inflated,接投移动射手，原终结26过低
+2025,loveca01,Caleb Love,43,49,49,46,3,5,dnk:22->36(+14); fg:84->57(-27); tp:42->51(+9); drb:48->56(+8); pss:42->49(+7),profile-based estimate,,高产持球攻击后卫，原中投84终结22失衡
+2025,loverla01,Lawson Lovering,29,32,32,29,0,0,,profile-based estimate,fringe_de_inflated,成熟护框策应内线，原耐力偏低
+2025,luisrj01,RJ Luis,32,37,37,33,1,1,drb:28->36(+8),profile-based estimate,fringe_de_inflated,大学运动突破防守翼，原持球和防守不足
+2025,maluakh01,Khaman Maluach,38,44,44,43,5,5,jmp:40->59(+19); dnk:63->67(+4); fg:53->38(-15); tp:30->20(-10); diq:31->45(+14),profile-based estimate,mid_floor_restored,年轻长人护框空接内线，原中投和防守颠倒
+2025,mangaky01,Kyle Mangas,39,39,39,39,0,0,,limited,limited_evidence_reined,成熟投射组织后卫，原结构可接受
+2025,manonch01,Chris Mañon,39,43,43,39,0,2,jmp:29->41(+12); tp:49->41(-8),limited,limited_evidence_reined,防守活动型后卫，原外线偏高
+2025,markobo01,Bogoljub Markovic,22,30,30,23,1,2,endu:6->13(+7); tp:38->44(+6),profile-based estimate,fringe_de_inflated,年轻高大空间策应内线，原技术和耐力过低
+2025,martial01,Alijah Martin,38,44,44,40,2,2,jmp:47->56(+9); dnk:35->47(+12),profile-based estimate,fringe_de_inflated,强壮运动3D后卫，原终结35弹跳47不足
+2025,mashaja01,Jahmai Mashack,39,40,40,38,-1,3,endu:7->16(+9); dnk:40->46(+6); tp:48->33(-15),profile-based estimate,fringe_de_inflated,顶级大学外围防守运动翼，投射弱，耐力7异常
+2025,mbengbe01,Bez Mbeng,38,42,42,38,0,2,ft:14->34(+20); fg:70->39(-31),profile-based estimate,fringe_de_inflated,大学防守组织后卫，原中投70罚球14失衡
+2025,mcgloga01,Gabe McGlothan,33,33,33,33,0,0,,limited,limited_evidence_reined,成熟篮板前锋，整体限制合理
+2025,mcneeli01,Liam McNeeley,39,40,40,39,0,4,dnk:55->45(-10); tp:56->61(+5); pss:39->41(+2); reb:61->51(-10),profile-based estimate,,高大投射连接翼，原篮板与终结偏高
+2025,moralal01,Alex Morales,37,39,39,37,0,0,,limited,limited_evidence_reined,成熟防守组织后卫，三分偏弱但非极低
+2025,murraco01,Collin Murray-Boyles,53,56,56,53,0,6,endu:8->28(+20); dnk:39->50(+11); fg:72->50(-22); diq:53->54(+1); oiq:61->49(-12); pss:45->47(+2),profile-based estimate,mid_floor_restored,强壮防守策应内线，原耐力8中投72终结39颠倒
+2025,ndiayel01,Eli Ndiaye,25,30,30,26,1,2,dnk:38->46(+8); diq:20->27(+7),profile-based estimate,fringe_de_inflated,年轻欧洲防守运动内线，原防守偏低
+2025,nelsogr02,Grant Nelson,29,37,37,33,4,4,spd:27->38(+11); jmp:34->51(+17); dnk:49->55(+6); fg:1->21(+20),profile-based estimate,fringe_de_inflated,机动长人持球终结，原中投1和运动值严重异常
+2025,nembhry01,Ryan Nembhard,38,42,42,34,-4,5,stre:50->32(-18); endu:68->42(-26); dnk:8->22(+14); fg:78->56(-22); pss:56->64(+8),profile-based estimate,fringe_de_inflated; mid_floor_restored,大学精英小控卫，原传球56低估且中投78耐力68异常
+2025,newelas01,Asa Newell,39,46,46,42,3,3,endu:8->23(+15); dnk:30->54(+24); fg:53->50(-3),profile-based estimate,mid_floor_restored,运动护框空切内线，原终结30耐力8过低
+2025,niangsa01,Saliou Niang,22,28,28,22,0,0,,limited,limited_evidence_reined,年轻运动防守篮板前锋，原基础成熟度偏低
+2025,odurojo01,Josh Oduro,39,39,39,39,0,0,,limited,limited_evidence_reined,成熟内线终结篮板，属性基本合理
+2025,okanito01,Toby Okani,33,34,34,33,0,1,ft:0->23(+23),profile-based estimate,fringe_de_inflated,防守运动锋线，原罚球0过于极端
+2025,olbrila01,Lachlan Olbrich,32,36,35,32,0,0,,limited,limited_evidence_reined,成熟NBL内线策应技术，原耐力10及传球不足
+2025,omierno01,Norchad Omier,38,41,41,38,0,0,,profile-based estimate,fringe_de_inflated,大学顶级对抗篮板内线，保持身材限制
+2025,peavymi01,Micah Peavy,38,44,44,39,1,2,dnk:12->34(+22); fg:59->53(-6),profile-based estimate,fringe_de_inflated; mid_floor_restored,运动防守侧翼，原终结12及中投59失衡
+2025,pedulse01,Sean Pedulla,37,39,39,37,0,0,,profile-based estimate,fringe_de_inflated,成熟持球投射控卫，组织稍强
+2025,pendano01,Noah Penda,39,46,46,40,1,1,pss:36->44(+8),profile-based estimate,fringe_de_inflated,高大多功能防守策应侧翼，原传球与防守低估
+2025,peterta01,Taelon Peter,38,42,42,40,2,2,jmp:39->50(+11); dnk:31->42(+11),profile-based estimate,fringe_de_inflated,大学高效运动投射翼，原终结31偏低
+2025,poulajo01,John Poulakidas,34,36,36,35,1,2,dnk:43->35(-8); ft:21->62(+41),profile-based estimate,fringe_de_inflated,高水平接投射手，原罚球21不符合特点
+2025,poweldr01,Drake Powell,39,46,47,44,5,4,jmp:52->66(+14); endu:17->29(+12); dnk:49->52(+3); diq:40->44(+4),profile-based estimate,,运动防守侧翼，原耐力及防守不足
+2025,proctty01,Tyrese Proctor,38,44,44,39,1,1,dnk:25->35(+10),profile-based estimate,fringe_de_inflated,成熟投射挡拆后卫，原传控终结偏低
+2025,queende01,Derik Queen,52,53,53,54,2,5,stre:30->46(+16); ins:58->66(+8); fg:74->55(-19); oiq:61->57(-4); pss:47->56(+9),profile-based estimate,tov_spike_moderated,技术低位策应中锋，原力量30中投74失衡，保持运动限制
+2025,raynama01,Maxime Raynaud,48,51,51,49,1,5,endu:60->48(-12); dnk:43->50(+7); fg:83->57(-26); tp:31->46(+15); pss:40->42(+2),profile-based estimate,capped_endu_cut; mid_floor_restored,空间型高大得分中锋，原中投83与三分31及终结43失衡
+2025,reeseju01,Julian Reese,29,33,33,29,0,1,dnk:39->49(+10),profile-based estimate,fringe_de_inflated,大学篮板护框终结内线，原终结39偏低
+2025,richaja02,Jase Richardson,38,42,42,41,3,3,tp:53->60(+7); drb:46->52(+6); pss:38->45(+7),profile-based estimate,,年轻高效持球投射后卫，原传控和投射略低
+2025,richawi02,Will Richard,51,51,51,51,0,0,,profile-based estimate,,成熟3D翼，原防守投射相对合理
+2025,richmka01,Kadary Richmond,29,36,36,30,1,2,ins:45->31(-14); drb:40->49(+9),profile-based estimate,fringe_de_inflated,高大持球组织防守后卫，保持投射局限
+2025,rileywi01,Will Riley,32,36,36,33,1,4,fg:62->53(-9); diq:17->19(+2); drb:44->47(+3); pss:39->41(+2),profile-based estimate,,年轻持球得分侧翼，防守未成熟但原17偏低
+2025,ryanco01,Cormac Ryan,38,38,38,38,0,1,fg:66->56(-10),limited,limited_evidence_reined,成熟投射后卫，原中投66偏高
+2025,sallihu01,Hunter Sallis,32,38,38,33,1,1,tp:32->40(+8),profile-based estimate,fringe_de_inflated,大学持球攻击翼，有一定投射防守
+2025,sandeko01,Kobe Sanders,39,41,41,37,-2,1,endu:52->38(-14),profile-based estimate,fringe_de_inflated,高大组织得分翼，原耐力52及传控不足
+2025,sandfpa01,Payton Sandfort,35,38,38,36,1,1,tp:48->56(+8),profile-based estimate,fringe_de_inflated,高大移动接投翼，原三分48偏低
+2025,sarafbe01,Ben Saraf,39,42,42,41,2,3,fg:57->50(-7); drb:53->60(+7); pss:53->62(+9),profile-based estimate,,高大挡拆组织控卫，传控优势明确
+2025,searsma01,Mark Sears,33,37,37,34,1,1,jmp:38->45(+7),profile-based estimate,fringe_de_inflated,大学成熟持球投射控卫，保持身材局限
+2025,shulgma01,Max Shulga,38,40,40,38,0,0,,profile-based estimate,fringe_de_inflated,成熟挡拆投射组织后卫，原传球偏低
+2025,smallja01,Javon Small,39,43,45,40,1,1,spd:53->60(+7),profile-based estimate,fringe_de_inflated,成熟大学持球得分组织后卫，原传控不足
+2025,smithma02,Malachi Smith,38,38,38,38,0,0,,limited,limited_evidence_reined,成熟组织得分后卫，原结构可接受
+2025,sorbeth01,Thomas Sorber,37,45,45,43,6,4,endu:17->30(+13); dnk:48->53(+5); diq:38->48(+10); pss:39->41(+2),profile-based estimate,,强壮护框策应内线，原防守终结与耐力低估
+2025,telfoja01,Jahmyl Telfort,32,34,34,32,0,0,,profile-based estimate,fringe_de_inflated,强壮持球策应前锋，原控球29篮板36不足
+2025,thierad01,Adou Thiero,39,48,48,40,1,2,jmp:63->70(+7); dnk:61->67(+6),profile-based estimate,fringe_de_inflated,顶级运动防守强力突破翼，保留弱投射
+2025,tonjejo01,John Tonje,39,42,42,39,0,1,jmp:40->45(+5),profile-based estimate,fringe_de_inflated,成熟高效投射突破后卫，原控球偏低
+2025,tooheal01,Alex Toohey,32,36,36,32,0,0,,profile-based estimate,fringe_de_inflated,成熟度较高的NBL防守连接翼，原防守偏低
+2025,traorno01,Nolan Traoré,40,43,43,42,2,3,fg:58->48(-10); drb:50->61(+11); pss:51->63(+12),profile-based estimate,,速度型挡拆组织控卫，传控显著低估
+2025,watkija01,Jamir Watkins,39,46,46,39,0,0,,profile-based estimate,fringe_de_inflated,强壮防守持球连接翼，原力量和传控偏低
+2025,william01,Amari Williams,38,47,47,40,2,2,jmp:32->40(+8); pss:40->48(+8),profile-based estimate,fringe_de_inflated,强壮护框策应中锋，大学传球是核心特长
+2025,willilu01,Lucas Williamson,33,36,36,33,0,1,ft:23->37(+14),limited,limited_evidence_reined,成熟防守投射侧翼，原罚球23过低
+2025,wolfda01,Danny Wolf,38,47,47,43,5,4,tp:44->48(+4); diq:28->31(+3); drb:42->55(+13); pss:41->57(+16),profile-based estimate,,高大持球挡拆策应内线，传控是核心特长
+2025,yangha01,Yang Hansen,39,49,49,43,4,4,ins:50->57(+7); diq:22->28(+6); drb:34->42(+8); pss:45->58(+13),profile-based estimate,tov_spike_moderated,高大低位技术策应护框中锋，原传球防守明显不足
+2025,youngch01,Chris Youngblood,38,40,40,38,0,0,,profile-based estimate,fringe_de_inflated,成熟强壮接投后卫，原对抗投射略低
+2025,zikarro01,Rocco Zikarsky,23,30,30,24,1,1,jmp:38->46(+8),profile-based estimate,fringe_de_inflated,年轻长人护框空接内线，原耐力6防守15过低

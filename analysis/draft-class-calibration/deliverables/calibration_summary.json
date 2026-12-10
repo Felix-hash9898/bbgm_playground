@@ -1,0 +1,104 @@
+{
+  "version": "2018-2025-v1",
+  "totalPlayers": 918,
+  "modifiedPlayers": 703,
+  "totalAttributeChanges": 1934,
+  "classes": [
+    {
+      "year": 2018,
+      "players": 106,
+      "modifiedPlayers": 87,
+      "origMeanOvr": 41.2,
+      "v3MeanOvr": 43.54,
+      "finalMeanOvr": 42.17,
+      "origGe40": 47,
+      "finalGe40": 60,
+      "origGe50": 11,
+      "finalGe50": 12
+    },
+    {
+      "year": 2019,
+      "players": 138,
+      "modifiedPlayers": 109,
+      "origMeanOvr": 37.46,
+      "v3MeanOvr": 39.57,
+      "finalMeanOvr": 38.12,
+      "origGe40": 22,
+      "finalGe40": 44,
+      "origGe50": 6,
+      "finalGe50": 9
+    },
+    {
+      "year": 2020,
+      "players": 101,
+      "modifiedPlayers": 84,
+      "origMeanOvr": 38.85,
+      "v3MeanOvr": 41.2,
+      "finalMeanOvr": 39.95,
+      "origGe40": 23,
+      "finalGe40": 45,
+      "origGe50": 3,
+      "finalGe50": 6
+    },
+    {
+      "year": 2021,
+      "players": 141,
+      "modifiedPlayers": 114,
+      "origMeanOvr": 42.04,
+      "v3MeanOvr": 43.35,
+      "finalMeanOvr": 41.95,
+      "origGe40": 73,
+      "finalGe40": 78,
+      "origGe50": 18,
+      "finalGe50": 18
+    },
+    {
+      "year": 2022,
+      "players": 99,
+      "modifiedPlayers": 70,
+      "origMeanOvr": 37.43,
+      "v3MeanOvr": 40.94,
+      "finalMeanOvr": 38.66,
+      "origGe40": 25,
+      "finalGe40": 38,
+      "origGe50": 11,
+      "finalGe50": 12
+    },
+    {
+      "year": 2023,
+      "players": 109,
+      "modifiedPlayers": 76,
+      "origMeanOvr": 38.52,
+      "v3MeanOvr": 41.61,
+      "finalMeanOvr": 39.48,
+      "origGe40": 32,
+      "finalGe40": 40,
+      "origGe50": 12,
+      "finalGe50": 15
+    },
+    {
+      "year": 2024,
+      "players": 110,
+      "modifiedPlayers": 76,
+      "origMeanOvr": 37.26,
+      "v3MeanOvr": 41.13,
+      "finalMeanOvr": 38.68,
+      "origGe40": 26,
+      "finalGe40": 46,
+      "origGe50": 3,
+      "finalGe50": 8
+    },
+    {
+      "year": 2025,
+      "players": 114,
+      "modifiedPlayers": 87,
+      "origMeanOvr": 37.4,
+      "v3MeanOvr": 41.46,
+      "finalMeanOvr": 38.52,
+      "origGe40": 18,
+      "finalGe40": 39,
+      "origGe50": 8,
+      "finalGe50": 10
+    }
+  ]
+}
