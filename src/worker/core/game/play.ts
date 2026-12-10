@@ -48,6 +48,7 @@ import {
 } from "../season/getBasketballPlayoffDaysOff.ts";
 import { isTeamRosterOrderClean } from "../team/rosterAutoSort.basketball.ts";
 import { isStandardContract } from "../contracts/contractTwoWay.ts";
+import { consumeRestAfterGames } from "../team/restNextGame.ts";
 
 type GameDayPipeline = {
 	gidsKey: string;
@@ -408,6 +409,14 @@ const play = async (
 				gameToUi = maybeGameToUi;
 			}
 			gidsFinished.push(result.gid);
+		}
+
+		// A rest request covers only the team's next game, so it ends with this
+		// day's save (and survives if the day rolls back).
+		if (isSport("basketball")) {
+			await consumeRestAfterGames(
+				results.flatMap((result) => [result.team[0].id, result.team[1].id]),
+			);
 		}
 
 		// Delete finished games from schedule

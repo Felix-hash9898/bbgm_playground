@@ -3,6 +3,7 @@ import {
 	getBasketballOvrPercentiles,
 	generateBasketballAutoMinutes,
 	getBasketballGameAvailability,
+	getBasketballHonoredRestPids,
 	getBasketballMinutesOverrideContext,
 	getBasketballRosterMinutesPlan,
 	getBasketballRotationMinutes,
@@ -315,6 +316,55 @@ describe("basketball Dynamic minute plans", () => {
 				numPlayersOnCourt: 3,
 			}),
 			[true, true, true],
+		);
+	});
+
+	test("resting players sit out only while a full lineup remains", () => {
+		const players = [
+			{ pid: 1, injury: { gamesRemaining: 0 } },
+			{ pid: 2, injury: { gamesRemaining: 0 } },
+			{ pid: 3, injury: { gamesRemaining: 0 } },
+			{ pid: 4, injury: { gamesRemaining: 5 } },
+		];
+		const available = getBasketballGameAvailability({
+			players,
+			playThroughInjuries: 0,
+			numPlayersOnCourt: 2,
+			restingPids: new Set([1]),
+		});
+		assert.deepEqual(available, [false, true, true, false]);
+		assert.deepEqual(
+			[
+				...getBasketballHonoredRestPids({
+					players,
+					playThroughInjuries: 0,
+					available,
+					restingPids: new Set([1, 4]),
+				}),
+			],
+			[1],
+		);
+
+		// Honoring both requests would leave one player: both play.
+		assert.deepEqual(
+			getBasketballGameAvailability({
+				players,
+				playThroughInjuries: 0,
+				numPlayersOnCourt: 2,
+				restingPids: new Set([1, 2]),
+			}),
+			[true, true, true, false],
+		);
+
+		// Rest never makes an injured player play.
+		assert.deepEqual(
+			getBasketballGameAvailability({
+				players,
+				playThroughInjuries: 0,
+				numPlayersOnCourt: 3,
+				restingPids: new Set([1]),
+			}),
+			[true, true, true, false],
 		);
 	});
 

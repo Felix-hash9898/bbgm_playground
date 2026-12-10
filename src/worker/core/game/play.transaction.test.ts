@@ -704,3 +704,86 @@ test("a stale single-game playoff request cannot fall through and simulate anoth
 	expect(await idb.league.getAll("games")).toHaveLength(0);
 	expect(lock.get("gameSim")).toBe(false);
 });
+
+const restFirstUserPlayer = async () => {
+	const [starter] = (
+		await idb.cache.players.indexGetAll("playersByTid", 0)
+	).sort((a, b) => a.rosterOrder - b.rosterOrder);
+	const t = (await idb.cache.teams.get(0))!;
+	t.restNextGame = { season: g.get("season"), pids: [starter!.pid] };
+	await idb.cache.teams.put(t);
+	return { pid: starter!.pid, rotation: structuredClone(t.basketballRotation) };
+};
+
+test("a rested player sits out the next game without an injury, then the request ends", async () => {
+	prepareDay();
+	const { pid, rotation } = await restFirstUserPlayer();
+
+	await play(1, {});
+
+	const [game] = await idb.cache.games.getAll();
+	const boxPlayer = game!.teams
+		.flatMap((t: any) => t.players)
+		.find((p: any) => p.pid === pid);
+	expect(boxPlayer.rest).toBe(true);
+	expect(boxPlayer.min).toBe(0);
+	expect(boxPlayer.injury.gamesRemaining).toBe(0);
+	const userBox = game!.teams.find((t: any) => t.tid === 0);
+	const minutes = userBox.players.reduce((sum: number, p: any) => sum + p.min, 0);
+	expect(minutes).toBeGreaterThanOrEqual(240);
+
+	const p = (await idb.cache.players.get(pid))!;
+	expect(p.injury.gamesRemaining).toBe(0);
+	expect(p.injury.type).toBe("Healthy");
+	const t = (await idb.cache.teams.get(0))!;
+	expect(t.restNextGame).toBeUndefined();
+	expect(t.basketballRotation).toEqual(rotation);
+
+	// The next game uses the normal rotation again.
+	await play(1, {});
+	const second = (await idb.cache.games.getAll()).find(
+		(other) => other.gid !== game!.gid,
+	)!;
+	const again = second.teams
+		.flatMap((t: any) => t.players)
+		.find((p: any) => p.pid === pid);
+	expect(again.rest).toBeUndefined();
+});
+
+test("a rolled-back game day keeps the rest request for the retried game", async () => {
+	prepareDay();
+	const { pid } = await restFirstUserPlayer();
+	const database = idb.league;
+	let abort = true;
+	idb.league = new Proxy(database, {
+		get(target, key) {
+			if (key === "transaction") {
+				return (...args: any[]) => {
+					const tx = (database.transaction as any)(...args);
+					if (abort && args[1] === "readwrite") {
+						abort = false;
+						queueMicrotask(() =>
+							(unwrap(tx) as unknown as IDBTransaction).abort(),
+						);
+					}
+					return tx;
+				};
+			}
+			const value = Reflect.get(target, key);
+			return typeof value === "function" ? value.bind(target) : value;
+		},
+	});
+	await expect(play(1, {})).rejects.toThrow();
+	expect((await idb.cache.teams.get(0))!.restNextGame?.pids).toEqual([pid]);
+
+	await reopenCache();
+	expect((await idb.cache.teams.get(0))!.restNextGame?.pids).toEqual([pid]);
+	await play(1, {});
+	await reopenCache();
+	const [game] = await idb.cache.games.getAll();
+	const boxPlayer = game!.teams
+		.flatMap((t: any) => t.players)
+		.find((p: any) => p.pid === pid);
+	expect(boxPlayer.rest).toBe(true);
+	expect((await idb.cache.teams.get(0))!.restNextGame).toBeUndefined();
+});

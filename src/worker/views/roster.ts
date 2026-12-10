@@ -20,6 +20,7 @@ import {
 } from "../core/team/basketballMinutes.ts";
 import { getReadonlyRosterPositionPreview } from "./rosterPositionPreview.ts";
 import reconcileBasketballRotation from "../core/team/reconcileBasketballRotation.ts";
+import { getActiveRestPids } from "../core/team/restNextGame.ts";
 
 const sortByPos = (p: {
 	ratings: {
@@ -166,6 +167,7 @@ const updateRoster = async (
 					"keepRosterSorted",
 					"playThroughInjuries",
 					"basketballRotation",
+					"restNextGame",
 				],
 				seasonAttrs,
 				stats: ["pts", "oppPts", "gp"],
@@ -403,6 +405,7 @@ const updateRoster = async (
 							}),
 						);
 						const playoffs = g.get("phase") === PHASE.PLAYOFFS;
+						const restPids = getActiveRestPids(t);
 						const rotation = getBasketballRotationMinutes({
 							rotation: t.basketballRotation,
 							players: minutesPlayers,
@@ -432,6 +435,7 @@ const updateRoster = async (
 								players,
 								playThroughInjuries,
 								numPlayersOnCourt: g.get("numPlayersOnCourt"),
+								restingPids: restPids,
 							});
 							unavailablePids = players
 								.filter((_, index) => !available[index])
@@ -486,6 +490,8 @@ const updateRoster = async (
 								effective?.currentMinutesOverrideError,
 							unavailablePids,
 							required: 48 * g.get("numPlayersOnCourt"),
+							restPids: [...restPids],
+							canRest: g.get("phase") <= PHASE.PLAYOFFS,
 						};
 					})()
 				: undefined;

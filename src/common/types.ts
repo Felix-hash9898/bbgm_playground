@@ -1714,6 +1714,15 @@ export type Team = {
 	keepRosterSorted: boolean;
 	basketballRotation?: BasketballRotation;
 
+	/**
+	 * User-controlled basketball teams: players sitting out the team's next
+	 * game. Cleared when that game is saved; ignored after its season's games.
+	 */
+	restNextGame?: {
+		season: number;
+		pids: number[];
+	};
+
 	// [regular season, playoffs]
 	playThroughInjuries: [number, number];
 

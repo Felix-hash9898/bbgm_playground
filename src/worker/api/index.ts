@@ -176,12 +176,15 @@ import {
 	cleanupBasketballCurrentMinutesOverrideState,
 	currentMinutesOverrideContextMatches,
 	getBasketballGameAvailability,
+	getBasketballHonoredRestPids,
 	getBasketballMinutesOverrideContext,
 	getLeagueRotationOvrPercentiles,
 	validateBasketballCurrentMinutesState,
 	validateBasketballMinutes,
 } from "../core/team/basketballMinutes.ts";
 import reconcileBasketballRotation from "../core/team/reconcileBasketballRotation.ts";
+import { getActiveRestPids } from "../core/team/restNextGame.ts";
+import { getActualPlayThroughInjuries } from "../core/game/loadTeams.ts";
 
 const reconcileBasketballRotationAfterSigning = async () => {
 	try {
@@ -4771,6 +4774,82 @@ const updateBasketballNoInjuryMinutesIncrease = async ({
 	await toUI("realtimeUpdate", [["playerMovement", "team"]]);
 };
 
+/**
+ * Rest a player for the user's team's next game, or cancel that. Only the
+ * request is stored: the rotation plan is untouched, and the request is
+ * cleared once that game is saved.
+ */
+const setBasketballRestNextGame = async ({
+	tid,
+	pid,
+	rest,
+}: {
+	tid: number;
+	pid: number;
+	rest: boolean;
+}) => {
+	if (
+		!isSport("basketball") ||
+		g.get("spectator") ||
+		!g.get("userTids").includes(tid)
+	) {
+		throw new Error("You are not allowed to rest players on this team");
+	}
+	const [t, players] = await Promise.all([
+		idb.cache.teams.get(tid),
+		idb.cache.players.indexGetAll("playersByTid", tid),
+	]);
+	if (!t) {
+		throw new Error("Invalid tid");
+	}
+	const p = players.find((p) => p.pid === pid);
+	if (!p) {
+		throw new Error("Invalid pid for this team");
+	}
+
+	const restPids = getActiveRestPids(t);
+	if (rest) {
+		if (g.get("phase") > PHASE.PLAYOFFS) {
+			throw new Error("There is no game to rest for until next season");
+		}
+		restPids.add(pid);
+		const playoffs = g.get("phase") === PHASE.PLAYOFFS;
+		const playThroughInjuries =
+			getActualPlayThroughInjuries(t)[playoffs ? 1 : 0];
+		const numPlayersOnCourt = g.get("numPlayersOnCourt");
+		const available = getBasketballGameAvailability({
+			players,
+			playThroughInjuries,
+			numPlayersOnCourt,
+			restingPids: restPids,
+		});
+		const honored = getBasketballHonoredRestPids({
+			players,
+			playThroughInjuries,
+			available,
+			restingPids: restPids,
+		});
+		if (p.injury.gamesRemaining <= playThroughInjuries && !honored.has(pid)) {
+			throw new Error(
+				`Resting ${p.firstName} ${p.lastName} would leave fewer than ${numPlayersOnCourt} available players`,
+			);
+		}
+	} else {
+		restPids.delete(pid);
+	}
+
+	if (restPids.size > 0) {
+		t.restNextGame = {
+			season: g.get("season"),
+			pids: Array.from(restPids).sort((a, b) => a - b),
+		};
+	} else {
+		delete t.restNextGame;
+	}
+	await idb.cache.teams.put(t);
+	await toUI("realtimeUpdate", [["playerMovement", "team"]]);
+};
+
 const updateBasketballRotationProfile = async ({
 	tid,
 	rotationDepth,
@@ -6077,6 +6156,7 @@ export default {
 		updateBasketballMinutes,
 		updateBasketballCurrentMinutesOverride,
 		updateBasketballNoInjuryMinutesIncrease,
+		setBasketballRestNextGame,
 		updateBasketballRotationProfile,
 		updateBudget,
 		updateConfsDivs,

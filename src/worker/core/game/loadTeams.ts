@@ -18,6 +18,7 @@ import {
 import playThroughInjuriesFactor from "../../../common/playThroughInjuriesFactor.ts";
 import {
 	getBasketballGameAvailability,
+	getBasketballHonoredRestPids,
 	getBasketballOvrPercentiles,
 	getBasketballRotationPlayerInput,
 	getBasketballRotationMinutes,
@@ -25,6 +26,7 @@ import {
 	getLeagueRotationOvrPercentiles,
 } from "../team/basketballMinutes.ts";
 import reconcileBasketballRotation from "../team/reconcileBasketballRotation.ts";
+import { getActiveRestPids } from "../team/restNextGame.ts";
 
 const MAX_NUM_PLAYERS_PACE = 7;
 
@@ -142,6 +144,7 @@ export const processTeam = async (
 		playThroughInjuries: [number, number];
 		depth?: any;
 		basketballRotation?: BasketballRotation;
+		restNextGame?: { season: number; pids: number[] };
 		rotationOvrPercentiles?: ReadonlyMap<number, number>;
 	},
 	teamSeason: {
@@ -210,6 +213,28 @@ export const processTeam = async (
 
 	const actualPlayThroughInjuries = getActualPlayThroughInjuries(teamInput);
 
+	// Players the user rests this game. This is not an injury: they are only
+	// unavailable, so the rotation's injury coverage moves their minutes. Rest
+	// is dropped if it would leave too few players for a lineup.
+	const restingPids =
+		basketball && !isAiOrSpectator && !exhibitionGame && !allStarGame
+			? getActiveRestPids(teamInput)
+			: undefined;
+	const restedPids =
+		restingPids && restingPids.size > 0
+			? getBasketballHonoredRestPids({
+					players,
+					playThroughInjuries: actualPlayThroughInjuries[playoffs ? 1 : 0],
+					restingPids,
+					available: getBasketballGameAvailability({
+						players,
+						playThroughInjuries: actualPlayThroughInjuries[playoffs ? 1 : 0],
+						numPlayersOnCourt: g.get("numPlayersOnCourt"),
+						restingPids,
+					}),
+				})
+			: new Set<number>();
+
 	// Injury-adjusted ovr
 	const playersCurrent = new Array(players.length);
 	for (let i = 0; i < players.length; i++) {
@@ -242,13 +267,18 @@ export const processTeam = async (
 			},
 		};
 	}
-	const ovr = team.ovr(playersCurrent, {
-		accountForInjuredPlayers: {
-			numDaysInFuture: 0,
-			playThroughInjuries: actualPlayThroughInjuries,
+	const ovr = team.ovr(
+		restedPids.size > 0
+			? playersCurrent.filter((p) => !restedPids.has(p.pid))
+			: playersCurrent,
+		{
+			accountForInjuredPlayers: {
+				numDaysInFuture: 0,
+				playThroughInjuries: actualPlayThroughInjuries,
+			},
+			playoffs,
 		},
-		playoffs,
-	});
+	);
 
 	const t: any = {
 		id: teamInput.tid,
@@ -307,6 +337,12 @@ export const processTeam = async (
 			usageBias: p.usageBias ?? 1,
 			ovrs: rating.ovrs,
 		};
+
+		// A resting player sits out like an injured one, without any injury.
+		if (restedPids.has(p.pid)) {
+			p2.injured = true;
+			(p2 as typeof p2 & { resting?: true }).resting = true;
+		}
 
 		// Reset ptModifier for AI teams. This should not be necessary since it should always be 1, but let's be safe.
 		if (isAiOrSpectator) {
@@ -491,6 +527,7 @@ export const processTeam = async (
 			players,
 			playThroughInjuries,
 			numPlayersOnCourt: g.get("numPlayersOnCourt"),
+			restingPids,
 		});
 		const effective = getGameEffectiveBasketballMinutes({
 			playoffs,
@@ -529,7 +566,10 @@ export const processTeam = async (
 
 		let numPlayers = 0;
 		for (const p of t.player) {
-			if (p.injury.gamesRemaining === 0 || p.injury.playingThrough) {
+			if (
+				(p.injury.gamesRemaining === 0 || p.injury.playingThrough) &&
+				!p.resting
+			) {
 				numPlayers += 1;
 				t.pace += p.compositeRating.pace;
 
