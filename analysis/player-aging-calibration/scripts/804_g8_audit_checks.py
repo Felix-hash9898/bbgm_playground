@@ -18,6 +18,8 @@ on the 18 cells 2011/2016/2018 x seeds 11 29 47 63 71 89, against the real NBA w
   class5_min    the opening's own draft class (draft year = opening year): mean 82-game minutes over its first five
                 seasons, all picks (audit: OLD 4300/3624/3563, PD9U 3294/2560/2417, NBA 3562/3330/3128)
   class5_never  share of that class never reaching 750 minutes in those five seasons (2018: NBA 50%, OLD 49.5%, PD9U 64.6%)
+  keep3_<a> / exit3_<a>  1500-minute players at ages a..a+2: share with 1500+ / under 500 minutes three seasons later
+  share_<a>_<b> minute share of ages a-b
   young_hold    players <= 23 with 500+ minutes in the opening season: share with 750+ minutes in season 10 (2011,
                 2016) or 8 (2018) (audit: NBA 42/52/59%, OLD 56/54/59%, PD9U 81/68/79%)
   u22_share / o35_share  share of league minutes at age <= 22 / >= 35
@@ -101,8 +103,17 @@ def box_measures(d, keys):
     s = d.age.between(19, 23) & (d["min"] >= 1000) & (n3c["min"] >= 1000)
     a, b = (n3c.plays36 - d.plays36)[s], (n3c.tpar - d.tpar)[s]
     out["young_3p_corr"] = a.corr(b) if s.sum() >= 10 else np.nan
+    # 3-season retention of 1500-minute players by age (keep3: 1500+ again, exit3: under 500), within observed years
+    n3k = later(d, keys, 3, ["mp82"]).mp82.fillna(0)
+    last = d.groupby(keys).season.transform("max")
+    for lo, hi in ((21, 23), (24, 26), (27, 29), (30, 32), (33, 35)):
+        s = (d.mp82 >= 1500) & d.age.between(lo, hi) & (d.season + 3 <= last)
+        out[f"keep3_{lo}"] = (n3k[s] >= 1500).mean() if s.sum() >= 5 else np.nan
+        out[f"exit3_{lo}"] = (n3k[s] < 500).mean() if s.sum() >= 5 else np.nan
     # age structure
     tot = d.groupby(keys).mp82.sum()
+    for lo, hi in ((23, 26), (27, 30), (31, 34)):
+        out[f"share_{lo}_{hi}"] = (d[d.age.between(lo, hi)].groupby(keys).mp82.sum() / tot).mean()
     out["u22_share"] = (d[d.age <= 22].groupby(keys).mp82.sum() / tot).mean()
     out["o35_share"] = (d[d.age >= 35].groupby(keys).mp82.sum() / tot).mean()
     return out

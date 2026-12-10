@@ -45,6 +45,11 @@ def main(dirs):
     # the PD9U independent audits' acceptance checks (study 804), arms with full native columns only
     step("804_audit", "804_g8_audit_checks.py", [G8 / "audit_checks.csv", *[p for p in panels if "codex" not in str(p)]],
          {"G8_ARMS": os.environ.get("G8_AUDIT_ARMS", "OLD,PD9U,R8L,PX8d,PX8h")})
+    # full 15-ability careers of the 30 audited cases (study 805) and 20-season league drift (study 806)
+    step("805_case15", "805_g8_casebook15.py", [G8 / "case15", *[p for p in panels if "codex" not in str(p)]],
+         {"G8_CASE15_ARMS": os.environ.get("G8_CASE15_ARMS", "OLD,PD9U,PX8k")})
+    step("806_long", "806_g8_longrun.py", [G8 / "longrun.csv", *[p for p in panels if "codex" not in str(p)]],
+         {"G8_LONG_ARMS": os.environ.get("G8_LONG_ARMS", "OLD,PD9U,PX8k")})
     # real-player careers (study 722) for every arm on its cells: Playground / R8L / G8 arms on 12 cells, C4 on its 6
     cols = ["arm", "start", "seed", "slug", "season", "age", "min", "bpm", "ovr", "pot", "last_team"] + [
         f"r_{k}" for k in ["ins", "dnk", "ft", "fg", "tp", "oiq", "diq", "drb", "pss", "reb", "spd", "jmp", "stre", "endu"]]

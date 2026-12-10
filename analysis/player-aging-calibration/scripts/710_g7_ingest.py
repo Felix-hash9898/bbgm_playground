@@ -35,8 +35,8 @@ def check_cell(d: Path):
     assert not any(b["event"] in {"error", "failed"} for b in beats), f"heartbeat {d}"
     commit = (d / "source.txt").read_text().splitlines()[0]
     payload = B.read_payload(d / f"full__{start}__{arm}__{seed}.json.gz")
-    assert payload["selfTest"]["ok"] and payload["years"] == 10, f"self-test {d}"
-    assert [x["season"] for x in payload["snapshots"]] == list(range(int(start) + 1, int(start) + 11)), f"seasons {d}"
+    assert payload["selfTest"]["ok"] and payload["years"] == int(years) in (10, 20), f"self-test {d}"
+    assert [x["season"] for x in payload["snapshots"]] == list(range(int(start) + 1, int(start) + int(years) + 1)), f"seasons {d}"
     return payload, {"run": run, "arm": arm, "start": int(start), "seed": int(seed), "commit": commit}
 
 

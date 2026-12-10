@@ -655,7 +655,7 @@ test.runIf(Boolean(process.env.GROWTH_RD_OUT))(
 				Number.isInteger(seed) &&
 				seed > 0,
 		).toBe(true);
-		expect([0, 10].includes(years)).toBe(true);
+		expect([0, 10, 20].includes(years)).toBe(true);
 		if (years > 0) {
 			expect(
 				process.platform === "linux" && process.env.GITHUB_ACTIONS === "true",
