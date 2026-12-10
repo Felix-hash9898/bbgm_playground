@@ -246,3 +246,21 @@ The OLD holdout cells were also run in 48420932764, but the 42-cell panel alread
   - 3 / 180 worlds have a single-skill change of 40+;
   - best season BPM ≥ 15 in 3;
   - max OVR 82, in one world (Kawhi 201171, 57 → 82). This is a rare tail.
+
+## 8. Long-run validation, Official holdout, 15-ability casebook (runs 48436385442, 48439674146, 48442049553)
+
+- **20-season runs.** OLD, PD9U and PX8k, 2011 and 2018 openings, seeds 93 and 97. In the harness, `GROWTH_RD_YEARS` now accepts 20, and the ingest accepts 10 or 20.
+  - All three versions age: by seasons 16–20 the minute-weighted mean age is 28.6 / 29.7 / 29.6 (NBA 27.1–27.6), and the 33+ share is .19 / .26 / .27.
+  - Draft prospects' rookie-season OVR falls the same way in every version: 44.1 → 37.3, 43.4 → 36.2 and 43.9 → 37.1. Rookie ratings are fixed by the frozen generator and the shared pre-draft path, so the driver is outside Growth. OLD's smaller drift comes from its unrealistically fast veteran collapse.
+- **Rookie standing (804 additions).**
+  - First-round rookies' OVR is about 50 in all versions.
+  - The team's 8th man is OVR 52.2 under Official, 54.1 under OLD and 54.0 under PX8k.
+  - Official's NBA-level rookie minutes come with veterans collapsing (vet_stay .27–.31).
+  - PX8k's 3-year retention of 1500-minute players is about .06 above post-2010 NBA at 21–32 and slightly below at 33+.
+- **Persistence check.** NBA 2-year BPM changes are negatively autocorrelated (−.35 to −.38), and the 4-year sd is 2.1, below PD9U's 2.5 and OLD's 3.4. That gives no evidence for a persistent individual-aging factor, so none is added.
+- **15-ability casebook (study 805).**
+  - 30 cases × 3 versions × 6 worlds, 524 careers. Read in full: PX8k, at least 2 worlds per player. The rest are scanned.
+  - PX8k has 19 / 1 single-year skill drops of 3+ / 5+ before 30, against OLD 295 / 0 and PD9U 635 / 353.
+  - Learning is lumpy: about half of skill-years don't move, 37% of seasons at 24–29 are fully quiet, and 21–23 bursts (4+ skills +8) occur at .109 vs OLD .084.
+  - Veterans keep their skills while losing athleticism.
+  - No skill-direction transitions (Lopez, Giannis, Collins).
