@@ -254,12 +254,30 @@ type PXSpec = {
 	// 8 non-reading skills (before this year), clipped to +-spec_clip
 	spec_learn?: number[];
 	spec_clip?: number;
+	// PX9 (scripts/812_g9_px9.py): foundation - learning shift per 10 points a skill lies below the weighted mean of
+	// its related ratings (found[k]), clipped to +-found_clip; physical erosion - extra regression of a skill equal to
+	// phys_link[k].c times the player's physical decline this year (mean change of phys_link[k].keys, if negative).
+	// No extra random draws: PX8 specs run bit-identically.
+	found?: Record<string, { keys: RatingKey[]; w: number[]; off?: number }>;
+	found_learn?: number[];
+	found_clip?: number;
+	phys_link?: Record<string, { keys: Key[]; c: number }>;
+	// found[k].off is added to the foundation (the population's usual gap); found_steady: the foundation is learned as
+	// steady practice outside the learning draw, max(0, practice + found_learn * clip(max(0, F - r) / 10)) a year,
+	// instead of shifting the draw's location (two-sided)
+	found_steady?: boolean;
+	practice?: number[];
 };
 const PHYS_KEYS: Key[] = ["stre", "spd", "jmp", "endu"];
 const developPX = (ratings: PlayerRatings, age: number, coachingLevel: number) => {
 	const P = spec as unknown as PXSpec;
 	growHeight(ratings, age);
 	const ce = coachingEffect(coachingLevel);
+	// the rating row before this offseason (foundation and physical erosion read it; hgt after growHeight, as Python)
+	const before: Record<string, number> = {};
+	for (const key of ["hgt", ...P.skills, ...PHYS_KEYS] as RatingKey[]) {
+		before[key] = ratings[key];
+	}
 	for (const key of PHYS_KEYS) {
 		let m = interp(age, P.phys[key]!.mean);
 		m *= 1 + (m > 0 ? 1 : -1) * ce;
@@ -289,14 +307,38 @@ const developPX = (ratings: PlayerRatings, age: number, coachingLevel: number) =
 			key === "oiq" || key === "diq"
 				? 0
 				: iqShift + lam * Math.min(sc, Math.max(-sc, (ratings[key] - own) / 10));
+		let shF = 0;
+		const fd = P.found?.[key];
+		if (fd && P.found_learn) {
+			let F = 0;
+			let W = 0;
+			fd.keys.forEach((r, q) => {
+				F += fd.w[q]! * before[r]!;
+				W += fd.w[q]!;
+			});
+			const fc = P.found_clip ?? 2;
+			const gap = (F / W + (fd.off ?? 0) - before[key]!) / 10;
+			shF = interp(age, P.found_learn) * Math.min(fc, Math.max(P.found_steady ? 0 : -fc, gap));
+		}
 		const e = kap * cc + gam * g[P.group[j]!]! + Math.sqrt(1 - gam * gam - kap * kap) * clip3(random.realGauss(0, 1));
-		let L = Math.max(0, interp(age, P.a[key]!) + sh + interp(age, P.sigma[key]!) * e) * M * (1 + ce);
+		let L =
+			Math.max(0, interp(age, P.a[key]!) + sh + (P.found_steady ? 0 : shF) + interp(age, P.sigma[key]!) * e) *
+			M *
+			(1 + ce);
+		if (P.found_steady || P.practice) {
+			L += Math.max(0, (P.practice ? interp(age, P.practice) : 0) + (P.found_steady ? shF : 0)) * (1 + ce);
+		}
 		if (P.lcap) {
 			const cap = interp(age, P.lcap) * (key === "oiq" || key === "diq" ? (P.iq_cap_scale ?? 1.2) : 1);
 			L = cap * Math.tanh(L / cap);
 		}
 		const v = mu * d + Math.sqrt(1 - mu * mu) * clip3(random.realGauss(0, 1));
-		const R = Math.max(0, interp(age, P.rho[key]!) + interp(age, P.tau[key]!) * v) * (1 - ce);
+		let R = Math.max(0, interp(age, P.rho[key]!) + interp(age, P.tau[key]!) * v) * (1 - ce);
+		const pl = P.phys_link?.[key];
+		if (pl) {
+			const dp = pl.keys.reduce((s, p) => s + ratings[p] - before[p]!, 0) / pl.keys.length;
+			R += pl.c * Math.max(0, -dp);
+		}
 		ratings[key] = limitRating(Math.floor(ratings[key] + L - R + Math.random()));
 	});
 };
