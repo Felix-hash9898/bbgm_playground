@@ -31,6 +31,25 @@ def smooth_px8k():
     return out
 
 
+def smooth_px8k_from(first=23):
+    """PX8k's realised means kept as they are up to first-1 (rookie and early-career reading is another study's);
+    from `first` on a 5-year moving average with the first..35 total kept (the 23 -> 24 and 27 -> 28 breaks go)."""
+    m = pd.read_csv(ROOT / "results/g9/px8k_means.csv", index_col=0)
+    m.index = m.index.astype(int)
+    full = m.reindex(KNOTS).interpolate(limit_direction="both")
+    out = {}
+    for k in SKILLS:
+        y = full[k].to_numpy()
+        pad = np.concatenate([[y[0]] * 2, y, [y[-1]] * 2])
+        s = np.convolve(pad, np.ones(5) / 5, mode="valid")
+        sel = [i for i, a in enumerate(KNOTS) if first <= a <= 35]
+        s[sel] += (y[sel].sum() - s[sel].sum()) / len(sel)
+        keep = [i for i, a in enumerate(KNOTS) if a < first]
+        s[keep] = y[keep]
+        out[k] = [float(v) for v in s]
+    return out
+
+
 def shifted(base, adj):
     """adj: {skill: {age: shift}} anchors, linear between, 0 outside the given range unless anchored."""
     out = {k: list(v) for k, v in base.items()}
@@ -131,6 +150,21 @@ def define(adj=None):
     # evidence means + one-sided foundation in place of strength and reading learning (study 815 D: closest to the
     # NBA on FT -> 3PA growth and on the reversion of strong channels; no strength is held back)
     VARIANTS["PX9x"] = (T4, {**VARIANTS["PX9fl"][1], "found_one_sided": True, "calib_a_until": 27})
+    # final form: no change at <= 22 (rookie reading is another study; the young shift's support was mostly usage,
+    # i.e. role), smooth from 23, and only the shifts that the causal inverse keeps without the usage channels:
+    # reading still grows through 25, veterans keep touch / reading / positioning / rebounding, rim finishing erodes,
+    # range keeps growing.  Handle and passing as PX8k smooth.
+    ADJ4 = {"dnk": {23: 0.0, 26: -0.3, 29: -0.6, 33: -0.4, 38: -0.2},
+            "ft": {27: 0.0, 30: 0.3, 38: 0.3},
+            "tp": {23: 0.0, 26: 0.2, 29: 0.4, 38: 0.4},
+            "oiq": {22: 0.0, 24: 0.5, 26: 0.0, 28: 0.0, 31: 0.3, 38: 0.3},
+            "diq": {22: 0.0, 24: 0.3, 27: 0.0, 30: 0.3, 38: 0.3},
+            "drb": {22: 0.0, 24: 0.3, 26: 0.3, 29: 0.0, 38: 0.0},
+            "pss": {23: 0.0, 26: -0.15, 32: -0.15, 36: 0.0},
+            "reb": {28: 0.0, 31: 0.4, 38: 0.4}}
+    T5 = shifted(smooth_px8k_from(23), ADJ4)
+    VARIANTS["PX9y"] = (T5, {**VARIANTS["PX9fl"][1], "found_one_sided": True, "calib_a_until": 27})
+    VARIANTS["PX9z"] = (T5, {"spec_learn": Z, "iq_learn": Z, "calib_a_until": 27})
     return VARIANTS
 
 
