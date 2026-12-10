@@ -168,3 +168,12 @@ export const goto = async (page, url) => {
 	await waitSaved(page);
 	await page.goto(url);
 };
+
+/** Wait until no game simulation or phase change is running (any phase). */
+export const waitNotBusy = (page, timeout = 600000) =>
+	pollWorker(
+		page,
+		`console.log(String(!bbgm.lock.get("gameSim") && !bbgm.lock.get("newPhase")))`,
+		(out) => out === "true",
+		timeout,
+	);

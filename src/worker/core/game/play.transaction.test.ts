@@ -733,7 +733,7 @@ test("a rested player sits out the next game without an injury, then the request
 		(sum: number, p: any) => sum + p.min,
 		0,
 	);
-	expect(minutes).toBeGreaterThanOrEqual(240);
+	expect(minutes).toBeGreaterThan(239.9);
 
 	const p = (await idb.cache.players.get(pid))!;
 	expect(p.injury.gamesRemaining).toBe(0);

@@ -19,6 +19,7 @@ import {
 	toWorker,
 	w,
 	waitIdle,
+	waitNotBusy,
 	waitSaved,
 	wJson,
 } from "./lib.mjs";
@@ -52,7 +53,8 @@ const advanceToPreseason = async (page, fromSeason) => {
 		} else {
 			await toWorker(page, "playMenu", action);
 		}
-		await waitIdle(page);
+		// The status text is not "Idle" in free agency ("30 days left")
+		await waitNotBusy(page);
 	}
 	throw new Error("Did not reach the next preseason");
 };
