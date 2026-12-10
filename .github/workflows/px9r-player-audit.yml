@@ -1,0 +1,86 @@
+name: "PX9r independent player-experience audit (new seeds 37/59, real and fantasy-draft openings)"
+
+on:
+  push:
+    branches: [research/bbgm-growth-px9r-player-audit-20261210]
+    paths:
+      - .github/workflows/px9r-player-audit.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  HUSKY: "0"
+  STUDY: analysis/player-aging-calibration
+  PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+
+jobs:
+  league:
+    if: ${{ github.event.repository.private == false }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        arm: [PX9r, PX8k, OLD]
+        cell:
+          - { start: 2011, seed: 201137, fantasy: "0" }
+          - { start: 2011, seed: 201159, fantasy: "0" }
+          - { start: 2016, seed: 201637, fantasy: "0" }
+          - { start: 2016, seed: 201659, fantasy: "0" }
+          - { start: 2018, seed: 201837, fantasy: "0" }
+          - { start: 2018, seed: 201859, fantasy: "0" }
+          - { start: 2011, seed: 201137, fantasy: "1" }
+          - { start: 2018, seed: 201837, fantasy: "1" }
+          - { start: 2018, seed: 201859, fantasy: "1" }
+    env:
+      GROWTH_RD_ARM: ${{ matrix.arm }}
+      GROWTH_RD_START: ${{ matrix.cell.start }}
+      GROWTH_RD_SEED: ${{ matrix.cell.seed }}
+      GROWTH_RD_YEARS: 10
+      GROWTH_AUDIT_OPENING: candidate
+      GROWTH_AUDIT_FANTASY: ${{ matrix.cell.fantasy }}
+      GROWTH_RD_OUT: ${{ github.workspace }}/league-result
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.33.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24.14.0"
+      - run: |
+          pnpm install --frozen-lockfile
+          node --run pre-test
+      - name: Select the candidate in the transient checkout
+        if: matrix.arm != 'OLD'
+        run: |
+          set -euo pipefail
+          development=src/worker/core/player
+          cp "$development/developSeason.basketball.ts" "$development/growthAuditOld.basketball.ts"
+          cp "$STUDY/cloud/pd/developSeason.pd.basketball.ts" "$development/growthAuditPD9U.basketball.ts"
+          cp "$STUDY/cloud/pd/pd9u-audit-adapter.ts" "$development/developSeason.basketball.ts"
+          cp "$STUDY/cloud/pd/develop.pd.ts" "$development/develop.ts"
+          cp "$STUDY/cloud/pd/${GROWTH_RD_ARM}.json" "$development/growthPD.basketball.json"
+          cp "$STUDY/cloud/pd/NONE.json" "$development/entryPD.basketball.json"
+          cp "$STUDY/cloud/pd/NONEG.json" "$development/genPD.basketball.json"
+          echo "GROWTH_RD_SPEC=$PWD/$STUDY/cloud/pd/${GROWTH_RD_ARM}.json" >> "$GITHUB_ENV"
+      - name: Run the native basketball worker
+        run: |
+          set -euo pipefail
+          mkdir -p "$GROWTH_RD_OUT"
+          git rev-parse HEAD HEAD:src > "$GROWTH_RD_OUT/source.txt"
+          sha256sum src/worker/core/player/{develop,developSeason.basketball}.ts >> "$GROWTH_RD_OUT/source.txt"
+          printf '%s\n' "$GITHUB_RUN_ID" "$GROWTH_RD_ARM" "$GROWTH_RD_START" "$GROWTH_RD_SEED" "$GROWTH_RD_YEARS" "$GROWTH_AUDIT_OPENING" "$GROWTH_AUDIT_FANTASY" > "$GROWTH_RD_OUT/cell.txt"
+          node --expose-gc node_modules/vitest/vitest.mjs run --project basketball --maxWorkers=1 --no-file-parallelism \
+            "$STUDY/cloud/px9r_audit/player-audit.test.ts" 2>&1 | tee "$GROWTH_RD_OUT/vitest.log"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ matrix.cell.fantasy == '1' && 'fd' || 'real' }}__${{ matrix.arm }}__${{ matrix.cell.start }}__${{ matrix.cell.seed }}
+          path: league-result
+          retention-days: 30
