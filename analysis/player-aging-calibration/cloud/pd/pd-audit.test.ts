@@ -25,6 +25,9 @@ import { Cache, connectLeague, idb } from "../../../../src/worker/db/index.ts";
 import { g, helpers, local, lock } from "../../../../src/worker/util/index.ts";
 import { getDefaultSettings } from "../../../../src/worker/views/newLeague.ts";
 import developSeasonBasketball from "../../../../src/worker/core/player/developSeason.basketball.ts";
+import loadTeams from "../../../../src/worker/core/game/loadTeams.ts";
+import GameSim from "../../../../src/worker/core/GameSim.basketball/index.ts";
+import { team as teamCore } from "../../../../src/worker/core/index.ts";
 
 const skills = [
 	"hgt",
@@ -191,6 +194,120 @@ function pairedRandom(seed: number) {
 		n ^= n + Math.imul(n ^ (n >>> 7), n | 61);
 		return ((n ^ (n >>> 14)) >>> 0) / 4294967296;
 	};
+}
+
+// ---------------------------------------------------------------- study 814: fixed-input GameSim interventions
+// On the opening league (regular season, day 1): every intervention changes the ratings of a random half of the
+// rostered players, re-sorts rosters and reloads teams as the game does, then replays the same schedule of games with
+// the same random numbers as the untouched baseline (common random numbers, no injuries). The own-player effect is
+// treated minus control of (intervened - baseline) box stats; teammates and opponents adapt as they would in play.
+const R15 = ["hgt", "stre", "spd", "jmp", "endu", "ins", "dnk", "ft", "fg", "tp", "oiq", "diq", "drb", "pss", "reb"] as const;
+const STAT_KEYS = ["min", "pts", "fg", "fga", "fgAtRim", "fgaAtRim", "fgLowPost", "fgaLowPost", "fgMidRange", "fgaMidRange",
+	"tp", "tpa", "ft", "fta", "orb", "drb", "ast", "tov", "stl", "blk", "pf", "pm"] as const;
+function interventions() {
+	const list: { name: string; d: Record<string, number> }[] = [];
+	for (const k of R15) {
+		list.push({ name: `${k}+8`, d: { [k]: 8 } }, { name: `${k}-8`, d: { [k]: -8 } });
+	}
+	// five years of the verified physical path at 31-35 (PX8k = R8L means), and of PX8k's own skill change there
+	const phys5 = { stre: -1.5, spd: -7.5, jmp: -5, endu: -10 };
+	const skill5 = { ins: -1.7, dnk: -3.2, ft: -1.4, fg: -1.6, tp: -2.0, oiq: -3.9, diq: -1.4, drb: -2.1, pss: -2.3, reb: -2.4 };
+	list.push({ name: "phys5", d: phys5 }, { name: "skill5", d: skill5 }, { name: "phys5+skill5", d: { ...phys5, ...skill5 } });
+	return list;
+}
+async function interventionStudy(out: string, seed: number, start: number) {
+	const rounds = Number(process.env.GROWTH_INTERVENE_ROUNDS ?? 60);
+	const players = (await idb.cache.players.indexGetAll("playersByTid", [0, Infinity])) as any[];
+	const tids = [...new Set(players.map((p) => p.tid))].sort((x, y) => x - y);
+	const original = new Map(players.map((p) => [p.pid, { ...p.ratings.at(-1) }]));
+	const rng = pairedRandom(7000 + seed);
+	const schedule: [number, number][] = [];
+	for (let r = 0; r < rounds; r++) {
+		const order = [...tids];
+		for (let i = order.length - 1; i > 0; i--) {
+			const j = Math.floor(rng() * (i + 1));
+			[order[i], order[j]] = [order[j]!, order[i]!];
+		}
+		for (let i = 0; i + 1 < order.length; i += 2) {
+			schedule.push([order[i]!, order[i + 1]!]);
+		}
+	}
+	const sortAll = async () => {
+		for (const tid of tids) {
+			await teamCore.rosterAutoSort(tid);
+		}
+	};
+	const setRatings = async (delta: Record<string, number> | undefined, treated: Set<number>) => {
+		for (const p of players) {
+			const r = p.ratings.at(-1);
+			Object.assign(r, original.get(p.pid));
+			if (delta && treated.has(p.pid)) {
+				for (const [k, v] of Object.entries(delta)) {
+					r[k] = helpers.bound(Math.round(original.get(p.pid)![k] + v), 0, 100);
+				}
+				r.ovr = player.ovr(r);
+				r.skills = player.skills(r);
+			}
+			await idb.cache.players.put(p);
+		}
+		await sortAll();
+	};
+	const runAll = async () => {
+		Math.random = pairedRandom(8000 + seed);
+		const teams = await loadTeams(tids, {} as never);
+		const sums = new Map<number, number[]>();
+		schedule.forEach(([a, b], gi) => {
+			Math.random = pairedRandom(100000 * seed + gi);
+			const res = new GameSim({
+				gid: gi,
+				day: 1,
+				teams: [structuredClone(teams[a]), structuredClone(teams[b])] as never,
+				doPlayByPlay: false,
+				homeCourtFactor: 1,
+				allStarGame: false,
+				baseInjuryRate: 0,
+				neutralSite: true,
+			}).run();
+			for (const tm of res.team as any[]) {
+				for (const pl of tm.player) {
+					const row = sums.get(pl.id) ?? new Array(STAT_KEYS.length + 1).fill(0);
+					STAT_KEYS.forEach((k, i) => {
+						row[i] += pl.stat[k] ?? 0;
+					});
+					row[STAT_KEYS.length] += pl.stat.min > 0 ? 1 : 0;
+					sums.set(pl.id, row);
+				}
+			}
+		});
+		return Object.fromEntries(sums);
+	};
+	await setRatings(undefined, new Set());
+	const t0 = Date.now();
+	const base = await runAll();
+	const baseSeconds = (Date.now() - t0) / 1000;
+	const results = [];
+	for (const [i, iv] of interventions().entries()) {
+		const pick = pairedRandom(9000 + 31 * seed + i);
+		const treated = new Set(players.filter(() => pick() < 0.5).map((p) => p.pid));
+		await setRatings(iv.d, treated);
+		results.push({ ...iv, treated: [...treated], sums: await runAll() });
+	}
+	await setRatings(undefined, new Set());
+	const payload = {
+		start,
+		seed,
+		rounds,
+		games: schedule.length,
+		baseSeconds,
+		statKeys: [...STAT_KEYS, "gp"],
+		players: players.map((p) => ({
+			pid: p.pid, tid: p.tid, slug: p.srID, age: g.get("season") - p.born.year, pos: original.get(p.pid)!.pos,
+			ovr: original.get(p.pid)!.ovr, ratings: Object.fromEntries(R15.map((k) => [k, original.get(p.pid)![k]])),
+		})),
+		base,
+		results,
+	};
+	writeFileSync(join(out, `intervene__${start}__${seed}.json.gz`), gzipSync(JSON.stringify(payload)), { flag: "wx" });
 }
 
 async function open(start: number, lid: number) {
@@ -721,6 +838,10 @@ test.runIf(Boolean(process.env.GROWTH_RD_OUT))(
 			Math.random = pairedRandom(2000 + seed);
 			if (years === 0) {
 				await phase.newPhase(PHASE.REGULAR_SEASON, {});
+				if (process.env.GROWTH_INTERVENE) {
+					await interventionStudy(out, seed, start);
+					return;
+				}
 				await game.play(1, {});
 				const games = await idb.cache.games.getAll();
 				expect(games.length).toBeGreaterThan(0);
