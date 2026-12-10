@@ -165,6 +165,13 @@ def define(adj=None):
     T5 = shifted(smooth_px8k_from(23), ADJ4)
     VARIANTS["PX9y"] = (T5, {**VARIANTS["PX9fl"][1], "found_one_sided": True, "calib_a_until": 27})
     VARIANTS["PX9z"] = (T5, {"spec_learn": Z, "iq_learn": Z, "calib_a_until": 27})
+    # mechanism ablation on the final means (dose response): PX8k's strength and reading learning at full (q) and half
+    # (r) strength; z is zero.  Question: do these mechanisms make the long-run stars, and at what cost in realism?
+    import json as _json
+    _px8k = _json.loads((ROOT / "cloud/pd/PX8k.json").read_text())
+    VARIANTS["PX9q"] = (T5, {"calib_a_until": 27})
+    VARIANTS["PX9r"] = (T5, {"spec_learn": [0.5 * v for v in _px8k["spec_learn"]],
+                             "iq_learn": [0.5 * v for v in _px8k["iq_learn"]], "calib_a_until": 27})
     return VARIANTS
 
 
