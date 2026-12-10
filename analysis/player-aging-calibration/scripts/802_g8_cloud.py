@@ -53,6 +53,10 @@ def main(dirs):
          {"G8_CASE15_ARMS": os.environ.get("G8_CASE15_ARMS", "OLD,PD9U,PX8k")})
     step("806_long", "806_g8_longrun.py", [G8 / "longrun.csv", *[p for p in panels if "codex" not in str(p)]],
          {"G8_LONG_ARMS": os.environ.get("G8_LONG_ARMS", "OLD,PD9U,PX8k")})
+    # how skills are learned, kept and lost (study 810, G9): the 10-year cells of every arm, NBA beside them
+    cells = os.environ.get("G9_CELLS") or ",".join(f"{y}:{y}{s}" for y in (2011, 2016, 2018) for s in (11, 29, 47, 63, 71, 89))
+    step("810_skill", "810_g9_skill_audit.py", [G8 / "g9_skill", *[p for p in panels if "codex" not in str(p)]],
+         {"G9_ARMS": os.environ.get("G9_ARMS", "OLD,PD9U,R8L,PX8d,PX8h,PX8k,PX8kY,OFF"), "G9_CELLS": cells})
     # real-player careers (study 722) for every arm on its cells: Playground / R8L / G8 arms on 12 cells, C4 on its 6
     if os.environ.get("G8_ONLY") and "722_cases" not in os.environ["G8_ONLY"].split(","):
         return

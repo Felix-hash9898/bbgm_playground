@@ -19,6 +19,7 @@ env:
   G8_CASE15_ARMS: OLD,PD9U,PX8k
   G8_LONG_ARMS: OLD,PD9U,PX8k
   G8_AUDIT_ARMS: OLD,PD9U,R8L,OFF,PX8h,PX8k,PX8kY
+  G8_ONLY: 810_skill
 
 jobs:
   analysis:
@@ -69,3 +70,4 @@ jobs:
             ${{ env.STUDY }}/results/g8/*.md
             ${{ env.STUDY }}/results/g8/cloud_logs/
             ${{ env.STUDY }}/results/g8/case15/
+            ${{ env.STUDY }}/results/g8/g9_skill/
