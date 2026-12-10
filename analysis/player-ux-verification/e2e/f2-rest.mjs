@@ -139,7 +139,18 @@ try {
 		starter.name,
 	);
 
-	// Still there after a reload
+	// Still there after a reload, once autosave has written it (every
+	// change in the app is saved that way, within a few seconds)
+	await page.waitForFunction(
+		async () =>
+			(await window.bbgm.toWorker(
+				"main",
+				"evalOnWorker",
+				"console.log(String(bbgm.idb.cache._dirty))",
+			)) === "false",
+		null,
+		{ polling: 500, timeout: 30000 },
+	);
 	await page.reload();
 	await restButton(page, starter.name).waitFor();
 	check(

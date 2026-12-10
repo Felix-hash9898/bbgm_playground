@@ -728,8 +728,11 @@ test("a rested player sits out the next game without an injury, then the request
 	expect(boxPlayer.rest).toBe(true);
 	expect(boxPlayer.min).toBe(0);
 	expect(boxPlayer.injury.gamesRemaining).toBe(0);
-	const userBox = game!.teams.find((t: any) => t.tid === 0);
-	const minutes = userBox.players.reduce((sum: number, p: any) => sum + p.min, 0);
+	const userBox = game!.teams.find((t: any) => t.tid === 0)!;
+	const minutes = userBox.players.reduce(
+		(sum: number, p: any) => sum + p.min,
+		0,
+	);
 	expect(minutes).toBeGreaterThanOrEqual(240);
 
 	const p = (await idb.cache.players.get(pid))!;
@@ -753,6 +756,11 @@ test("a rested player sits out the next game without an injury, then the request
 test("a rolled-back game day keeps the rest request for the retried game", async () => {
 	prepareDay();
 	const { pid } = await restFirstUserPlayer();
+	// Saved like any roster change (autosave) before the day starts
+	await idb.cache.flush(undefined, {
+		league: idb.league,
+		updateLastPlayed: false,
+	});
 	const database = idb.league;
 	let abort = true;
 	idb.league = new Proxy(database, {
