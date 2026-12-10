@@ -141,6 +141,29 @@ def part_b(s, r, out):
           "   (the middle age of the four seasons by band)")
     for b in ["<=24", "25-28", "29-32"]:
         print(f"\n-- band {b}\n" + B[B.band == b].pivot(index="ch", columns="arm", values="lag2").round(3).to_string())
+    # shape of single-year changes, ages 22-29, both seasons 1500+ minutes: if skills grow in rare big steps the box
+    # changes have heavier tails (kurtosis, share beyond 2.5 sd) than if they grow in many small steps; the noise of a
+    # season's box line is about normal in both worlds
+    big = d[d.mp82 >= 1500]
+    v = big.merge(big[["key", "season"] + chs].assign(season=lambda q: q.season - 1), on=["key", "season"], suffixes=("", "_n"))
+    v = v[v.age.between(22, 29)]
+    rows = []
+    for c in chs:
+        for arm, q in v.groupby("arm"):
+            x = (q[c + "_n"] - q[c]).dropna()
+            if len(x) < 200:
+                continue
+            z = (x - x.mean()) / x.std()
+            rows.append(dict(ch=c, arm=arm, n=len(x), kurt=float((z ** 4).mean() - 3), tail25=float((z.abs() > 2.5).mean()),
+                             up2=float((z > 2).mean()), dn2=float((z < -2).mean())))
+    K = pd.DataFrame(rows)
+    K.to_csv(out / "traj_change_shape.csv", index=False)
+    print("\n== B  shape of single-year box changes, ages 22-29, 1500+ minutes both seasons: excess kurtosis (0 = normal)\n"
+          + K.pivot(index="ch", columns="arm", values="kurt").round(2).to_string())
+    print("\n   share beyond 2.5 sd (normal 0.012)\n" + K.pivot(index="ch", columns="arm", values="tail25").round(3).to_string())
+    print("\n   share above +2 sd / below -2 sd (normal 0.023 each)\n"
+          + K.pivot(index="ch", columns="arm", values="up2").round(3).to_string() + "\n"
+          + K.pivot(index="ch", columns="arm", values="dn2").round(3).to_string())
     # multi-year bpm shapes: 4 consecutive 1000+ minute seasons from age a
     # each arm's own 1-year bpm change sd: the shapes are compared free of the bpm scale
     sd = (w.bpm_1 - w.bpm).groupby(w.arm).transform("std")
