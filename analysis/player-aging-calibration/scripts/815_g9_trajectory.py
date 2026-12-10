@@ -246,6 +246,46 @@ def part_d(s, r, out):
     print("\n   SE\n" + T.pivot_table(index=["test", "band"], columns="arm", values="se", observed=True).round(3).to_string())
 
 
+def part_e(s, r, out):
+    """The purest skill window: free-throw percentage depends on the ft rating alone in GameSim, and its season
+    noise is binomial.  Yearly change of FT% for players with 150+ FTA in both seasons, by age: true-skill change
+    variance = var(change) - mean binomial variance; its excess kurtosis from the 4th cumulant (binomial noise adds
+    about none at these counts): large = skill moves in rare big steps, 0 = normal, < 0 = even small steps.
+    Lag-2 (disjoint seasons) correlation of changes: persistence of a shooter's development direction."""
+    T = pd.concat([shot_window(s, r, "ft", "fta"), shot_window(s, r, "tp", "tpa")], ignore_index=True)
+    T.to_csv(out / "traj_ft.csv", index=False)
+    print("\n== E  FT% and 3P%: yearly change of true shooting (percentage points), 150+ attempts both seasons\n"
+          + T.set_index(["stat", "band", "arm"]).sort_index().round(3).to_string())
+
+
+def shot_window(s, r, made, att):
+    keep = ["arm", "key", "season", "age", made, att]
+    d = pd.concat([r[[c for c in keep if c in r]], s[[c for c in keep if c in s]]], ignore_index=True)
+    d = d.rename(columns={made: "ft", att: "fta"})
+    d = d[d.fta >= 150].copy()
+    d["p"] = d.ft / d.fta
+    n = d[["key", "season", "p", "fta"]]
+    w = d.merge(n.assign(season=lambda q: q.season - 1), on=["key", "season"], suffixes=("", "_1"))
+    w = w.merge(n.assign(season=lambda q: q.season - 2), on=["key", "season"], how="left", suffixes=("", "_2"))
+    w = w.merge(n.assign(season=lambda q: q.season - 3), on=["key", "season"], how="left", suffixes=("", "_3"))
+    w["dlt"] = w.p_1 - w.p
+    w["nv"] = w.p * (1 - w.p) / w.fta + w.p_1 * (1 - w.p_1) / w.fta_1
+    w["band"] = pd.cut(w.age, [18, 23, 27, 31, 40], labels=["<=23", "24-27", "28-31", "32+"])
+    rows = []
+    for (arm, b), x in w.groupby(["arm", "band"], observed=True):
+        if len(x) < 80:
+            continue
+        dl = x.dlt - x.dlt.mean()
+        tv = dl.var() - x.nv.mean()
+        k4 = (dl ** 4).mean() - 3 * dl.var() ** 2
+        lg = x[["dlt"]].assign(d3=x.p_3 - x.p_2).dropna()
+        rows.append(dict(arm=arm, band=b, n=len(x), mean_change=x.dlt.mean() * 100, sd_obs=dl.std() * 100,
+                         sd_noise=np.sqrt(x.nv.mean()) * 100, sd_true=np.sqrt(max(tv, 0)) * 100,
+                         kurt_true=k4 / tv ** 2 if tv > 0 else np.nan,
+                         lag2=lg.corr().iat[0, 1] if len(lg) > 50 else np.nan, n_lag2=len(lg)))
+    return pd.DataFrame(rows).assign(stat=made)
+
+
 def main(out_dir, paths):
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
@@ -255,13 +295,15 @@ def main(out_dir, paths):
     s = a810.load(paths)
     r = a810.nba()
     g = series(s)
-    parts = os.environ.get("G9_PARTS", "A,B,C,D").split(",")
+    parts = os.environ.get("G9_PARTS", "A,B,C,D,E").split(",")
     if "A" in parts:
         part_a(g, out)
     if "B" in parts:
         part_b(s, r, out)
     if "C" in parts:
         part_c(g, out)
+    if "E" in parts:
+        part_e(s, r, out)
     if "D" in parts:
         for design in ("4", "3"):
             os.environ["G9_DESIGN"] = design

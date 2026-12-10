@@ -63,7 +63,7 @@ def wls(y, X, w):
 
 def load(paths):
     cols = (["arm", "start", "seed", "pid", "season", "age", "mp82", "min", "prior_damage", "pos_group", "pf",
-             "ast", "tov", "team_games"] + [f"r_{k}" for k in AB] + [f"pre_{k}" for k in AB] + [f"d_{k}" for k in AB]
+             "ast", "tov", "team_games", "ft", "fta", "tp", "tpa"] + [f"r_{k}" for k in AB] + [f"pre_{k}" for k in AB] + [f"d_{k}" for k in AB]
             + [c for c in CH if c != "pf36"])
     cells = ({tuple(map(int, c.split(":"))) for c in os.environ["G9_CELLS"].split(",")} if os.environ.get("G9_CELLS")
              else None)
