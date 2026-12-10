@@ -215,3 +215,34 @@ Runs 48421565575 and 48426018153; scoring run 48428033647. Full tables and the r
 PX8h adds "strengths develop" (+2.5 learning shift per 10 points above the player's own skill mean, clipped to ±1.5) and wider group directions to PX8d. Identity rises from 3.8 to 4.4; the other measures stay within cell noise. PX8h is the final candidate.
 
 The OLD holdout cells were also run in 48420932764, but the 42-cell panel already contains them. That source was dropped from scoring; the de-duplication in 801 had already kept the panel's rows.
+
+## 7. Audit acceptance checks, PX8k and the rotation-entry ablation (runs 48429973398, 48431307887, 48434320844)
+
+- **Audits read in full**:
+  - `pd9u_independent/AUDIT.md`;
+  - `player_paths/PLAYER_PATH_AUDIT.md`;
+  - the judgment text of all 30 cases under `player_paths/cases/`.
+
+  Their acceptance items were re-implemented as study 804 (`scripts/804_g8_audit_checks.py`). On one PD9U cell it reproduces the published figures:
+  - the 8+ swing share is 33–35% through age 27 and falls to 5% at 28;
+  - .70 of mid-range drops still keep at least half of the loss two seasons later;
+  - the veteran FT decline rate is .285.
+- **PX8k** is PX8h with these changes:
+  - learning sd 13 to age 25, 12 at 28, 8 at 31;
+  - learning cap 14 at 26, 12 at 29, 8 at 32;
+  - reading term slope 3 from 23 to 30;
+  - shared learning year κ = .7 at 25–29.
+
+  Effects:
+  - rise after maturity improves from .135 / .148 to .210 / .164 (NBA .173);
+  - 25–27-year-olds gaining 6+ OVR in 4 years double, to .025–.027;
+  - style spread reaches .77 / .79 of NBA;
+  - runaway control holds: OVR 80+ is 0.3–0.6 per season, the best late BPM 15–18.5, and the one-year gain 99th percentile 14.4.
+- **Ablation PX8kY** runs the Playground formula through age 23.
+  - The draft class that never reaches 750 minutes in 5 seasons stays the same: .567 vs .568.
+  - POT → achievement falls to .65, and OVR 70+ inflates to 21.6 late, as in OLD.
+  - Together with PX6B (Playground physical path: .561), this shows the entry gap comes from established players keeping their place. Every growth without random collapse sits at .52–.58; OLD's .45 comes from its random declines of established players. Fixing it would take the frozen rotation module.
+- **Casebook scan (PX8k)**:
+  - 3 / 180 worlds have a single-skill change of 40+;
+  - best season BPM ≥ 15 in 3;
+  - max OVR 82, in one world (Kawhi 201171, 57 → 82). This is a rare tail.
