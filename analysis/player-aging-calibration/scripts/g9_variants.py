@@ -110,6 +110,24 @@ def define(adj=None):
     ADJ2 = {**ADJ, "drb": {20: 0.3, 26: 0.3, 29: 0.0, 38: 0.0}, "ins": {20: 0.6, 23: 0.4, 26: -0.2, 29: -0.3, 38: -0.3}}
     T3 = shifted(base, ADJ2)
     VARIANTS["PX9g"] = (T3, {**VARIANTS["PX9fl"][1], "found_one_sided": True, "calib_a_until": 27})
+    # third wave (studies 814/815): young part as ADJ; from 26 only what the causal intervention J and the direct
+    # shooting evidence agree on: veterans keep touch, reading, positioning and rebounding (ft, tp, oiq, diq, reb lose
+    # less than PX8k: physical decline already raises turnovers and lowers steals/blocks in GameSim), rim finishing
+    # still erodes (dnk; GameSim's rim composite has no jmp/spd), handle, passing and inside scoring as PX8k smooth
+    ADJ3 = {"ins": {20: 0.6, 23: 0.4, 26: 0.0, 38: 0.0},
+            "dnk": {20: 0.8, 23: 0.3, 26: -0.3, 29: -0.6, 33: -0.4, 38: -0.2},
+            "fg": {20: 0.5, 23: 0.2, 26: 0.0, 38: 0.0},
+            "ft": {20: 0.4, 24: 0.0, 27: 0.0, 30: 0.3, 38: 0.3},
+            "tp": {20: -0.5, 23: -0.3, 26: 0.2, 29: 0.4, 38: 0.4},
+            "oiq": {20: -0.6, 22: -0.3, 24: 0.5, 26: 0.0, 28: 0.0, 31: 0.3, 38: 0.3},
+            "diq": {20: -0.8, 22: -0.4, 24: 0.3, 27: 0.0, 30: 0.3, 38: 0.3},
+            "drb": {20: 0.3, 26: 0.3, 29: 0.0, 38: 0.0},
+            "pss": {20: 0.4, 23: 0.0, 26: -0.15, 32: -0.15, 36: 0.0},
+            "reb": {20: -0.2, 25: 0.0, 28: 0.0, 31: 0.4, 38: 0.4}}
+    T4 = shifted(base, ADJ3)
+    VARIANTS["PX9s"] = (tgt, {"calib_a_until": 27})  # smooth means only, PX8k mechanisms
+    VARIANTS["PX9v"] = (T4, {"calib_a_until": 27})  # evidence means, PX8k mechanisms
+    VARIANTS["PX9w"] = (T4, {"spec_learn": Z, "iq_learn": Z, "calib_a_until": 27})  # evidence means, no preference
     return VARIANTS
 
 

@@ -136,5 +136,71 @@ def main(out_dir, paths):
     print("\n   SE\n" + pk.set_index(["iv", "pg"])[[c + "_se" for c in show]].round(2).to_string())
 
 
-if __name__ == "__main__":
+if __name__ == "__main__" and "--inverse" not in sys.argv:
     main(sys.argv[1], sys.argv[2:])
+
+
+# ------------------------------------------------------------------ inverse with the causal J (run: 814 ... --inverse)
+SK = ["ins", "dnk", "ft", "fg", "tp", "oiq", "diq", "drb", "pss", "reb"]
+CHI = ["pts36", "plays36", "ts", "tpar", "rim_share", "mid_share", "ast36", "tov100", "orb36", "drb36", "stl36", "blk36",
+       "pf36"]
+
+
+def inverse(per_csv, raw_csv, gaps_csv, arm, out, lam=0.5):
+    """Per age band: the skill mean shifts dm (points a year) that close arm's box gap (NBA - arm) through J = the
+    intervention's per-point effects (all players).  And the veteran account: NBA's 5-year box change at 31-35
+    (1 x 29-31 + 3 x 32-34 + 1 x 35-38 band means) minus what five years of the physical path do (phys5),
+    solved for the 5-year skill change that the rest asks, next to PX8k's own skill5."""
+    P = pd.read_csv(per_csv)
+    P = P[P.pg == "all"].set_index("k")
+    E = pd.read_csv(raw_csv)
+    E = E[E.pg == "all"].set_index("iv").drop(columns="pg").astype(float)
+    g = pd.read_csv(gaps_csv)
+    chs = [c for c in CHI if c in P.columns and c in set(g.ch)]
+    J = P.loc[SK, chs]
+    Jse = P.loc[SK, [c + "_z" for c in chs]]
+    rows = []
+    x = g[g.arm == arm]
+    for b, q in x.groupby("band"):
+        q = q.set_index("ch").reindex(chs)
+        A = J.T.to_numpy() / q.se.to_numpy()[:, None]
+        y = ((q.nba - q.sim) / q.se).to_numpy()
+        dm = np.linalg.solve(A.T @ A + lam * np.eye(len(SK)), A.T @ y)
+        rows.append(dict(band=b, **dict(zip(SK, dm)), rms_before=float(np.sqrt((y ** 2).mean())),
+                         rms_after=float(np.sqrt(((y - A @ dm) ** 2).mean()))))
+    R = pd.DataFrame(rows).set_index("band")
+    R.to_csv(out / f"inverse_causal_{arm}.csv")
+    print(f"\n== inverse with the causal J for {arm} (points a year per skill that close the box gaps)\n" + R.round(2).to_string())
+    # veteran account
+    wts = {"29-31": 1, "32-34": 3, "35-38": 1}
+    nb = g[(g.arm == arm) & g.band.isin(wts)].assign(w=lambda q: q.band.map(wts))
+    nba5 = nb.groupby("ch").apply(lambda q: (q.nba * q.w).sum(), include_groups=False)
+    sim5 = nb.groupby("ch").apply(lambda q: (q.sim * q.w).sum(), include_groups=False)
+    se5 = nb.groupby("ch").apply(lambda q: np.sqrt(((q.se * q.w) ** 2).sum()), include_groups=False)
+    V = pd.DataFrame({"NBA_5y": nba5, f"{arm}_5y": sim5, "phys5": E.loc["phys5"], "skill5": E.loc["skill5"],
+                      "both": E.loc["phys5+skill5"], "se_phys5": np.nan}).reindex(chs)
+    V["NBA_minus_phys"] = V.NBA_5y - V.phys5
+    seu = np.sqrt(se5.reindex(chs) ** 2 + E.loc["phys5", [c + "_se" for c in chs]].to_numpy().astype(float) ** 2)
+    # usage (pts36, plays36) is left out in the second fit: NBA veterans' usage falls by role (coaches, deference),
+    # which GameSim can only express by cutting scoring ratings
+    for label, use in (("all channels", chs), ("without usage", [c for c in chs if c not in ("pts36", "plays36")])):
+        ii = [chs.index(c) for c in use]
+        A = J.T.to_numpy()[ii] / seu.to_numpy()[ii][:, None]
+        y = (V.NBA_minus_phys / seu).to_numpy(float)[ii]
+        for lam_v in (0.5, 2.0):
+            ds = np.linalg.solve(A.T @ A + lam_v * np.eye(len(SK)), A.T @ y)
+            V[f"fit_{label[:3]}_lam{lam_v}"] = (J.T.to_numpy() @ ds)
+            print(f"\n   5-year skill change (31-35) asked by NBA - phys5 through J, {label} (lam {lam_v}):  "
+                  + "  ".join(f"{k} {v:+.1f}" for k, v in zip(SK, ds)))
+    print("   PX8k's own 5-year skill change (skill5):  ins -1.7  dnk -3.2  ft -1.4  fg -1.6  tp -2.0  oiq -3.9  diq -1.4"
+          "  drb -2.1  pss -2.3  reb -2.4")
+    V.to_csv(out / f"veteran_{arm}.csv")
+    print("\n== veterans, 5 years at 31-35: NBA, the arm, the physical path alone, PX8k's skill change alone, both\n"
+          + V.drop(columns=["se_phys5"]).round(3).to_string())
+
+
+if __name__ == "__main__" and "--inverse" in sys.argv:
+    # 814_g9_intervene.py --inverse OUT_DIR GAPS_CSV ARM...   (OUT_DIR holds per_point.csv and effects_raw.csv)
+    o = Path(sys.argv[2])
+    for arm_ in sys.argv[4:]:
+        inverse(o / "per_point.csv", o / "effects_raw.csv", sys.argv[3], arm_, o)
