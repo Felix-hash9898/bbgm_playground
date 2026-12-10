@@ -13,9 +13,10 @@ concurrency:
 
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 120
     env:
+      HUSKY: "0"
       BASE_SHA: fb38275a0620da10cad5aef1955cf86ce4e45931
       V: analysis/player-ux-verification
       OUT_DIR: ${{ github.workspace }}/e2e-out
@@ -30,10 +31,13 @@ jobs:
         with:
           node-version: "24.x"
           cache: "pnpm"
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-      - name: Install Chromium
-        run: pnpm exec playwright install --with-deps chromium
+      - name: Install dependencies and Chromium
+        id: setup
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm exec playwright install --with-deps chromium
       - name: Base worktree
         run: |
           git worktree add ../base "$BASE_SHA"
@@ -44,15 +48,15 @@ jobs:
           cat changed.txt
       - name: Pre-test
         run: |
-          pnpm run pre-test
-          (cd ../base && node tools/pre-test.ts)
+          node --run pre-test
+          (cd ../base && node --run pre-test)
 
       - name: Formatting of changed files
-        if: always()
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: pnpm exec oxfmt --check $(cat changed.txt)
 
       - name: ESLint (no new errors in changed files)
-        if: always()
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: |
           pnpm exec eslint --format unix $(cat changed.txt) > "$OUT_DIR/eslint-head.txt" || true
           if [ -s changed-existing.txt ]; then
@@ -63,26 +67,27 @@ jobs:
           node "$V/compare-errors.mjs" eslint "$OUT_DIR/eslint-base.txt" "$OUT_DIR/eslint-head.txt"
 
       - name: TypeScript (no new errors)
-        if: always()
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: |
+          export NODE_OPTIONS="--max-old-space-size=6144"
           pnpm exec tsc --noEmit > "$OUT_DIR/tsc-head.txt" || true
           (cd ../base && pnpm exec tsc --noEmit > "$OUT_DIR/tsc-base.txt" || true)
           node "$V/compare-errors.mjs" tsc "$OUT_DIR/tsc-base.txt" "$OUT_DIR/tsc-head.txt"
 
       - name: Vitest (targeted)
-        if: always()
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: |
           pnpm exec vitest run $(cat "$V/vitest-files.txt") --project basketball --maxWorkers=1 --no-file-parallelism 2>&1 | tee "$OUT_DIR/vitest.txt"
           exit ${PIPESTATUS[0]}
 
       - name: Build branch and base
-        if: always()
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: |
           node tools/build/cli.ts
           (cd ../base && node tools/build/cli.ts)
 
       - name: Real-browser scenarios on the branch build
-        if: always()
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: |
           node "$V/e2e/serve.mjs" . 3017 &
           sleep 2
@@ -96,7 +101,7 @@ jobs:
           exit $status
 
       - name: Reproduce the One Day defect on the base build
-        if: always()
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: |
           node "$V/e2e/serve.mjs" ../base 3018 &
           sleep 2
@@ -105,7 +110,7 @@ jobs:
           grep -q "^FAIL" "$OUT_DIR/f1-deadline-base.log"
 
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         with:
           name: player-ux-verification
           path: e2e-out
