@@ -1,0 +1,767 @@
+/home/runner/work/bbgm_playground/bbgm_playground/analysis/player-aging-calibration/scripts/815_g9_trajectory.py:39: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  g["S"] = g[[f"d_{k}" for k in SK]].sum(1)
+/home/runner/work/bbgm_playground/bbgm_playground/analysis/player-aging-calibration/scripts/815_g9_trajectory.py:82: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  vr = E.sum(1).var() / E.var().sum()
+/home/runner/work/bbgm_playground/bbgm_playground/analysis/player-aging-calibration/scripts/815_g9_trajectory.py:82: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  vr = E.sum(1).var() / E.var().sum()
+/home/runner/work/bbgm_playground/bbgm_playground/analysis/player-aging-calibration/scripts/815_g9_trajectory.py:82: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  vr = E.sum(1).var() / E.var().sum()
+/home/runner/work/bbgm_playground/bbgm_playground/analysis/player-aging-calibration/scripts/815_g9_trajectory.py:82: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  vr = E.sum(1).var() / E.var().sum()
+/home/runner/work/bbgm_playground/bbgm_playground/analysis/player-aging-calibration/scripts/815_g9_trajectory.py:82: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  vr = E.sum(1).var() / E.var().sum()
+/home/runner/work/bbgm_playground/bbgm_playground/analysis/player-aging-calibration/scripts/815_g9_trajectory.py:82: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  vr = E.sum(1).var() / E.var().sum()
+/home/runner/work/bbgm_playground/bbgm_playground/analysis/player-aging-calibration/scripts/815_g9_trajectory.py:82: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  vr = E.sum(1).var() / E.var().sum()
+/home/runner/work/bbgm_playground/bbgm_playground/analysis/player-aging-calibration/scripts/815_g9_trajectory.py:82: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  vr = E.sum(1).var() / E.var().sum()
+/home/runner/work/bbgm_playground/bbgm_playground/analysis/player-aging-calibration/scripts/815_g9_trajectory.py:82: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  vr = E.sum(1).var() / E.var().sum()
+/home/runner/work/bbgm_playground/bbgm_playground/analysis/player-aging-calibration/scripts/815_g9_trajectory.py:82: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  vr = E.sum(1).var() / E.var().sum()
+/home/runner/work/bbgm_playground/bbgm_playground/analysis/player-aging-calibration/scripts/815_g9_trajectory.py:82: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  vr = E.sum(1).var() / E.var().sum()
+/home/runner/work/bbgm_playground/bbgm_playground/analysis/player-aging-calibration/scripts/815_g9_trajectory.py:82: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  vr = E.sum(1).var() / E.var().sum()
+/home/runner/work/bbgm_playground/bbgm_playground/analysis/player-aging-calibration/scripts/815_g9_trajectory.py:82: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  vr = E.sum(1).var() / E.var().sum()
+/home/runner/work/bbgm_playground/bbgm_playground/analysis/player-aging-calibration/scripts/815_g9_trajectory.py:82: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  vr = E.sum(1).var() / E.var().sum()
+/home/runner/work/bbgm_playground/bbgm_playground/analysis/player-aging-calibration/scripts/815_g9_trajectory.py:82: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  vr = E.sum(1).var() / E.var().sum()
+/home/runner/work/bbgm_playground/bbgm_playground/analysis/player-aging-calibration/scripts/815_g9_trajectory.py:82: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  vr = E.sum(1).var() / E.var().sum()
+/home/runner/work/bbgm_playground/bbgm_playground/analysis/player-aging-calibration/scripts/815_g9_trajectory.py:82: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  vr = E.sum(1).var() / E.var().sum()
+/home/runner/work/bbgm_playground/bbgm_playground/analysis/player-aging-calibration/scripts/815_g9_trajectory.py:82: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  vr = E.sum(1).var() / E.var().sum()
+/home/runner/work/bbgm_playground/bbgm_playground/analysis/player-aging-calibration/scripts/815_g9_trajectory.py:82: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  vr = E.sum(1).var() / E.var().sum()
+/home/runner/work/bbgm_playground/bbgm_playground/analysis/player-aging-calibration/scripts/815_g9_trajectory.py:82: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  vr = E.sum(1).var() / E.var().sum()
+/home/runner/work/bbgm_playground/bbgm_playground/analysis/player-aging-calibration/scripts/815_g9_trajectory.py:82: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  vr = E.sum(1).var() / E.var().sum()
+/home/runner/work/bbgm_playground/bbgm_playground/analysis/player-aging-calibration/scripts/815_g9_trajectory.py:82: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  vr = E.sum(1).var() / E.var().sum()
+/home/runner/work/bbgm_playground/bbgm_playground/analysis/player-aging-calibration/scripts/815_g9_trajectory.py:82: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  vr = E.sum(1).var() / E.var().sum()
+/home/runner/work/bbgm_playground/bbgm_playground/analysis/player-aging-calibration/scripts/815_g9_trajectory.py:82: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  vr = E.sum(1).var() / E.var().sum()
+/home/runner/work/bbgm_playground/bbgm_playground/analysis/player-aging-calibration/scripts/815_g9_trajectory.py:82: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  vr = E.sum(1).var() / E.var().sum()
+/home/runner/work/bbgm_playground/bbgm_playground/analysis/player-aging-calibration/scripts/815_g9_trajectory.py:82: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  vr = E.sum(1).var() / E.var().sum()
+/home/runner/work/bbgm_playground/bbgm_playground/analysis/player-aging-calibration/scripts/815_g9_trajectory.py:82: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  vr = E.sum(1).var() / E.var().sum()
+/home/runner/work/bbgm_playground/bbgm_playground/analysis/player-aging-calibration/scripts/815_g9_trajectory.py:82: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  vr = E.sum(1).var() / E.var().sum()
+/home/runner/work/bbgm_playground/bbgm_playground/analysis/player-aging-calibration/scripts/815_g9_trajectory.py:82: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  vr = E.sum(1).var() / E.var().sum()
+/home/runner/work/bbgm_playground/bbgm_playground/analysis/player-aging-calibration/scripts/815_g9_trajectory.py:82: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  vr = E.sum(1).var() / E.var().sum()
+/home/runner/work/bbgm_playground/bbgm_playground/analysis/player-aging-calibration/scripts/815_g9_trajectory.py:82: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  vr = E.sum(1).var() / E.var().sum()
+/home/runner/work/bbgm_playground/bbgm_playground/analysis/player-aging-calibration/scripts/815_g9_trajectory.py:82: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  vr = E.sum(1).var() / E.var().sum()
+/home/runner/work/bbgm_playground/bbgm_playground/analysis/player-aging-calibration/scripts/815_g9_trajectory.py:82: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  vr = E.sum(1).var() / E.var().sum()
+/home/runner/work/bbgm_playground/bbgm_playground/analysis/player-aging-calibration/scripts/815_g9_trajectory.py:82: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  vr = E.sum(1).var() / E.var().sum()
+/home/runner/work/bbgm_playground/bbgm_playground/analysis/player-aging-calibration/scripts/815_g9_trajectory.py:82: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  vr = E.sum(1).var() / E.var().sum()
+/home/runner/work/bbgm_playground/bbgm_playground/analysis/player-aging-calibration/scripts/815_g9_trajectory.py:82: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  vr = E.sum(1).var() / E.var().sum()
+/home/runner/work/bbgm_playground/bbgm_playground/analysis/player-aging-calibration/scripts/815_g9_trajectory.py:82: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  vr = E.sum(1).var() / E.var().sum()
+/home/runner/work/bbgm_playground/bbgm_playground/analysis/player-aging-calibration/scripts/815_g9_trajectory.py:82: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  vr = E.sum(1).var() / E.var().sum()
+/home/runner/work/bbgm_playground/bbgm_playground/analysis/player-aging-calibration/scripts/815_g9_trajectory.py:82: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  vr = E.sum(1).var() / E.var().sum()
+/home/runner/work/bbgm_playground/bbgm_playground/analysis/player-aging-calibration/scripts/815_g9_trajectory.py:82: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  vr = E.sum(1).var() / E.var().sum()
+/home/runner/work/bbgm_playground/bbgm_playground/analysis/player-aging-calibration/scripts/815_g9_trajectory.py:82: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  vr = E.sum(1).var() / E.var().sum()
+/home/runner/work/bbgm_playground/bbgm_playground/analysis/player-aging-calibration/scripts/815_g9_trajectory.py:82: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  vr = E.sum(1).var() / E.var().sum()
+/home/runner/work/bbgm_playground/bbgm_playground/analysis/player-aging-calibration/scripts/815_g9_trajectory.py:173: Pandas4Warning: Starting with pandas version 4.0 all arguments of max will be keyword-only.
+  flat = (plat.max(1) - plat.min(1)) <= 1.15 * sd
+/home/runner/work/bbgm_playground/bbgm_playground/analysis/player-aging-calibration/scripts/815_g9_trajectory.py:173: Pandas4Warning: Starting with pandas version 4.0 all arguments of min will be keyword-only.
+  flat = (plat.max(1) - plat.min(1)) <= 1.15 * sd
+
+== A  whole-player skill growth S (sum of 10 skills) over 8 consecutive non-injured years
+   grow year S>=3, big year S>=15, quiet |S|<3; steady = 5+ growth years and no year above 35% of the gain
+                 n     net  net_sd  grow_years  big_years  quiet_years  run_grow4  run_quiet4  top_share  one_year_half  steady
+window arm                                                                                                                     
+22-29  OLD   904.0  58.293  68.135       3.885      2.919        0.590      0.180       0.231      0.490          0.403   0.147
+       PX8k  936.0  64.676  59.388       3.429      1.904        2.064      0.111       0.325      0.563          0.569   0.076
+       PX9q  949.0  68.941  61.412       3.601      1.945        2.145      0.160       0.312      0.559          0.555   0.097
+       PX9r  908.0  61.802  52.055       3.363      1.817        2.346      0.111       0.350      0.584          0.619   0.061
+       PX9y  972.0  60.837  51.711       3.314      1.803        2.213      0.102       0.390      0.580          0.611   0.053
+       PX9z  917.0  59.320  49.696       3.275      1.713        2.231      0.093       0.405      0.593          0.643   0.037
+       R8L   933.0  72.217  49.189       4.943      3.005        0.741      0.382       0.089      0.391          0.164   0.378
+28-35  OLD   429.0  -9.298  48.612       3.294      2.077        0.932      0.082       0.273      0.495          0.387   0.119
+       PX8k  610.0 -14.166  33.395       1.710      0.554        2.911      0.028       0.728      0.749          0.818   0.002
+       PX9q  557.0  -6.287  32.488       1.824      0.566        3.131      0.018       0.686      0.731          0.817   0.011
+       PX9r  593.0  -7.658  31.513       1.675      0.518        3.261      0.010       0.722      0.745          0.848   0.002
+       PX9y  567.0 -10.713  32.066       1.728      0.511        2.982      0.009       0.721      0.741          0.840   0.000
+       PX9z  560.0 -11.361  30.364       1.541      0.452        3.289      0.007       0.757      0.764          0.827   0.002
+       R8L   599.0 -15.928  30.773       2.638      0.614        1.376      0.048       0.538      0.593          0.623   0.042
+
+== A  same-year synchrony of skill changes: var(sum) / sum var (1 = independent)
+arm     OLD  PX8k  PX9q  PX9r  PX9y  PX9z   R8L
+band                                           
+19-22  8.49  4.08  4.09  4.14  4.22  4.17  2.63
+23-25  8.90  3.98  4.06  4.16  4.21  4.29  3.33
+26-28  9.00  4.08  3.87  3.93  4.03  3.97  3.33
+29-31  9.07  4.31  4.09  4.19  4.30  4.31  1.92
+32-34  9.08  5.16  4.42  4.56  4.58  4.60  1.60
+35-38  9.07  6.40  5.74  5.87  5.86  6.04  1.62
+
+== A  direction persistence in ratings, ac1 (own deviations from the arm x age mean), mean over skills
+arm      OLD   PX8k   PX9q   PX9r   PX9y   PX9z    R8L
+band                                                  
+19-22  0.003  0.033  0.038  0.009 -0.008 -0.005  0.001
+23-25  0.012  0.043  0.046  0.014 -0.008 -0.001  0.012
+26-28  0.016  0.036  0.034  0.008 -0.001 -0.000  0.002
+29-31  0.001  0.026  0.045  0.009 -0.013 -0.001 -0.002
+32-34  0.013  0.016  0.004  0.004 -0.008  0.007  0.001
+35-38 -0.019 -0.006 -0.006  0.001  0.022 -0.009  0.002
+
+== A  direction persistence in ratings, ac2 (own deviations from the arm x age mean), mean over skills
+arm      OLD   PX8k   PX9q   PX9r   PX9y   PX9z    R8L
+band                                                  
+19-22  0.007  0.034  0.040  0.008 -0.005  0.005 -0.010
+23-25 -0.003  0.040  0.043  0.010  0.000  0.001  0.001
+26-28  0.007  0.034  0.027  0.004  0.002 -0.004 -0.000
+29-31 -0.001  0.020  0.036  0.010  0.001  0.011  0.001
+32-34  0.010  0.013  0.015  0.008  0.015 -0.020 -0.004
+35-38  0.006  0.007  0.019 -0.006  0.019 -0.013 -0.001
+
+== A  direction persistence in ratings, block3 (own deviations from the arm x age mean), mean over skills
+arm      OLD   PX8k   PX9q   PX9r   PX9y   PX9z    R8L
+band                                                  
+19-22 -0.015  0.117  0.111  0.031  0.000  0.005 -0.000
+23-25 -0.010  0.071  0.091  0.024 -0.006 -0.013 -0.000
+26-28 -0.027  0.071  0.094  0.031 -0.014 -0.005  0.002
+29-31 -0.011  0.038  0.051  0.019  0.003  0.009  0.005
+32-34 -0.082 -0.008  0.024  0.003  0.014  0.028 -0.033
+35-38 -0.210 -0.016  0.009 -0.037 -0.060  0.030 -0.000
+
+== A  block3 by skill, bands 23-31
+arm    OLD   PX8k   PX9q   PX9r   PX9y   PX9z    R8L
+k                                                   
+diq -0.018 -0.020 -0.009 -0.018 -0.009  0.009 -0.009
+dnk -0.013  0.066  0.099  0.028  0.007  0.005  0.006
+drb -0.014  0.085  0.104  0.036 -0.018 -0.016  0.018
+fg  -0.018  0.077  0.089  0.033 -0.010  0.002 -0.007
+ft  -0.010  0.090  0.089  0.038 -0.004 -0.017 -0.012
+ins -0.015  0.066  0.101  0.048 -0.002 -0.016  0.007
+oiq -0.018 -0.022  0.006  0.006  0.020  0.007 -0.006
+pss -0.019  0.093  0.095  0.023 -0.021  0.008  0.002
+reb -0.019  0.083  0.109  0.041 -0.005 -0.002  0.016
+tp  -0.014  0.082  0.103  0.011 -0.014 -0.011  0.008
+
+== B  direction persistence in game output: corr(change 0->1, change 2->3), seasons disjoint, 1000+ min
+   (the middle age of the four seasons by band)
+
+-- band <=24
+arm          NBA    OLD   PX8k   PX9q   PX9r   PX9y   PX9z    R8L
+ch                                                               
+ast36     -0.127 -0.034  0.001  0.014 -0.017 -0.071 -0.039 -0.031
+blk36      0.027 -0.077 -0.056 -0.005 -0.025 -0.009 -0.030 -0.019
+bpm       -0.021  0.049  0.045  0.014  0.045  0.032 -0.016 -0.041
+dbpm      -0.050  0.017  0.011  0.000  0.027 -0.002 -0.005 -0.090
+drb36      0.062 -0.009 -0.042  0.062 -0.011  0.018 -0.062 -0.056
+ftr       -0.062  0.014 -0.025  0.003  0.029  0.054 -0.005 -0.032
+fts100    -0.115 -0.009 -0.004  0.041  0.017  0.003  0.008  0.013
+obpm      -0.034  0.049  0.038  0.012  0.038  0.037 -0.023 -0.016
+orb36     -0.104  0.012 -0.065 -0.015 -0.079  0.001 -0.067 -0.034
+plays36   -0.082 -0.005 -0.030  0.003 -0.012 -0.042 -0.024  0.013
+pts36     -0.031  0.045  0.023  0.005  0.013  0.003  0.002  0.010
+rim_share -0.167 -0.033  0.005  0.048 -0.022 -0.016 -0.039 -0.005
+stl36     -0.106  0.028  0.028 -0.024  0.024  0.037  0.017  0.001
+tov100    -0.078 -0.007 -0.004 -0.011  0.021  0.016  0.007 -0.049
+tp_pct    -0.098  0.033 -0.047 -0.049 -0.026 -0.001  0.041 -0.040
+tpar      -0.168 -0.042  0.025  0.016  0.001 -0.022 -0.008  0.015
+ts        -0.023  0.046  0.046  0.036  0.012  0.028 -0.021 -0.015
+
+-- band 25-28
+arm          NBA    OLD   PX8k   PX9q   PX9r   PX9y   PX9z    R8L
+ch                                                               
+ast36     -0.122 -0.052 -0.081 -0.051 -0.035 -0.052 -0.054 -0.040
+blk36     -0.036  0.017 -0.005 -0.029 -0.018 -0.031 -0.049 -0.023
+bpm       -0.080  0.019  0.005  0.008  0.020  0.010  0.009  0.008
+dbpm      -0.119 -0.004 -0.028 -0.034  0.003  0.004 -0.011  0.011
+drb36     -0.096 -0.023 -0.051  0.003 -0.030 -0.021 -0.046 -0.025
+ftr        0.013 -0.000 -0.026 -0.009  0.001 -0.008  0.028 -0.006
+fts100     0.035 -0.018  0.019 -0.017 -0.016  0.016  0.006  0.016
+obpm      -0.090  0.017  0.008  0.020  0.020  0.011  0.011 -0.007
+orb36     -0.058 -0.014 -0.007 -0.004 -0.012 -0.031 -0.033 -0.011
+plays36   -0.082 -0.028 -0.030 -0.032 -0.018 -0.019 -0.058 -0.049
+pts36     -0.080 -0.008  0.001  0.001  0.009 -0.001 -0.011 -0.029
+rim_share -0.009 -0.021  0.006 -0.013 -0.015 -0.020 -0.010 -0.018
+stl36     -0.073 -0.019 -0.005 -0.015 -0.020 -0.007 -0.013  0.018
+tov100    -0.050 -0.037 -0.024 -0.028 -0.010 -0.006  0.005 -0.024
+tp_pct     0.079 -0.026  0.019 -0.001  0.026 -0.027 -0.000  0.020
+tpar      -0.096 -0.020 -0.013  0.002 -0.001  0.014 -0.019 -0.035
+ts        -0.016 -0.002 -0.021  0.015  0.007 -0.015  0.010 -0.005
+
+-- band 29-32
+arm          NBA    OLD   PX8k   PX9q   PX9r   PX9y   PX9z    R8L
+ch                                                               
+ast36     -0.052 -0.086 -0.047 -0.036 -0.050 -0.056 -0.069 -0.048
+blk36     -0.080  0.000  0.001 -0.038 -0.051 -0.021 -0.059 -0.043
+bpm       -0.009 -0.004  0.031  0.017 -0.005  0.023 -0.018  0.005
+dbpm      -0.047 -0.015 -0.010 -0.032 -0.004  0.002 -0.036 -0.002
+drb36     -0.047 -0.034 -0.041 -0.049 -0.044 -0.020 -0.051 -0.053
+ftr       -0.052 -0.017 -0.024  0.013 -0.005 -0.003  0.007 -0.012
+fts100    -0.033  0.036  0.011  0.001 -0.024 -0.013 -0.038 -0.005
+obpm      -0.008 -0.006  0.053  0.035 -0.009  0.029 -0.004  0.002
+orb36     -0.022 -0.036 -0.059 -0.054 -0.012 -0.004 -0.014 -0.033
+plays36   -0.135 -0.045 -0.044 -0.029 -0.051 -0.008 -0.040 -0.045
+pts36     -0.112 -0.010  0.021  0.006 -0.003  0.022 -0.020 -0.026
+rim_share -0.044  0.004  0.046 -0.000  0.026 -0.009  0.006  0.023
+stl36     -0.042 -0.005  0.009 -0.009  0.018 -0.009  0.008 -0.012
+tov100    -0.050 -0.025 -0.034 -0.027 -0.029 -0.023 -0.015 -0.021
+tp_pct    -0.027  0.000  0.021 -0.011  0.004 -0.061  0.007 -0.013
+tpar      -0.060  0.018  0.064  0.034  0.012  0.023  0.005  0.025
+ts        -0.050 -0.033  0.029  0.018 -0.016  0.001 -0.007  0.006
+
+== B  shape of single-year box changes, ages 22-29, 1500+ minutes both seasons: excess kurtosis (0 = normal)
+arm          NBA   OLD  PX8k  PX9q  PX9r  PX9y  PX9z   R8L
+ch                                                        
+ast36       2.53  2.74  4.02  4.02  3.93  3.48  3.81  3.36
+blk36       7.78  2.01  2.03  2.21  1.69  2.21  2.21  2.14
+bpm         0.37  0.68  1.60  1.78  1.61  1.90  1.81  0.73
+dbpm        0.31  1.00  1.47  1.39  1.09  1.40  1.39  0.91
+drb36       1.69  0.46  1.07  1.23  1.05  1.29  1.06  0.58
+ftr         3.54  0.44  0.48  0.60  0.82  0.51  0.47  0.52
+fts100      1.11  0.50  0.47  0.44  0.72  0.50  0.46  0.42
+obpm        0.19  0.47  1.28  1.54  1.28  1.52  1.57  0.48
+orb36       2.01  0.90  1.15  1.45  1.27  1.04  1.14  0.93
+plays36     0.36  0.51  1.41  1.32  1.47  1.35  1.70  0.36
+pts36       0.27  0.70  1.48  1.56  1.42  1.42  1.59  0.39
+rim_share   0.83  1.79  1.82  2.04  2.06  2.41  2.39  1.39
+stl36       0.80  0.37  0.51  0.57  0.30  0.43  0.41  0.28
+tov100      1.73  0.73  1.03  0.96  1.06  0.74  0.91  0.55
+tp_pct     26.56  2.78  5.89  3.48  3.32  2.67  2.16  3.86
+tpar        2.34  2.63  6.77  7.15  6.97  7.88  7.29  2.53
+ts          0.50  0.05  0.19  0.15  0.25  0.27  0.18  0.23
+
+   share beyond 2.5 sd (normal 0.012)
+arm          NBA    OLD   PX8k   PX9q   PX9r   PX9y   PX9z    R8L
+ch                                                               
+ast36      0.027  0.029  0.034  0.036  0.035  0.033  0.033  0.030
+blk36      0.032  0.027  0.029  0.028  0.028  0.029  0.028  0.029
+bpm        0.015  0.018  0.023  0.020  0.022  0.022  0.021  0.018
+dbpm       0.015  0.018  0.022  0.021  0.020  0.019  0.020  0.017
+drb36      0.024  0.018  0.022  0.021  0.020  0.021  0.020  0.019
+ftr        0.021  0.018  0.017  0.018  0.016  0.016  0.016  0.018
+fts100     0.024  0.018  0.017  0.018  0.017  0.019  0.017  0.017
+obpm       0.015  0.017  0.020  0.020  0.020  0.022  0.019  0.017
+orb36      0.028  0.022  0.023  0.025  0.023  0.021  0.022  0.021
+plays36    0.017  0.017  0.022  0.024  0.021  0.022  0.021  0.018
+pts36      0.015  0.019  0.022  0.023  0.021  0.022  0.020  0.017
+rim_share  0.020  0.021  0.020  0.022  0.021  0.023  0.023  0.022
+stl36      0.020  0.016  0.018  0.018  0.015  0.017  0.015  0.016
+tov100     0.022  0.019  0.022  0.020  0.019  0.018  0.020  0.020
+tp_pct     0.033  0.023  0.023  0.024  0.023  0.025  0.023  0.024
+tpar       0.030  0.021  0.021  0.021  0.022  0.024  0.021  0.027
+ts         0.019  0.013  0.014  0.014  0.015  0.016  0.014  0.014
+
+   share above +2 sd / below -2 sd (normal 0.023 each)
+arm          NBA    OLD   PX8k   PX9q   PX9r   PX9y   PX9z    R8L
+ch                                                               
+ast36      0.026  0.036  0.038  0.040  0.041  0.038  0.037  0.033
+blk36      0.023  0.027  0.030  0.029  0.029  0.029  0.029  0.028
+bpm        0.025  0.033  0.033  0.033  0.032  0.033  0.029  0.028
+dbpm       0.024  0.032  0.028  0.029  0.028  0.027  0.027  0.026
+drb36      0.032  0.028  0.031  0.030  0.030  0.028  0.029  0.025
+ftr        0.022  0.025  0.028  0.027  0.025  0.026  0.025  0.027
+fts100     0.023  0.026  0.027  0.026  0.027  0.026  0.030  0.024
+obpm       0.024  0.032  0.034  0.033  0.033  0.031  0.030  0.027
+orb36      0.028  0.024  0.029  0.029  0.027  0.026  0.027  0.025
+plays36    0.026  0.030  0.035  0.036  0.032  0.032  0.031  0.026
+pts36      0.026  0.034  0.035  0.034  0.032  0.034  0.029  0.028
+rim_share  0.028  0.022  0.017  0.015  0.018  0.016  0.016  0.027
+stl36      0.027  0.027  0.027  0.025  0.024  0.025  0.026  0.023
+tov100     0.022  0.027  0.026  0.026  0.024  0.023  0.026  0.024
+tp_pct     0.029  0.026  0.025  0.025  0.026  0.025  0.024  0.023
+tpar       0.032  0.029  0.031  0.032  0.033  0.034  0.032  0.027
+ts         0.023  0.025  0.025  0.024  0.026  0.025  0.023  0.024
+arm          NBA    OLD   PX8k   PX9q   PX9r   PX9y   PX9z    R8L
+ch                                                               
+ast36      0.026  0.025  0.024  0.025  0.026  0.025  0.024  0.025
+blk36      0.030  0.030  0.029  0.031  0.031  0.031  0.030  0.031
+bpm        0.025  0.018  0.018  0.017  0.019  0.016  0.017  0.022
+dbpm       0.022  0.022  0.022  0.021  0.023  0.021  0.021  0.024
+drb36      0.021  0.022  0.021  0.022  0.021  0.021  0.022  0.025
+ftr        0.024  0.023  0.023  0.022  0.024  0.022  0.023  0.025
+fts100     0.032  0.027  0.025  0.023  0.022  0.023  0.022  0.025
+obpm       0.023  0.015  0.015  0.017  0.017  0.015  0.017  0.020
+orb36      0.030  0.028  0.026  0.026  0.027  0.026  0.027  0.029
+plays36    0.025  0.018  0.018  0.016  0.019  0.016  0.019  0.022
+pts36      0.021  0.016  0.014  0.016  0.015  0.017  0.017  0.022
+rim_share  0.022  0.029  0.032  0.033  0.031  0.034  0.032  0.027
+stl36      0.021  0.022  0.022  0.024  0.023  0.023  0.022  0.024
+tov100     0.023  0.024  0.025  0.026  0.026  0.026  0.025  0.027
+tp_pct     0.020  0.025  0.026  0.024  0.024  0.026  0.027  0.024
+tpar       0.025  0.021  0.008  0.007  0.006  0.005  0.007  0.025
+ts         0.025  0.020  0.023  0.022  0.024  0.024  0.025  0.023
+
+== B  bpm shapes over 4 consecutive 1000+ minute seasons by start age; breakout, plateau and gain3_sd in each
+   arm's own 1-year bpm change sd (gain3_sd 1.41 = a random walk, below = changes revert)
+               n    up3  breakout_holds  plateau4  gain3_sd
+band  arm                                                  
+<=23  NBA    664  0.182           0.139     0.202     1.267
+      OLD   3137  0.138           0.116     0.280     1.745
+      PX8k  3214  0.103           0.090     0.383     1.437
+      PX9q  3156  0.115           0.094     0.353     1.559
+      PX9r  3147  0.119           0.095     0.359     1.513
+      PX9y  3156  0.104           0.085     0.376     1.489
+      PX9z  3106  0.115           0.087     0.354     1.470
+      R8L   2777  0.118           0.094     0.335     1.344
+24-27 NBA   1341  0.059           0.045     0.341     1.189
+      OLD   5095  0.055           0.036     0.356     1.268
+      PX8k  5585  0.052           0.048     0.391     1.235
+      PX9q  5686  0.050           0.042     0.396     1.193
+      PX9r  5691  0.044           0.039     0.416     1.175
+      PX9y  5623  0.039           0.041     0.395     1.178
+      PX9z  5693  0.040           0.037     0.400     1.169
+      R8L   5703  0.056           0.037     0.358     1.186
+28-31 NBA    877  0.035           0.017     0.328     1.171
+      OLD   2825  0.021           0.012     0.347     1.201
+      PX8k  3980  0.022           0.017     0.343     1.174
+      PX9q  3974  0.020           0.017     0.354     1.149
+      PX9r  3916  0.025           0.012     0.350     1.149
+      PX9y  3908  0.019           0.016     0.360     1.140
+      PX9z  3788  0.022           0.018     0.351     1.128
+      R8L   3984  0.028           0.017     0.360     1.149
+32+   NBA    365  0.016           0.011     0.312     1.000
+      OLD    916  0.024           0.015     0.314     1.278
+      PX8k  1459  0.014           0.010     0.294     1.231
+      PX9q  1472  0.010           0.006     0.269     1.157
+      PX9r  1461  0.014           0.010     0.311     1.181
+      PX9y  1580  0.018           0.012     0.313     1.182
+      PX9z  1465  0.016           0.013     0.276     1.206
+      R8L   1357  0.012           0.004     0.265     1.165
+
+== C  distribution of yearly change, 8 non-reading skills (share of player-skill-years); from_5plus = the
+   part of the mean supplied by +5 or more years
+             mean  from_5plus   <=-3  -2..-1      0      1      2    3-4    5-7     8+
+band  arm                                                                             
+19-22 OLD   1.338       1.313  0.089   0.284  0.100  0.099  0.090  0.139  0.147  0.052
+      PX8k  1.205       1.209  0.000   0.211  0.572  0.024  0.021  0.040  0.050  0.081
+      PX9q  1.220       1.223  0.000   0.207  0.575  0.023  0.023  0.039  0.051  0.082
+      PX9r  1.192       1.201  0.000   0.211  0.574  0.024  0.022  0.038  0.050  0.081
+      PX9y  1.272       1.264  0.000   0.205  0.569  0.025  0.023  0.041  0.051  0.086
+      PX9z  1.252       1.257  0.000   0.208  0.571  0.024  0.022  0.039  0.051  0.085
+      R8L   1.866       1.641  0.115   0.142  0.102  0.114  0.112  0.184  0.154  0.077
+23-25 OLD   0.927       1.109  0.127   0.298  0.099  0.095  0.083  0.127  0.129  0.042
+      PX8k  0.501       0.765  0.000   0.411  0.434  0.019  0.018  0.030  0.037  0.051
+      PX9q  0.591       0.833  0.000   0.402  0.430  0.020  0.019  0.033  0.040  0.056
+      PX9r  0.618       0.850  0.000   0.399  0.429  0.021  0.020  0.033  0.041  0.057
+      PX9y  0.644       0.875  0.000   0.400  0.425  0.021  0.020  0.034  0.041  0.060
+      PX9z  0.645       0.874  0.000   0.397  0.427  0.021  0.020  0.034  0.041  0.059
+      R8L   1.075       1.128  0.151   0.177  0.116  0.119  0.110  0.163  0.116  0.048
+26-28 OLD  -0.164       0.079  0.071   0.428  0.161  0.135  0.093  0.096  0.016  0.000
+      PX8k  0.335       0.573  0.008   0.302  0.557  0.018  0.016  0.028  0.032  0.039
+      PX9q  0.296       0.513  0.009   0.275  0.596  0.016  0.015  0.025  0.029  0.034
+      PX9r  0.278       0.492  0.009   0.277  0.595  0.017  0.015  0.027  0.029  0.032
+      PX9y  0.289       0.519  0.010   0.289  0.576  0.018  0.016  0.027  0.031  0.033
+      PX9z  0.285       0.506  0.009   0.281  0.589  0.017  0.015  0.026  0.030  0.033
+      R8L   0.510       0.687  0.166   0.209  0.131  0.130  0.110  0.148  0.084  0.022
+29-31 OLD  -0.540       0.007  0.120   0.445  0.157  0.122  0.080  0.075  0.001  0.000
+      PX8k -0.111       0.281  0.034   0.327  0.537  0.019  0.016  0.026  0.026  0.014
+      PX9q -0.055       0.309  0.042   0.281  0.569  0.021  0.017  0.027  0.027  0.016
+      PX9r -0.061       0.294  0.041   0.275  0.581  0.019  0.017  0.025  0.027  0.015
+      PX9y -0.064       0.330  0.044   0.305  0.536  0.020  0.018  0.028  0.030  0.017
+      PX9z -0.084       0.278  0.042   0.281  0.575  0.020  0.016  0.027  0.025  0.014
+      R8L  -0.117       0.309  0.183   0.259  0.155  0.138  0.103  0.111  0.045  0.007
+32-34 OLD  -0.608       0.002  0.140   0.440  0.145  0.122  0.080  0.073  0.000  0.000
+      PX8k -0.407       0.068  0.053   0.311  0.569  0.020  0.016  0.020  0.011  0.000
+      PX9q -0.341       0.074  0.053   0.266  0.612  0.022  0.016  0.020  0.013  0.000
+      PX9r -0.349       0.060  0.051   0.260  0.624  0.021  0.015  0.018  0.010  0.000
+      PX9y -0.347       0.067  0.053   0.270  0.606  0.022  0.016  0.021  0.011  0.000
+      PX9z -0.338       0.058  0.050   0.258  0.627  0.021  0.015  0.019  0.010  0.000
+      R8L  -0.431       0.141  0.180   0.310  0.173  0.141  0.091  0.080  0.023  0.002
+35-38 OLD  -0.812       0.002  0.170   0.450  0.139  0.114  0.068  0.058  0.000  0.000
+      PX8k -0.726       0.008  0.082   0.388  0.490  0.017  0.012  0.010  0.002  0.000
+      PX9q -0.609       0.006  0.073   0.320  0.568  0.018  0.011  0.010  0.001  0.000
+      PX9r -0.608       0.006  0.073   0.312  0.579  0.017  0.010  0.008  0.001  0.000
+      PX9y -0.605       0.007  0.073   0.316  0.570  0.019  0.011  0.010  0.001  0.000
+      PX9z -0.601       0.005  0.072   0.305  0.586  0.017  0.009  0.008  0.001  0.000
+      R8L  -0.723       0.106  0.215   0.327  0.167  0.125  0.080  0.066  0.018  0.001
+
+== E  FT% and 3P%: yearly change of true shooting (percentage points), 150+ attempts both seasons
+                    n  mean_change  sd_obs  sd_noise  sd_true  kurt_true   lag2  n_lag2
+stat band  arm                                                                         
+ft   24-27 NBA   1050        0.351   5.027     3.572    3.536      6.641 -0.034     623
+           OLD   5800        0.248   4.062     3.732    1.604     19.152  0.018    2890
+           PX8k  5558        0.546   4.126     3.704    1.818      9.768  0.004    3302
+           PX9q  5799        0.531   4.076     3.737    1.628     20.128 -0.001    3398
+           PX9r  5780        0.462   4.016     3.739    1.464     17.305 -0.014    3387
+           PX9y  5861        0.449   4.082     3.771    1.564     18.071  0.005    3416
+           PX9z  5775        0.441   4.037     3.770    1.444     20.793  0.003    3354
+           R8L   5385        0.573   4.274     3.744    2.062      4.161  0.034    3123
+     28-31 NBA    710        0.055   5.162     3.514    3.781     13.783  0.078     334
+           OLD   3423       -0.150   3.968     3.739    1.327     42.358 -0.013    1457
+           PX8k  4229        0.032   3.853     3.661    1.200     62.677  0.045    2181
+           PX9q  4236        0.257   3.831     3.666    1.113     70.931 -0.011    2045
+           PX9r  4205        0.214   3.886     3.695    1.202     49.513 -0.042    2020
+           PX9y  4224        0.174   3.907     3.714    1.211     25.200 -0.019    2064
+           PX9z  4237        0.194   3.930     3.739    1.210     43.258 -0.013    2056
+           R8L   4210       -0.040   4.081     3.706    1.708     12.728  0.010    2035
+     32+   NBA    371        0.038   4.475     3.480    2.814     14.426 -0.061     137
+           OLD   1550       -0.088   3.737     3.657    0.769     34.835  0.028     515
+           PX8k  2293       -0.205   3.662     3.590    0.718    273.155  0.025     892
+           PX9q  2099       -0.008   3.568     3.546    0.398   2166.611 -0.076     806
+           PX9r  2151       -0.008   3.752     3.607    1.031     53.085  0.066     801
+           PX9y  2228       -0.077   3.680     3.619    0.669    300.568  0.017     873
+           PX9z  2164       -0.031   3.589     3.629    0.000        NaN -0.003     804
+           R8L   2007       -0.126   3.951     3.668    1.467     44.536  0.024     702
+     <=23  NBA    532        0.767   4.900     3.664    3.254      5.593 -0.041     353
+           OLD   3280        0.935   4.371     3.716    2.302      3.109 -0.038    2024
+           PX8k  3184        0.796   4.316     3.779    2.086      9.553  0.015    2116
+           PX9q  3005        0.690   4.233     3.755    1.954      5.309 -0.007    2061
+           PX9r  2997        0.722   4.329     3.765    2.138     13.532 -0.022    2055
+           PX9y  3087        0.576   4.187     3.822    1.708     11.712  0.014    2100
+           PX9z  3100        0.522   4.169     3.759    1.803     13.797 -0.012    2095
+           R8L   2565        1.015   4.474     3.783    2.388      2.091  0.032    1707
+tp   24-27 NBA   1034       -0.183   4.106     4.112    0.000        NaN -0.052     626
+           OLD   6184        0.142   4.142     4.001    1.071     45.784  0.013    3217
+           PX8k  5218        0.199   4.158     4.055    0.918    153.416 -0.008    3226
+           PX9q  5564        0.281   4.245     4.073    1.199     34.134  0.045    3463
+           PX9r  5570        0.200   4.214     4.084    1.037     41.652  0.027    3342
+           PX9y  5723        0.138   4.176     4.089    0.851    308.692 -0.011    3508
+           PX9z  5650        0.122   4.207     4.093    0.974     83.944  0.019    3385
+           R8L   6044        0.206   4.183     4.060    1.006     93.271 -0.011    3537
+     28-31 NBA    882       -0.095   4.120     4.095    0.447     13.521  0.002     447
+           OLD   3746       -0.025   4.250     4.113    1.068     62.709 -0.002    1573
+           PX8k  4433       -0.023   4.190     4.100    0.866    170.584  0.002    2359
+           PX9q  4717        0.198   4.209     4.106    0.923     67.260 -0.007    2562
+           PX9r  4589        0.040   4.187     4.111    0.798    217.186  0.003    2447
+           PX9y  4716        0.081   4.303     4.099    1.307     36.720 -0.007    2526
+           PX9z  4581        0.036   4.301     4.105    1.281     50.452 -0.026    2396
+           R8L   4829        0.089   4.233     4.125    0.953     75.576  0.005    2384
+     32+   NBA    469       -0.371   4.330     4.131    1.295    111.873  0.053     183
+           OLD   1690       -0.091   4.338     4.191    1.121     24.496 -0.019     507
+           PX8k  2373        0.069   4.260     4.159    0.922    155.875 -0.094     811
+           PX9q  2484        0.003   4.293     4.174    1.005     42.969 -0.040     882
+           PX9r  2457        0.053   4.416     4.176    1.435     33.141 -0.016     866
+           PX9y  2664        0.059   4.228     4.173    0.682    146.164 -0.006     972
+           PX9z  2499        0.095   4.273     4.160    0.978    197.008  0.050     886
+           R8L   2188        0.137   4.445     4.205    1.442     18.735  0.002     704
+     <=23  NBA    463        0.042   4.303     4.127    1.219     55.364  0.036     285
+           OLD   3158        0.501   4.070     3.931    1.057      7.991  0.024    1943
+           PX8k  2811        0.300   4.247     4.029    1.343     16.311 -0.014    1818
+           PX9q  2704        0.280   4.220     4.043    1.208     43.888 -0.018    1809
+           PX9r  2694        0.307   4.104     4.014    0.854     14.298 -0.005    1796
+           PX9y  2756        0.206   4.131     4.024    0.935     -4.557  0.062    1850
+           PX9z  2790        0.177   4.063     3.997    0.731     89.023 -0.037    1841
+           R8L   2707        0.598   4.103     3.989    0.958     49.915 -0.017    1825
+
+== D  mechanism tests in game output, disjoint seasons, design 4 (4: levels 0-1, change 2->3; 3: level 0, change 1->2; NBA sd units)
+arm                        NBA    OLD   PX8k   PX9q   PX9r   PX9y   PX9z    R8L
+test              band                                                         
+found:ast->tov    25-28 -0.013 -0.009  0.001 -0.001 -0.002 -0.019 -0.014 -0.005
+                  29-32  0.013 -0.005  0.003 -0.015 -0.005 -0.015 -0.007 -0.000
+                  33+   -0.025  0.045  0.006 -0.002 -0.009 -0.016 -0.003 -0.015
+                  <=24   0.015  0.012  0.005 -0.005  0.005 -0.025 -0.009 -0.024
+found:blk->drb    25-28  0.026 -0.001  0.003  0.004  0.008  0.008 -0.007 -0.002
+                  29-32 -0.011  0.013 -0.000  0.002 -0.003  0.016  0.007  0.015
+                  33+    0.030  0.008  0.015  0.016  0.008  0.024  0.018  0.002
+                  <=24   0.019  0.024 -0.002  0.007 -0.009  0.019  0.013  0.013
+found:fts->tp_pct 25-28 -0.018  0.010  0.004 -0.005  0.008 -0.003 -0.003  0.001
+                  29-32  0.032 -0.020 -0.006 -0.003  0.003  0.014  0.012 -0.006
+                  33+    0.117  0.038 -0.004 -0.002 -0.021  0.022 -0.003 -0.011
+                  <=24  -0.013 -0.011  0.006 -0.009  0.011  0.022  0.017  0.006
+found:fts->tpar   25-28  0.015  0.002  0.001 -0.002  0.007  0.014  0.013  0.007
+                  29-32 -0.008 -0.007  0.000 -0.003 -0.002  0.013 -0.004  0.007
+                  33+    0.004 -0.014 -0.010 -0.004 -0.003  0.001 -0.004 -0.006
+                  <=24  -0.015  0.005 -0.011 -0.008  0.004  0.014 -0.000  0.006
+iq:ato->bpm       25-28 -0.006  0.006  0.022  0.011  0.021  0.007  0.018  0.030
+                  29-32 -0.009  0.016  0.022  0.013  0.022  0.022  0.014  0.006
+                  33+    0.012  0.051  0.011  0.024  0.008 -0.002 -0.009  0.003
+                  <=24  -0.014  0.039  0.022 -0.009  0.004  0.003  0.002 -0.008
+iq:ato->obpm      25-28  0.005  0.016  0.020  0.015  0.026  0.013  0.023  0.037
+                  29-32 -0.004  0.012  0.028  0.020  0.026  0.020  0.019  0.008
+                  33+    0.015  0.050  0.016  0.022  0.014  0.008  0.009  0.013
+                  <=24  -0.001  0.035  0.020 -0.004  0.010  0.007  0.001 -0.007
+iq:stl->dbpm      25-28  0.023  0.024 -0.006  0.014  0.005 -0.000  0.008 -0.002
+                  29-32  0.034 -0.004  0.007 -0.014 -0.001 -0.010 -0.000  0.006
+                  33+   -0.017 -0.026 -0.021 -0.009  0.033 -0.002 -0.011 -0.007
+                  <=24  -0.010  0.021  0.004  0.022  0.019  0.017 -0.035 -0.002
+own:ast36         25-28 -0.034 -0.012 -0.018 -0.016  0.001 -0.015 -0.026 -0.007
+                  29-32 -0.026 -0.022 -0.012 -0.021 -0.020 -0.018 -0.018 -0.019
+                  33+   -0.045 -0.015 -0.035 -0.029 -0.031 -0.039 -0.026 -0.026
+                  <=24  -0.013  0.000  0.011 -0.010  0.008 -0.004 -0.003 -0.011
+own:blk36         25-28 -0.038 -0.025 -0.015 -0.017 -0.007 -0.009 -0.020 -0.016
+                  29-32 -0.057 -0.047 -0.031 -0.022 -0.021 -0.028 -0.027 -0.024
+                  33+   -0.035 -0.111 -0.022 -0.033 -0.020 -0.017 -0.011 -0.038
+                  <=24  -0.064  0.002 -0.003 -0.004 -0.018  0.001 -0.003 -0.002
+own:drb36         25-28  0.013 -0.022 -0.007 -0.010 -0.025 -0.014 -0.017 -0.021
+                  29-32 -0.022 -0.021 -0.021 -0.013 -0.011 -0.025 -0.024 -0.022
+                  33+   -0.034 -0.028 -0.038 -0.037 -0.022 -0.030 -0.029 -0.027
+                  <=24   0.005 -0.008  0.009  0.013  0.004 -0.011 -0.011 -0.004
+own:fts100        25-28  0.005  0.002  0.011  0.002  0.009 -0.005 -0.007 -0.009
+                  29-32 -0.042 -0.007  0.016  0.004  0.006 -0.006  0.005 -0.003
+                  33+    0.027 -0.020 -0.013 -0.005 -0.002  0.013  0.001  0.007
+                  <=24  -0.038 -0.020  0.008  0.008  0.016 -0.006 -0.021  0.019
+own:orb36         25-28 -0.008 -0.027 -0.021 -0.024 -0.024 -0.023 -0.027 -0.029
+                  29-32 -0.005 -0.040 -0.025 -0.016 -0.016 -0.029 -0.026 -0.024
+                  33+   -0.030 -0.058 -0.029 -0.017 -0.017 -0.039 -0.029 -0.026
+                  <=24  -0.025 -0.019  0.002 -0.009 -0.022 -0.015 -0.020 -0.015
+own:plays36       25-28 -0.030 -0.039 -0.016 -0.026 -0.026 -0.031 -0.027 -0.037
+                  29-32 -0.053 -0.063 -0.030 -0.030 -0.041 -0.044 -0.050 -0.043
+                  33+   -0.061 -0.083 -0.070 -0.058 -0.043 -0.063 -0.057 -0.058
+                  <=24  -0.040 -0.037 -0.021 -0.012  0.001 -0.017 -0.009 -0.028
+own:rim_share     25-28 -0.031 -0.006 -0.009 -0.014 -0.010 -0.021 -0.011 -0.022
+                  29-32 -0.014  0.000  0.007  0.002 -0.000 -0.005 -0.007 -0.006
+                  33+   -0.005  0.009  0.010  0.005  0.006  0.011  0.012  0.006
+                  <=24   0.027 -0.039 -0.017 -0.031 -0.020 -0.031 -0.030 -0.038
+own:stl36         25-28 -0.015 -0.031 -0.033 -0.028 -0.017 -0.027 -0.018 -0.024
+                  29-32 -0.049 -0.054 -0.044 -0.044 -0.047 -0.041 -0.040 -0.027
+                  33+   -0.016 -0.066 -0.045 -0.063 -0.033 -0.024 -0.045 -0.052
+                  <=24  -0.039  0.012 -0.003  0.009 -0.019 -0.006  0.007 -0.004
+own:tov100        25-28 -0.070 -0.013 -0.022 -0.019 -0.004 -0.030 -0.012 -0.024
+                  29-32 -0.013  0.007  0.006  0.009  0.006 -0.007 -0.013 -0.001
+                  33+   -0.032 -0.003  0.019  0.007  0.006 -0.004 -0.001  0.016
+                  <=24  -0.008 -0.043 -0.004 -0.024 -0.029 -0.042 -0.030 -0.051
+own:tp_pct        25-28 -0.048  0.055  0.005 -0.017  0.009 -0.039 -0.012 -0.015
+                  29-32  0.036 -0.024  0.012  0.013 -0.029  0.012 -0.022 -0.016
+                  33+   -0.018 -0.054  0.003 -0.013 -0.019  0.001 -0.042 -0.030
+                  <=24   0.024 -0.054  0.002  0.002 -0.054  0.016  0.015 -0.047
+own:tpar          25-28 -0.008  0.013  0.011  0.008  0.003 -0.014 -0.008 -0.012
+                  29-32  0.012  0.019  0.030  0.022  0.021  0.006  0.013  0.008
+                  33+    0.005  0.019  0.027  0.029  0.023  0.024  0.022  0.018
+                  <=24   0.004 -0.037  0.005  0.003 -0.024 -0.042 -0.017 -0.032
+
+   SE
+arm                        NBA    OLD   PX8k   PX9q   PX9r   PX9y   PX9z    R8L
+test              band                                                         
+found:ast->tov    25-28  0.025  0.008  0.009  0.008  0.008  0.008  0.009  0.008
+                  29-32  0.023  0.010  0.009  0.009  0.009  0.008  0.010  0.009
+                  33+    0.040  0.016  0.013  0.015  0.014  0.013  0.014  0.014
+                  <=24   0.039  0.014  0.015  0.015  0.015  0.015  0.015  0.015
+found:blk->drb    25-28  0.018  0.007  0.006  0.006  0.006  0.006  0.006  0.006
+                  29-32  0.022  0.008  0.007  0.007  0.007  0.008  0.007  0.007
+                  33+    0.035  0.017  0.011  0.012  0.011  0.013  0.011  0.013
+                  <=24   0.032  0.011  0.011  0.012  0.011  0.011  0.011  0.010
+found:fts->tp_pct 25-28  0.054  0.010  0.010  0.008  0.010  0.010  0.009  0.009
+                  29-32  0.044  0.014  0.011  0.010  0.011  0.012  0.011  0.011
+                  33+    0.070  0.027  0.019  0.017  0.019  0.017  0.021  0.020
+                  <=24   0.086  0.013  0.015  0.014  0.017  0.014  0.013  0.015
+found:fts->tpar   25-28  0.020  0.004  0.004  0.003  0.003  0.004  0.004  0.004
+                  29-32  0.016  0.005  0.003  0.003  0.004  0.004  0.004  0.005
+                  33+    0.018  0.009  0.005  0.005  0.004  0.005  0.005  0.007
+                  <=24   0.022  0.008  0.006  0.007  0.007  0.008  0.007  0.008
+iq:ato->bpm       25-28  0.018  0.012  0.010  0.009  0.009  0.009  0.009  0.009
+                  29-32  0.021  0.014  0.011  0.011  0.011  0.011  0.011  0.010
+                  33+    0.034  0.026  0.017  0.018  0.018  0.017  0.020  0.018
+                  <=24   0.032  0.024  0.018  0.018  0.017  0.017  0.017  0.017
+iq:ato->obpm      25-28  0.018  0.010  0.008  0.008  0.008  0.008  0.008  0.008
+                  29-32  0.022  0.012  0.009  0.009  0.009  0.009  0.009  0.008
+                  33+    0.033  0.022  0.015  0.015  0.016  0.014  0.016  0.015
+                  <=24   0.030  0.021  0.015  0.016  0.015  0.015  0.015  0.016
+iq:stl->dbpm      25-28  0.023  0.016  0.014  0.014  0.014  0.013  0.014  0.015
+                  29-32  0.025  0.019  0.016  0.017  0.016  0.016  0.016  0.015
+                  33+    0.038  0.029  0.023  0.023  0.023  0.022  0.022  0.023
+                  <=24   0.044  0.030  0.024  0.027  0.026  0.026  0.028  0.026
+own:ast36         25-28  0.014  0.006  0.006  0.006  0.006  0.006  0.006  0.006
+                  29-32  0.017  0.006  0.005  0.006  0.006  0.006  0.006  0.006
+                  33+    0.021  0.009  0.008  0.008  0.008  0.008  0.008  0.008
+                  <=24   0.024  0.009  0.011  0.011  0.011  0.011  0.010  0.010
+own:blk36         25-28  0.015  0.008  0.007  0.007  0.006  0.007  0.007  0.007
+                  29-32  0.017  0.008  0.007  0.007  0.007  0.008  0.007  0.007
+                  33+    0.026  0.013  0.012  0.011  0.011  0.012  0.012  0.011
+                  <=24   0.038  0.010  0.011  0.012  0.011  0.011  0.010  0.011
+own:drb36         25-28  0.013  0.006  0.005  0.006  0.005  0.006  0.005  0.006
+                  29-32  0.014  0.007  0.006  0.006  0.006  0.006  0.006  0.006
+                  33+    0.018  0.013  0.009  0.009  0.009  0.010  0.010  0.010
+                  <=24   0.023  0.011  0.011  0.011  0.010  0.010  0.010  0.010
+own:fts100        25-28  0.025  0.008  0.007  0.007  0.007  0.008  0.008  0.008
+                  29-32  0.030  0.011  0.008  0.008  0.009  0.009  0.009  0.009
+                  33+    0.028  0.019  0.014  0.013  0.014  0.014  0.015  0.015
+                  <=24   0.049  0.014  0.013  0.012  0.013  0.013  0.014  0.017
+own:orb36         25-28  0.011  0.007  0.006  0.006  0.006  0.006  0.006  0.006
+                  29-32  0.014  0.008  0.007  0.007  0.007  0.007  0.007  0.007
+                  33+    0.019  0.013  0.011  0.010  0.010  0.011  0.012  0.011
+                  <=24   0.021  0.012  0.011  0.011  0.011  0.011  0.010  0.011
+own:plays36       25-28  0.015  0.007  0.006  0.006  0.006  0.006  0.006  0.007
+                  29-32  0.017  0.008  0.006  0.006  0.006  0.007  0.007  0.006
+                  33+    0.018  0.013  0.009  0.009  0.009  0.009  0.009  0.010
+                  <=24   0.024  0.014  0.011  0.011  0.011  0.011  0.011  0.013
+own:rim_share     25-28  0.024  0.004  0.004  0.004  0.003  0.004  0.004  0.004
+                  29-32  0.024  0.005  0.004  0.004  0.004  0.004  0.004  0.004
+                  33+    0.049  0.009  0.006  0.005  0.006  0.006  0.006  0.007
+                  <=24   0.048  0.009  0.007  0.007  0.007  0.008  0.007  0.008
+own:stl36         25-28  0.020  0.011  0.010  0.010  0.009  0.010  0.010  0.011
+                  29-32  0.025  0.012  0.010  0.011  0.010  0.012  0.011  0.011
+                  33+    0.030  0.020  0.015  0.015  0.015  0.014  0.014  0.015
+                  <=24   0.037  0.020  0.017  0.019  0.018  0.020  0.020  0.021
+own:tov100        25-28  0.023  0.008  0.007  0.007  0.007  0.008  0.007  0.008
+                  29-32  0.028  0.011  0.009  0.008  0.009  0.009  0.009  0.008
+                  33+    0.039  0.016  0.014  0.014  0.013  0.013  0.013  0.014
+                  <=24   0.037  0.013  0.011  0.012  0.011  0.015  0.011  0.014
+own:tp_pct        25-28  0.066  0.024  0.024  0.023  0.025  0.021  0.022  0.020
+                  29-32  0.081  0.029  0.025  0.023  0.024  0.024  0.024  0.025
+                  33+    0.079  0.042  0.035  0.033  0.034  0.034  0.035  0.036
+                  <=24   0.105  0.032  0.040  0.035  0.038  0.037  0.033  0.035
+own:tpar          25-28  0.012  0.005  0.004  0.004  0.004  0.005  0.005  0.006
+                  29-32  0.012  0.005  0.003  0.003  0.004  0.004  0.004  0.004
+                  33+    0.016  0.007  0.004  0.005  0.004  0.005  0.005  0.007
+                  <=24   0.020  0.012  0.008  0.008  0.009  0.011  0.009  0.011
+
+== D  mechanism tests in game output, disjoint seasons, design 3 (4: levels 0-1, change 2->3; 3: level 0, change 1->2; NBA sd units)
+arm                        NBA    OLD   PX8k   PX9q   PX9r   PX9y   PX9z    R8L
+test              band                                                         
+found:ast->tov    25-28 -0.023 -0.010 -0.004  0.005  0.007 -0.014 -0.005 -0.005
+                  29-32 -0.001 -0.009 -0.004 -0.011  0.001 -0.013 -0.007 -0.006
+                  33+   -0.016  0.030  0.007 -0.010 -0.009 -0.009  0.002 -0.021
+                  <=24   0.047  0.011  0.013  0.009  0.014 -0.040 -0.003  0.002
+found:blk->drb    25-28  0.032  0.004  0.007  0.004  0.005  0.004 -0.003  0.002
+                  29-32 -0.014  0.018  0.002  0.005 -0.002  0.014  0.010  0.015
+                  33+    0.018  0.008  0.004  0.009  0.009  0.018  0.012 -0.005
+                  <=24   0.030  0.004 -0.004  0.002 -0.001  0.011  0.002 -0.004
+found:fts->tp_pct 25-28 -0.039  0.015  0.002 -0.006  0.009 -0.004 -0.006  0.008
+                  29-32 -0.016 -0.010 -0.003 -0.003  0.003  0.002  0.008 -0.009
+                  33+    0.126  0.018 -0.008 -0.002 -0.015  0.022 -0.003 -0.003
+                  <=24  -0.004 -0.001  0.001  0.004  0.000  0.003  0.002  0.002
+found:fts->tpar   25-28  0.024  0.002  0.001 -0.001  0.006  0.010  0.009  0.006
+                  29-32  0.003  0.001  0.002 -0.004 -0.003  0.013 -0.001  0.005
+                  33+    0.007 -0.011 -0.005 -0.004 -0.003  0.004 -0.002 -0.004
+                  <=24   0.008 -0.001 -0.002 -0.009  0.005  0.013  0.004  0.007
+iq:ato->bpm       25-28 -0.001 -0.001  0.016  0.006  0.017  0.008  0.012  0.021
+                  29-32 -0.013  0.011  0.018  0.006  0.009  0.010  0.009  0.011
+                  33+    0.026  0.047  0.010  0.025 -0.002 -0.005 -0.014  0.003
+                  <=24  -0.020  0.016  0.014  0.011 -0.001  0.019  0.012 -0.007
+iq:ato->obpm      25-28  0.016  0.007  0.017  0.012  0.023  0.015  0.018  0.029
+                  29-32 -0.006  0.013  0.027  0.014  0.017  0.011  0.017  0.012
+                  33+    0.020  0.047  0.018  0.028  0.006  0.008  0.008  0.016
+                  <=24   0.001  0.013  0.016  0.013  0.003  0.017  0.012 -0.002
+iq:stl->dbpm      25-28  0.020  0.004 -0.008  0.018  0.003  0.005  0.005  0.005
+                  29-32  0.037 -0.008 -0.004 -0.010 -0.005 -0.003 -0.007 -0.012
+                  33+   -0.004 -0.018  0.001 -0.012  0.032  0.008 -0.008 -0.006
+                  <=24  -0.018  0.012  0.009 -0.005  0.001  0.014 -0.001  0.023
+own:ast36         25-28 -0.044 -0.011 -0.018 -0.014 -0.004 -0.015 -0.022 -0.007
+                  29-32 -0.044 -0.025 -0.015 -0.024 -0.024 -0.025 -0.024 -0.020
+                  33+   -0.041 -0.021 -0.036 -0.033 -0.037 -0.041 -0.028 -0.030
+                  <=24  -0.008  0.004  0.005  0.008  0.006 -0.014 -0.013 -0.010
+own:blk36         25-28 -0.043 -0.017 -0.010 -0.010 -0.007 -0.009 -0.015 -0.016
+                  29-32 -0.071 -0.043 -0.026 -0.020 -0.023 -0.026 -0.030 -0.028
+                  33+   -0.036 -0.109 -0.030 -0.036 -0.020 -0.020 -0.023 -0.036
+                  <=24  -0.035 -0.008 -0.007 -0.008 -0.012 -0.010 -0.004 -0.005
+own:drb36         25-28  0.003 -0.027 -0.007 -0.006 -0.023 -0.018 -0.022 -0.022
+                  29-32 -0.028 -0.022 -0.023 -0.016 -0.015 -0.025 -0.026 -0.025
+                  33+   -0.034 -0.036 -0.044 -0.045 -0.025 -0.030 -0.031 -0.029
+                  <=24   0.002 -0.002  0.016  0.016  0.001 -0.019 -0.013 -0.008
+own:fts100        25-28  0.018 -0.003  0.014 -0.003  0.005 -0.001 -0.003 -0.000
+                  29-32 -0.044 -0.002  0.021  0.007  0.001 -0.008 -0.002 -0.000
+                  33+    0.035 -0.025 -0.006 -0.007 -0.006  0.006  0.002  0.010
+                  <=24  -0.044 -0.006  0.001  0.008  0.003 -0.005 -0.004  0.007
+own:orb36         25-28 -0.013 -0.032 -0.017 -0.020 -0.022 -0.026 -0.032 -0.032
+                  29-32 -0.016 -0.041 -0.030 -0.019 -0.019 -0.028 -0.028 -0.027
+                  33+   -0.046 -0.065 -0.038 -0.026 -0.022 -0.031 -0.029 -0.029
+                  <=24  -0.014 -0.017 -0.006 -0.007 -0.022 -0.018 -0.037 -0.016
+own:plays36       25-28 -0.042 -0.038 -0.013 -0.026 -0.026 -0.030 -0.025 -0.035
+                  29-32 -0.060 -0.061 -0.030 -0.029 -0.040 -0.047 -0.050 -0.043
+                  33+   -0.066 -0.089 -0.070 -0.064 -0.046 -0.059 -0.059 -0.060
+                  <=24  -0.049 -0.024 -0.025 -0.025 -0.011 -0.024 -0.015 -0.017
+own:rim_share     25-28 -0.030 -0.007 -0.009 -0.014 -0.011 -0.022 -0.014 -0.026
+                  29-32 -0.012 -0.001  0.007  0.003  0.000 -0.005 -0.009 -0.004
+                  33+   -0.031  0.008  0.009  0.001  0.007  0.010  0.009  0.005
+                  <=24  -0.007 -0.042 -0.017 -0.030 -0.025 -0.033 -0.027 -0.047
+own:stl36         25-28 -0.026 -0.031 -0.029 -0.025 -0.021 -0.021 -0.022 -0.023
+                  29-32 -0.061 -0.053 -0.034 -0.038 -0.044 -0.037 -0.038 -0.035
+                  33+   -0.015 -0.080 -0.036 -0.060 -0.028 -0.022 -0.049 -0.046
+                  <=24  -0.051 -0.004 -0.018 -0.017 -0.017 -0.003 -0.009 -0.006
+own:tov100        25-28 -0.060 -0.013 -0.021 -0.018 -0.008 -0.035 -0.012 -0.030
+                  29-32 -0.014  0.003  0.004  0.003 -0.002 -0.010 -0.009 -0.001
+                  33+   -0.033 -0.003  0.012  0.002  0.003 -0.005 -0.006  0.013
+                  <=24  -0.089 -0.046 -0.019 -0.032 -0.039 -0.054 -0.029 -0.065
+own:tp_pct        25-28 -0.021  0.002 -0.012  0.013  0.026 -0.033 -0.012  0.002
+                  29-32  0.035  0.002  0.013 -0.002 -0.020 -0.036 -0.019 -0.025
+                  33+   -0.102 -0.037 -0.004 -0.012 -0.012  0.012 -0.016 -0.036
+                  <=24   0.004 -0.026  0.003 -0.018  0.010 -0.004  0.028 -0.042
+own:tpar          25-28 -0.014  0.014  0.015  0.012  0.006 -0.011 -0.005 -0.008
+                  29-32  0.006  0.022  0.034  0.026  0.023  0.010  0.019  0.014
+                  33+    0.007  0.028  0.030  0.030  0.025  0.024  0.022  0.020
+                  <=24  -0.057 -0.034  0.007 -0.005 -0.017 -0.030 -0.006 -0.043
+
+   SE
+arm                        NBA    OLD   PX8k   PX9q   PX9r   PX9y   PX9z    R8L
+test              band                                                         
+found:ast->tov    25-28  0.020  0.006  0.007  0.007  0.007  0.007  0.007  0.007
+                  29-32  0.021  0.009  0.008  0.008  0.008  0.007  0.008  0.008
+                  33+    0.036  0.014  0.012  0.013  0.013  0.012  0.012  0.013
+                  <=24   0.027  0.010  0.011  0.011  0.011  0.011  0.011  0.011
+found:blk->drb    25-28  0.015  0.006  0.005  0.006  0.005  0.006  0.005  0.005
+                  29-32  0.019  0.008  0.007  0.006  0.007  0.007  0.006  0.006
+                  33+    0.028  0.016  0.011  0.011  0.011  0.012  0.011  0.012
+                  <=24   0.023  0.008  0.007  0.008  0.008  0.007  0.007  0.007
+found:fts->tp_pct 25-28  0.035  0.009  0.008  0.007  0.008  0.008  0.008  0.007
+                  29-32  0.038  0.012  0.010  0.009  0.009  0.010  0.009  0.010
+                  33+    0.065  0.022  0.016  0.015  0.016  0.014  0.018  0.018
+                  <=24   0.042  0.009  0.010  0.010  0.011  0.010  0.009  0.010
+found:fts->tpar   25-28  0.014  0.003  0.003  0.003  0.003  0.004  0.003  0.003
+                  29-32  0.013  0.004  0.003  0.003  0.003  0.004  0.003  0.004
+                  33+    0.015  0.007  0.004  0.004  0.004  0.004  0.005  0.006
+                  <=24   0.015  0.005  0.004  0.004  0.005  0.005  0.004  0.005
+iq:ato->bpm       25-28  0.015  0.010  0.009  0.008  0.008  0.008  0.008  0.008
+                  29-32  0.019  0.013  0.010  0.010  0.010  0.010  0.010  0.009
+                  33+    0.030  0.024  0.016  0.016  0.017  0.016  0.018  0.017
+                  <=24   0.023  0.016  0.012  0.012  0.012  0.012  0.012  0.012
+iq:ato->obpm      25-28  0.015  0.009  0.007  0.007  0.007  0.007  0.007  0.007
+                  29-32  0.020  0.011  0.008  0.008  0.008  0.008  0.008  0.008
+                  33+    0.029  0.021  0.014  0.014  0.014  0.013  0.015  0.014
+                  <=24   0.022  0.014  0.010  0.011  0.010  0.010  0.010  0.011
+iq:stl->dbpm      25-28  0.019  0.013  0.012  0.011  0.011  0.011  0.011  0.012
+                  29-32  0.023  0.016  0.014  0.014  0.014  0.014  0.014  0.013
+                  33+    0.034  0.025  0.021  0.020  0.021  0.020  0.020  0.020
+                  <=24   0.028  0.019  0.016  0.017  0.017  0.017  0.018  0.018
+own:ast36         25-28  0.013  0.005  0.005  0.005  0.005  0.005  0.005  0.005
+                  29-32  0.016  0.005  0.005  0.005  0.005  0.005  0.006  0.005
+                  33+    0.019  0.008  0.008  0.008  0.008  0.007  0.007  0.008
+                  <=24   0.016  0.007  0.008  0.008  0.008  0.008  0.007  0.008
+own:blk36         25-28  0.016  0.006  0.006  0.006  0.006  0.006  0.006  0.006
+                  29-32  0.016  0.007  0.007  0.007  0.007  0.007  0.007  0.006
+                  33+    0.025  0.014  0.011  0.010  0.011  0.011  0.011  0.011
+                  <=24   0.028  0.007  0.008  0.008  0.008  0.008  0.008  0.008
+own:drb36         25-28  0.011  0.005  0.005  0.005  0.005  0.005  0.005  0.005
+                  29-32  0.013  0.006  0.005  0.005  0.005  0.005  0.005  0.005
+                  33+    0.016  0.012  0.008  0.009  0.009  0.009  0.009  0.009
+                  <=24   0.017  0.008  0.007  0.007  0.007  0.007  0.007  0.007
+own:fts100        25-28  0.020  0.007  0.007  0.006  0.006  0.007  0.007  0.007
+                  29-32  0.026  0.009  0.008  0.007  0.008  0.008  0.008  0.008
+                  33+    0.026  0.016  0.013  0.013  0.013  0.013  0.014  0.013
+                  <=24   0.029  0.009  0.009  0.009  0.009  0.009  0.009  0.011
+own:orb36         25-28  0.010  0.006  0.005  0.006  0.005  0.005  0.006  0.005
+                  29-32  0.013  0.007  0.006  0.006  0.006  0.006  0.006  0.006
+                  33+    0.020  0.013  0.010  0.010  0.009  0.010  0.011  0.011
+                  <=24   0.016  0.008  0.008  0.007  0.008  0.008  0.008  0.008
+own:plays36       25-28  0.013  0.006  0.006  0.005  0.005  0.005  0.005  0.006
+                  29-32  0.015  0.007  0.005  0.006  0.005  0.006  0.006  0.005
+                  33+    0.017  0.012  0.008  0.008  0.008  0.008  0.008  0.009
+                  <=24   0.018  0.010  0.008  0.007  0.008  0.007  0.008  0.009
+own:rim_share     25-28  0.020  0.004  0.003  0.003  0.003  0.004  0.003  0.004
+                  29-32  0.019  0.004  0.003  0.003  0.004  0.004  0.004  0.004
+                  33+    0.047  0.008  0.005  0.005  0.006  0.005  0.006  0.007
+                  <=24   0.024  0.006  0.005  0.005  0.005  0.005  0.005  0.006
+own:stl36         25-28  0.016  0.009  0.009  0.008  0.008  0.008  0.008  0.009
+                  29-32  0.022  0.010  0.009  0.010  0.009  0.010  0.009  0.009
+                  33+    0.027  0.018  0.014  0.014  0.014  0.013  0.013  0.014
+                  <=24   0.025  0.013  0.012  0.012  0.012  0.013  0.013  0.013
+own:tov100        25-28  0.019  0.007  0.006  0.006  0.006  0.007  0.006  0.006
+                  29-32  0.024  0.009  0.008  0.007  0.008  0.008  0.007  0.007
+                  33+    0.035  0.014  0.012  0.012  0.012  0.012  0.012  0.013
+                  <=24   0.023  0.009  0.008  0.008  0.008  0.010  0.008  0.009
+own:tp_pct        25-28  0.048  0.018  0.019  0.019  0.019  0.017  0.016  0.016
+                  29-32  0.060  0.022  0.019  0.019  0.019  0.019  0.018  0.020
+                  33+    0.087  0.035  0.027  0.027  0.026  0.027  0.028  0.027
+                  <=24   0.076  0.021  0.024  0.024  0.027  0.022  0.025  0.023
+own:tpar          25-28  0.011  0.004  0.004  0.004  0.004  0.004  0.004  0.005
+                  29-32  0.010  0.004  0.003  0.003  0.003  0.004  0.004  0.004
+                  33+    0.014  0.007  0.004  0.004  0.004  0.005  0.004  0.006
+                  <=24   0.014  0.008  0.005  0.006  0.006  0.007  0.006  0.008
