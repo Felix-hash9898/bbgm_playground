@@ -37,7 +37,7 @@ jobs:
       fail-fast: false
       max-parallel: 12
       matrix:
-        arm: ${{ fromJSON(github.event.inputs.arms_json || '["original","v2","v3_candidate"]') }}
+        arm: ${{ fromJSON(github.event.inputs.arms_json || '["final"]') }}
         seed: [201801, 201802, 201803]
     env:
       DRAFT_LEAGUE_RUN: "1"
@@ -46,7 +46,7 @@ jobs:
       DRAFT_LEAGUE_START: "2018"
       DRAFT_LEAGUE_YEARS: ${{ github.event.inputs.years || '10' }}
       DRAFT_LEAGUE_RPD: "0"
-      DRAFT_CANDIDATE_JSON: ${{ github.event.inputs.candidate_json || '' }}
+      DRAFT_CANDIDATE_JSON: ${{ github.event.inputs.candidate_json || 'analysis/draft-class-calibration/sim/final_candidate.json' }}
       DRAFT_LEAGUE_OUT: ${{ github.workspace }}/league-result
     steps:
       - uses: actions/checkout@v4
@@ -74,4 +74,51 @@ jobs:
         with:
           name: draft_league__${{ matrix.arm }}__${{ matrix.seed }}
           path: league-result
+          retention-days: 14
+
+  league_rpd05:
+    if: ${{ github.event.repository.private == false }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        arm: ["original", "final"]
+        seed: [201801, 201802]
+    env:
+      DRAFT_LEAGUE_RUN: "1"
+      DRAFT_LEAGUE_ARM: ${{ matrix.arm }}
+      DRAFT_LEAGUE_SEED: ${{ matrix.seed }}
+      DRAFT_LEAGUE_START: "2018"
+      DRAFT_LEAGUE_YEARS: ${{ github.event.inputs.years || '10' }}
+      DRAFT_LEAGUE_RPD: "0.5"
+      DRAFT_CANDIDATE_JSON: ${{ github.event.inputs.candidate_json || 'analysis/draft-class-calibration/sim/final_candidate.json' }}
+      DRAFT_LEAGUE_OUT: ${{ github.workspace }}/league-result-rpd05
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.33.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24.14.0"
+      - run: |
+          pnpm install --frozen-lockfile
+          node --run pre-test
+      - name: Run 10-season native league simulation (RPD=0.5)
+        run: |
+          set -euo pipefail
+          mkdir -p "$DRAFT_LEAGUE_OUT"
+          node --expose-gc node_modules/vitest/vitest.mjs run \
+            --project basketball --maxWorkers=1 --no-file-parallelism \
+            analysis/draft-class-calibration/sim/full_draft_league.test.ts \
+            2>&1 | tee "$DRAFT_LEAGUE_OUT/vitest.log"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: draft_league_rpd05__${{ matrix.arm }}__${{ matrix.seed }}
+          path: league-result-rpd05
           retention-days: 14
