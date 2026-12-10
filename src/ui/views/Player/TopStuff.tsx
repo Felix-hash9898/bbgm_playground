@@ -32,6 +32,9 @@ import RatingsOverview from "./RatingsOverview.tsx";
 import Note from "./Note.tsx";
 import { ButtonGroup, Dropdown, DropdownButton } from "react-bootstrap";
 
+const errorText = (error: unknown) =>
+	error instanceof Error ? error.message : String(error);
+
 const Relatives = ({
 	gender,
 	pid,
@@ -682,7 +685,7 @@ const TopStuff = ({
 									} catch (error) {
 										logEvent({
 											type: "error",
-											text: error instanceof Error ? error.message : String(error),
+											text: errorText(error),
 											saveToDb: false,
 										});
 									}

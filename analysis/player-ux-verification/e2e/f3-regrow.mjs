@@ -174,17 +174,30 @@ const verifyRegrow = (label, before, after, othersBefore, othersAfter) => {
 
 try {
 	const lid = await createLeague(page);
-	await w(
+	// God Mode the way its page turns it on, then a short season. Spectator
+	// mode keeps roster rules from stopping the phase changes.
+	await toWorker(page, "main", "updateGameAttributes", {
+		godMode: true,
+		godModeInPast: true,
+	});
+	const setup = await w(
 		page,
 		`await bbgm.league.setGameAttributes({
-			godMode: true,
-			godModeInPast: true,
 			spectator: true,
 			numGames: 4,
 			numGamesDiv: null,
 			numGamesConf: null,
-			numGamesPlayoffSeries: [1, 1, 1, 1],
-		});`,
+		});
+		console.log(JSON.stringify({
+			godMode: bbgm.g.get("godMode"),
+			spectator: bbgm.g.get("spectator"),
+			numGames: bbgm.g.get("numGames"),
+		}));`,
+	);
+	console.log(`setup: ${setup}`);
+	check(
+		/"godMode":true/.test(setup) && /"spectator":true/.test(setup),
+		"God Mode and spectator mode are on",
 	);
 	const season0 = await wJson(page, `bbgm.g.get("season")`);
 

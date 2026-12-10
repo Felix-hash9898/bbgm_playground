@@ -1,8 +1,5 @@
 import { PHASE, PLAYER, RATINGS } from "../../../common/index.ts";
-import type {
-	MinimalPlayerRatings,
-	Player,
-} from "../../../common/types.ts";
+import type { MinimalPlayerRatings, Player } from "../../../common/types.ts";
 import { idb } from "../../db/index.ts";
 import { g, helpers, local, lock, logEvent } from "../../util/index.ts";
 import develop from "./develop.ts";
@@ -80,10 +77,7 @@ export const regrowRatings = async (
 		born: { loc: p.born.loc, year: baseline.bornYear },
 		draft: helpers.deepCopy(p.draft),
 		pos: p.pos,
-		ratings: [
-			...p.ratings.slice(0, start),
-			helpers.deepCopy(baseline.ratings),
-		],
+		ratings: [...p.ratings.slice(0, start), helpers.deepCopy(baseline.ratings)],
 		tid: p.tid,
 		weight: baseline.weight,
 		srID: p.srID,
@@ -123,7 +117,7 @@ export const regrowRatings = async (
 		}
 	}
 
-	p.ratings = temp.ratings;
+	p.ratings = temp.ratings as typeof p.ratings;
 	p.weight = temp.weight;
 	await updateValues(p);
 
