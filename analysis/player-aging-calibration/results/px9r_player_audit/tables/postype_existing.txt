@@ -1,0 +1,5 @@
+NBA pos_group values: {'big': 4354, 'guard': 3955, 'wing': 3919}
+NBA share of 25mpg regulars aged >=34 / >=37 by pos: {'big': (np.float64(0.092), np.float64(0.028), 1114), 'guard': (np.float64(0.096), np.float64(0.026), 1296), 'wing': (np.float64(0.082), np.float64(0.015), 1447)}
+OLD {'B': (np.float64(0.068), np.float64(0.01), 8054), 'G': (np.float64(0.084), np.float64(0.02), 10124), 'W': (np.float64(0.097), np.float64(0.022), 8465)}
+PX8k {'B': (np.float64(0.099), np.float64(0.025), 9376), 'G': (np.float64(0.125), np.float64(0.037), 12565), 'W': (np.float64(0.136), np.float64(0.038), 10747)}
+PX9r {'B': (np.float64(0.1), np.float64(0.024), 9500), 'G': (np.float64(0.131), np.float64(0.043), 12350), 'W': (np.float64(0.134), np.float64(0.039), 10913)}

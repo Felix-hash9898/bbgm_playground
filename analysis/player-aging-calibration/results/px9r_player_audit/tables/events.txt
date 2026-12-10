@@ -1,0 +1,7 @@
+events per 10 league-seasons (= one 10-season save)
+                                                OLD 10y  OLD 20y  PX8k 10y  PX8k 20y  PX9r 10y  PX9r 20y
+E1 prime(24-29,ovr>=65) drop>=6 in 1 offseason     0.15     0.00      0.00      0.00      0.00      0.00
+E2 young(<=22,pot>=70) drop>=4                     0.76     1.05      0.04      0.00      0.08      0.00
+E3 age>=42 & 20+mpg                                0.10     0.66      2.43      8.16      2.76     10.53
+E4 age>=40 & 30+mpg                                1.11     2.89      4.69     12.11      4.98     15.26
+E5 age>=36 star within 2 of peak(>=72)             0.20     0.53      0.33      0.53      0.82      0.53

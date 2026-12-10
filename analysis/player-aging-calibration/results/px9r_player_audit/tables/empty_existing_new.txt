@@ -1,0 +1,6 @@
+existing OLD: ovr>=68 seasons 4467, share BPM<3 0.159, share BPM<1 0.045 | BPM~ovr slope 0.64 resid sd 2.66
+existing PX8k: ovr>=68 seasons 3949, share BPM<3 0.128, share BPM<1 0.027 | BPM~ovr slope 0.63 resid sd 2.50
+existing PX9r: ovr>=68 seasons 4231, share BPM<3 0.159, share BPM<1 0.047 | BPM~ovr slope 0.60 resid sd 2.58
+new OLD: ovr>=68 seasons 1729, share BPM<3 0.147, share BPM<1 0.042 | BPM~ovr slope 0.62 resid sd 2.60
+new PX8k: ovr>=68 seasons 1256, share BPM<3 0.111, share BPM<1 0.011 | BPM~ovr slope 0.61 resid sd 2.45
+new PX9r: ovr>=68 seasons 1261, share BPM<3 0.117, share BPM<1 0.028 | BPM~ovr slope 0.61 resid sd 2.51

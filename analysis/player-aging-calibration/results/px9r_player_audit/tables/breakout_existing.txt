@@ -1,0 +1,4 @@
+NBA: young (<=24) players rising from outside top150 to top40 within 3 yrs: 91 over 28 seasons -> 3.25/season
+OLD: 645 over 142 league-seasons -> 4.54/season
+PX8k: 491 over 172 league-seasons -> 2.85/season
+PX9r: 540 over 172 league-seasons -> 3.14/season

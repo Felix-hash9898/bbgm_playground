@@ -1,0 +1,24 @@
+
+ft% at age 22 in [0,0.65) (min 80 att) -> change by age 26:
+  NBA n=65 followed=34 mean change +0.058 P(up) 0.68
+  OLD n=384 followed=190 mean change +0.054 P(up) 0.82
+  PX8k n=579 followed=311 mean change +0.048 P(up) 0.79
+  PX9r n=548 followed=313 mean change +0.045 P(up) 0.77
+
+ft% at age 22 in [0.65,0.8) (min 80 att) -> change by age 26:
+  NBA n=224 followed=137 mean change +0.026 P(up) 0.72
+  OLD n=2425 followed=1296 mean change +0.030 P(up) 0.70
+  PX8k n=2522 followed=1471 mean change +0.027 P(up) 0.68
+  PX9r n=2421 followed=1463 mean change +0.024 P(up) 0.65
+
+tp% at age 22 in [0,0.33) (min 60 att) -> change by age 26:
+  NBA n=154 followed=68 mean change +0.053 P(up) 0.87
+  OLD n=1795 followed=963 mean change +0.038 P(up) 0.82
+  PX8k n=1879 followed=1093 mean change +0.035 P(up) 0.79
+  PX9r n=1794 followed=1063 mean change +0.033 P(up) 0.75
+
+tp% at age 22 in [0.33,0.4) (min 60 att) -> change by age 26:
+  NBA n=175 followed=99 mean change +0.002 P(up) 0.57
+  OLD n=2011 followed=1022 mean change -0.003 P(up) 0.48
+  PX8k n=1967 followed=1135 mean change -0.005 P(up) 0.46
+  PX9r n=1865 followed=1091 mean change -0.009 P(up) 0.45

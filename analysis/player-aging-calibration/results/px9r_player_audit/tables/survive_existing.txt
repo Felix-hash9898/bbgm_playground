@@ -1,0 +1,24 @@
+NBA (base seasons 1990-2015):
+   32 n158 play 0.98 start 0.73 good 0.48
+   34 n152 play 0.90 start 0.59 good 0.38
+   36 n142 play 0.68 start 0.37 good 0.23
+   38 n133 play 0.38 start 0.16 good 0.11
+   40 n127 play 0.17 start 0.06 good 0.06
+OLD
+   32 n719 play 0.99 start 0.84 good 0.60
+   34 n575 play 0.95 start 0.64 good 0.42
+   36 n404 play 0.75 start 0.39 good 0.27
+   38 n241 play 0.46 start 0.23 good 0.14
+   40 n162 play 0.21 start 0.10 good 0.08
+PX8k
+   32 n1039 play 1.00 start 0.91 good 0.69
+   34 n831 play 0.99 start 0.80 good 0.51
+   36 n539 play 0.92 start 0.63 good 0.35
+   38 n301 play 0.73 start 0.36 good 0.17
+   40 n192 play 0.51 start 0.16 good 0.07
+PX9r
+   32 n1006 play 0.99 start 0.89 good 0.66
+   34 n791 play 0.99 start 0.78 good 0.48
+   36 n547 play 0.90 start 0.58 good 0.32
+   38 n299 play 0.72 start 0.38 good 0.19
+   40 n173 play 0.43 start 0.23 good 0.12

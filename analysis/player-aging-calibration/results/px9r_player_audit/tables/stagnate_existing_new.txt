@@ -1,0 +1,3 @@
+OLD: n 1886 start ovr 55.7 pot 73.3 | 4-yr gain mean 7.5 sd 7.1 | <=+3 0.28 <=0 0.15 >=+12 0.29 | reached pot-2 0.16
+PX8k: n 1072 start ovr 57.9 pot 72.6 | 4-yr gain mean 7.5 sd 4.0 | <=+3 0.16 <=0 0.01 >=+12 0.16 | reached pot-2 0.14
+PX9r: n 1082 start ovr 58.0 pot 72.7 | 4-yr gain mean 7.8 sd 4.1 | <=+3 0.15 <=0 0.01 >=+12 0.18 | reached pot-2 0.16

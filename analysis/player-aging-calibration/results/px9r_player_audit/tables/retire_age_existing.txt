@@ -1,0 +1,4 @@
+NBA retire age (>=3 reg seasons): mean 34.7  q25/50/75 [32.0, 35.0, 37.0]  share>=38 0.203  >=40 0.070  n 428
+OLD: retire age mean 35.6 q [34.0, 35.0, 37.0] share>=38 0.226 >=40 0.075 n 1791
+PX8k: retire age mean 37.0 q [35.0, 37.0, 39.0] share>=38 0.379 >=40 0.171 n 1639
+PX9r: retire age mean 37.0 q [35.0, 37.0, 39.0] share>=38 0.390 >=40 0.165 n 1599

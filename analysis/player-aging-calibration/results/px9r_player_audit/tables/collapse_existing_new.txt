@@ -1,0 +1,20 @@
+NBA
+    27-29 exit 0.01 <15mpg 0.03 bpm-3 0.07 any 0.11
+    30-32 exit 0.03 <15mpg 0.03 bpm-3 0.07 any 0.13
+    33-35 exit 0.03 <15mpg 0.04 bpm-3 0.06 any 0.13
+    36-38 exit 0.07 <15mpg 0.03 bpm-3 0.09 any 0.19
+OLD
+    27-29 exit 0.00 <15mpg 0.06 bpm-3 0.11 any 0.17
+    30-32 exit 0.01 <15mpg 0.09 bpm-3 0.12 any 0.22
+    33-35 exit 0.02 <15mpg 0.13 bpm-3 0.12 any 0.27
+    36-38 exit 0.04 <15mpg 0.18 bpm-3 0.12 any 0.34
+PX8k
+    27-29 exit 0.00 <15mpg 0.03 bpm-3 0.07 any 0.09
+    30-32 exit 0.00 <15mpg 0.04 bpm-3 0.08 any 0.13
+    33-35 exit 0.02 <15mpg 0.06 bpm-3 0.10 any 0.18
+    36-38 exit 0.04 <15mpg 0.10 bpm-3 0.11 any 0.25
+PX9r
+    27-29 exit 0.00 <15mpg 0.03 bpm-3 0.06 any 0.09
+    30-32 exit 0.01 <15mpg 0.04 bpm-3 0.08 any 0.13
+    33-35 exit 0.02 <15mpg 0.07 bpm-3 0.09 any 0.18
+    36-38 exit 0.04 <15mpg 0.10 bpm-3 0.10 any 0.24

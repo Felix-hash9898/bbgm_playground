@@ -1,0 +1,50 @@
+
+=== 2018  champ TOR  MVP James Harden (29.1p)  ROY Lauri Markkanen  #ovr>=70 5  >=60 64  league ppg-leader James Harden 29.1
+  top ovr: James Harden(29,76/76,CLE,29p +13.4); LeBron James(34,72/72,WAS,23p +13.8); Anthony Davis(25,72/74,ATL,25p +8.0); Kevin Durant(30,71/71,TOR,26p +13.6); Giannis Antetokounmpo(24,71/75,MEM,26p +12.2); Jimmy Butler(29,69/69,NYC,20p +7.4); Victor Oladipo(26,69/70,OKC,23p +8.3); Damian Lillard(28,69/70,UTA,26p +10.3); Paul George(28,68/69,ORL,23p +8.7); Nikola Jokić(23,67/74,DET,17p +4.9); Gordon Hayward(28,67/67,PHO,21p +6.9); DeMarcus Cousins(28,66/66,GS,22p +3.8)
+  best <=22: Ben Simmons(22,63/70,36m 14p); Donovan Mitchell(22,61/69,38m 19p); Jayson Tatum(20,60/73,37m 17p); Jamal Murray(21,60/69,38m 18p); Lauri Markkanen(21,58/67,34m 17p); Lonzo Ball(21,58/68,34m 10p)
+  best >=34: LeBron James(34,72,38m 23p); JJ Redick(34,55,33m 15p); Carmelo Anthony(34,53,24m 12p); Thabo Sefolosha(34,52,21m 8p); Pau Gasol(38,51,24m 11p); Dwyane Wade(36,51,21m 9p)
+
+=== 2019  champ ATL  MVP Giannis Antetokounmpo (29.8p)  ROY Luka Dončić  #ovr>=70 6  >=60 81  league ppg-leader Giannis Antetokounmpo 29.8
+  top ovr: James Harden(30,75/75,CLE,29p +14.5); Anthony Davis(26,72/73,ATL,25p +7.6); LeBron James(35,72/72,WAS,25p +16.9); Giannis Antetokounmpo(25,71/74,MEM,30p +13.6); Kevin Durant(31,70/70,TOR,26p +11.7); Luka Dončić(20,70/83,CHA,25p +7.1); Jimmy Butler(30,69/69,NYC,23p +10.3); Victor Oladipo(27,69/71,OKC,22p +6.0); Damian Lillard(29,69/69,UTA,28p +11.0); Ben Simmons(23,68/73,POR,15p +5.3); Paul George(29,68/68,OKC,22p +6.5); Nikola Jokić(24,68/73,DET,19p +8.3)
+  best <=22: Luka Dončić(20,70/83,39m 25p); Josh Okogie(21,63/74,36m 17p); Trae Young(21,62/76,38m 20p); Lonzo Ball(22,61/70,35m 10p); Shai Gilgeous-Alexander(21,61/70,35m 13p); Jamal Murray(22,61/69,35m 17p)
+  best >=34: LeBron James(35,72,36m 25p); Chris Paul(34,62,37m 18p); LaMarcus Aldridge(34,60,33m 19p); Marc Gasol(34,60,32m 15p); Trevor Ariza(34,58,27m 12p); Dwight Howard(34,57,33m 17p)
+
+=== 2020  champ OKC  MVP Kevin Durant (26.1p)  ROY Kendrick Nunn  #ovr>=70 8  >=60 91  league ppg-leader Kendrick Nunn 29.5
+  top ovr: James Harden(31,74/74,CLE,26p +13.1); Giannis Antetokounmpo(26,72/73,MEM,27p +11.7); Luka Dončić(21,72/82,CHA,24p +9.3); LeBron James(36,72/72,WAS,24p +12.1); Anthony Davis(27,72/73,ATL,25p +7.4); Devin Booker(24,71/74,DAL,28p +12.7); Victor Oladipo(28,70/70,OKC,20p +7.0); Kevin Durant(32,70/70,TOR,26p +11.6); Jimmy Butler(31,69/69,NYC,22p +9.0); Damian Lillard(30,69/69,UTA,29p +12.3); Nikola Jokić(25,68/69,DET,18p +8.3); Ben Simmons(24,68/73,POR,15p +6.2)
+  best <=22: Luka Dončić(21,72/82,37m 24p); Josh Okogie(22,66/73,36m 18p); Trae Young(22,64/72,36m 18p); Shai Gilgeous-Alexander(22,63/70,36m 15p); Zion Williamson(20,62/75,36m 20p); Deandre Ayton(22,62/67,35m 15p)
+  best >=34: LeBron James(36,72,36m 24p); Lou Williams(34,63,36m 21p); Kyle Lowry(34,61,33m 16p); Chris Paul(35,60,34m 16p); LaMarcus Aldridge(35,59,31m 19p); Marc Gasol(35,59,32m 14p)
+
+=== 2021  champ DAL  MVP James Harden (26.9p)  ROY CJ Elleby  #ovr>=70 7  >=60 98  league ppg-leader Kendrick Nunn 28.3
+  top ovr: James Harden(32,75/75,CLE,27p +14.8); Luka Dončić(22,73/80,CHA,26p +9.3); Anthony Davis(28,72/72,ATL,24p +5.7); LeBron James(37,72/72,WAS,24p +13.1); Giannis Antetokounmpo(27,72/74,MEM,27p +11.2); Devin Booker(25,71/75,DAL,28p +11.7); Victor Oladipo(29,70/70,OKC,18p +9.3); Damian Lillard(31,69/69,UTA,27p +8.9); Kevin Durant(33,69/69,TOR,21p +10.4); Ben Simmons(25,68/70,POR,16p +5.5); Jimmy Butler(32,68/68,NYC,20p +9.3); Paul George(31,68/68,OKC,21p +5.4)
+  best <=22: Luka Dončić(22,73/80,38m 26p); Kevin Knox(22,63/72,35m 19p); Marvin Bagley III(22,63/70,37m 23p); Ja Morant(22,63/71,34m 24p); Zion Williamson(21,63/73,35m 22p); Tyler Herro(21,61/70,33m 25p)
+  best >=34: LeBron James(37,72,37m 24p); Lou Williams(35,63,37m 21p); Kyle Lowry(35,60,33m 14p); Marc Gasol(36,59,32m 13p); Chris Paul(36,59,33m 16p); LaMarcus Aldridge(36,58,31m 18p)
+
+=== 2022  champ LAL  MVP Luka Dončić (25.8p)  ROY Evan Mobley  #ovr>=70 8  >=60 102  league ppg-leader Kendrick Nunn 28.7
+  top ovr: Luka Dončić(23,75/80,CHA,26p +15.1); James Harden(33,73/73,CLE,26p +11.4); Anthony Davis(29,72/72,ATL,23p +5.9); Giannis Antetokounmpo(28,71/71,MEM,23p +6.7); Devin Booker(26,71/72,DAL,27p +12.3); LeBron James(38,71/71,WAS,21p +10.3); Zion Williamson(22,70/80,DEN,24p +3.8); Ben Simmons(26,70/71,POR,17p +9.8); Tyus Jones(26,69/71,UTA,20p +8.4); Victor Oladipo(30,69/69,OKC,18p +3.2); Kevin Durant(34,69/69,TOR,20p +9.8); Donovan Mitchell(26,68/71,CHI,24p +10.4)
+  best <=22: Zion Williamson(22,70/80,36m 24p); RJ Barrett(22,68/75,35m 22p); Evan Mobley(21,66/74,37m 26p); Franz Wagner(21,63/74,35m 22p); Anthony Edwards(21,63/75,34m 18p); Scottie Barnes(21,63/73,36m 23p)
+  best >=34: LeBron James(38,71,36m 21p); Kevin Durant(34,69,36m 20p); Stephen Curry(34,65,35m 22p); Lou Williams(36,62,35m 19p); Russell Westbrook(34,61,35m 16p); Kyle Lowry(36,59,32m 13p)
+
+=== 2023  champ LAL  MVP Ja Morant (25.9p)  ROY Paolo Banchero  #ovr>=70 10  >=60 117  league ppg-leader Marvin Bagley III 27.2
+  top ovr: Luka Dončić(24,75/79,CHA,24p +13.0); RJ Barrett(23,74/78,LAL,23p +8.7); Zion Williamson(23,73/78,DEN,27p +7.3); Anthony Davis(30,72/72,ATL,26p +7.8); Devin Booker(27,71/72,DAL,27p +10.8); James Harden(34,71/71,CLE,22p +7.3); LeBron James(39,71/71,WAS,21p +9.4); Evan Mobley(22,70/78,HOU,26p +7.1); Giannis Antetokounmpo(29,70/70,MEM,22p +7.0); Ben Simmons(27,70/72,POR,16p +7.0); Victor Oladipo(31,69/69,OKC,17p +3.0); Trevon Duval(25,69/71,BOS,19p +6.1)
+  best <=22: Evan Mobley(22,70/78,37m 26p); Josh Giddey(21,67/78,38m 19p); Anthony Edwards(22,65/72,36m 17p); Scottie Barnes(22,64/73,36m 23p); Franz Wagner(22,63/71,35m 19p); LaMelo Ball(22,62/70,35m 16p)
+  best >=34: James Harden(34,71,37m 22p); LeBron James(39,71,37m 21p); Kevin Durant(35,68,36m 17p); Jimmy Butler(34,67,36m 20p); DeMar DeRozan(34,65,36m 22p); Stephen Curry(35,63,34m 23p)
+
+=== 2024  champ LAL  MVP RJ Barrett (28.4p)  ROY Brandon Miller  #ovr>=70 10  >=60 126  league ppg-leader Kendrick Nunn 29.5
+  top ovr: RJ Barrett(24,77/81,LAL,28p +15.5); Luka Dončić(25,76/78,CHA,23p +10.9); Zion Williamson(24,73/77,DEN,26p +10.2); Anthony Davis(31,72/72,ATL,25p +6.1); LeBron James(40,71/71,WAS,21p +8.1); James Harden(35,71/71,CLE,22p +9.7); Evan Mobley(23,70/76,HOU,24p +7.1); Devin Booker(28,70/71,DAL,25p +9.5); Ben Simmons(28,70/70,POR,16p +4.7); Tyler Herro(24,70/75,IND,28p +12.5); Ja Morant(25,69/71,MIA,27p +13.3); Donovan Mitchell(28,69/69,CHI,24p +9.3)
+  best <=22: Josh Giddey(22,69/79,39m 21p); Jabari Smith Jr.(21,66/76,35m 17p); Jeremy Sochan(21,61/73,33m 11p); Paolo Banchero(22,61/68,35m 27p); Isaiah Jackson(22,61/69,31m 11p); Victor Wembanyama(20,61/76,30m 18p)
+  best >=34: James Harden(35,71,37m 22p); LeBron James(40,71,36m 21p); Kevin Durant(36,67,35m 17p); Jimmy Butler(35,67,36m 19p); Damian Lillard(34,66,33m 18p); Paul George(34,65,34m 16p)
+
+=== 2025  champ LAL  MVP RJ Barrett (27.3p)  ROY Ron Holland  #ovr>=70 15  >=60 141  league ppg-leader Paolo Banchero 30.4
+  top ovr: RJ Barrett(25,77/79,LAL,27p +14.4); Luka Dončić(26,76/80,CHA,21p +12.5); Evan Mobley(24,75/78,HOU,27p +12.4); Jabari Smith Jr.(22,74/82,BOS,21p +5.4); Zion Williamson(25,73/76,DEN,25p +9.2); Kevin Knox(26,71/73,LAL,23p +6.8); Anthony Davis(32,71/71,ATL,22p +4.7); Devin Booker(29,71/71,DAL,24p +8.8); Tyler Herro(25,71/73,IND,29p +10.5); James Wiseman(24,70/73,CHA,22p +3.6); LeBron James(41,70/70,WAS,20p +10.1); Trevon Duval(27,70/72,BOS,16p +6.1)
+  best <=22: Jabari Smith Jr.(22,74/82,36m 21p); Dereck Lively II(21,66/75,34m 14p); Jeremy Sochan(22,62/69,31m 9p); Caleb Houstan(22,62/70,32m 14p); Victor Wembanyama(21,62/70,33m 22p); Cason Wallace(22,61/69,32m 9p)
+  best >=34: James Harden(36,70,37m 19p); LeBron James(41,70,35m 20p); Jimmy Butler(36,67,35m 17p); Kevin Durant(37,66,35m 16p); Damian Lillard(35,65,36m 20p); Khris Middleton(34,64,34m 14p)
+
+=== 2026  champ LAL  MVP Ja Morant (27.5p)  ROY Cedric Coward  #ovr>=70 19  >=60 157  league ppg-leader Paolo Banchero 30.7
+  top ovr: Luka Dončić(27,77/78,CHA,23p +13.3); RJ Barrett(26,77/78,LAL,27p +11.7); Evan Mobley(25,76/79,HOU,27p +13.0); Cade Cunningham(25,74/76,WAS,24p +8.7); Zion Williamson(26,74/76,DEN,28p +9.6); Jabari Smith Jr.(23,74/78,BOS,24p +5.2); Devin Booker(30,71/71,DAL,23p +8.1); Josh Giddey(24,71/75,UTA,20p +4.4); Kevin Knox(27,71/72,LAL,22p +5.8); Tyler Herro(26,71/73,IND,29p +12.7); Ja Morant(27,71/72,MIA,28p +11.8); Anthony Davis(33,70/70,ATL,20p +4.7)
+  best <=22: Dereck Lively II(22,67/77,35m 15p); Victor Wembanyama(22,64/71,34m 21p); Alex Sarr(21,63/74,30m 15p); Anthony Black(22,63/74,33m 12p); Stephon Castle(22,61/69,33m 19p); Kel'el Ware(22,61/70,29m 9p)
+  best >=34: James Harden(37,70,36m 19p); LeBron James(42,69,35m 17p); Jimmy Butler(37,66,34m 16p); Victor Oladipo(34,65,35m 17p); Kevin Durant(38,65,33m 14p); Damian Lillard(36,65,34m 16p)
+
+=== 2027  champ LAL  MVP RJ Barrett (30.1p)  ROY Darryn Peterson  #ovr>=70 20  >=60 162  league ppg-leader RJ Barrett 30.1
+  top ovr: RJ Barrett(27,80/80,LAL,30p +16.9); Luka Dončić(28,77/77,CHA,22p +13.9); Evan Mobley(26,76/77,HOU,27p +12.1); Jabari Smith Jr.(24,75/77,BOS,23p +5.4); Cade Cunningham(26,75/77,WAS,26p +13.3); Zion Williamson(27,74/74,DEN,25p +10.3); Dereck Lively II(23,73/78,HOU,17p +5.9); Marvin Bagley III(28,72/72,SA,29p +12.0); Devin Booker(31,71/71,DAL,24p +8.5); Isaac Okoro(26,71/72,GS,17p +3.0); Josh Okogie(29,71/71,MIA,16p +0.3); Kevin Knox(28,71/72,LAL,21p +2.2)
+  best <=22: Alex Sarr(22,67/75,32m 18p); Cooper Flagg(21,65/76,33m 18p); Zaccharie Risacher(22,63/72,32m 15p); VJ Edgecombe(22,62/69,34m 17p); Darryn Peterson(20,62/76,34m 17p); Ron Holland(22,61/68,30m 15p)
+  best >=34: Anthony Davis(34,70,36m 21p); James Harden(38,69,35m 19p); LeBron James(43,68,34m 18p); Jimmy Butler(38,64,32m 15p); Victor Oladipo(35,64,33m 15p); Otto Porter Jr.(34,64,33m 15p)

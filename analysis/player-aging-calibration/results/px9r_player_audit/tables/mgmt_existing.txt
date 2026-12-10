@@ -1,0 +1,3 @@
+OLD: payroll share age>=35 0.072 (yrs 8-10+: 0.079)  age>=38 0.014 | team avgAge 27.4 champ avgAge 27.3 | win% sd 0.140 | distinct champs/season 0.62 max titles/team 3.41
+PX8k: payroll share age>=35 0.095 (yrs 8-10+: 0.112)  age>=38 0.023 | team avgAge 28.1 champ avgAge 28.2 | win% sd 0.119 | distinct champs/season 0.61 max titles/team 3.18
+PX9r: payroll share age>=35 0.095 (yrs 8-10+: 0.112)  age>=38 0.024 | team avgAge 28.2 champ avgAge 28.3 | win% sd 0.117 | distinct champs/season 0.59 max titles/team 3.32

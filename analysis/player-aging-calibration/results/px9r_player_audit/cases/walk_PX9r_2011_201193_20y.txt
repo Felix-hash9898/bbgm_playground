@@ -1,0 +1,100 @@
+
+=== 2011  champ OKC  MVP Kevin Durant (26.7p)  ROY Greg Monroe  #ovr>=70 4  >=60 76  league ppg-leader Kevin Martin 26.9
+  top ovr: LeBron James(27,75/77,MIA,24p +10.8); Kevin Durant(23,71/81,OKC,27p +8.9); Dwyane Wade(29,70/70,MIA,26p +8.0); Chris Paul(26,70/72,NOL,15p +10.0); Derrick Rose(23,69/76,CHI,23p +10.5); Manu Ginóbili(34,69/69,SA,21p +9.6); Monta Ellis(26,69/72,GS,23p +7.9); Kevin Martin(28,69/70,HOU,27p +6.3); Dorell Wright(26,68/70,GS,17p +3.5); Russell Westbrook(23,68/78,OKC,21p +6.6); Dwight Howard(26,68/70,ORL,24p +4.9); Kobe Bryant(33,68/68,LAL,25p +10.8)
+  best <=22: Blake Griffin(22,63/73,37m 20p); John Wall(21,62/77,36m 13p); Jrue Holiday(21,62/75,35m 14p); James Harden(22,62/72,35m 15p); Tyreke Evans(22,61/73,36m 16p); Greg Monroe(21,60/76,34m 11p)
+  best >=34: Manu Ginóbili(34,69,36m 21p); Paul Pierce(34,63,37m 18p); Chauncey Billups(35,63,35m 17p); Tim Duncan(35,62,33m 15p); Jason Terry(34,61,37m 17p); Steve Nash(37,61,36m 17p)
+
+=== 2012  champ BKN  MVP LeBron James (24.3p)  ROY Kyrie Irving  #ovr>=70 6  >=60 81  league ppg-leader Kevin Martin 25.7
+  top ovr: LeBron James(28,75/75,MIA,24p +15.4); Kevin Durant(24,73/77,OKC,24p +7.6); Russell Westbrook(24,72/75,OKC,24p +10.6); Derrick Rose(24,71/74,CHI,22p +12.9); Chris Paul(27,70/70,NOL,14p +8.0); Dwyane Wade(30,70/70,MIA,24p +5.2); Dwight Howard(27,69/69,ORL,23p +1.8); Kevin Martin(29,69/69,HOU,26p +7.1); Monta Ellis(27,69/70,GS,20p +4.8); Dorell Wright(27,68/69,GS,18p +4.3); Manu Ginóbili(35,68/68,SA,21p +10.3); Jrue Holiday(22,67/75,PHI,16p +4.9)
+  best <=22: Jrue Holiday(22,67/75,37m 16p); Kyrie Irving(20,65/78,34m 21p); John Wall(22,63/70,34m 12p); Kawhi Leonard(21,60/71,34m 11p); Al-Farouq Aminu(22,60/67,33m 11p); Greg Monroe(22,60/68,34m 11p)
+  best >=34: Manu Ginóbili(35,68,36m 21p); Kobe Bryant(34,67,38m 25p); Paul Pierce(35,63,37m 19p); Dirk Nowitzki(34,62,36m 20p); Tim Duncan(36,62,34m 14p); Chauncey Billups(36,62,36m 17p)
+
+=== 2013  champ PHI  MVP Kevin Durant (24.8p)  ROY Damian Lillard  #ovr>=70 7  >=60 89  league ppg-leader Kevin Martin 26.3
+  top ovr: LeBron James(29,75/75,MIA,25p +10.4); Kevin Durant(25,74/76,OKC,25p +8.1); Derrick Rose(25,72/75,CHI,23p +13.2); Russell Westbrook(25,72/75,OKC,22p +9.4); Jrue Holiday(23,71/78,PHI,17p +8.2); Kyrie Irving(21,70/78,WAS,26p +13.2); Monta Ellis(28,70/70,GS,21p +6.9); Dwight Howard(28,69/69,ORL,25p +1.8); Dwyane Wade(31,69/69,MIA,24p +5.0); Chris Paul(28,69/70,NOL,16p +5.9); Kevin Martin(30,69/69,HOU,26p +6.0); Brandon Jennings(24,69/73,MIL,21p +8.4)
+  best <=22: Kyrie Irving(21,70/78,35m 26p); Kawhi Leonard(22,62/70,35m 12p); Dion Waiters(22,59/68,30m 12p); Tobias Harris(21,57/68,30m 15p); Anthony Davis(20,57/72,32m 14p); Derrick Favors(22,56/63,31m 12p)
+  best >=34: Manu Ginóbili(36,67,36m 20p); Kobe Bryant(35,65,37m 23p); Chauncey Billups(37,62,34m 17p); Paul Pierce(36,62,37m 18p); Dirk Nowitzki(35,61,37m 20p); Tim Duncan(37,61,33m 15p)
+
+=== 2014  champ PHI  MVP LeBron James (27.0p)  ROY Nate Wolters  #ovr>=70 9  >=60 90  league ppg-leader Blake Griffin 27.4
+  top ovr: LeBron James(30,75/75,MIA,27p +14.2); Derrick Rose(26,74/76,CHI,25p +14.5); Kyrie Irving(22,74/79,WAS,24p +12.3); Kevin Durant(26,74/75,OKC,23p +5.9); Russell Westbrook(26,72/74,OKC,25p +8.7); Jrue Holiday(24,71/76,PHI,14p +6.4); Monta Ellis(29,70/70,GS,20p +4.8); Dwyane Wade(32,70/70,MIA,26p +6.9); Dwight Howard(29,70/70,ORL,25p +2.6); Blake Griffin(25,69/71,LAC,27p +9.0); Brandon Jennings(25,69/73,MIL,21p +7.0); Andray Blatche(28,69/69,WAS,18p +3.9)
+  best <=22: Kyrie Irving(22,74/79,35m 24p); Bradley Beal(21,64/75,36m 17p); Victor Oladipo(22,61/70,34m 13p); Tobias Harris(22,58/69,32m 16p); Anthony Davis(21,57/64,31m 13p); Jeremy Lamb(22,56/63,32m 14p)
+  best >=34: Manu Ginóbili(37,67,37m 18p); Kobe Bryant(36,65,36m 23p); Pau Gasol(34,62,33m 13p); Chauncey Billups(38,61,35m 16p); Paul Pierce(37,61,35m 18p); Dirk Nowitzki(36,61,35m 19p)
+
+=== 2015  champ PHI  MVP Kyrie Irving (28.9p)  ROY Andrew Wiggins  #ovr>=70 10  >=60 95  league ppg-leader Blake Griffin 32.9
+  top ovr: Kyrie Irving(23,79/82,WAS,29p +17.0); Kevin Durant(27,75/75,OKC,25p +7.0); Brandon Jennings(26,74/75,MIL,25p +11.3); Russell Westbrook(27,74/76,OKC,25p +9.5); Derrick Rose(27,74/75,CHI,24p +12.3); Blake Griffin(26,74/75,LAC,33p +15.7); LeBron James(31,74/74,MIA,26p +15.2); Chris Paul(30,71/71,NOL,19p +5.9); Jrue Holiday(25,71/75,PHI,15p +5.9); Monta Ellis(30,70/70,GS,20p +4.9); Dorell Wright(30,69/69,GS,15p +1.7); Dwight Howard(30,69/69,ORL,24p +1.3)
+  best <=22: Bradley Beal(22,67/73,37m 16p); Nerlens Noel(21,60/72,34m 14p); Andrew Wiggins(20,60/74,33m 17p); Anthony Davis(22,60/67,33m 15p); Maurice Harkless(22,60/70,34m 12p); Steven Adams(22,58/66,32m 12p)
+  best >=34: Manu Ginóbili(38,66,35m 18p); Kobe Bryant(37,63,36m 20p); Pau Gasol(35,62,32m 15p); Chauncey Billups(39,60,34m 15p); Dirk Nowitzki(37,60,34m 19p); Paul Pierce(38,60,35m 18p)
+
+=== 2016  champ OKC  MVP Kyrie Irving (32.0p)  ROY Karl-Anthony Towns  #ovr>=70 9  >=60 98  league ppg-leader Kyrie Irving 32.0
+  top ovr: Kyrie Irving(24,81/83,WAS,32p +19.8); Kevin Durant(28,75/75,OKC,25p +9.1); Derrick Rose(28,74/75,CHI,24p +11.3); Blake Griffin(27,74/75,LAC,29p +11.2); LeBron James(32,74/74,MIA,26p +15.6); Brandon Jennings(27,73/75,MIL,24p +9.9); Russell Westbrook(28,72/72,OKC,27p +10.2); Jrue Holiday(26,71/74,PHI,17p +7.6); Chris Paul(31,70/70,DAL,15p +4.7); Eric Gordon(28,69/69,LAC,19p +7.0); Bradley Beal(23,68/73,DAL,20p +7.3); Monta Ellis(31,68/68,GS,19p +3.9)
+  best <=22: Kristaps Porziņģis(21,63/73,34m 19p); Andrew Wiggins(21,61/72,34m 17p); Nerlens Noel(22,61/68,37m 11p); Devin Booker(20,59/74,37m 17p); Karl-Anthony Towns(21,59/71,33m 17p); Nikola Jokić(21,58/68,34m 13p)
+  best >=34: Dwyane Wade(34,68,35m 23p); Manu Ginóbili(39,64,35m 19p); Kobe Bryant(38,62,36m 21p); Amar'e Stoudemire(34,61,33m 18p); Pau Gasol(36,61,36m 16p); Gerald Wallace(34,60,34m 14p)
+
+=== 2017  champ OKC  MVP Kyrie Irving (30.9p)  ROY Malcolm Brogdon  #ovr>=70 9  >=60 105  league ppg-leader Kyrie Irving 30.9
+  top ovr: Kyrie Irving(25,81/83,WAS,31p +18.8); Derrick Rose(29,75/75,CHI,25p +14.6); Kevin Durant(29,74/74,OKC,25p +5.4); LeBron James(33,74/74,MIA,25p +13.0); Blake Griffin(28,74/74,LAC,28p +7.5); Chris Paul(32,73/73,DAL,19p +10.2); Jrue Holiday(27,73/74,PHI,17p +9.2); Brandon Jennings(28,73/73,MIL,25p +13.8); Russell Westbrook(29,72/72,OKC,26p +10.3); Bradley Beal(24,69/73,DAL,20p +7.1); Monta Ellis(32,68/68,GS,18p +2.1); Eric Gordon(29,68/68,LAC,21p +5.7)
+  best <=22: Kristaps Porziņģis(22,63/71,31m 15p); Devin Booker(21,62/73,36m 15p); Andrew Wiggins(22,62/72,33m 18p); Karl-Anthony Towns(22,60/67,35m 18p); D'Angelo Russell(21,59/70,30m 16p); Nikola Jokić(22,58/66,28m 11p)
+  best >=34: Dwyane Wade(35,67,37m 22p); Kevin Martin(34,66,37m 25p); Manu Ginóbili(40,64,35m 19p); Kobe Bryant(39,61,33m 18p); Amar'e Stoudemire(35,61,34m 19p); Danny Granger(34,61,33m 16p)
+
+=== 2018  champ SAC  MVP Kyrie Irving (32.3p)  ROY Jayson Tatum  #ovr>=70 12  >=60 110  league ppg-leader Blake Griffin 33.3
+  top ovr: Kyrie Irving(26,81/83,WAS,32p +22.1); Kevin Durant(30,77/77,OKC,26p +8.9); Derrick Rose(30,75/75,CHI,25p +12.4); Jrue Holiday(28,74/74,PHI,17p +11.0); Blake Griffin(29,74/74,LAC,33p +13.0); LeBron James(34,73/73,MIA,26p +12.8); Chris Paul(33,73/73,DAL,19p +6.7); Brandon Jennings(29,73/73,IND,27p +10.9); Russell Westbrook(30,72/72,OKC,24p +7.9); Maurice Harkless(25,71/74,CLE,20p +5.3); Stephen Curry(30,71/71,GS,23p +10.4); Ben Simmons(22,70/79,CHA,17p +8.4)
+  best <=22: Ben Simmons(22,70/79,36m 17p); Devin Booker(22,64/73,37m 17p); D'Angelo Russell(22,62/70,31m 16p); Donovan Mitchell(22,62/72,33m 18p); Tyus Jones(22,61/70,33m 12p); Jayson Tatum(20,60/77,34m 16p)
+  best >=34: LeBron James(34,73,38m 26p); Andre Iguodala Sr.(34,67,35m 18p); Dwyane Wade(36,67,35m 23p); Sasha Vujačić Sr.(34,67,36m 27p); Kevin Martin(35,65,34m 22p); Raymond Felton(34,62,35m 15p)
+
+=== 2019  champ BOS  MVP Blake Griffin (32.5p)  ROY Luka Dončić  #ovr>=70 13  >=60 120  league ppg-leader Kyrie Irving 33.4
+  top ovr: Kyrie Irving(27,81/81,WAS,33p +21.7); Kevin Durant(31,77/77,OKC,26p +11.4); Derrick Rose(31,75/75,CHI,26p +11.5); Jrue Holiday(29,75/75,PHI,18p +10.5); Blake Griffin(30,74/74,LAC,33p +12.8); Chris Paul(34,73/73,DAL,22p +8.3); LeBron James(35,73/73,MIA,27p +9.9); Brandon Jennings(30,73/73,IND,24p +10.2); Ben Simmons(23,73/79,CHA,22p +8.8); Maurice Harkless(26,72/73,CLE,21p +5.5); Russell Westbrook(31,72/72,OKC,26p +9.4); Stephen Curry(31,70/70,GS,21p +7.5)
+  best <=22: Jayson Tatum(21,67/77,37m 18p); Luka Dončić(20,65/80,38m 21p); De'Aaron Fox(22,62/69,32m 14p); Bam Adebayo(22,61/70,35m 14p); Deandre Ayton(21,61/73,34m 16p); Lonzo Ball(22,61/68,28m 9p)
+  best >=34: LeBron James(35,73,37m 27p); Chris Paul(34,73,38m 22p); Monta Ellis(34,68,37m 22p); Dorell Wright(34,67,35m 16p); Sasha Vujačić Sr.(35,67,35m 21p); Dwight Howard(34,67,35m 23p)
+
+=== 2020  champ LAC  MVP Kyrie Irving (33.2p)  ROY Ja Morant  #ovr>=70 17  >=60 126  league ppg-leader Kyrie Irving 33.2
+  top ovr: Kyrie Irving(28,80/80,WAS,33p +19.5); Kevin Durant(32,76/76,MEM,29p +9.6); Derrick Rose(32,76/76,CHI,25p +13.1); T.J. Warren(27,75/76,POR,19p +11.9); Jrue Holiday(30,75/75,PHI,18p +10.6); Blake Griffin(31,74/74,LAC,31p +10.6); Ben Simmons(24,74/77,CHA,22p +9.7); Bradley Beal(27,74/74,DAL,22p +9.0); Jayson Tatum(22,74/82,NOL,23p +6.2); Brandon Jennings(31,73/73,IND,25p +10.4); Chris Paul(35,72/72,DAL,18p +6.0); Russell Westbrook(32,71/71,OKC,25p +4.3)
+  best <=22: Jayson Tatum(22,74/82,36m 23p); Luka Dončić(21,68/80,37m 21p); Deandre Ayton(22,63/70,34m 16p); Zion Williamson(20,63/74,35m 18p); Shai Gilgeous-Alexander(22,63/70,35m 15p); Troy Brown Jr.(21,63/73,35m 14p)
+  best >=34: Chris Paul(35,72,37m 18p); LeBron James(36,71,37m 24p); Monta Ellis(35,68,36m 21p); Sasha Vujačić Sr.(36,66,35m 20p); Kyle Lowry(34,66,36m 19p); Andray Blatche(34,66,35m 17p)
+
+=== 2021  champ GS  MVP Blake Griffin (33.1p)  ROY Anthony Edwards  #ovr>=70 18  >=60 128  league ppg-leader Kyrie Irving 33.4
+  top ovr: Kyrie Irving(29,81/81,WAS,33p +18.8); Kevin Durant(33,75/75,MEM,30p +11.5); Jayson Tatum(23,75/80,NOL,25p +7.8); Derrick Rose(33,75/75,CHI,24p +10.6); Jrue Holiday(31,74/74,PHI,19p +9.1); Blake Griffin(32,74/74,LAC,33p +12.8); Ben Simmons(25,74/77,CHA,22p +10.8); T.J. Warren(28,74/74,POR,19p +10.8); Bradley Beal(28,73/73,DAL,20p +6.9); Brandon Jennings(32,73/73,HOU,26p +12.2); Russell Westbrook(33,71/71,OKC,25p +8.6); Lonzo Ball(24,71/76,MEM,14p +10.6)
+  best <=22: Luka Dončić(22,70/78,39m 23p); Collin Sexton(22,68/74,36m 21p); Marvin Bagley III(22,66/74,35m 19p); Troy Brown Jr.(22,66/71,36m 14p); Zion Williamson(21,63/77,33m 20p); Tyler Herro(21,61/70,33m 21p)
+  best >=34: LeBron James(37,71,38m 24p); Chris Paul(36,71,36m 17p); Monta Ellis(36,67,36m 21p); Ty Lawson(34,66,35m 18p); Kyle Lowry(35,66,36m 17p); Sasha Vujačić Sr.(37,65,34m 21p)
+
+=== 2022  champ BOS  MVP Kyrie Irving (31.0p)  ROY Evan Mobley  #ovr>=70 14  >=60 138  league ppg-leader Kyrie Irving 31.0
+  top ovr: Kyrie Irving(30,81/81,WAS,31p +20.4); Lonzo Ball(25,77/78,MEM,16p +11.5); Ben Simmons(26,74/76,CHA,20p +8.9); Derrick Rose(34,74/74,CHI,24p +9.9); Jrue Holiday(32,74/74,PHI,18p +8.1); T.J. Warren(29,74/74,POR,19p +7.0); Blake Griffin(33,73/73,LAC,31p +12.3); Kevin Durant(34,73/73,MEM,27p +10.5); Bradley Beal(29,73/73,HOU,19p +4.7); Luka Dončić(23,72/79,IND,23p +7.9); Brandon Jennings(33,72/72,DAL,23p +12.2); Deandre Ayton(24,72/75,PHO,22p +5.5)
+  best <=22: Evan Mobley(21,69/79,35m 20p); Scottie Barnes(21,65/73,35m 19p); Luka Šamanić(22,64/70,33m 18p); Tyler Herro(22,63/71,34m 24p); Zion Williamson(22,63/72,34m 18p); Anthony Edwards(21,63/74,35m 16p)
+  best >=34: Derrick Rose(34,74,37m 24p); Kevin Durant(34,73,36m 27p); LeBron James(38,70,37m 23p); Stephen Curry(34,69,36m 20p); Russell Westbrook(34,69,37m 22p); Chris Paul(37,68,36m 12p)
+
+=== 2023  champ CHI  MVP Kyrie Irving (28.8p)  ROY Paolo Banchero  #ovr>=70 17  >=60 150  league ppg-leader Kyrie Irving 28.8
+  top ovr: Kyrie Irving(31,81/81,WAS,29p +16.2); Lonzo Ball(26,78/79,MEM,17p +12.8); Deandre Ayton(25,75/77,PHO,22p +6.0); Jayson Tatum(25,74/77,NOL,23p +4.5); Jrue Holiday(33,74/74,PHI,18p +8.4); Ben Simmons(27,74/76,CHA,22p +8.5); T.J. Warren(30,74/74,POR,17p +9.4); Bradley Beal(30,73/73,HOU,17p +5.8); Luka Dončić(24,73/79,IND,21p +6.2); Derrick Rose(35,73/73,CHI,21p +7.1); Blake Griffin(34,72/72,LAC,28p +10.2); Kevin Durant(35,72/72,MEM,25p +7.4)
+  best <=22: Evan Mobley(22,69/76,37m 21p); Josh Giddey(21,68/79,35m 22p); Scottie Barnes(22,66/73,35m 19p); Jalen Green(21,65/74,34m 27p); Franz Wagner(22,65/73,34m 19p); Anthony Edwards(22,64/75,34m 16p)
+  best >=34: Derrick Rose(35,73,36m 21p); Blake Griffin(34,72,35m 28p); Kevin Durant(35,72,35m 25p); Brandon Jennings(34,71,36m 20p); Stephen Curry(35,68,35m 20p); LeBron James(39,68,36m 21p)
+
+=== 2024  champ WAS  MVP Kyrie Irving (29.2p)  ROY Victor Wembanyama  #ovr>=70 16  >=60 162  league ppg-leader Collin Sexton 29.3
+  top ovr: Kyrie Irving(32,81/81,WAS,29p +15.7); Lonzo Ball(27,78/78,MEM,17p +14.4); Ben Simmons(28,76/76,CHA,26p +12.0); Deandre Ayton(26,76/78,PHO,25p +7.1); Jayson Tatum(26,75/77,NOL,25p +8.1); Luka Dončić(25,74/77,IND,23p +8.6); T.J. Warren(31,73/73,POR,16p +9.3); Jrue Holiday(34,73/73,PHI,20p +7.7); Collin Sexton(25,73/76,ATL,29p +10.3); Derrick Rose(36,72/72,CHI,21p +7.0); Bradley Beal(31,72/72,HOU,16p +5.2); Evan Mobley(23,71/77,TOR,21p +2.7)
+  best <=22: Josh Giddey(22,69/78,36m 23p); Jonathan Kuminga(22,69/76,36m 19p); Jalen Green(22,68/74,36m 28p); Moses Moody(22,65/74,33m 15p); Paolo Banchero(22,64/74,34m 22p); Jabari Smith Jr.(21,64/76,33m 19p)
+  best >=34: Jrue Holiday(34,73,36m 20p); Derrick Rose(36,72,36m 21p); Kevin Durant(36,71,36m 24p); Blake Griffin(35,71,34m 27p); LeBron James(40,68,37m 20p); Brandon Jennings(35,68,35m 18p)
+
+=== 2025  champ NOL  MVP Josh Giddey (30.4p)  ROY Bub Carrington  #ovr>=70 24  >=60 175  league ppg-leader Josh Giddey 30.4
+  top ovr: Kyrie Irving(33,81/81,WAS,27p +16.8); Josh Giddey(23,78/81,PHO,30p +18.9); Lonzo Ball(28,77/78,MEM,16p +11.2); Ben Simmons(29,76/76,CHA,24p +12.5); Deandre Ayton(27,76/77,PHO,21p +5.0); Jayson Tatum(27,75/76,NOL,21p +5.8); Evan Mobley(24,75/77,TOR,24p +7.1); Tyler Herro(25,75/76,BOS,25p +15.4); Luka Dončić(26,75/77,IND,23p +10.9); Collin Sexton(26,73/75,ATL,26p +8.6); Jrue Holiday(35,73/73,PHI,18p +7.3); T.J. Warren(32,72/72,POR,16p +7.2)
+  best <=22: Nikola Jović(22,72/78,35m 29p); Victor Wembanyama(21,65/75,33m 21p); Jabari Smith Jr.(22,64/70,34m 20p); Shaedon Sharpe(22,64/72,33m 17p); Dyson Daniels(22,62/70,26m 8p); Scoot Henderson(21,61/72,27m 13p)
+  best >=34: Jrue Holiday(35,73,37m 18p); Kevin Durant(37,71,36m 23p); Derrick Rose(37,71,36m 21p); Blake Griffin(36,69,35m 24p); Brandon Jennings(36,68,35m 17p); Danilo Gallinari(37,66,35m 20p)
+
+=== 2026  champ LAC  MVP Tyler Herro (26.2p)  ROY Cedric Coward  #ovr>=70 22  >=60 187  league ppg-leader Nikola Jović 30.7
+  top ovr: Kyrie Irving(34,81/81,WAS,23p +12.1); Josh Giddey(24,78/81,PHO,30p +12.1); Lonzo Ball(29,77/77,LAL,13p +9.8); Jayson Tatum(28,76/77,NOL,21p +6.6); Ben Simmons(30,76/76,CHA,22p +9.8); Deandre Ayton(28,76/76,PHO,20p +2.7); Luka Dončić(27,76/77,IND,24p +9.3); Tyler Herro(26,75/76,BOS,26p +16.1); Evan Mobley(25,75/78,TOR,24p +6.6); Kevin Huerter(28,74/75,DET,23p +10.9); Nikola Jović(23,73/79,LAL,31p +10.1); Collin Sexton(27,73/73,ATL,27p +8.6)
+  best <=22: Victor Wembanyama(22,68/77,32m 22p); VJ Edgecombe(21,64/74,34m 21p); Cooper Flagg(20,63/77,29m 14p); Scoot Henderson(22,61/70,25m 11p); Cam Whitmore(22,60/69,27m 12p); Stephon Castle(22,60/67,32m 20p)
+  best >=34: Kyrie Irving(34,81,36m 23p); Jrue Holiday(36,71,37m 18p); Derrick Rose(38,70,36m 18p); Kevin Durant(38,69,35m 21p); Blake Griffin(37,68,34m 23p); Brandon Jennings(37,67,34m 14p)
+
+=== 2027  champ DET  MVP Josh Giddey (33.5p)  ROY Cameron Boozer  #ovr>=70 30  >=60 190  league ppg-leader Josh Giddey 33.5
+  top ovr: Josh Giddey(25,82/83,PHO,33p +20.1); Kyrie Irving(35,80/80,CHA,31p +14.3); Luka Dončić(28,76/76,MEM,21p +10.1); Jayson Tatum(29,76/76,NOL,19p +5.7); Lonzo Ball(30,76/76,LAL,14p +8.9); Evan Mobley(26,75/77,TOR,25p +7.1); Tyler Herro(27,75/76,BOS,26p +15.2); Kevin Huerter(29,75/75,DET,22p +10.0); Nikola Jović(24,75/79,LAL,29p +6.2); Deandre Ayton(29,75/75,PHO,19p +3.1); Jonathan Kuminga(25,74/77,UTA,22p +5.1); Collin Sexton(28,73/73,ATL,26p +7.9)
+  best <=22: VJ Edgecombe(22,65/73,34m 21p); Cooper Flagg(21,64/74,33m 16p); Alex Sarr(22,61/69,31m 13p); Tidjane Salaün(22,60/70,28m 9p); Pacôme Dadiet(22,60/69,23m 9p); Cameron Boozer(20,59/76,31m 16p)
+  best >=34: Kyrie Irving(35,80,38m 31p); T.J. Warren(34,71,33m 12p); Derrick Rose(39,70,36m 19p); Jrue Holiday(37,70,36m 16p); Bradley Beal(34,69,34m 13p); Kevin Durant(39,68,34m 19p)
+
+=== 2028  champ POR  MVP Josh Giddey (36.6p)  ROY Christian Collins  #ovr>=70 26  >=60 185  league ppg-leader Josh Giddey 36.6
+  top ovr: Josh Giddey(26,82/83,PHO,37p +21.7); Kyrie Irving(36,79/79,IND,26p +12.4); Lonzo Ball(31,76/76,CHA,18p +10.1); Jayson Tatum(30,76/76,NOL,21p +8.1); Tyler Herro(28,76/76,BOS,27p +16.9); Luka Dončić(29,76/76,MEM,21p +6.1); Nikola Jović(25,76/77,LAL,29p +13.9); Deandre Ayton(30,75/75,PHO,20p +3.3); Kevin Huerter(30,75/75,DET,23p +8.2); Evan Mobley(27,75/76,TOR,25p +9.3); Collin Sexton(29,72/72,WAS,25p +5.9); Jonathan Kuminga(26,72/74,UTA,20p +4.8)
+  best <=22: Cooper Flagg(22,68/77,34m 17p); Tre Johnson(22,60/68,25m 13p); Cameron Boozer(21,60/70,29m 14p); Keaton Wagler(21,58/70,8m 3p); Tyler Tanner(22,58/65,30m 12p); Hugo González(22,58/67,9m 2p)
+  best >=34: Kyrie Irving(36,79,36m 26p); T.J. Warren(35,69,34m 13p); Derrick Rose(40,69,36m 19p); Maurice Harkless(35,68,31m 14p); Jrue Holiday(38,68,35m 13p); Bradley Beal(35,67,33m 11p)
+
+=== 2029  champ BOS  MVP Josh Giddey (37.4p)  ROY Miikka Muurinen  #ovr>=70 28  >=60 187  league ppg-leader Josh Giddey 37.4
+  top ovr: Josh Giddey(27,84/84,PHO,37p +20.7); Kyrie Irving(37,78/78,IND,24p +10.7); Tyler Herro(29,76/76,BOS,24p +14.8); Nikola Jović(26,76/77,LAL,33p +15.3); Jayson Tatum(31,76/76,NOL,20p +8.5); Deandre Ayton(31,75/75,PHO,20p +4.3); Luka Dončić(30,75/75,MEM,22p +10.1); Evan Mobley(28,75/76,TOR,23p +6.2); Kevin Huerter(31,74/74,DET,21p +7.6); Jalen Green(27,73/74,HOU,31p +8.7); Lonzo Ball(32,73/73,ATL,12p +7.7); Jonathan Kuminga(27,73/74,UTA,21p +3.5)
+  best <=22: Keaton Wagler(22,64/71,30m 14p); AJ Dybantsa(22,62/69,31m 18p); Kingston Flemings(22,61/71,22m 8p); Cameron Boozer(22,61/69,30m 14p); Darius Acuff(22,57/66,12m 6p); Jayden Quaintance(21,57/67,20m 8p)
+  best >=34: Kyrie Irving(37,78,36m 24p); Derrick Rose(41,68,35m 16p); Maurice Harkless(36,67,33m 15p); Bradley Beal(36,66,30m 10p); T.J. Warren(36,66,32m 10p); Jrue Holiday(39,66,35m 13p)
+
+=== 2030  champ DET  MVP Nikola Jović (32.2p)  ROY FirstName LastName  #ovr>=70 25  >=60 181  league ppg-leader Josh Giddey 36.1
+  top ovr: Josh Giddey(28,84/84,PHO,36p +20.5); VJ Edgecombe(25,76/78,MIA,27p +11.5); Tyler Herro(30,76/76,BOS,25p +15.1); Nikola Jović(27,76/77,LAL,32p +15.8); Kyrie Irving(38,76/76,IND,21p +8.9); Evan Mobley(29,75/75,TOR,21p +6.2); Deandre Ayton(32,74/74,PHO,18p +0.5); Jayson Tatum(32,74/74,NOL,20p +7.7); Luka Dončić(31,74/74,CHA,22p +8.9); Cooper Flagg(24,74/78,BKN,20p +4.6); Jalen Green(28,73/73,HOU,31p +8.8); Lonzo Ball(33,73/73,ATL,13p +7.3)
+  best <=22: Baba Oladotun(21,59/68,28m 11p); Jordan Smith Jr.(22,59/67,19m 8p); Anthony Thompson(21,59/70,17m 7p); Jayden Quaintance(22,59/68,22m 8p); Dylan Mingo(21,58/70,31m 15p); Caleb Gaskins(21,58/72,17m 8p)
+  best >=34: Kyrie Irving(38,76,35m 21p); Ben Simmons(34,69,36m 16p); D'Angelo Russell(34,67,35m 20p); Donovan Mitchell(34,67,35m 20p); Derrick Rose(42,66,34m 15p); T.J. Warren(37,65,30m 12p)
