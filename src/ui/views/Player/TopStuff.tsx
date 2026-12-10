@@ -14,6 +14,7 @@ import {
 import {
 	confirm,
 	helpers,
+	logEvent,
 	toWorker,
 	realtimeUpdate,
 	getCols,
@@ -287,6 +288,7 @@ const TopStuff = ({
 	phase,
 	player,
 	randomDebutsForeverPids,
+	regrow,
 	retired,
 	season,
 	showContract,
@@ -313,6 +315,7 @@ const TopStuff = ({
 	| "phase"
 	| "player"
 	| "randomDebutsForeverPids"
+	| "regrow"
 	| "retired"
 	| "showContract"
 	| "showRatings"
@@ -642,6 +645,51 @@ const TopStuff = ({
 							>
 								Clone
 							</a>
+						) : null}
+						{godMode && regrow ? (
+							<button
+								className="btn btn-outline-god-mode"
+								disabled={
+									regrow.usesLeft <= 0 || regrow.ineligibleReason !== undefined
+								}
+								title={
+									regrow.ineligibleReason ??
+									(regrow.usesLeft <= 0
+										? `Regrow has been used ${regrow.maxUses} times this season.`
+										: "Redo this player's growth for this season")
+								}
+								onClick={async () => {
+									const proceed = await confirm(
+										`Redo ${player.name}'s growth for this season? The new result is random and may be better or worse than the current one. It replaces the current growth and cannot be undone. Regrow uses left this season (whole league): ${regrow.usesLeft} of ${regrow.maxUses}.`,
+										{
+											okText: "Regrow",
+										},
+									);
+									if (!proceed) {
+										return;
+									}
+									try {
+										const result = await toWorker(
+											"main",
+											"regrowPlayer",
+											player.pid,
+										);
+										logEvent({
+											type: "success",
+											text: `${player.name}: ovr ${result.before.ovr} → ${result.after.ovr}, pot ${result.before.pot} → ${result.after.pot}. Regrow uses left this season: ${result.usesLeft}.`,
+											saveToDb: false,
+										});
+									} catch (error) {
+										logEvent({
+											type: "error",
+											text: error instanceof Error ? error.message : String(error),
+											saveToDb: false,
+										});
+									}
+								}}
+							>
+								Regrow ({regrow.usesLeft} left)
+							</button>
 						) : null}
 						{godMode && injured ? (
 							<button

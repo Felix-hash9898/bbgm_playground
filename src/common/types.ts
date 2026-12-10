@@ -532,6 +532,13 @@ export type GameAttributesLeague = {
 	autoRelocateRealign: boolean;
 	autoRelocateRebrand: boolean;
 	brotherRate: number;
+	/** God Mode Regrow: successful uses this season, league-wide. */
+	regrowUses:
+		| {
+				season: number;
+				count: number;
+		  }
+		| undefined;
 	basketballPlayoffDaysProcessedThrough:
 		| {
 				day: number;
@@ -1274,6 +1281,23 @@ export type PlayerWithoutKey<PlayerRatings = any> = {
 	face: FaceConfig;
 	firstName: string;
 	gamesUntilTradable: number;
+
+	/**
+	 * Inputs of this player's most recent yearly growth (newPhasePreseason),
+	 * recorded just before player.develop ran, so God Mode Regrow can redo
+	 * that growth from the same starting point.
+	 */
+	growthBaseline?: {
+		season: number;
+		// Index in ratings of the row the growth produced
+		ratingsIndex: number;
+		// That row before develop: the prior ratings with this season's fuzz
+		ratings: PlayerRatings;
+		coachingLevel: number;
+		bornYear: number;
+		weight: number;
+	};
+
 	hgt: number;
 	hof?: 1; // Would rather be boolean, but can't index boolean
 	imgURL: string;

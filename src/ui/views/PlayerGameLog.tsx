@@ -158,6 +158,7 @@ const PlayerGameLog = ({
 	player,
 	playerNavigation,
 	randomDebutsForeverPids,
+	regrow,
 	retired,
 	showContract,
 	showRatings,
@@ -360,6 +361,7 @@ const PlayerGameLog = ({
 				phase={phase}
 				player={player}
 				randomDebutsForeverPids={randomDebutsForeverPids}
+				regrow={regrow}
 				retired={retired}
 				season={season}
 				showContract={showContract}

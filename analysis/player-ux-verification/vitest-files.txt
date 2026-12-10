@@ -2,3 +2,4 @@ src/common/mergeUILocalGames.test.ts
 src/worker/core/game/play.transaction.test.ts
 src/worker/core/game/play.orchestration.test.ts
 src/worker/core/team/basketballMinutes.test.ts
+src/worker/core/player/regrow.test.ts

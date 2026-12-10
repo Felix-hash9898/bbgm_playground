@@ -184,6 +184,7 @@ import {
 } from "../core/team/basketballMinutes.ts";
 import reconcileBasketballRotation from "../core/team/reconcileBasketballRotation.ts";
 import { getActiveRestPids } from "../core/team/restNextGame.ts";
+import regrow from "../core/player/regrow.ts";
 import { getActualPlayThroughInjuries } from "../core/game/loadTeams.ts";
 
 const reconcileBasketballRotationAfterSigning = async () => {
@@ -4774,6 +4775,32 @@ const updateBasketballNoInjuryMinutesIncrease = async ({
 	await toUI("realtimeUpdate", [["playerMovement", "team"]]);
 };
 
+/** God Mode: redo one player's yearly growth for this season. */
+const regrowPlayer = async (pid: number) => {
+	const result = await regrow(pid);
+	const p = await idb.cache.players.get(pid);
+	if (p && p.tid >= 0) {
+		// New ratings change the team's automatic minutes
+		await reconcileBasketballRotation([p.tid]);
+	}
+	await toUI("realtimeUpdate", [["playerMovement", "gameAttributes"]]);
+	await recomputeLocalUITeamOvrs();
+	if (p?.tid === PLAYER.FREE_AGENT) {
+		// A free agent's asking amount follows value; contracts are untouched
+		const phase = g.get("phase");
+		await freeAgents.normalizeContractDemands({
+			type:
+				phase === PHASE.RESIGN_PLAYERS
+					? "includeExpiringContracts"
+					: phase === PHASE.FREE_AGENCY
+						? "freeAgentsOnly"
+						: "dummyExpiringContracts",
+			pids: [pid],
+		});
+	}
+	return result;
+};
+
 /**
  * Rest a player for the user's team's next game, or cancel that. Only the
  * request is stored: the rotation plan is untouched, and the request is
@@ -6157,6 +6184,7 @@ export default {
 		updateBasketballCurrentMinutesOverride,
 		updateBasketballNoInjuryMinutesIncrease,
 		setBasketballRestNextGame,
+		regrowPlayer,
 		updateBasketballRotationProfile,
 		updateBudget,
 		updateConfsDivs,
