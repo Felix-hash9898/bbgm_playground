@@ -128,6 +128,9 @@ def define(adj=None):
     VARIANTS["PX9s"] = (tgt, {"calib_a_until": 27})  # smooth means only, PX8k mechanisms
     VARIANTS["PX9v"] = (T4, {"calib_a_until": 27})  # evidence means, PX8k mechanisms
     VARIANTS["PX9w"] = (T4, {"spec_learn": Z, "iq_learn": Z, "calib_a_until": 27})  # evidence means, no preference
+    # evidence means + one-sided foundation in place of strength and reading learning (study 815 D: closest to the
+    # NBA on FT -> 3PA growth and on the reversion of strong channels; no strength is held back)
+    VARIANTS["PX9x"] = (T4, {**VARIANTS["PX9fl"][1], "found_one_sided": True, "calib_a_until": 27})
     return VARIANTS
 
 
