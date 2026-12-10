@@ -133,3 +133,38 @@ export const getFrames = (page) =>
 
 export const markFrame = (page, mark) =>
 	page.evaluate((mark) => window.__frames.push({ mark }), mark);
+
+/**
+ * Poll worker code from Node until `ok(output)` holds. (page.waitForFunction
+ * does not await an async predicate: its promise counts as truthy.)
+ */
+export const pollWorker = async (page, code, ok, timeout = 30000) => {
+	const end = Date.now() + timeout;
+	let out;
+	while (Date.now() < end) {
+		out = String(await w(page, code)).trim();
+		if (ok(out)) {
+			return out;
+		}
+		await new Promise((resolve) => setTimeout(resolve, 500));
+	}
+	throw new Error(`pollWorker timed out; last output: ${out}`);
+};
+
+/**
+ * Wait for the app's autosave (every 4 s) to write the cache. A full page
+ * load starts a new worker that reads IndexedDB, so anything not saved yet
+ * would be lost, exactly as when a user closes the tab right after a change.
+ */
+export const waitSaved = (page) =>
+	pollWorker(
+		page,
+		"console.log(String(bbgm.idb.cache._dirty))",
+		(out) => out === "false",
+	);
+
+/** Full page load after the current changes are saved. */
+export const goto = async (page, url) => {
+	await waitSaved(page);
+	await page.goto(url);
+};

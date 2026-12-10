@@ -12,9 +12,11 @@ import {
 	launch,
 	save,
 	shot,
+	goto,
 	toWorker,
 	w,
 	waitIdle,
+	waitSaved,
 	wJson,
 } from "./lib.mjs";
 
@@ -91,7 +93,7 @@ try {
 	);
 	const before = await userState(page, starter.pid);
 
-	await page.goto(`${BASE}/l/${lid}/roster`);
+	await goto(page, `${BASE}/l/${lid}/roster`);
 	await restButton(page, starter.name).waitFor();
 	await shot(page, `${NAME}-1-roster`);
 
@@ -162,16 +164,7 @@ try {
 
 	// Still there after a reload, once autosave has written it (every
 	// change in the app is saved that way, within a few seconds)
-	await page.waitForFunction(
-		async () =>
-			(await window.bbgm.toWorker(
-				"main",
-				"evalOnWorker",
-				"console.log(String(bbgm.idb.cache._dirty))",
-			)) === "false",
-		null,
-		{ polling: 500, timeout: 30000 },
-	);
+	await waitSaved(page);
 	const probes = [await restProbe(page, "before-reload")];
 	await page.reload();
 	await page.waitForSelector("#play-button", { timeout: 120000 });
@@ -227,7 +220,7 @@ try {
 		"the rotation plan is unchanged after the game",
 	);
 
-	await page.goto(
+	await goto(page, 
 		`${BASE}/l/${lid}/game_log/${starter.abbrev}/${starter.season}/${game.gid}`,
 	);
 	await page.getByText("DNP - Rest").first().waitFor({ timeout: 30000 }).then(
@@ -236,7 +229,7 @@ try {
 	);
 	await shot(page, `${NAME}-3-boxscore`);
 
-	await page.goto(`${BASE}/l/${lid}/roster`);
+	await goto(page, `${BASE}/l/${lid}/roster`);
 	await restButton(page, starter.name).waitFor();
 	check(
 		(await restButton(page, starter.name).innerText()).trim() === "Rest",

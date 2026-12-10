@@ -14,9 +14,12 @@ import {
 	launch,
 	save,
 	shot,
+	goto,
+	pollWorker,
 	toWorker,
 	w,
 	waitIdle,
+	waitSaved,
 	wJson,
 } from "./lib.mjs";
 
@@ -98,7 +101,7 @@ const regrowButton = (page) =>
 	page.getByRole("button", { name: /^Regrow \(\d left\)$/ });
 
 const regrowInUI = async (page, lid, pid, expectedUsesLeftAfter) => {
-	await page.goto(`${BASE}/l/${lid}/player/${pid}`);
+	await goto(page, `${BASE}/l/${lid}/player/${pid}`);
 	await regrowButton(page).waitFor();
 	await regrowButton(page).click();
 	const dialog = page.locator(".modal.show");
@@ -109,15 +112,11 @@ const regrowInUI = async (page, lid, pid, expectedUsesLeftAfter) => {
 		"the confirmation says the result is random and final",
 	);
 	await dialog.getByRole("button", { name: "Regrow", exact: true }).click();
-	await page.waitForFunction(
-		async (count) =>
-			(await window.bbgm.toWorker(
-				"main",
-				"evalOnWorker",
-				`console.log(JSON.stringify(bbgm.g.get("regrowUses")?.count ?? 0))`,
-			)) === String(count),
-		2 - expectedUsesLeftAfter,
-		{ polling: 250, timeout: 60000 },
+	await pollWorker(
+		page,
+		`console.log(JSON.stringify(bbgm.g.get("regrowUses")?.count ?? 0))`,
+		(out) => out === String(2 - expectedUsesLeftAfter),
+		60000,
 	);
 	await page
 		.getByRole("button", { name: `Regrow (${expectedUsesLeftAfter} left)` })
@@ -206,7 +205,7 @@ try {
 		page,
 		`(await bbgm.idb.cache.players.indexGetAll("playersByTid", bbgm.g.get("userTid")))[0].pid`,
 	);
-	await page.goto(`${BASE}/l/${lid}/player/${anyPid}`);
+	await goto(page, `${BASE}/l/${lid}/player/${anyPid}`);
 	await regrowButton(page).waitFor();
 	check(await regrowButton(page).isDisabled(), "no Regrow before this league's first yearly growth");
 	check(
@@ -237,16 +236,7 @@ try {
 	verifyRegrow("preseason", beforeA, afterA, othersBeforeA, await otherPlayers(page, pidA));
 
 	// Saved: survives a reload once autosave ran
-	await page.waitForFunction(
-		async () =>
-			(await window.bbgm.toWorker(
-				"main",
-				"evalOnWorker",
-				"console.log(String(bbgm.idb.cache._dirty))",
-			)) === "false",
-		null,
-		{ polling: 500, timeout: 30000 },
-	);
+	await waitSaved(page);
 	await page.reload();
 	await page
 		.getByRole("button", { name: "Regrow (1 left)" })
@@ -300,7 +290,7 @@ try {
 	);
 
 	// No third use this season
-	await page.goto(`${BASE}/l/${lid}/player/${pidA}`);
+	await goto(page, `${BASE}/l/${lid}/player/${pidA}`);
 	await regrowButton(page).waitFor();
 	check(await regrowButton(page).isDisabled(), "the button is disabled at 0 left");
 	let rejection = "";
@@ -322,7 +312,7 @@ try {
 		`(await bbgm.idb.cache.players.indexGetAll("playersByTid", -2))[0]?.pid ?? null`,
 	);
 	if (prospect !== null) {
-		await page.goto(`${BASE}/l/${lid}/player/${prospect}`);
+		await goto(page, `${BASE}/l/${lid}/player/${prospect}`);
 		await regrowButton(page).waitFor();
 		check(
 			/Draft prospects/.test((await regrowButton(page).getAttribute("title")) ?? ""),
