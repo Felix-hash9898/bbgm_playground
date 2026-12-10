@@ -1,0 +1,141 @@
+{
+  "total": 918,
+  "counts": [
+    106,
+    138,
+    101,
+    141,
+    99,
+    109,
+    110,
+    114
+  ],
+  "status": "V3 candidate NOT simulation validated",
+  "description": "Original exports byte-exact; ratings contain all 15 base fields for original/V2/V3 candidate, reconstructed from complete V2 player reviews and 69 V3 changes; use native derived-field regeneration. Audit text copies.",
+  "files": [
+    {
+      "path": "analysis/draft-class-calibration/inputs/original/2018.json",
+      "git_blob": "6c0748498645ccc651c752ef01af3fe740e362da"
+    },
+    {
+      "path": "analysis/draft-class-calibration/inputs/ratings/2018.json",
+      "git_blob": "641d105c4904f29f3bd63525aae34e3dbefa4881"
+    },
+    {
+      "path": "analysis/draft-class-calibration/inputs/v2_audits/2018.csv",
+      "git_blob": "42f93c855716eefd8ede2f1a8964b2d00770864b"
+    },
+    {
+      "path": "analysis/draft-class-calibration/inputs/original/2019.json",
+      "git_blob": "2d1e9a8119ecd81bdac1050febc46edeae82306e"
+    },
+    {
+      "path": "analysis/draft-class-calibration/inputs/ratings/2019.json",
+      "git_blob": "1726636d33aac5d4e4be03852493218ff8777d5a"
+    },
+    {
+      "path": "analysis/draft-class-calibration/inputs/v2_audits/2019.csv",
+      "git_blob": "81ee33c735a7c93ea0b31d5fef49d1cbb0a80396"
+    },
+    {
+      "path": "analysis/draft-class-calibration/inputs/original/2020.json",
+      "git_blob": "ab0bcc2ddd3e7e789c39129a5cfc8cb0c0784134"
+    },
+    {
+      "path": "analysis/draft-class-calibration/inputs/ratings/2020.json",
+      "git_blob": "3d5c2cc2cbe6a8e07ba0b60abc0f20d17ba78279"
+    },
+    {
+      "path": "analysis/draft-class-calibration/inputs/v2_audits/2020.csv",
+      "git_blob": "6010b61b922d9f2f3a6a5fed7081b2ff4ee42409"
+    },
+    {
+      "path": "analysis/draft-class-calibration/inputs/original/2021.json",
+      "git_blob": "904f23d9d3a477d746ac66abe704f2f97b39baa4"
+    },
+    {
+      "path": "analysis/draft-class-calibration/inputs/ratings/2021.json",
+      "git_blob": "bd2fb812ac119db74be59c71c3ca2bf4a1829857"
+    },
+    {
+      "path": "analysis/draft-class-calibration/inputs/v2_audits/2021.csv",
+      "git_blob": "4267fd1943cb995d28cd1b23093dc4a85be37d5f"
+    },
+    {
+      "path": "analysis/draft-class-calibration/inputs/original/2022.json",
+      "git_blob": "c3e36e43a59a7185d16afabe1c3d0ac934a7bb0f"
+    },
+    {
+      "path": "analysis/draft-class-calibration/inputs/ratings/2022.json",
+      "git_blob": "d609a2968c185de06a324271a3585aaa07775fb3"
+    },
+    {
+      "path": "analysis/draft-class-calibration/inputs/v2_audits/2022.csv",
+      "git_blob": "a4c50f642e8ba3bcaf429593f78094413000575a"
+    },
+    {
+      "path": "analysis/draft-class-calibration/inputs/original/2023.json",
+      "git_blob": "138e7b007ff89bdedf3cbf4456e171014fc61815"
+    },
+    {
+      "path": "analysis/draft-class-calibration/inputs/ratings/2023.json",
+      "git_blob": "e0bbce5434fd6a91776598d110854528ea5bdf28"
+    },
+    {
+      "path": "analysis/draft-class-calibration/inputs/v2_audits/2023.csv",
+      "git_blob": "08ac22af9b37a1c84ebb1b960ee2c7bcdedca795"
+    },
+    {
+      "path": "analysis/draft-class-calibration/inputs/original/2024.json",
+      "git_blob": "e4ba34069dba3b9e859d74fb9cba62c1a97e991c"
+    },
+    {
+      "path": "analysis/draft-class-calibration/inputs/ratings/2024.json",
+      "git_blob": "2a37a68653166c79b0a3c242aaf8a15c285092bf"
+    },
+    {
+      "path": "analysis/draft-class-calibration/inputs/v2_audits/2024.csv",
+      "git_blob": "6501d346536ce203e15d981eec65a37b227cbd45"
+    },
+    {
+      "path": "analysis/draft-class-calibration/inputs/original/2025.json",
+      "git_blob": "44863688f52f8da2c216085c11506f327db47043"
+    },
+    {
+      "path": "analysis/draft-class-calibration/inputs/ratings/2025.json",
+      "git_blob": "d2ecd0823e4e8adbe63f1ced58e884ac11207dbb"
+    },
+    {
+      "path": "analysis/draft-class-calibration/inputs/v2_audits/2025.csv",
+      "git_blob": "f4bf83c8020f0a9ef271dd0b6b3b8b4021934f80"
+    },
+    {
+      "path": "analysis/draft-class-calibration/inputs/v3_audit/changes_v2_to_v3.csv",
+      "git_blob": "07a52db213586ccc7ce9f563c4e18546bcfb0d36"
+    },
+    {
+      "path": "analysis/draft-class-calibration/inputs/v3_audit/README.md",
+      "git_blob": "910aa5969d24bd9aeeee20c9ed632a338e3e6d0a"
+    },
+    {
+      "path": "analysis/draft-class-calibration/inputs/v3_audit/review_decisions.csv",
+      "git_blob": "b278cd729d1fdd697f67dbcf87673fe7018ea155"
+    },
+    {
+      "path": "analysis/draft-class-calibration/inputs/v3_audit/evidence_combine.csv",
+      "git_blob": "e86bae94f389f73861a2deb1990930b024e035ec"
+    },
+    {
+      "path": "analysis/draft-class-calibration/inputs/v3_audit/evidence_ft.csv",
+      "git_blob": "a6f1e556cc3a17584f4a63556c47ea635b619c22"
+    },
+    {
+      "path": "analysis/draft-class-calibration/inputs/v3_audit/derived_field_changes.csv",
+      "git_blob": "ac130995a70532de5fd2f271a74c05f7de0bb8b2"
+    },
+    {
+      "path": "analysis/draft-class-calibration/inputs/v2_audits/README.md",
+      "git_blob": "da31a147edef166269d74223a5264a59672925e9"
+    }
+  ]
+}
