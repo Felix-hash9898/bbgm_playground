@@ -105,6 +105,11 @@ def define(adj=None):
                              "practice": piece({19: 0.4, 26: 0.4, 29: 0.3, 32: 0.15, 36: 0.1, 40: 0.1})})
     VARIANTS["PX9e"] = (T2, {**VARIANTS["PX9fl"][1], "calib_a_until": 27})  # foundation in the draw (leaps)
     VARIANTS["PX9d"] = (T2, {**VARIANTS["PX9b"][1], "phys_link": {"dnk": {"keys": ["jmp", "spd"], "c": 0.5}}})
+    # second wave: one-sided foundation in the draw; veterans' handle kept (no extra drb decline), inside scoring
+    # eased less
+    ADJ2 = {**ADJ, "drb": {20: 0.3, 26: 0.3, 29: 0.0, 38: 0.0}, "ins": {20: 0.6, 23: 0.4, 26: -0.2, 29: -0.3, 38: -0.3}}
+    T3 = shifted(base, ADJ2)
+    VARIANTS["PX9g"] = (T3, {**VARIANTS["PX9fl"][1], "found_one_sided": True, "calib_a_until": 27})
     return VARIANTS
 
 

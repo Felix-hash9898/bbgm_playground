@@ -354,6 +354,32 @@ def spec_box(s, r, out):
     print(I[I.y == "obpm"].pivot_table(index="band", columns="arm", values=["ato", "stl", "pf"], observed=True).round(2).to_string())
 
 
+def found_box(s, r, out):
+    """Foundation, the box test: 2-year change of tpar / tp_pct per NBA sd of FT% (controls: own tpar, tp_pct), and
+    of drb36 per sd of blk36 (control drb36), by age band, arm vs NBA (1000+ minutes both seasons).  In the NBA FT%
+    predicts the growth of the 3PA share until about 29 and not after: shooting touch turns into range."""
+    chs = ["tpar", "tp_pct", "fts100", "drb36", "blk36", "ast36", "stl36"]
+    keep = ["arm", "key", "lg", "season", "age", "mp82"] + chs
+    d = pd.concat([r[[c for c in keep if c in r]], s[[c for c in keep if c in s]]], ignore_index=True)
+    d = league_relative(d, chs, 1000)
+    d = d[d.mp82 >= 1000]
+    a = d.merge(d[["key", "season"] + chs].assign(season=lambda x: x.season - 2), on=["key", "season"], suffixes=("", "_2"))
+    a["band"] = pd.cut(a.age, [18, 23, 26, 29, 33, 38], labels=["19-23", "24-26", "27-29", "30-33", "34-38"])
+    sd = {c: a.loc[a.arm == "NBA", c].std() for c in chs}
+    tests = [("tpar", ["fts100", "tpar", "tp_pct"]), ("tp_pct", ["fts100", "tp_pct", "tpar"]), ("drb36", ["blk36", "drb36"]),
+             ("stl36", ["ast36", "stl36"])]
+    rows = []
+    for y, ctrl in tests:
+        for (arm, b), x in a.groupby(["arm", "band"], observed=True):
+            X = np.column_stack([np.ones(len(x))] + [x[c].to_numpy(float) / sd[c] for c in ctrl])
+            b_, se, n = wls(((x[y + "_2"] - x[y]) / sd[y]).to_numpy(float), X, np.ones(len(x)))
+            rows.append(dict(y=y, x=ctrl[0], arm=arm, band=b, slope=b_[1], se=se[1], n=n))
+    T = pd.DataFrame(rows)
+    T.to_csv(out / "found_box.csv", index=False)
+    print("\n== D  foundation: 2-year change of y (NBA sd) per NBA sd of x, own level controlled")
+    print(T.pivot_table(index=["y", "x", "band"], columns="arm", values="slope", observed=True).round(3).to_string())
+
+
 def main(out_dir, paths):
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
@@ -373,6 +399,7 @@ def main(out_dir, paths):
     if "D" in only:
         spec_tables(s, r, out)
         spec_box(s, r, out)
+        found_box(s, r, out)
 
 
 if __name__ == "__main__":

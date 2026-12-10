@@ -266,6 +266,8 @@ type PXSpec = {
 	// steady practice outside the learning draw, max(0, practice + found_learn * clip(max(0, F - r) / 10)) a year,
 	// instead of shifting the draw's location (two-sided)
 	found_steady?: boolean;
+	// related abilities only help a skill below them; a skill above them is not held back
+	found_one_sided?: boolean;
 	practice?: number[];
 };
 const PHYS_KEYS: Key[] = ["stre", "spd", "jmp", "endu"];
@@ -318,7 +320,7 @@ const developPX = (ratings: PlayerRatings, age: number, coachingLevel: number) =
 			});
 			const fc = P.found_clip ?? 2;
 			const gap = (F / W + (fd.off ?? 0) - before[key]!) / 10;
-			shF = interp(age, P.found_learn) * Math.min(fc, Math.max(P.found_steady ? 0 : -fc, gap));
+			shF = interp(age, P.found_learn) * Math.min(fc, Math.max(P.found_steady || P.found_one_sided ? 0 : -fc, gap));
 		}
 		const e = kap * cc + gam * g[P.group[j]!]! + Math.sqrt(1 - gam * gam - kap * kap) * clip3(random.realGauss(0, 1));
 		let L =

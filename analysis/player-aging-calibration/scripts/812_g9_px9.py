@@ -76,7 +76,7 @@ def step9(spec, R, hgt, age, rng, ce=0.0):
             rel, w = spec["found"][k]["keys"], spec["found"][k]["w"]
             F = sum(wi * full[r] for r, wi in zip(rel, w)) / sum(w) + spec["found"][k].get("off", 0.0)
             fc = spec.get("found_clip", 2.0)
-            shF = fl * np.clip((F - R[:, i]) / 10, 0.0 if steady else -fc, fc)
+            shF = fl * np.clip((F - R[:, i]) / 10, 0.0 if (steady or spec.get("found_one_sided")) else -fc, fc)
         L = np.maximum(0, it(spec["a"][k]) + sh + (0.0 if steady else shF) + it(spec["sigma"][k]) * e) * M * (1 + ce)
         if steady or "practice" in spec:
             L = L + np.maximum(0, (it(spec["practice"]) if "practice" in spec else 0.0) + (shF if steady else 0.0)) * (1 + ce)
