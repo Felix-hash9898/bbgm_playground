@@ -18,13 +18,13 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { PHASE, PLAYER } from "../../../src/common/constants.ts";
+import { PHASE } from "../../../src/common/constants.ts";
 import unwrapGameAttribute from "../../../src/common/unwrapGameAttribute.ts";
 import { resetCache, resetG } from "../../../src/test/helpers.ts";
 import { player, realRosters, team } from "../../../src/worker/core/index.ts";
 import GameSim from "../../../src/worker/core/GameSim.basketball/index.ts";
 import loadTeams from "../../../src/worker/core/game/loadTeams.ts";
-import { g, helpers, local } from "../../../src/worker/util/index.ts";
+import { g, local } from "../../../src/worker/util/index.ts";
 import { installRealStatsFetch } from "./fetchRealStats.ts";
 
 const RATING_KEYS = [
@@ -234,7 +234,12 @@ async function buildBase2018State() {
 				r.pos = p.pos ?? player.pos(r);
 				r.skills = player.skills(r);
 				p.ratings = [r];
-				p.valueNoPot = player.value(p, { season: 2018, skipPotential: true });
+				p.valueNoPot = player.value(p, {
+					season: 2018,
+					noPot: true,
+					ovrMean: 50,
+					ovrStd: 10,
+				});
 				p.value = p.valueNoPot;
 				p.valueNoPotFuzz = p.valueNoPot;
 				p.valueFuzz = p.value;
@@ -357,7 +362,7 @@ describe.skipIf(process.env.DRAFT_GAMESIM_RUN !== "1")("draft class GameSim comp
 					...structuredClone(t),
 					basketballRotation: { version: 1, mode: "auto" },
 				}));
-				const teamSeasons = tids.map((tid) => ({
+				const teamSeasons = tids.map((tid: number) => ({
 					tid,
 					season: 2018,
 					won: 0,

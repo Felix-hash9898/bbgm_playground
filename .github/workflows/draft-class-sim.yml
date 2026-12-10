@@ -1,11 +1,6 @@
 name: "Draft class 2018-2025 full league simulation"
 
 on:
-  push:
-    branches: [research/draft-class-calib-sim]
-    paths:
-      - .github/workflows/draft-class-sim.yml
-      - analysis/draft-class-calibration/sim/**
   workflow_dispatch:
     inputs:
       arms_json:
