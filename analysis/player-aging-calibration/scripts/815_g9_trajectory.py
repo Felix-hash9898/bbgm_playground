@@ -199,6 +199,53 @@ def part_c(g, out):
           "   part of the mean supplied by +5 or more years\n" + T.set_index(["band", "arm"]).sort_index().round(3).to_string())
 
 
+def part_d(s, r, out):
+    """Mechanism tests in game output without shared noise: levels = mean of seasons 0 and 1, outcome = change from
+    season 2 to 3 (all four 1000+ minutes).  Measurement noise of the levels only attenuates (alike for all regressors);
+    nothing is regression to the mean of the outcome's own noise.
+      own   do strong channels keep growing (strength learning) or fall back (reversion)?  slope on own level
+      iq    do players with good decisions (ast/tov) improve their offence later?  controls obpm, bpm levels
+      found does shooting touch (FT%) turn into range later?  3PA share change on FT%, controls tpar, tp%"""
+    chs = ["ast36", "tov100", "drb36", "orb36", "stl36", "blk36", "fts100", "tpar", "tp_pct", "plays36", "rim_share", "ts",
+           "obpm", "bpm", "dbpm", "ato"]
+    keep = ["arm", "key", "lg", "season", "age", "mp82", "ast", "tov"] + [c for c in chs if c != "ato"]
+    d = pd.concat([r[[c for c in keep if c in r]], s[[c for c in keep if c in s]]], ignore_index=True)
+    d["ato"] = np.log((d.ast + 1) / (d.tov + 1))
+    d = a810.league_relative(d, chs, 1000)
+    d = d[d.mp82 >= 1000]
+    design = os.environ.get("G9_DESIGN", "4")
+    w = d
+    for L in ((1, 2, 3) if design == "4" else (1, 2)):
+        w = w.merge(d[["key", "season"] + chs].assign(season=lambda q, L=L: q.season - L), on=["key", "season"],
+                    suffixes=("", f"_{L}"))
+    sd = {c: w.loc[w.arm == "NBA", c].std() for c in chs}
+    if design == "4":  # levels: mean of seasons 0 and 1; change 2 -> 3
+        w["band"] = pd.cut(w.age + 2, [18, 24, 28, 32, 40], labels=["<=24", "25-28", "29-32", "33+"])
+        lev = {c: (w[c] + w[c + "_1"]) / 2 / sd[c] for c in chs}
+        dy = {c: (w[c + "_3"] - w[c + "_2"]) / sd[c] for c in chs}
+    else:  # levels: season 0; change 1 -> 2 (more players, noisier levels)
+        w["band"] = pd.cut(w.age + 1, [18, 24, 28, 32, 40], labels=["<=24", "25-28", "29-32", "33+"])
+        lev = {c: w[c] / sd[c] for c in chs}
+        dy = {c: (w[c + "_2"] - w[c + "_1"]) / sd[c] for c in chs}
+    tests = [(f"own:{c}", c, [c]) for c in ["ast36", "tov100", "drb36", "orb36", "stl36", "blk36", "fts100", "tpar", "tp_pct",
+                                              "plays36", "rim_share"]]
+    tests += [("iq:ato->obpm", "obpm", ["ato", "obpm", "bpm"]), ("iq:ato->bpm", "bpm", ["ato", "bpm"]),
+              ("iq:stl->dbpm", "dbpm", ["stl36", "dbpm"]),
+              ("found:fts->tpar", "tpar", ["fts100", "tpar", "tp_pct"]), ("found:fts->tp_pct", "tp_pct", ["fts100", "tp_pct", "tpar"]),
+              ("found:ast->tov", "tov100", ["ast36", "tov100"]), ("found:blk->drb", "drb36", ["blk36", "drb36"])]
+    rows = []
+    for name, y, xs in tests:
+        for (arm, b), idx in w.groupby(["arm", "band"], observed=True).groups.items():
+            X = np.column_stack([np.ones(len(idx))] + [lev[c].loc[idx].to_numpy(float) for c in xs])
+            b_, se, n = a810.wls(dy[y].loc[idx].to_numpy(float), X, np.ones(len(idx)))
+            rows.append(dict(test=name, arm=arm, band=b, slope=b_[1], se=se[1], n=n))
+    T = pd.DataFrame(rows)
+    T.to_csv(out / f"traj_mechanism_box{design}.csv", index=False)
+    print(f"\n== D  mechanism tests in game output, disjoint seasons, design {design} (4: levels 0-1, change 2->3; 3: level 0, change 1->2; NBA sd units)")
+    print(T.pivot_table(index=["test", "band"], columns="arm", values="slope", observed=True).round(3).to_string())
+    print("\n   SE\n" + T.pivot_table(index=["test", "band"], columns="arm", values="se", observed=True).round(3).to_string())
+
+
 def main(out_dir, paths):
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
@@ -208,13 +255,17 @@ def main(out_dir, paths):
     s = a810.load(paths)
     r = a810.nba()
     g = series(s)
-    parts = os.environ.get("G9_PARTS", "A,B,C").split(",")
+    parts = os.environ.get("G9_PARTS", "A,B,C,D").split(",")
     if "A" in parts:
         part_a(g, out)
     if "B" in parts:
         part_b(s, r, out)
     if "C" in parts:
         part_c(g, out)
+    if "D" in parts:
+        for design in ("4", "3"):
+            os.environ["G9_DESIGN"] = design
+            part_d(s, r, out)
 
 
 if __name__ == "__main__":
