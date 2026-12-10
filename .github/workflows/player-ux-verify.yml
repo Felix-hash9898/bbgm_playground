@@ -1,0 +1,112 @@
+name: Player UX verification (One Day, Rest, Regrow)
+
+# All builds, tests, type checks and real-browser checks for
+# feature/player-ux-20261210 run here, never on the local M1.
+on:
+  push:
+    branches: [feature/player-ux-20261210]
+  workflow_dispatch:
+
+concurrency:
+  group: player-ux-verify-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      BASE_SHA: fb38275a0620da10cad5aef1955cf86ce4e45931
+      V: analysis/player-ux-verification
+      OUT_DIR: ${{ github.workspace }}/e2e-out
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24.x"
+          cache: "pnpm"
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Install Chromium
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Base worktree
+        run: |
+          git worktree add ../base "$BASE_SHA"
+          ln -s "$PWD/node_modules" ../base/node_modules
+          mkdir -p "$OUT_DIR"
+          git diff --name-only --diff-filter=AM "$BASE_SHA" HEAD -- 'src/**/*.ts' 'src/**/*.tsx' > changed.txt
+          git diff --name-only --diff-filter=M "$BASE_SHA" HEAD -- 'src/**/*.ts' 'src/**/*.tsx' > changed-existing.txt
+          cat changed.txt
+      - name: Pre-test
+        run: |
+          pnpm run pre-test
+          (cd ../base && node tools/pre-test.ts)
+
+      - name: Formatting of changed files
+        if: always()
+        run: pnpm exec oxfmt --check $(cat changed.txt)
+
+      - name: ESLint (no new errors in changed files)
+        if: always()
+        run: |
+          pnpm exec eslint --format unix $(cat changed.txt) > "$OUT_DIR/eslint-head.txt" || true
+          if [ -s changed-existing.txt ]; then
+            (cd ../base && pnpm exec eslint --format unix $(cat ../$(basename "$GITHUB_WORKSPACE")/changed-existing.txt) > "$OUT_DIR/eslint-base.txt" || true)
+          else
+            : > "$OUT_DIR/eslint-base.txt"
+          fi
+          node "$V/compare-errors.mjs" eslint "$OUT_DIR/eslint-base.txt" "$OUT_DIR/eslint-head.txt"
+
+      - name: TypeScript (no new errors)
+        if: always()
+        run: |
+          pnpm exec tsc --noEmit > "$OUT_DIR/tsc-head.txt" || true
+          (cd ../base && pnpm exec tsc --noEmit > "$OUT_DIR/tsc-base.txt" || true)
+          node "$V/compare-errors.mjs" tsc "$OUT_DIR/tsc-base.txt" "$OUT_DIR/tsc-head.txt"
+
+      - name: Vitest (targeted)
+        if: always()
+        run: |
+          pnpm exec vitest run $(cat "$V/vitest-files.txt") --project basketball --maxWorkers=1 --no-file-parallelism 2>&1 | tee "$OUT_DIR/vitest.txt"
+          exit ${PIPESTATUS[0]}
+
+      - name: Build branch and base
+        if: always()
+        run: |
+          node tools/build/cli.ts
+          (cd ../base && node tools/build/cli.ts)
+
+      - name: Real-browser scenarios on the branch build
+        if: always()
+        run: |
+          node "$V/e2e/serve.mjs" . 3017 &
+          sleep 2
+          status=0
+          for s in $(cat "$V/e2e/scenarios.txt"); do
+            echo "::group::$s (branch)"
+            PORT=3017 LABEL=branch node "$V/e2e/$s.mjs" 2>&1 | tee "$OUT_DIR/$s-branch.log" || true
+            grep -q "all checks passed" "$OUT_DIR/$s-branch.log" || status=1
+            echo "::endgroup::"
+          done
+          exit $status
+
+      - name: Reproduce the One Day defect on the base build
+        if: always()
+        run: |
+          node "$V/e2e/serve.mjs" ../base 3018 &
+          sleep 2
+          PORT=3018 LABEL=base node "$V/e2e/f1-deadline.mjs" 2>&1 | tee "$OUT_DIR/f1-deadline-base.log" || true
+          # The base build is expected to fail at least one check.
+          grep -q "^FAIL" "$OUT_DIR/f1-deadline-base.log"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: player-ux-verification
+          path: e2e-out
+          retention-days: 14
