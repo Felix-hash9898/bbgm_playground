@@ -1,0 +1,17 @@
+year,srID,player,field,v2_pot,v2_draft_pot,v3,reason
+2019,dp_2017_tarik_phillip,Tarik Phillip,ratings.pot; draft.pot,26,26,omit; native recompute on import,POT低于OVR；augmentPartialPlayer原生重算ratings.pot，draft.pot缺失时同步。实际导入未执行。
+2019,greenja02,Javonte Green,ratings.pot; draft.pot,45,45,omit; native recompute on import,POT低于OVR；augmentPartialPlayer原生重算ratings.pot，draft.pot缺失时同步。实际导入未执行。
+2020,campafa01,Facundo Campazzo,ratings.pot; draft.pot,38,38,omit; native recompute on import,POT低于OVR；augmentPartialPlayer原生重算ratings.pot，draft.pot缺失时同步。实际导入未执行。
+2022,cooksxa01,Xavier Cooks,ratings.pot; draft.pot,42,42,omit; native recompute on import,POT低于OVR；augmentPartialPlayer原生重算ratings.pot，draft.pot缺失时同步。实际导入未执行。
+2023,gueyemo01,Mouhamadou Gueye,ratings.pot; draft.pot,36,36,omit; native recompute on import,POT低于OVR；augmentPartialPlayer原生重算ratings.pot，draft.pot缺失时同步。实际导入未执行。
+2023,micicva01,Vasilije Micić,ratings.pot; draft.pot,43,43,omit; native recompute on import,POT低于OVR；augmentPartialPlayer原生重算ratings.pot，draft.pot缺失时同步。实际导入未执行。
+2024,harklej01,Elijah Harkless,ratings.pot; draft.pot,34,34,omit; native recompute on import,POT低于OVR；augmentPartialPlayer原生重算ratings.pot，draft.pot缺失时同步。实际导入未执行。
+2024,kelleky01,Kylor Kelley,ratings.pot; draft.pot,31,31,omit; native recompute on import,POT低于OVR；augmentPartialPlayer原生重算ratings.pot，draft.pot缺失时同步。实际导入未执行。
+2024,leonsma01,Malevy Leons,ratings.pot; draft.pot,36,36,omit; native recompute on import,POT低于OVR；augmentPartialPlayer原生重算ratings.pot，draft.pot缺失时同步。实际导入未执行。
+2024,mcveija01,Jack McVeigh,ratings.pot; draft.pot,38,38,omit; native recompute on import,POT低于OVR；augmentPartialPlayer原生重算ratings.pot，draft.pot缺失时同步。实际导入未执行。
+2024,plowdda01,Daeqwon Plowden,ratings.pot; draft.pot,42,42,omit; native recompute on import,POT低于OVR；augmentPartialPlayer原生重算ratings.pot，draft.pot缺失时同步。实际导入未执行。
+2024,robbili01,Liam Robbins,ratings.pot; draft.pot,36,36,omit; native recompute on import,POT低于OVR；augmentPartialPlayer原生重算ratings.pot，draft.pot缺失时同步。实际导入未执行。
+2024,scheiba01,Baylor Scheierman,ratings.pot; draft.pot,49,49,omit; native recompute on import,POT低于OVR；augmentPartialPlayer原生重算ratings.pot，draft.pot缺失时同步。实际导入未执行。
+2025,keyty01,Tyreke Key,ratings.pot; draft.pot,29,29,omit; native recompute on import,POT低于OVR；augmentPartialPlayer原生重算ratings.pot，draft.pot缺失时同步。实际导入未执行。
+2025,moralal01,Alex Morales,ratings.pot; draft.pot,38,38,omit; native recompute on import,POT低于OVR；augmentPartialPlayer原生重算ratings.pot，draft.pot缺失时同步。实际导入未执行。
+2025,watkija01,Jamir Watkins,ratings.pot; draft.pot,45,45,omit; native recompute on import,POT低于OVR；augmentPartialPlayer原生重算ratings.pot，draft.pot缺失时同步。实际导入未执行。
