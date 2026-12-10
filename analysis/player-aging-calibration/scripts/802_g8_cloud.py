@@ -60,6 +60,9 @@ def main(dirs):
     # whole-player trajectories and persistence of development direction, ratings and game output (study 815)
     step("815_traj", "815_g9_trajectory.py", [G8 / "g9_traj", *[p for p in panels if "codex" not in str(p)]],
          {"G9_ARMS": os.environ.get("G9_ARMS", "OLD,PD9U,R8L,PX8d,PX8h,PX8k,PX8kY,OFF"), "G9_CELLS": cells})
+    # development by player type: position-specific box age curves, arm vs NBA (study 816)
+    step("816_pos", "816_g9_position.py", [G8 / "g9_pos", *[p for p in panels if "codex" not in str(p)]],
+         {"G9_ARMS": os.environ.get("G9_ARMS", "OLD,PX8k"), "G9_CELLS": cells})
     # what the NBA box age curves ask of each skill's yearly mean, through GameSim (study 811)
     for tgt in os.environ.get("G9_TARGETS", "PX8k,R8L,OLD").split(","):
         step(f"811_inverse_{tgt}", "811_g9_box_inverse.py",
