@@ -38,6 +38,27 @@ const userState = (page, pid) =>
 		})()`,
 	);
 
+const restProbe = (page, label) =>
+	wJson(
+		page,
+		`(async () => {
+			const tid = bbgm.g.get("userTid");
+			const t = await bbgm.idb.cache.teams.get(tid);
+			const stored = await bbgm.idb.league.get("teams", tid);
+			const marker = self.__restProbe;
+			self.__restProbe ??= "${label}";
+			return {
+				label: "${label}",
+				workerMarker: marker ?? null,
+				cache: t.restNextGame ?? null,
+				indexedDB: stored?.restNextGame ?? null,
+				dirty: bbgm.idb.cache._dirty,
+				openCheckpoint: !!bbgm.idb.cache._mutationCheckpoint,
+				phase: bbgm.g.get("phase"),
+			};
+		})()`,
+	);
+
 const restButton = (page, name) =>
 	page.getByRole("button", {
 		name: new RegExp(`^(Rest|Cancel rest) for ${name} next game$`),
@@ -151,8 +172,14 @@ try {
 		null,
 		{ polling: 500, timeout: 30000 },
 	);
+	const probes = [await restProbe(page, "before-reload")];
 	await page.reload();
+	await page.waitForFunction(() => window.bbgm?.toWorker !== undefined);
+	probes.push(await restProbe(page, "after-reload"));
 	await restButton(page, starter.name).waitFor();
+	probes.push(await restProbe(page, "after-roster"));
+	console.log(`rest probes: ${JSON.stringify(probes)}`);
+	save(`${NAME}-probes.json`, probes);
 	check(
 		(await restButton(page, starter.name).innerText()).trim() === "Resting",
 		"the request survives a page reload",
