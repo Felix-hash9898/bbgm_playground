@@ -174,7 +174,7 @@ try {
 	);
 	const probes = [await restProbe(page, "before-reload")];
 	await page.reload();
-	await page.waitForFunction(() => window.bbgm?.toWorker !== undefined);
+	await page.waitForSelector("#play-button", { timeout: 120000 });
 	probes.push(await restProbe(page, "after-reload"));
 	await restButton(page, starter.name).waitFor();
 	probes.push(await restProbe(page, "after-roster"));
