@@ -15,7 +15,15 @@ export const launch = async () => {
 	});
 	const page = await context.newPage();
 	const errors = [];
-	page.on("pageerror", (e) => errors.push(e.message));
+	page.on("pageerror", (e) => {
+		// The harness blocks service workers, so workbox's registration result
+		// is undefined. Same on the base build; not part of the app under test.
+		if (e.message === "Cannot read properties of undefined (reading 'waiting')") {
+			console.log(`ignored (service workers blocked): ${e.message}`);
+			return;
+		}
+		errors.push(e.message);
+	});
 	page.on("console", (m) => {
 		if (m.type() === "error" && !m.text().includes("ServiceWorker")) {
 			errors.push(m.text().slice(0, 300));

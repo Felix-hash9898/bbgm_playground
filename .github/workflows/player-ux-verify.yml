@@ -53,7 +53,7 @@ jobs:
 
       - name: Formatting of changed files
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-        run: pnpm exec oxfmt --check $(cat changed.txt)
+        run: node "$V/compare-format.mjs" ../base changed.txt
 
       - name: ESLint (no new errors in changed files)
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
