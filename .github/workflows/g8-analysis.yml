@@ -19,7 +19,7 @@ env:
   G8_CASE15_ARMS: OLD,PD9U,PX8k
   G8_LONG_ARMS: OLD,PD9U,PX8k
   G8_AUDIT_ARMS: OLD,PD9U,R8L,OFF,PX8h,PX8k,PX8kY
-  G8_ONLY: 810_skill
+  G8_ONLY: 810_skill,811_inverse_PX8k,811_inverse_R8L,811_inverse_OLD
 
 jobs:
   analysis:

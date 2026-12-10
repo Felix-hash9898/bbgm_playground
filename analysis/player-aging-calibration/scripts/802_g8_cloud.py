@@ -57,6 +57,11 @@ def main(dirs):
     cells = os.environ.get("G9_CELLS") or ",".join(f"{y}:{y}{s}" for y in (2011, 2016, 2018) for s in (11, 29, 47, 63, 71, 89))
     step("810_skill", "810_g9_skill_audit.py", [G8 / "g9_skill", *[p for p in panels if "codex" not in str(p)]],
          {"G9_ARMS": os.environ.get("G9_ARMS", "OLD,PD9U,R8L,PX8d,PX8h,PX8k,PX8kY,OFF"), "G9_CELLS": cells})
+    # what the NBA box age curves ask of each skill's yearly mean, through GameSim (study 811)
+    for tgt in os.environ.get("G9_TARGETS", "PX8k,R8L,OLD").split(","):
+        step(f"811_inverse_{tgt}", "811_g9_box_inverse.py",
+             [G8 / "g9_skill" / f"inverse_{tgt}", G8 / "g9_skill/box_gaps.csv", *[p for p in panels if "codex" not in str(p)]],
+             {"G9_TARGET_ARM": tgt})
     # real-player careers (study 722) for every arm on its cells: Playground / R8L / G8 arms on 12 cells, C4 on its 6
     if os.environ.get("G8_ONLY") and "722_cases" not in os.environ["G8_ONLY"].split(","):
         return
