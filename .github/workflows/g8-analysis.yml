@@ -14,9 +14,11 @@ permissions:
 env:
   STUDY: analysis/player-aging-calibration
   # run id : arms to take from it (only cells that passed)
-  SOURCES: "48412680758:OFF 48413201713:PX6,PX6B 48417907734:PX7e 48420932764:PX7e 48421565575:PX8d 48426018153:PX8h 48431307887:PX8k,PX8kY"
+  SOURCES: "48412680758:OFF 48413201713:PX6,PX6B 48417907734:PX7e 48420932764:PX7e 48421565575:PX8d 48426018153:PX8h 48431307887:PX8k,PX8kY 48436385442:OLD,PD9U,PX8k,OFF"
   G8_CASE_ARMS: OLD,PD9U,R8L,C4,PX8h,PX8k
-  G8_AUDIT_ARMS: OLD,PD9U,R8L,PX6,PX6B,PX8h,PX8k,PX8kY
+  G8_CASE15_ARMS: OLD,PD9U,PX8k
+  G8_LONG_ARMS: OLD,PD9U,PX8k
+  G8_AUDIT_ARMS: OLD,PD9U,R8L,OFF,PX8h,PX8k,PX8kY
 
 jobs:
   analysis:
@@ -66,3 +68,4 @@ jobs:
             ${{ env.STUDY }}/results/g8/*.csv
             ${{ env.STUDY }}/results/g8/*.md
             ${{ env.STUDY }}/results/g8/cloud_logs/
+            ${{ env.STUDY }}/results/g8/case15/

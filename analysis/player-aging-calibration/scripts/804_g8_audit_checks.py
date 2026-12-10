@@ -38,7 +38,7 @@ ARMS = os.environ.get("G8_ARMS", "OLD,PD9U,R8L,PX8d,PX8h").split(",")
 CELLS = {(y, y * 100 + s) for y in (2011, 2016, 2018) for s in (11, 29, 47, 63, 71, 89)}
 AB = ["hgt", "stre", "spd", "jmp", "endu", "ins", "dnk", "ft", "fg", "tp", "oiq", "diq", "drb", "pss", "reb"]
 COLS = (["arm", "start", "seed", "pid", "draft_year", "season", "age", "min", "mp82", "fga", "fta", "ft", "tov", "tpa",
-         "ovr", "pot", "prior_damage", "locked"] + [f"r_{k}" for k in AB] + [f"d_{k}" for k in AB])
+         "ovr", "pot", "prior_damage", "locked", "round", "last_team"] + [f"r_{k}" for k in AB] + [f"d_{k}" for k in AB])
 
 
 def load(paths):
@@ -160,6 +160,17 @@ def rating_measures(s):
     ch = {k: (r4[f"r_{k}"] - s[f"r_{k}"])[sel] for k in AB}
     for a, b in (("dnk", "ins"), ("fg", "tp"), ("pss", "drb"), ("oiq", "diq"), ("spd", "jmp"), ("ft", "tp")):
         out[f"pair4_{a}_{b}"] = ch[a].corr(ch[b])
+    # rookie-season standing of first-round picks: their own OVR (first row from their rookie season), the OVR of their
+    # team's 8th best player that season, and the gap (incumbent strength is what Growth of older players changes)
+    rook = s[(s["round"] == 1) & (s.season == s.draft_year + 1) & s.last_team.notna()]
+    team = s[(s.mp82 > 0) & s.last_team.notna()]
+    eighth = team.sort_values("ovr", ascending=False).groupby(["cell", "season", "last_team"]).ovr.nth(7)
+    eighth = team.loc[eighth.index].set_index(["cell", "season", "last_team"]).ovr.rename("o8")
+    j = rook.join(eighth, on=["cell", "season", "last_team"])
+    out["rook_ovr_1st"] = j.ovr.mean()
+    out["team8_ovr"] = eighth.mean()
+    out["rook_gap_1st"] = (j.ovr - j.o8).median()
+    out["rook_above8_1st"] = (j.ovr >= j.o8).mean()
     # POT
     first = s[s.age.between(19, 22) & s.pot.notna()].sort_values("season").groupby(["cell", "pid"]).pot.first()
     at29 = s[s.age == 29].groupby(["cell", "pid"]).ovr.max()
