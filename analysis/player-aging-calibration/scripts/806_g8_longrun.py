@@ -33,6 +33,14 @@ def season_measures(x):
     top8 = played[played.last_team.notna()].sort_values("mp82", ascending=False).groupby("last_team").head(8)
     o["team_sd"] = top8.groupby("last_team").ovr.mean().std()
     reg = played[played.mp82 >= 1000]
+    for lo, hi in ((19, 22), (23, 26), (27, 30), (31, 34), (35, 45)):
+        band = played[played.age.between(lo, hi)]
+        o[f"ovr_a{lo}"] = band.ovr.mean()  # everyone on a roster at that age (not only the minutes-holders)
+        o[f"top_a{lo}"] = band.ovr.quantile(.9) if len(band) else np.nan
+        o[f"n_a{lo}"] = len(band)
+        o[f"reg_a{lo}"] = (band.mp82 >= 1000).sum()
+    first = played[played.age <= 22]
+    o["prospect_ovr"] = x[(x.season == x.draft_year + 1)].ovr.mean() if "draft_year" in x else np.nan
     o["bpm_max"] = reg.bpm.max() if len(reg) else np.nan
     for k in AB:
         o[f"r_{k}"] = np.average(reg[f"r_{k}"], weights=reg.mp82) if len(reg) else np.nan
@@ -40,7 +48,7 @@ def season_measures(x):
 
 
 def main(out_csv, paths):
-    cols = ["arm", "start", "seed", "pid", "season", "age", "mp82", "ovr", "bpm", "last_team"] + [f"r_{k}" for k in AB]
+    cols = ["arm", "start", "seed", "pid", "season", "age", "mp82", "ovr", "bpm", "last_team", "draft_year"] + [f"r_{k}" for k in AB]
     parts = []
     for p in paths:
         t = pd.read_parquet(p, columns=cols, filters=[("arm", "in", ARMS)])
