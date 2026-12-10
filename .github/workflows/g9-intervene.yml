@@ -39,7 +39,7 @@ jobs:
       GROWTH_AUDIT_OPENING: ${{ matrix.opening }}
       GROWTH_RD_OUT: ${{ github.workspace }}/league-result
       GROWTH_INTERVENE: "1"
-      GROWTH_INTERVENE_ROUNDS: "60"
+      GROWTH_INTERVENE_ROUNDS: "400"
     steps:
       - uses: actions/checkout@v4
         with:
