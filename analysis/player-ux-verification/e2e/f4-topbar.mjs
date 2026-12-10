@@ -176,14 +176,17 @@ try {
 		check(!ui.menu.includes("viewAllStar"), "All-Star day: the menu no longer offers it");
 	});
 
-	await play("one month", "One month");
+	const month = await play("one month", "One month");
 	await shot(page, `${NAME}-3-after-month`);
 
-	await clickPlay(page, "Until playoffs");
-	await page.waitForTimeout(300);
-	await verify("until playoffs", ({ ui, db }) => {
-		check(db.phase === 3, "until playoffs: phase is the playoffs");
-		check(ui.menu.includes("throughPlayoffs"), "until playoffs: the playoffs menu is shown");
+	// A month can already finish the regular season and start the playoffs
+	if (month.db.phase < 3) {
+		await clickPlay(page, "Until playoffs");
+		await page.waitForTimeout(300);
+	}
+	await verify("in the playoffs", ({ ui, db }) => {
+		check(db.phase === 3, "in the playoffs: phase is the playoffs");
+		check(ui.menu.includes("throughPlayoffs"), "in the playoffs: the playoffs menu is shown");
 	});
 	await play("playoff day", "One day");
 	await shot(page, `${NAME}-4-playoffs`);
