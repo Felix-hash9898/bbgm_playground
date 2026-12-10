@@ -1158,6 +1158,11 @@ export type PhaseReturn = {
 		text: string;
 	};
 	updateEvents?: UpdateEvents;
+	/**
+	 * Worker-only. Runs once the phase change is durable, before the phase is
+	 * published and views refresh, to keep UI-local state in step with it.
+	 */
+	afterCommit?: () => Promise<void>;
 };
 
 export type PlayerContract = {

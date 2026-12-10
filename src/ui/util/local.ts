@@ -4,6 +4,7 @@ import type { LocalStateUI, GameAttributesLeague } from "../../common/types.ts";
 import defaultGameAttributes from "../../common/defaultGameAttributes.ts";
 import safeLocalStorage from "./safeLocalStorage.ts";
 import { gameAttributesSyncedToUi } from "../../common/gameAttributesSyncedToUi.ts";
+import mergeUILocalGames from "../../common/mergeUILocalGames.ts";
 
 // These are variables that are needed to display parts of the UI not driven explicitly by worker/views/*.js files. Like
 // the top navbar, the multi team menu, etc. They come from gameAttributes, the account system, and elsewhere.
@@ -11,6 +12,7 @@ import { gameAttributesSyncedToUi } from "../../common/gameAttributesSyncedToUi.
 type LocalActions = {
 	deleteGames: (gids: number[]) => void;
 	mergeGames: (games: LocalStateUI["games"]) => void;
+	replaceGames: (deleteGids: number[], games: LocalStateUI["games"]) => void;
 	resetLeague: () => void;
 	setShowLeagueTopBar: (showLeagueTopBar: boolean) => void;
 	setSidebarOpen: (sidebarOpen: boolean) => void;
@@ -103,36 +105,22 @@ const useLocal = createWithEqualityFn<LocalStateWithActions>(
 
 		actions: {
 			deleteGames(gids: number[]) {
-				set((state) => {
-					const newGames = state.games.filter(
-						(game) => !gids.includes(game.gid),
-					);
-
-					return {
-						games: newGames,
-					};
-				});
+				set((state) => ({
+					games: mergeUILocalGames(state.games, { deleteGids: gids }),
+				}));
 			},
 
 			mergeGames(games: LocalStateUI["games"]) {
-				set((state) => {
-					const newGames = state.games.slice();
+				set((state) => ({
+					games: mergeUILocalGames(state.games, { games }),
+				}));
+			},
 
-					for (const game of games) {
-						const index = newGames.findIndex(
-							(newGame) => newGame.gid === game.gid,
-						);
-						if (index >= 0) {
-							newGames[index] = game;
-						} else {
-							newGames.push(game);
-						}
-					}
-
-					return {
-						games: newGames,
-					};
-				});
+			// One render: the removed games and their replacements change together
+			replaceGames(deleteGids: number[], games: LocalStateUI["games"]) {
+				set((state) => ({
+					games: mergeUILocalGames(state.games, { deleteGids, games }),
+				}));
 			},
 
 			// Reset any values specific to a league. statusText and phaseText will be set later, no need to override here and cause UI flicker

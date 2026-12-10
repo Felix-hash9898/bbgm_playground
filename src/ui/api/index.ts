@@ -35,6 +35,10 @@ const mergeGames = (games: LocalStateUI["games"]) => {
 	localActions.mergeGames(games);
 };
 
+const replaceGames = (deleteGids: number[], games: LocalStateUI["games"]) => {
+	localActions.replaceGames(deleteGids, games);
+};
+
 // Should only be called from Shared Worker, to move other tabs to new league because only one can be open at a time
 const newLid = async (lid: number) => {
 	const parts = window.location.pathname.split("/");
@@ -145,6 +149,7 @@ export default {
 	mergeGames,
 	newLid,
 	realtimeUpdate: realtimeUpdate2,
+	replaceGames,
 	requestPersistentStorage,
 	resetLeague,
 	setGameAttributes,

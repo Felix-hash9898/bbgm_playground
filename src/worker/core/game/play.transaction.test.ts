@@ -509,6 +509,82 @@ test("trade-deadline phase failure retains its marker and retry advances once", 
 	expect(lock.get("gameSim")).toBe(false);
 });
 
+test("one day across the trade deadline swaps the marker for the next game after the phase is saved", async () => {
+	prepareDay();
+	await idb.cache.schedule.clear();
+	await idb.cache.schedule.add({ gid: 0, homeTid: -3, awayTid: -3, day: 1 });
+	await idb.cache.schedule.add({ gid: 1, homeTid: 0, awayTid: 1, day: 2 });
+	await idb.cache.gameAttributes.put({
+		key: "phase",
+		value: PHASE.REGULAR_SEASON,
+	});
+	await idb.cache.flush();
+
+	const order: string[] = [];
+	const messages: { name: string; args: any[] }[] = [];
+	const originalFlush = idb.cache.flush.bind(idb.cache);
+	vi.spyOn(idb.cache, "flush").mockImplementation(async (...args) => {
+		const result = await originalFlush(...args);
+		order.push("flush");
+		return result;
+	});
+	vi.spyOn(uiTransport, "default").mockImplementation((async (
+		name: string,
+		args: any[],
+	) => {
+		messages.push({ name, args });
+		order.push(
+			name === "realtimeUpdate" ? `realtimeUpdate:${args[0].join(",")}` : name,
+		);
+	}) as any);
+
+	await play(1, {});
+
+	expect(g.get("phase")).toBe(PHASE.AFTER_TRADE_DEADLINE);
+	expect(await idb.cache.schedule.get(0)).toBeUndefined();
+	expect(messages.some(({ name }) => name === "deleteGames")).toBe(false);
+
+	// One message removes the marker and adds the next game together.
+	const replaced = messages.filter(({ name }) => name === "replaceGames");
+	expect(replaced).toHaveLength(1);
+	expect(replaced[0]!.args[0]).toEqual([0]);
+	expect(replaced[0]!.args[1].map((game: { gid: number }) => game.gid)).toEqual(
+		[1],
+	);
+
+	// Only after the phase change is saved, and before views refresh for it.
+	const replaceIndex = order.indexOf("replaceGames");
+	expect(order.slice(0, replaceIndex)).toContain("flush");
+	expect(order.indexOf("realtimeUpdate:newPhase")).toBeGreaterThan(
+		replaceIndex,
+	);
+});
+
+test("a failed trade-deadline phase change leaves the marker in the top bar", async () => {
+	prepareDay();
+	await idb.cache.schedule.clear();
+	await idb.cache.schedule.add({ gid: 0, homeTid: -3, awayTid: -3, day: 1 });
+	await idb.cache.schedule.add({ gid: 1, homeTid: 0, awayTid: 1, day: 2 });
+	await idb.cache.gameAttributes.put({
+		key: "phase",
+		value: PHASE.REGULAR_SEASON,
+	});
+	await idb.cache.flush();
+
+	const names: string[] = [];
+	vi.spyOn(uiTransport, "default").mockImplementation((async (name: string) => {
+		names.push(name);
+	}) as any);
+	vi.spyOn(idb.cache, "flush").mockRejectedValueOnce(
+		new Error("deadline save failed"),
+	);
+
+	await expect(play(1, {})).rejects.toThrow("deadline save failed");
+	expect((await idb.cache.schedule.get(0))!.homeTid).toBe(-3);
+	expect(names).not.toContain("replaceGames");
+	expect(names).not.toContain("deleteGames");
+});
+
 test("phase autoplay begins only after the phase checkpoint has been released", async () => {
 	local.autoPlayUntil = {
 		season: g.get("season") + 1,

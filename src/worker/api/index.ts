@@ -66,6 +66,7 @@ import {
 	defaultTragicDeaths,
 } from "../util/index.ts";
 import * as views from "../views/index.ts";
+import { replaceRemovedScheduleEntryInUI } from "../util/recomputeLocalUITeamOvrs.ts";
 import type {
 	Conditions,
 	Env,
@@ -5563,7 +5564,7 @@ const toggleTradeDeadline = async () => {
 			);
 			if (tradeDeadline) {
 				await idb.cache.schedule.delete(tradeDeadline.gid);
-				await toUI("deleteGames", [[tradeDeadline.gid]]);
+				await replaceRemovedScheduleEntryInUI(tradeDeadline.gid);
 			}
 
 			await updatePlayMenu();

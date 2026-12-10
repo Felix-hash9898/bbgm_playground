@@ -892,11 +892,12 @@ const play = async (
 			// own checkpoint.
 			await drainDayCommit();
 			// The phase journal owns the marker removal too, so a failed phase
-			// change remains retryable at the same schedule position.
+			// change remains retryable at the same schedule position. Once it is
+			// saved, the phase change swaps the marker for the next game in the
+			// top bar (see newPhaseAfterTradeDeadline).
 			await phase.newPhase(PHASE.AFTER_TRADE_DEADLINE, conditions, {
 				tradeDeadlineGid: schedule[0].gid,
 			});
-			await toUI("deleteGames", [[schedule[0].gid]]);
 			await play(
 				numDays - 1,
 				conditions,
