@@ -140,7 +140,14 @@ const develop = async (
 		}
 
 		if (!ratings.locked) {
-			await developSeason(ratings, age, p.srID, coachingLevel, false);
+			await developSeason(
+				ratings,
+				age,
+				p.srID,
+				coachingLevel,
+				false,
+				p.tid === PLAYER.UNDRAFTED,
+			);
 		}
 	}
 

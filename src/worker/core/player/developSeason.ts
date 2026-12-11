@@ -1,5 +1,6 @@
 import developSeasonBaseball from "./developSeason.baseball.ts";
 import developSeasonBasketball from "./developSeason.basketball.ts";
+import developSeasonPX9r from "./developSeasonPX9r.basketball.ts";
 import developSeasonFootball from "./developSeason.football.ts";
 import developSeasonHockey from "./developSeason.hockey.ts";
 import type { MinimalPlayerRatings } from "../../../common/types.ts";
@@ -18,10 +19,15 @@ const developSeason = async (
 	srID: string | undefined,
 	coachingLevel: number,
 	forPot: boolean,
+	preDraft = false,
 ) => {
 	bySport({
 		baseball: developSeasonBaseball(ratings as any, age, coachingLevel),
-		basketball: developSeasonBasketball(ratings as any, age, coachingLevel),
+		basketball: (preDraft ? developSeasonBasketball : developSeasonPX9r)(
+			ratings as any,
+			age,
+			coachingLevel,
+		),
 		football: developSeasonFootball(ratings as any, age, coachingLevel),
 		hockey: developSeasonHockey(ratings as any, age, coachingLevel),
 	});
