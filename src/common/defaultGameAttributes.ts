@@ -50,6 +50,7 @@ export const gameAttributesKeysGameState: GameAttributeKey[] = [
 	"autoExpand",
 	"tradeProposalsSeed",
 	"basketballPlayoffDaysProcessedThrough",
+	"regrowUses",
 ];
 export const gameAttributesKeysTeams: GameAttributeKey[] = ["confs", "divs"];
 export const gameAttributesCache: GameAttributeKey[] = [
@@ -166,6 +167,7 @@ for (const [sport, keys] of Object.entries(gameAttributesKeysSportSpecific)) {
 
 const defaultGameAttributes: GameAttributesLeagueWithHistory = {
 	basketballPlayoffDaysProcessedThrough: undefined,
+	regrowUses: undefined,
 	phase: 0,
 	nextPhase: undefined, // Used only for fantasy draft
 	playerBioInfo: undefined,

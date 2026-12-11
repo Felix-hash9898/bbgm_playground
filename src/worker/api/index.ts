@@ -1,5 +1,8 @@
 import { restorePlayerStats } from "../../common/playerStatsStorage.ts";
-import { hasStagedPlayerJournal, readCommittedPlayer } from "../db/playerDayJournal.ts";
+import {
+	hasStagedPlayerJournal,
+	readCommittedPlayer,
+} from "../db/playerDayJournal.ts";
 import { csvFormat, csvFormatRows } from "d3-dsv";
 import {
 	GAME_ACRONYM,
@@ -66,6 +69,7 @@ import {
 	defaultTragicDeaths,
 } from "../util/index.ts";
 import * as views from "../views/index.ts";
+import { replaceRemovedScheduleEntryInUI } from "../util/recomputeLocalUITeamOvrs.ts";
 import type {
 	Conditions,
 	Env,
@@ -157,6 +161,13 @@ import { getPlayer } from "../views/player.ts";
 import type { NoteInfo } from "../../ui/views/Player/Note.tsx";
 import { beforeLeague, beforeNonLeague } from "../util/beforeView.ts";
 import loadData from "../core/realRosters/loadData.basketball.ts";
+import {
+	applySavedDraftProspectCalibrationInLeague,
+	type CalibrationOptions,
+	type StoredCalibrationState,
+	previewSavedDraftProspectCalibrationInLeague,
+	rollbackSavedDraftProspectCalibrationInLeague,
+} from "../core/realRosters/calibrateSavedDraftProspects.ts";
 import formatPlayerFactory from "../core/realRosters/formatPlayerFactory.ts";
 import { applyRealPlayerPhotos } from "../core/league/processPlayerNewLeague.ts";
 import { actualPhase } from "../util/actualPhase.ts";
@@ -175,12 +186,16 @@ import {
 	cleanupBasketballCurrentMinutesOverrideState,
 	currentMinutesOverrideContextMatches,
 	getBasketballGameAvailability,
+	getBasketballHonoredRestPids,
 	getBasketballMinutesOverrideContext,
 	getLeagueRotationOvrPercentiles,
 	validateBasketballCurrentMinutesState,
 	validateBasketballMinutes,
 } from "../core/team/basketballMinutes.ts";
 import reconcileBasketballRotation from "../core/team/reconcileBasketballRotation.ts";
+import { getActiveRestPids } from "../core/team/restNextGame.ts";
+import regrow from "../core/player/regrow.ts";
+import { getActualPlayThroughInjuries } from "../core/game/loadTeams.ts";
 
 const reconcileBasketballRotationAfterSigning = async () => {
 	try {
@@ -2496,6 +2511,36 @@ const handleUploadedDraftClass = async ({
 	await toUI("realtimeUpdate", [["playerMovement"]]);
 };
 
+const previewDraftProspectCalibration = async (
+	options?: Omit<CalibrationOptions, "basketballData">,
+) => {
+	return previewSavedDraftProspectCalibrationInLeague(options);
+};
+
+const applyDraftProspectCalibration = async (
+	options?: Omit<CalibrationOptions, "basketballData">,
+) => {
+	const result = await applySavedDraftProspectCalibrationInLeague(options);
+	if (result.updatedCount > 0) {
+		await toUI("realtimeUpdate", [["playerMovement"]]);
+	}
+	return result;
+};
+
+const rollbackDraftProspectCalibration = async (params?: {
+	manifest?: StoredCalibrationState;
+	options?: Omit<CalibrationOptions, "basketballData">;
+}) => {
+	const result = await rollbackSavedDraftProspectCalibrationInLeague(
+		params?.manifest,
+		params?.options,
+	);
+	if (result.restoredCount > 0) {
+		await toUI("realtimeUpdate", [["playerMovement"]]);
+	}
+	return result;
+};
+
 const idbCacheFlush = async () => {
 	await idb.cache.flush();
 };
@@ -2879,30 +2924,25 @@ const ratingsStatsPopoverInfo = async ({
 
 	const currentSeason = g.get("season");
 
+	// Fantasy drafts temporarily use UNDRAFTED for roster players and move
+	// actual prospects out of the draft pool.
+	const draftProspect =
+		!local.exhibitionGamePlayers &&
+		(p.tid === PLAYER.UNDRAFTED_FANTASY_TEMP ||
+			(p.tid === PLAYER.UNDRAFTED && g.get("phase") !== PHASE.FANTASY_DRAFT));
+
 	let actualSeason: number | undefined;
-	let draftProspect = false;
 	if (local.exhibitionGamePlayers && p.stats.length > 0) {
 		actualSeason = p.stats.at(-1)!.season;
-	} else {
-		if (season !== undefined) {
-			// For draft prospects, show their draft season, otherwise they will be skipped due to not having ratings in g.get("season")
-			actualSeason = p.draft.year > season ? p.draft.year : season;
-		} else {
-			actualSeason =
-				p.draft.year > currentSeason ? p.draft.year : currentSeason;
-		}
+	} else if (!draftProspect) {
+		actualSeason = season ?? currentSeason;
 
-		// If player has no stats that season and is not a draft prospect, show career stats
+		// Players without current ratings default to the career view unless
+		// the caller explicitly requested a season.
 		if (
 			season === undefined &&
-			p.draft.year < actualSeason &&
 			!p.ratings.some((row) => row.season === actualSeason)
 		) {
-			actualSeason = undefined;
-		}
-
-		if (p.draft.year === actualSeason) {
-			draftProspect = true;
 			actualSeason = undefined;
 		}
 	}
@@ -2959,12 +2999,20 @@ const ratingsStatsPopoverInfo = async ({
 		oldStats: season === undefined,
 		fuzz: true,
 	});
+	if (!p2) {
+		return blankObj;
+	}
+
 	if (actualSeason === undefined) {
 		if (draftProspect) {
-			p2.ratings = p2.ratings[0];
+			p2.ratings =
+				p2.ratings.findLast(
+					(row: { season: number }) => row.season === p.draft.year,
+				) ?? p2.ratings.at(-1);
 		} else {
-			// Peak ratings
-			p2.ratings = maxBy(p.ratings, "ovr");
+			// Pick the peak by raw OVR, but display the corresponding fuzzed row.
+			const peak = maxBy(p.ratings, "ovr")!;
+			p2.ratings = p2.ratings[p.ratings.indexOf(peak)];
 		}
 		p2.age = p2.ratings.season - p.born.year;
 
@@ -4770,6 +4818,108 @@ const updateBasketballNoInjuryMinutesIncrease = async ({
 	await toUI("realtimeUpdate", [["playerMovement", "team"]]);
 };
 
+/** God Mode: redo one player's yearly growth for this season. */
+const regrowPlayer = async (pid: number) => {
+	const result = await regrow(pid);
+	const p = await idb.cache.players.get(pid);
+	if (p && p.tid >= 0) {
+		// New ratings change the team's automatic minutes
+		await reconcileBasketballRotation([p.tid]);
+	}
+	await toUI("realtimeUpdate", [["playerMovement", "gameAttributes"]]);
+	await recomputeLocalUITeamOvrs();
+	if (p?.tid === PLAYER.FREE_AGENT) {
+		// A free agent's asking amount follows value; contracts are untouched
+		const phase = g.get("phase");
+		await freeAgents.normalizeContractDemands({
+			type:
+				phase === PHASE.RESIGN_PLAYERS
+					? "includeExpiringContracts"
+					: phase === PHASE.FREE_AGENCY
+						? "freeAgentsOnly"
+						: "dummyExpiringContracts",
+			pids: [pid],
+		});
+	}
+	return result;
+};
+
+/**
+ * Rest a player for the user's team's next game, or cancel that. Only the
+ * request is stored: the rotation plan is untouched, and the request is
+ * cleared once that game is saved.
+ */
+const setBasketballRestNextGame = async ({
+	tid,
+	pid,
+	rest,
+}: {
+	tid: number;
+	pid: number;
+	rest: boolean;
+}) => {
+	if (
+		!isSport("basketball") ||
+		g.get("spectator") ||
+		!g.get("userTids").includes(tid)
+	) {
+		throw new Error("You are not allowed to rest players on this team");
+	}
+	const [t, players] = await Promise.all([
+		idb.cache.teams.get(tid),
+		idb.cache.players.indexGetAll("playersByTid", tid),
+	]);
+	if (!t) {
+		throw new Error("Invalid tid");
+	}
+	const p = players.find((p) => p.pid === pid);
+	if (!p) {
+		throw new Error("Invalid pid for this team");
+	}
+
+	const restPids = getActiveRestPids(t);
+	if (rest) {
+		if (g.get("phase") > PHASE.PLAYOFFS) {
+			throw new Error("There is no game to rest for until next season");
+		}
+		restPids.add(pid);
+		const playoffs = g.get("phase") === PHASE.PLAYOFFS;
+		const playThroughInjuries =
+			getActualPlayThroughInjuries(t)[playoffs ? 1 : 0];
+		const numPlayersOnCourt = g.get("numPlayersOnCourt");
+		const available = getBasketballGameAvailability({
+			players,
+			playThroughInjuries,
+			numPlayersOnCourt,
+			restingPids: restPids,
+		});
+		const honored = getBasketballHonoredRestPids({
+			players,
+			playThroughInjuries,
+			available,
+			restingPids: restPids,
+		});
+		if (p.injury.gamesRemaining <= playThroughInjuries && !honored.has(pid)) {
+			throw new Error(
+				`Resting ${p.firstName} ${p.lastName} would leave fewer than ${numPlayersOnCourt} available players`,
+			);
+		}
+	} else {
+		restPids.delete(pid);
+	}
+
+	if (restPids.size > 0) {
+		t.restNextGame = {
+			season: g.get("season"),
+			pids: Array.from(restPids).sort((a, b) => a - b),
+		};
+	} else {
+		delete t.restNextGame;
+	}
+	await idb.cache.teams.put(t);
+	await toUI("realtimeUpdate", [["playerMovement", "team"]]);
+};
+
 const updateBasketballRotationProfile = async ({
 	tid,
 	rotationDepth,
@@ -5563,7 +5713,7 @@ const toggleTradeDeadline = async () => {
 			);
 			if (tradeDeadline) {
 				await idb.cache.schedule.delete(tradeDeadline.gid);
-				await toUI("deleteGames", [[tradeDeadline.gid]]);
+				await replaceRemovedScheduleEntryInUI(tradeDeadline.gid);
 			}
 
 			await updatePlayMenu();
@@ -5987,6 +6137,9 @@ export default {
 		dunkUser,
 		evalOnWorker,
 		exportDraftClass,
+		previewDraftProspectCalibration,
+		applyDraftProspectCalibration,
+		rollbackDraftProspectCalibration,
 		getExportFilename,
 		exportPlayerAveragesCsv,
 		exportPlayerGamesCsv,
@@ -6076,6 +6229,8 @@ export default {
 		updateBasketballMinutes,
 		updateBasketballCurrentMinutesOverride,
 		updateBasketballNoInjuryMinutesIncrease,
+		setBasketballRestNextGame,
+		regrowPlayer,
 		updateBasketballRotationProfile,
 		updateBudget,
 		updateConfsDivs,

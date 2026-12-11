@@ -23,6 +23,7 @@ import { player, team } from "../index.ts";
 import { legendsInfo } from "./getLeagueInfo.ts";
 import getDraftProspects from "./getDraftProspects.ts";
 import formatPlayerFactory, { getDraftTid } from "./formatPlayerFactory.ts";
+import { applyDraftProspectCalibration } from "./draftProspectCalibration.ts";
 import nerfDraftProspect from "./nerfDraftProspect.ts";
 import getOnlyRatings, { type OnlyRatings } from "./getOnlyRatings.ts";
 import oldAbbrevTo2020BBGMAbbrev from "./oldAbbrevTo2020BBGMAbbrev.ts";
@@ -330,7 +331,12 @@ const getLeague = async (options: GetLeagueOptions) => {
 							throw new Error(`No ratings found for "${p.srID}"`);
 						}
 						const currentRatings = getOnlyRatings(rookieRatings);
-						nerfDraftProspect(currentRatings);
+						const calibrated =
+							isSport("basketball") &&
+							applyDraftProspectCalibration(currentRatings, p.srID);
+						if (!calibrated) {
+							nerfDraftProspect(currentRatings);
+						}
 						p.ratings = [currentRatings];
 						const bio = basketball.bios[p.srID];
 						if (
@@ -839,7 +845,12 @@ const getLeague = async (options: GetLeagueOptions) => {
 
 					const currentRatings = p.ratings[0];
 					currentRatings.season = options.season;
-					nerfDraftProspect(currentRatings);
+					const calibrated =
+						isSport("basketball") &&
+						applyDraftProspectCalibration(currentRatings, p.srID);
+					if (!calibrated) {
+						nerfDraftProspect(currentRatings);
+					}
 				};
 
 				const playersBySlug = Object.groupBy(players, (p) => p.srID);

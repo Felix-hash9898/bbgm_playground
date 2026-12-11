@@ -36,6 +36,20 @@ export const getOneUpcomingGame = async (): Promise<
 	}
 };
 
+/**
+ * The trade deadline is shown in the top bar as the user's upcoming "game".
+ * Once it has been removed from the schedule, swap it for the next upcoming
+ * game in one UI update, so the top bar neither keeps showing a deadline that
+ * already passed nor is left without an upcoming game.
+ */
+export const replaceRemovedScheduleEntryInUI = async (removedGid: number) => {
+	const upcomingGame = await getOneUpcomingGame();
+	await toUI("replaceGames", [
+		[removedGid],
+		upcomingGame ? [upcomingGame] : [],
+	]);
+};
+
 const recomputeLocalUITeamOvrs = async () => {
 	// Only need to recompute ovrs for the user's upcoming game, no other ones are shown in UI
 	const upcomingGame = await getOneUpcomingGame();

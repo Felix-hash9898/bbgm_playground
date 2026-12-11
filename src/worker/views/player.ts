@@ -28,6 +28,11 @@ import type {
 	ViewInput,
 } from "../../common/types.ts";
 import { orderBy } from "../../common/utils.ts";
+import {
+	getRegrowIneligibleReason,
+	getRegrowUsesLeft,
+	MAX_REGROWS_PER_SEASON,
+} from "../core/player/regrow.ts";
 
 export const getPlayerProfileStats = () => {
 	const stats = [];
@@ -523,6 +528,13 @@ export const getCommon = async (pid?: number, season?: number) => {
 		gender: g.get("gender"),
 		godMode: g.get("godMode"),
 		injured: p.injury.gamesRemaining > 0,
+		regrow: g.get("godMode")
+			? {
+					usesLeft: getRegrowUsesLeft(),
+					maxUses: MAX_REGROWS_PER_SEASON,
+					ineligibleReason: getRegrowIneligibleReason(pRaw),
+				}
+			: undefined,
 		jerseyNumberInfos,
 		pRaw,
 		phase: g.get("phase"),

@@ -532,6 +532,13 @@ export type GameAttributesLeague = {
 	autoRelocateRealign: boolean;
 	autoRelocateRebrand: boolean;
 	brotherRate: number;
+	/** God Mode Regrow: successful uses this season, league-wide. */
+	regrowUses:
+		| {
+				season: number;
+				count: number;
+		  }
+		| undefined;
 	basketballPlayoffDaysProcessedThrough:
 		| {
 				day: number;
@@ -1158,6 +1165,11 @@ export type PhaseReturn = {
 		text: string;
 	};
 	updateEvents?: UpdateEvents;
+	/**
+	 * Worker-only. Runs once the phase change is durable, before the phase is
+	 * published and views refresh, to keep UI-local state in step with it.
+	 */
+	afterCommit?: () => Promise<void>;
 };
 
 export type PlayerContract = {
@@ -1269,6 +1281,23 @@ export type PlayerWithoutKey<PlayerRatings = any> = {
 	face: FaceConfig;
 	firstName: string;
 	gamesUntilTradable: number;
+
+	/**
+	 * Inputs of this player's most recent yearly growth (newPhasePreseason),
+	 * recorded just before player.develop ran, so God Mode Regrow can redo
+	 * that growth from the same starting point.
+	 */
+	growthBaseline?: {
+		season: number;
+		// Index in ratings of the row the growth produced
+		ratingsIndex: number;
+		// That row before develop: the prior ratings with this season's fuzz
+		ratings: PlayerRatings;
+		coachingLevel: number;
+		bornYear: number;
+		weight: number;
+	};
+
 	hgt: number;
 	hof?: 1; // Would rather be boolean, but can't index boolean
 	imgURL: string;
@@ -1708,6 +1737,15 @@ export type Team = {
 	disabled: boolean;
 	keepRosterSorted: boolean;
 	basketballRotation?: BasketballRotation;
+
+	/**
+	 * User-controlled basketball teams: players sitting out the team's next
+	 * game. Cleared when that game is saved; ignored after its season's games.
+	 */
+	restNextGame?: {
+		season: number;
+		pids: number[];
+	};
 
 	// [regular season, playoffs]
 	playThroughInjuries: [number, number];

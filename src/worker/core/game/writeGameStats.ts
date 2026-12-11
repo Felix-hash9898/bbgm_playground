@@ -308,6 +308,10 @@ export const gameSimToBoxScore = async (results: GameResults, att: number) => {
 			if (p0.injuryAtStart) {
 				p.injuryAtStart = p0.injuryAtStart;
 			}
+			if (p0.resting) {
+				// Box score shows "DNP - Rest"; the player is not injured.
+				p.rest = true;
+			}
 			p.jerseyNumber = p0.jerseyNumber;
 
 			if (baseball) {
@@ -415,11 +419,7 @@ export const gameSimToBoxScore = async (results: GameResults, att: number) => {
 					const pair = possOnPairs[idx]!;
 					const singleGameBpm = bpm.obpm[idx]! + bpm.dbpm[idx]!;
 					idx += 1;
-					const bpmImpact = calculateBPMImpact(
-						singleGameBpm,
-						pair[0],
-						pair[1],
-					);
+					const bpmImpact = calculateBPMImpact(singleGameBpm, pair[0], pair[1]);
 					if (Number.isFinite(singleGameBpm)) {
 						boxScorePlayer.singleGameBpm = singleGameBpm;
 					}

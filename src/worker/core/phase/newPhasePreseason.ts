@@ -32,6 +32,7 @@ import type {
 } from "../../../common/types.ts";
 import { groupByUnique, maxBy } from "../../../common/utils.ts";
 import reconcileBasketballRotation from "../team/reconcileBasketballRotation.ts";
+import { DEFAULT_LEVEL } from "../../../common/budgetLevels.ts";
 import {
 	getBasketballContractYears,
 	type BasketballMechanism,
@@ -394,9 +395,19 @@ const newPhasePreseason = async (
 
 			p.transactions = [];
 			p.born.year += 1;
+			delete p.growthBaseline;
 		} else {
 			// Update ratings
 			player.addRatingsRow(p, scoutingLevel);
+			// Keep the exact inputs of this growth for God Mode Regrow
+			p.growthBaseline = {
+				season: newSeason,
+				ratingsIndex: p.ratings.length - 1,
+				ratings: helpers.deepCopy(p.ratings.at(-1)!),
+				coachingLevel: coachingLevels[p.tid] ?? DEFAULT_LEVEL,
+				bornYear: p.born.year,
+				weight: p.weight,
+			};
 			await player.develop(p, 1, false, coachingLevels[p.tid]);
 		}
 

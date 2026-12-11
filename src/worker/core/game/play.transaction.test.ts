@@ -22,6 +22,7 @@ import play from "./play.ts";
 import * as playerStats from "./writePlayerStats.ts";
 import * as uiTransport from "../../util/toUI.ts";
 import playMenu from "../../api/playMenu.ts";
+import mergeUILocalGames from "../../../common/mergeUILocalGames.ts";
 
 let lid: number;
 let freeAgentPid: number;
@@ -509,6 +510,82 @@ test("trade-deadline phase failure retains its marker and retry advances once", 
 	expect(lock.get("gameSim")).toBe(false);
 });
 
+test("one day across the trade deadline swaps the marker for the next game after the phase is saved", async () => {
+	prepareDay();
+	await idb.cache.schedule.clear();
+	await idb.cache.schedule.add({ gid: 0, homeTid: -3, awayTid: -3, day: 1 });
+	await idb.cache.schedule.add({ gid: 1, homeTid: 0, awayTid: 1, day: 2 });
+	await idb.cache.gameAttributes.put({
+		key: "phase",
+		value: PHASE.REGULAR_SEASON,
+	});
+	await idb.cache.flush();
+
+	const order: string[] = [];
+	const messages: { name: string; args: any[] }[] = [];
+	const originalFlush = idb.cache.flush.bind(idb.cache);
+	vi.spyOn(idb.cache, "flush").mockImplementation(async (...args) => {
+		const result = await originalFlush(...args);
+		order.push("flush");
+		return result;
+	});
+	vi.spyOn(uiTransport, "default").mockImplementation((async (
+		name: string,
+		args: any[],
+	) => {
+		messages.push({ name, args });
+		order.push(
+			name === "realtimeUpdate" ? `realtimeUpdate:${args[0].join(",")}` : name,
+		);
+	}) as any);
+
+	await play(1, {});
+
+	expect(g.get("phase")).toBe(PHASE.AFTER_TRADE_DEADLINE);
+	expect(await idb.cache.schedule.get(0)).toBeUndefined();
+	expect(messages.some(({ name }) => name === "deleteGames")).toBe(false);
+
+	// One message removes the marker and adds the next game together.
+	const replaced = messages.filter(({ name }) => name === "replaceGames");
+	expect(replaced).toHaveLength(1);
+	expect(replaced[0]!.args[0]).toEqual([0]);
+	expect(replaced[0]!.args[1].map((game: { gid: number }) => game.gid)).toEqual(
+		[1],
+	);
+
+	// Only after the phase change is saved, and before views refresh for it.
+	const replaceIndex = order.indexOf("replaceGames");
+	expect(order.slice(0, replaceIndex)).toContain("flush");
+	expect(order.indexOf("realtimeUpdate:newPhase")).toBeGreaterThan(
+		replaceIndex,
+	);
+});
+
+test("a failed trade-deadline phase change leaves the marker in the top bar", async () => {
+	prepareDay();
+	await idb.cache.schedule.clear();
+	await idb.cache.schedule.add({ gid: 0, homeTid: -3, awayTid: -3, day: 1 });
+	await idb.cache.schedule.add({ gid: 1, homeTid: 0, awayTid: 1, day: 2 });
+	await idb.cache.gameAttributes.put({
+		key: "phase",
+		value: PHASE.REGULAR_SEASON,
+	});
+	await idb.cache.flush();
+
+	const names: string[] = [];
+	vi.spyOn(uiTransport, "default").mockImplementation((async (name: string) => {
+		names.push(name);
+	}) as any);
+	vi.spyOn(idb.cache, "flush").mockRejectedValueOnce(
+		new Error("deadline save failed"),
+	);
+
+	await expect(play(1, {})).rejects.toThrow("deadline save failed");
+	expect((await idb.cache.schedule.get(0))!.homeTid).toBe(-3);
+	expect(names).not.toContain("replaceGames");
+	expect(names).not.toContain("deleteGames");
+});
+
 test("phase autoplay begins only after the phase checkpoint has been released", async () => {
 	local.autoPlayUntil = {
 		season: g.get("season") + 1,
@@ -627,4 +704,231 @@ test("a stale single-game playoff request cannot fall through and simulate anoth
 	expect(await cacheSnapshot()).toEqual(before);
 	expect(await idb.league.getAll("games")).toHaveLength(0);
 	expect(lock.get("gameSim")).toBe(false);
+});
+
+const restFirstUserPlayer = async () => {
+	const [starter] = (
+		await idb.cache.players.indexGetAll("playersByTid", 0)
+	).sort((a, b) => a.rosterOrder - b.rosterOrder);
+	const t = (await idb.cache.teams.get(0))!;
+	t.restNextGame = { season: g.get("season"), pids: [starter!.pid] };
+	await idb.cache.teams.put(t);
+	return { pid: starter!.pid, rotation: structuredClone(t.basketballRotation) };
+};
+
+test("a rested player sits out the next game without an injury, then the request ends", async () => {
+	prepareDay();
+	const { pid, rotation } = await restFirstUserPlayer();
+
+	await play(1, {});
+
+	const [game] = await idb.cache.games.getAll();
+	const boxPlayer = game!.teams
+		.flatMap((t: any) => t.players)
+		.find((p: any) => p.pid === pid);
+	expect(boxPlayer.rest).toBe(true);
+	expect(boxPlayer.min).toBe(0);
+	expect(boxPlayer.injury.gamesRemaining).toBe(0);
+	const userBox = game!.teams.find((t: any) => t.tid === 0)!;
+	const minutes = userBox.players.reduce(
+		(sum: number, p: any) => sum + p.min,
+		0,
+	);
+	expect(minutes).toBeGreaterThan(239.9);
+
+	const p = (await idb.cache.players.get(pid))!;
+	expect(p.injury.gamesRemaining).toBe(0);
+	expect(p.injury.type).toBe("Healthy");
+	const t = (await idb.cache.teams.get(0))!;
+	expect(t.restNextGame).toBeUndefined();
+	expect(t.basketballRotation).toEqual(rotation);
+
+	// The next game uses the normal rotation again.
+	await play(1, {});
+	const second = (await idb.cache.games.getAll()).find(
+		(other) => other.gid !== game!.gid,
+	)!;
+	const again = second.teams
+		.flatMap((t: any) => t.players)
+		.find((p: any) => p.pid === pid);
+	expect(again.rest).toBeUndefined();
+});
+
+test("a rolled-back game day keeps the rest request for the retried game", async () => {
+	prepareDay();
+	const { pid } = await restFirstUserPlayer();
+	// Saved like any roster change (autosave) before the day starts
+	await idb.cache.flush(undefined, {
+		league: idb.league,
+		updateLastPlayed: false,
+	});
+	const database = idb.league;
+	let abort = true;
+	idb.league = new Proxy(database, {
+		get(target, key) {
+			if (key === "transaction") {
+				return (...args: any[]) => {
+					const tx = (database.transaction as any)(...args);
+					if (abort && args[1] === "readwrite") {
+						abort = false;
+						queueMicrotask(() =>
+							(unwrap(tx) as unknown as IDBTransaction).abort(),
+						);
+					}
+					return tx;
+				};
+			}
+			const value = Reflect.get(target, key);
+			return typeof value === "function" ? value.bind(target) : value;
+		},
+	});
+	await expect(play(1, {})).rejects.toThrow();
+	expect((await idb.cache.teams.get(0))!.restNextGame?.pids).toEqual([pid]);
+
+	await reopenCache();
+	expect((await idb.cache.teams.get(0))!.restNextGame?.pids).toEqual([pid]);
+	await play(1, {});
+	await reopenCache();
+	const [game] = await idb.cache.games.getAll();
+	const boxPlayer = game!.teams
+		.flatMap((t: any) => t.players)
+		.find((p: any) => p.pid === pid);
+	expect(boxPlayer.rest).toBe(true);
+	expect((await idb.cache.teams.get(0))!.restNextGame).toBeUndefined();
+});
+
+const readGame = async (gid: number) => {
+	const tx = idb.league.transaction(["games"], "readonly");
+	const game = await tx.objectStore("games").get(gid);
+	await tx.done;
+	return game;
+};
+
+// Replays the top bar messages the way the UI applies them.
+const trackTopBar = () => {
+	const state = {
+		games: [] as any[],
+		published: [] as number[],
+		publishedBeforeSaved: [] as number[],
+	};
+	vi.spyOn(uiTransport, "default").mockImplementation((async (
+		name: string,
+		args: any[],
+	) => {
+		if (name === "mergeGames" || name === "replaceGames") {
+			const [deleteGids, games] =
+				name === "mergeGames" ? [[], args[0]] : [args[0], args[1]];
+			for (const game of games) {
+				if (game.teams[0].pts !== undefined) {
+					state.published.push(game.gid);
+					if ((await readGame(game.gid)) === undefined) {
+						state.publishedBeforeSaved.push(game.gid);
+					}
+				}
+			}
+			state.games = mergeUILocalGames(state.games, { deleteGids, games });
+		} else if (name === "deleteGames") {
+			state.games = mergeUILocalGames(state.games, { deleteGids: args[0] });
+		} else if (name === "updateLocal" && args[0]?.games) {
+			state.games = args[0].games;
+		}
+	}) as any);
+	return state;
+};
+
+const topBarSummary = (games: any[]) =>
+	games.map((game) => ({
+		gid: game.gid,
+		played: game.teams[0].pts !== undefined,
+	}));
+
+const scheduleDays = async (
+	days: { gid: number; homeTid: number; awayTid: number }[],
+) => {
+	await idb.cache.schedule.clear();
+	for (const [i, day] of days.entries()) {
+		await idb.cache.schedule.add({ ...day, day: i + 1 });
+	}
+	await idb.cache.gameAttributes.put({
+		key: "phase",
+		value: PHASE.REGULAR_SEASON,
+	});
+	await idb.cache.flush();
+};
+
+test("multi-day play puts every result in the top bar, each after its day is saved", async () => {
+	prepareDay();
+	await scheduleDays([
+		{ gid: 10, homeTid: 0, awayTid: 1 },
+		{ gid: 11, homeTid: 1, awayTid: 0 },
+		{ gid: 12, homeTid: 0, awayTid: 1 },
+		{ gid: 13, homeTid: 1, awayTid: 0 },
+		{ gid: 14, homeTid: 0, awayTid: 1 },
+	]);
+	const topBar = trackTopBar();
+
+	await play(4, {});
+
+	expect(topBarSummary(topBar.games)).toEqual([
+		{ gid: 10, played: true },
+		{ gid: 11, played: true },
+		{ gid: 12, played: true },
+		{ gid: 13, played: true },
+		{ gid: 14, played: false },
+	]);
+	expect([...new Set(topBar.published)].sort()).toEqual([10, 11, 12, 13]);
+	expect(topBar.publishedBeforeSaved).toEqual([]);
+});
+
+test("multi-day play across the trade deadline keeps results and the next game in order", async () => {
+	prepareDay();
+	await scheduleDays([
+		{ gid: 10, homeTid: 0, awayTid: 1 },
+		{ gid: 11, homeTid: 1, awayTid: 0 },
+		{ gid: 12, homeTid: -3, awayTid: -3 },
+		{ gid: 13, homeTid: 0, awayTid: 1 },
+		{ gid: 14, homeTid: 1, awayTid: 0 },
+		{ gid: 15, homeTid: 0, awayTid: 1 },
+	]);
+	const topBar = trackTopBar();
+
+	await play(5, {});
+
+	expect(g.get("phase")).toBe(PHASE.AFTER_TRADE_DEADLINE);
+	expect(topBarSummary(topBar.games)).toEqual([
+		{ gid: 10, played: true },
+		{ gid: 11, played: true },
+		{ gid: 13, played: true },
+		{ gid: 14, played: true },
+		{ gid: 15, played: false },
+	]);
+	expect(topBar.publishedBeforeSaved).toEqual([]);
+});
+
+test("stale unplayed entries never hide later results in the top bar", () => {
+	const scored = (gid: number) =>
+		({
+			gid,
+			teams: [
+				{ tid: 0, ovr: 50, pts: 100 },
+				{ tid: 1, ovr: 50, pts: 90 },
+			],
+		}) as any;
+	const unplayed = (gid: number) =>
+		({
+			gid,
+			teams: [
+				{ tid: 0, ovr: 50 },
+				{ tid: 1, ovr: 50 },
+			],
+		}) as any;
+	// 11 was shown as upcoming, then played while its result was held back
+	const merged = mergeUILocalGames([scored(10), unplayed(11)], {
+		games: [scored(12), unplayed(13)],
+	});
+	expect(topBarSummary(merged)).toEqual([
+		{ gid: 10, played: true },
+		{ gid: 12, played: true },
+		{ gid: 13, played: false },
+	]);
 });

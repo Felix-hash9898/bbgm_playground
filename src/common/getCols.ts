@@ -3256,6 +3256,11 @@ const cols: {
 		noSearch: true,
 		sortSequence: [],
 	},
+	Rest: {
+		desc: "Rest next game",
+		noSearch: true,
+		sortSequence: [],
+	},
 	M: {
 		desc: "Made",
 		sortSequence: ["desc", "asc"],

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import clsx from "clsx";
 import {
 	bySport,
 	isSport,
@@ -70,6 +71,9 @@ const updateBasketballNoInjuryMinutesIncrease = (
 		pid,
 		protectedFromIncrease,
 	});
+
+const setBasketballRestNextGame = (tid: number, pid: number, rest: boolean) =>
+	toWorker("main", "setBasketballRestNextGame", { tid, pid, rest });
 
 const updateBasketballCurrentMinutesOverride = (
 	tid: number,
@@ -215,6 +219,8 @@ const Roster = ({
 		resetToAuto: resetBasketballMinutesPlan,
 		onError: reportBasketballMinutesError,
 	});
+	const restPids = new Set(basketballMinutes?.restPids ?? []);
+	const canRest = basketballMinutes?.canRest ?? false;
 	const noInjuryMinutesIncreasePids = new Set(
 		basketballMinutes?.noInjuryMinutesIncreasePids ?? [],
 	);
@@ -311,7 +317,7 @@ const Roster = ({
 			...stats.map((stat) => `stat:${stat}`),
 			...(editable ? ["PT"] : []),
 			...(editable && isSport("basketball") && season === currentSeason
-				? ["Lock"]
+				? ["Lock", "Rest"]
 				: []),
 			...(editable && isSport("basketball") && season === currentSeason
 				? ["Usage"]
@@ -385,6 +391,27 @@ const Roster = ({
 					</>
 				),
 				width: "50px",
+			},
+			Rest: {
+				titleReact: (
+					<>
+						Rest{" "}
+						<HelpPopover title="Rest next game">
+							<p>
+								Sits this player out of your team's next game. It is not an
+								injury: {helpers.pronoun(gender, "his")} planned minutes go to
+								teammates the same way they would for an injured player (Lock
+								still applies), and the Minutes column shows the result.
+							</p>
+							<p>
+								After that game, the request ends and your rotation is back to
+								normal. If resting would leave too few available players, the
+								player plays.
+							</p>
+						</HelpPopover>
+					</>
+				),
+				width: "70px",
 			},
 			Usage: {
 				titleReact: (
@@ -658,6 +685,34 @@ const Roster = ({
 									}}
 									aria-label={`Prevent injury minutes increase for ${p.firstName} ${p.lastName}`}
 								/>
+							</div>,
+							<div className="d-flex justify-content-center">
+								<button
+									type="button"
+									className={clsx(
+										"btn btn-xs",
+										restPids.has(p.pid) ? "btn-warning" : "btn-light-bordered",
+									)}
+									disabled={!canRest && !restPids.has(p.pid)}
+									aria-pressed={restPids.has(p.pid)}
+									title={
+										restPids.has(p.pid)
+											? "Resting next game. Click to cancel."
+											: "Rest next game"
+									}
+									onClick={() => {
+										setBasketballRestNextGame(
+											tid,
+											p.pid,
+											!restPids.has(p.pid),
+										).catch((error: unknown) => {
+											reportBasketballMinutesError(error);
+										});
+									}}
+									aria-label={`${restPids.has(p.pid) ? "Cancel rest" : "Rest"} for ${p.firstName} ${p.lastName} next game`}
+								>
+									{restPids.has(p.pid) ? "Resting" : "Rest"}
+								</button>
 							</div>,
 						]
 					: []),

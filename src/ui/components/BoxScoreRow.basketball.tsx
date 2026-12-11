@@ -36,15 +36,18 @@ const BoxScoreRow = ({
 	const showDNP =
 		p.min === 0 &&
 		(!liveGameInProgress ||
+			p.rest ||
 			(p.injury.gamesRemaining > 0 && !p.injury.playingThrough));
 	const showBPMI = stats.includes("bpmImpact");
 
 	const statCols = showDNP ? (
 		<td colSpan={stats.length} className="text-center">
 			DNP -{" "}
-			{p.injury.gamesRemaining === 0 || p.injury.playingThrough
-				? "Coach's decision"
-				: p.injury.type}
+			{p.rest
+				? "Rest"
+				: p.injury.gamesRemaining === 0 || p.injury.playingThrough
+					? "Coach's decision"
+					: p.injury.type}
 		</td>
 	) : (
 		<>

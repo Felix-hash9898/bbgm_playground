@@ -1,8 +1,9 @@
-import { PHASE, WEBSITE_ROOT } from "../../../common/index.ts";
+import { isSport, PHASE, WEBSITE_ROOT } from "../../../common/index.ts";
 import type { View } from "../../../common/types.ts";
 import useTitleBar from "../../hooks/useTitleBar.tsx";
 import { helpers, logEvent, toWorker } from "../../util/index.ts";
 import AutoSave from "./AutoSave.tsx";
+import DraftProspectCalibration from "./DraftProspectCalibration.tsx";
 import WorkerConsole from "./WorkerConsole.tsx";
 
 const DangerZone = ({ autoSave, godMode, phase }: View<"dangerZone">) => {
@@ -156,6 +157,8 @@ const DangerZone = ({ autoSave, godMode, phase }: View<"dangerZone">) => {
 							Schedule All-Star Game now
 						</button>
 					</div>
+
+					{isSport("basketball") ? <DraftProspectCalibration /> : null}
 				</div>
 
 				<div className="col-md-6 mt-5 mt-sm-0">

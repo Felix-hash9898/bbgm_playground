@@ -1,7 +1,12 @@
 import loadStatsBasketball, {
 	type BasketballStats,
 } from "./loadStats.basketball.ts";
-import { PHASE, PLAYER, REAL_PLAYERS_INFO } from "../../../common/index.ts";
+import {
+	isSport,
+	PHASE,
+	PLAYER,
+	REAL_PLAYERS_INFO,
+} from "../../../common/index.ts";
 import type {
 	GetLeagueOptions,
 	PlayerContract,
@@ -9,6 +14,7 @@ import type {
 } from "../../../common/types.ts";
 import getOnlyRatings, { type OnlyRatings } from "./getOnlyRatings.ts";
 import type { Basketball, Ratings } from "./loadData.basketball.ts";
+import { applyDraftProspectCalibration } from "./draftProspectCalibration.ts";
 import nerfDraftProspect from "./nerfDraftProspect.ts";
 import oldAbbrevTo2020BBGMAbbrev from "./oldAbbrevTo2020BBGMAbbrev.ts";
 import { resolveRealRosterTid } from "./retirementMarker.ts";
@@ -346,7 +352,12 @@ const formatPlayerFactory = async (
 		if (draftProspect || addDummyRookieRatings) {
 			const currentRatings = processedRatings[0];
 
-			if (!draftRatingsAlreadySet) {
+			const calibrated =
+				draftProspect &&
+				isSport("basketball") &&
+				applyDraftProspectCalibration(currentRatings, ratings.slug);
+
+			if (!calibrated && !draftRatingsAlreadySet) {
 				nerfDraftProspect(currentRatings);
 			}
 

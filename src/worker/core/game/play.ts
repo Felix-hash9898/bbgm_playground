@@ -48,6 +48,7 @@ import {
 } from "../season/getBasketballPlayoffDaysOff.ts";
 import { isTeamRosterOrderClean } from "../team/rosterAutoSort.basketball.ts";
 import { isStandardContract } from "../contracts/contractTwoWay.ts";
+import { consumeRestAfterGames } from "../team/restNextGame.ts";
 
 type GameDayPipeline = {
 	gidsKey: string;
@@ -270,6 +271,8 @@ export const processDaysOffBeforeGame = async (
 type GameDayViewUpdates = {
 	days: number;
 	pending: Set<UpdateEvents[number]>;
+	// Top bar results (user's games, All-Star Game) not sent to the UI yet
+	games: LocalStateUI["games"];
 };
 
 /**
@@ -294,8 +297,13 @@ const play = async (
 	viewUpdates?: GameDayViewUpdates,
 	pipelineHolder?: { current: GameDayPipeline | undefined },
 ) => {
-	if (start && isSport("basketball") && numDays > 1 && gidOneGame === undefined) {
-		viewUpdates = { days: 0, pending: new Set() };
+	if (
+		start &&
+		isSport("basketball") &&
+		numDays > 1 &&
+		gidOneGame === undefined
+	) {
+		viewUpdates = { days: 0, pending: new Set(), games: [] };
 	}
 	if (start && !pipelineHolder) {
 		pipelineHolder = { current: undefined };
@@ -307,6 +315,20 @@ const play = async (
 			const events = [...viewUpdates.pending];
 			await toUI("realtimeUpdate", [events]);
 			viewUpdates.pending.clear();
+		}
+	};
+	// Send held top bar results, and optionally the current upcoming entry.
+	// Callers make sure every held result's day is already saved.
+	const publishTopBarGames = async (withUpcoming: boolean) => {
+		const gamesToUi = viewUpdates ? viewUpdates.games.splice(0) : [];
+		if (withUpcoming) {
+			const upcomingGame = await getOneUpcomingGame();
+			if (upcomingGame) {
+				gamesToUi.push(upcomingGame);
+			}
+		}
+		if (gamesToUi.length > 0) {
+			await toUI("mergeGames", [gamesToUi]);
 		}
 	};
 	let showingPendingScore = false;
@@ -322,6 +344,11 @@ const play = async (
 	// This is called when there are no more games to play, either due to the user's request (e.g. 1 week) elapsing or at the end of the regular season
 	const cbNoGames = async (playoffsOver: boolean = false) => {
 		await drainDayCommit();
+		// A request can end before its last planned day (end of the schedule,
+		// Stop), with results still held for the top bar.
+		if (viewUpdates && viewUpdates.games.length > 0) {
+			await publishTopBarGames(true);
+		}
 		await updateStatus("Saving...");
 		await idb.cache.flush(undefined, {
 			retainCommittedPlayerJournal: idb.cache.playerDayJournalEnabled,
@@ -410,6 +437,14 @@ const play = async (
 			gidsFinished.push(result.gid);
 		}
 
+		// A rest request covers only the team's next game, so it ends with this
+		// day's save (and survives if the day rolls back).
+		if (isSport("basketball")) {
+			await consumeRestAfterGames(
+				results.flatMap((result) => [result.team[0].id, result.team[1].id]),
+			);
+		}
+
 		// Delete finished games from schedule
 		for (const gid of gidsFinished) {
 			if (typeof gid === "number") {
@@ -463,39 +498,44 @@ const play = async (
 		return async () => {
 			// More stuff for LeagueTopBar - update ovrs based on injuries, and (if user just played a game) update the score of the user's last game and add their next game
 			// This is safe to do down here because injuries have been processed (if necessay) and games have been deleted from the schedule
-			if (gameToUi) {
-				if (
-					!viewUpdates ||
-					viewUpdates.days === 0 ||
-					viewUpdates.days % 16 === 0 ||
-					numDays <= 1 ||
-					playoffsOver ||
-					lock.get("stopGameSim")
-				) {
-					await drainDayCommit();
-					const gamesToUi = [gameToUi];
-
+			// Every result reaches the top bar once its day is saved. Dropping one
+			// would leave a played game there as "upcoming", and the top bar stops
+			// at the first game without a score, hiding all later results.
+			const publishPoint =
+				!viewUpdates ||
+				viewUpdates.days === 0 ||
+				viewUpdates.days % 16 === 0 ||
+				numDays <= 1 ||
+				playoffsOver ||
+				lock.get("stopGameSim");
+			if (publishPoint) {
+				await drainDayCommit();
+				if (viewUpdates) {
+					if (gameToUi) {
+						viewUpdates.games.push(gameToUi);
+					}
+					await publishTopBarGames(true);
+				} else {
 					// Also show next game
+					const gamesToUi = gameToUi ? [gameToUi] : [];
 					const upcomingGame = await getOneUpcomingGame();
 					if (upcomingGame) {
 						gamesToUi.push(upcomingGame);
 					}
-
-					await toUI("mergeGames", [gamesToUi]);
+					if (gamesToUi.length > 0) {
+						await toUI("mergeGames", [gamesToUi]);
+					}
 				}
+			} else if (viewUpdates) {
+				// Without waiting for this day's save: running this day already
+				// settled the previous days, so their held results are saved.
+				await publishTopBarGames(false);
+				if (gameToUi) {
+					viewUpdates.games.push(gameToUi);
+				}
+			}
+			if (gameToUi) {
 				clearPendingScore();
-			} else {
-				// This loads next game and calls mergeGames internally
-				if (
-					!viewUpdates ||
-					viewUpdates.days === 0 ||
-					numDays <= 1 ||
-					playoffsOver ||
-					lock.get("stopGameSim")
-				) {
-					await drainDayCommit();
-					await recomputeLocalUITeamOvrs();
-				}
 			}
 
 			let raw;
@@ -845,7 +885,10 @@ const play = async (
 			if (trackedStdCount !== undefined && trackedStdCount.has(tm.tid)) {
 				stdCount = trackedStdCount.get(tm.tid)!;
 			} else {
-				const roster = await idb.cache.players.indexGetAll("playersByTid", tm.tid);
+				const roster = await idb.cache.players.indexGetAll(
+					"playersByTid",
+					tm.tid,
+				);
 				stdCount = 0;
 				for (let j = 0; j < roster.length; j++) {
 					if (isStandardContract(roster[j]!.contract)) {
@@ -856,7 +899,10 @@ const play = async (
 			if (stdCount < minRosterSize || stdCount > maxRosterSize) {
 				return false;
 			}
-			if ((!isUserAndActive || tm.keepRosterSorted) && !(await isTeamRosterOrderClean(tm.tid))) {
+			if (
+				(!isUserAndActive || tm.keepRosterSorted) &&
+				!(await isTeamRosterOrderClean(tm.tid))
+			) {
 				return false;
 			}
 		}
@@ -891,12 +937,16 @@ const play = async (
 			// The previous day must be durable before the phase change opens its
 			// own checkpoint.
 			await drainDayCommit();
+			// Held results go first, so the next game the phase change adds to the
+			// top bar comes after them.
+			await publishTopBarGames(false);
 			// The phase journal owns the marker removal too, so a failed phase
-			// change remains retryable at the same schedule position.
+			// change remains retryable at the same schedule position. Once it is
+			// saved, the phase change swaps the marker for the next game in the
+			// top bar (see newPhaseAfterTradeDeadline).
 			await phase.newPhase(PHASE.AFTER_TRADE_DEADLINE, conditions, {
 				tradeDeadlineGid: schedule[0].gid,
 			});
-			await toUI("deleteGames", [[schedule[0].gid]]);
 			await play(
 				numDays - 1,
 				conditions,
@@ -1016,8 +1066,7 @@ const play = async (
 						}
 						const dirtyPlayersBefore =
 							idb.cache._dirtyRecords?.players?.size ?? -1;
-						const dirtyTeamsBefore =
-							idb.cache._dirtyRecords?.teams?.size ?? -1;
+						const dirtyTeamsBefore = idb.cache._dirtyRecords?.teams?.size ?? -1;
 						if (g.get("phase") !== PHASE.PLAYOFFS) {
 							await team.checkRosterSizes("other");
 						}
@@ -1143,7 +1192,8 @@ const play = async (
 
 		if (canStartGames) {
 			const cache = idb.cache;
-			cache.playerDayJournalEnabled = isSport("basketball") && numDays >= 1 && gidOneGame === undefined;
+			cache.playerDayJournalEnabled =
+				isSport("basketball") && numDays >= 1 && gidOneGame === undefined;
 			try {
 				await cache._flushPromise;
 				await cbRunDay();

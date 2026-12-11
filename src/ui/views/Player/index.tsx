@@ -37,6 +37,7 @@ const Player2 = ({
 	player,
 	playerNavigation,
 	randomDebutsForeverPids,
+	regrow,
 	ratings,
 	retired,
 	showContract,
@@ -147,6 +148,7 @@ const Player2 = ({
 				phase={phase}
 				player={player}
 				randomDebutsForeverPids={randomDebutsForeverPids}
+				regrow={regrow}
 				retired={retired}
 				showContract={showContract}
 				showRatings={showRatings}

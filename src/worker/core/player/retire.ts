@@ -80,6 +80,8 @@ const retire = async (
 	}
 
 	p.tid = PLAYER.RETIRED;
+	// Regrow only applies to active players
+	delete p.growthBaseline;
 	delete p.tradeReputationByTid;
 	p.retiredYear = g.get("season");
 	p.injury = {

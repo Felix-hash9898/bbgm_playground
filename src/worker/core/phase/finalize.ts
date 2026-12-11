@@ -35,7 +35,7 @@ import type { Conditions, Phase, PhaseReturn } from "../../../common/types.ts";
 const finalize = async (
 	phase: Phase,
 	conditions: Conditions,
-	{ redirect, updateEvents = [] }: PhaseReturn,
+	{ afterCommit, redirect, updateEvents = [] }: PhaseReturn,
 	checkpoint?: CacheMutationCheckpoint,
 ) => {
 	await updateStatus("Saving...");
@@ -67,6 +67,15 @@ const finalize = async (
 
 	if (phase === PHASE.PRESEASON) {
 		await idb.cache.fill();
+	}
+
+	if (afterCommit) {
+		// The phase change is already saved: a UI sync failure must not undo it.
+		try {
+			await afterCommit();
+		} catch (error) {
+			console.error("Failed to sync the UI after a phase change", error);
+		}
 	}
 
 	await lock.set("newPhase", false);

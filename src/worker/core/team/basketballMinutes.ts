@@ -833,20 +833,62 @@ export const getBasketballGameAvailability = ({
 	players,
 	playThroughInjuries,
 	numPlayersOnCourt,
+	restingPids,
 }: {
-	players: { injury: { gamesRemaining: number } }[];
+	players: { pid?: number; injury: { gamesRemaining: number } }[];
 	playThroughInjuries: number;
 	numPlayersOnCourt: number;
+	/** Players resting this game (user request); never an injury. */
+	restingPids?: ReadonlySet<number>;
 }) => {
 	const unavailable = players.map(
 		(p) => p.injury.gamesRemaining > playThroughInjuries,
 	);
 	const numAvailable = unavailable.filter((value) => !value).length;
 
+	// Rest is honored only if a full lineup is still available without the
+	// resting players. Otherwise they play, before anyone plays injured.
+	if (
+		restingPids !== undefined &&
+		restingPids.size > 0 &&
+		numAvailable >= numPlayersOnCourt
+	) {
+		const withRest = players.map(
+			(p, i) =>
+				unavailable[i]! || (p.pid !== undefined && restingPids.has(p.pid)),
+		);
+		if (withRest.filter((value) => !value).length >= numPlayersOnCourt) {
+			return withRest.map((value) => !value);
+		}
+	}
+
 	// Match loadTeams: when there are not enough genuinely healthy players to
 	// field a lineup, the game allows everyone to play through an injury.
 	return unavailable.map((value) => numAvailable < numPlayersOnCourt || !value);
 };
+
+/** The resting players whose rest is honored under getBasketballGameAvailability. */
+export const getBasketballHonoredRestPids = ({
+	players,
+	playThroughInjuries,
+	available,
+	restingPids,
+}: {
+	players: { pid: number; injury: { gamesRemaining: number } }[];
+	playThroughInjuries: number;
+	available: boolean[];
+	restingPids: ReadonlySet<number>;
+}) =>
+	new Set(
+		players
+			.filter(
+				(p, i) =>
+					restingPids.has(p.pid) &&
+					!available[i] &&
+					p.injury.gamesRemaining <= playThroughInjuries,
+			)
+			.map((p) => p.pid),
+	);
 
 export const getBasketballMinutesOverrideContext = ({
 	players,
