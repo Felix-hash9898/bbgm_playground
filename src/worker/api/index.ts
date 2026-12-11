@@ -1,3 +1,4 @@
+import growthSpec from "../core/player/growthPD.basketball.json";
 import { restorePlayerStats } from "../../common/playerStatsStorage.ts";
 import { hasStagedPlayerJournal, readCommittedPlayer } from "../db/playerDayJournal.ts";
 import { csvFormat, csvFormatRows } from "d3-dsv";
@@ -2369,9 +2370,7 @@ const getTradingBlockOffers = async ({
 	return augmentOffers(offers);
 };
 
-const ping = async () => {
-	return;
-};
+const ping = async () => growthSpec.name;
 
 const handleUploadedDraftClass = async ({
 	uploadedFile,
@@ -2884,30 +2883,25 @@ const ratingsStatsPopoverInfo = async ({
 
 	const currentSeason = g.get("season");
 
+	// Fantasy drafts temporarily use UNDRAFTED for roster players and move
+	// actual prospects out of the draft pool.
+	const draftProspect =
+		!local.exhibitionGamePlayers &&
+		(p.tid === PLAYER.UNDRAFTED_FANTASY_TEMP ||
+			(p.tid === PLAYER.UNDRAFTED && g.get("phase") !== PHASE.FANTASY_DRAFT));
+
 	let actualSeason: number | undefined;
-	let draftProspect = false;
 	if (local.exhibitionGamePlayers && p.stats.length > 0) {
 		actualSeason = p.stats.at(-1)!.season;
-	} else {
-		if (season !== undefined) {
-			// For draft prospects, show their draft season, otherwise they will be skipped due to not having ratings in g.get("season")
-			actualSeason = p.draft.year > season ? p.draft.year : season;
-		} else {
-			actualSeason =
-				p.draft.year > currentSeason ? p.draft.year : currentSeason;
-		}
+	} else if (!draftProspect) {
+		actualSeason = season ?? currentSeason;
 
-		// If player has no stats that season and is not a draft prospect, show career stats
+		// Players without current ratings default to the career view unless
+		// the caller explicitly requested a season.
 		if (
 			season === undefined &&
-			p.draft.year < actualSeason &&
 			!p.ratings.some((row) => row.season === actualSeason)
 		) {
-			actualSeason = undefined;
-		}
-
-		if (p.draft.year === actualSeason) {
-			draftProspect = true;
 			actualSeason = undefined;
 		}
 	}
@@ -2964,12 +2958,20 @@ const ratingsStatsPopoverInfo = async ({
 		oldStats: season === undefined,
 		fuzz: true,
 	});
+	if (!p2) {
+		return blankObj;
+	}
+
 	if (actualSeason === undefined) {
 		if (draftProspect) {
-			p2.ratings = p2.ratings[0];
+			p2.ratings =
+				p2.ratings.findLast(
+					(row: { season: number }) => row.season === p.draft.year,
+				) ?? p2.ratings.at(-1);
 		} else {
-			// Peak ratings
-			p2.ratings = maxBy(p.ratings, "ovr");
+			// Pick the peak by raw OVR, but display the corresponding fuzzed row.
+			const peak = maxBy(p.ratings, "ovr")!;
+			p2.ratings = p2.ratings[p.ratings.indexOf(peak)];
 		}
 		p2.age = p2.ratings.season - p.born.year;
 

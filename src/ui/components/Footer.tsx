@@ -130,7 +130,7 @@ const Footer = memo(() => {
 					})}
 				</div>
 				<div>
-					{GAME_ACRONYM}{" "}
+					{GAME_ACRONYM} · PX9r · UX ec151ea49{" "}
 					<a
 						href="https://zengm.com/changelog/"
 						className="link-secondary"

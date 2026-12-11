@@ -121,6 +121,13 @@ const play = async (label, menuLabel) => {
 
 try {
 	await createLeague(page);
+	if (process.env.LABEL !== "base") {
+		const footer = await page.locator("footer").first().innerText();
+		check(
+			footer.includes("PX9r · UX ec151ea49"),
+			`the footer names the PX9r + player UX build (${footer.replace(/\s+/g, " ").slice(0, 120)})`,
+		);
+	}
 	await w(page, `await bbgm.league.setGameAttributes({ injuryRate: 0 });`);
 	await startBlockRecorder();
 	await clickPlay(page, "Until regular season");

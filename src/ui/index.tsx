@@ -51,9 +51,13 @@ const handleVersion = async () => {
 
 	window.withGoodUI?.();
 
-	toWorker("main", "ping", undefined).then(() => {
-		window.withGoodWorker?.();
-	});
+	const growthModel = await toWorker("main", "ping", undefined);
+	if (growthModel !== "PX9r") {
+		throw new Error(
+			"Expected the PX9r worker. Close all game tabs and reopen localhost:3000.",
+		);
+	}
+	window.withGoodWorker?.();
 
 	// Check if there are other tabs open with a different version
 	const bbgmVersionStored = safeLocalStorage.getItem("bbgmVersion");

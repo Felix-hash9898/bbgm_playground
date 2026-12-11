@@ -109,12 +109,14 @@ const styleUrl = (url: string) => {
 
 export const startServer = async ({
 	exposeToNetwork,
+	fixedPort,
 	waitForBuild,
 }: {
 	exposeToNetwork: boolean;
+	fixedPort?: number;
 	waitForBuild: () => Promise<void> | undefined;
 }) => {
-	const port = await getPort({ port: 3000 });
+	const port = fixedPort ?? (await getPort({ port: 3000 }));
 	const localUrl = `http://localhost:${port}`;
 
 	const server = http.createServer(async (req, res) => {
@@ -132,7 +134,8 @@ export const startServer = async ({
 		}
 	});
 
-	return new Promise<void>((resolve) => {
+	return new Promise<void>((resolve, reject) => {
+		server.once("error", reject);
 		server.listen(port, exposeToNetwork ? "0.0.0.0" : "localhost", () => {
 			console.log("🏀🏈 ZenGM dev server ⚾🏒\n");
 			console.log(`> Local: ${styleUrl(localUrl)}`);

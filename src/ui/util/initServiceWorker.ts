@@ -18,7 +18,11 @@ if (
 }
 
 // serviceWorker is undefined in an insecure context, like http://play.basketball-gm.test/
-if (window.navigator.serviceWorker && process.env.NODE_ENV !== "development") {
+if (
+	window.navigator.serviceWorker &&
+	window.location.hostname !== "localhost" &&
+	process.env.NODE_ENV !== "development"
+) {
 	const wb = new Workbox("/sw.js");
 
 	let updateAvailable = false;

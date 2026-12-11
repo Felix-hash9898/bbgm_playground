@@ -4,7 +4,7 @@ name: Player UX verification (One Day, Rest, Regrow)
 # feature/player-ux-20261210 run here, never on the local M1.
 on:
   push:
-    branches: [feature/player-ux-20261210]
+    branches: [feature/player-ux-20261210, integration/px9r-player-ux-20261210]
   workflow_dispatch:
 
 concurrency:
