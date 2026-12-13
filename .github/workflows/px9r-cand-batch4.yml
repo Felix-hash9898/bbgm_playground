@@ -1,6 +1,11 @@
 name: "PX9r Growth R&D Batch 4 (V3 Mechanism Validation)"
 
 on:
+  push:
+    branches:
+      - research/px9r-cand-20261213
+    paths:
+      - .github/workflows/px9r-cand-batch4.yml
   workflow_dispatch:
 
 permissions:
