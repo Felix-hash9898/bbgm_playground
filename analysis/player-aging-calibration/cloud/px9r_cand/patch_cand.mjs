@@ -47,6 +47,32 @@ const PS_VEC = {
 	reb: 0.3,
 };
 
+const PL_TP0 = {
+	ins: 0.22,
+	dnk: 0.34,
+	ft: 0.04,
+	fg: 0.18,
+	tp: 0,
+	oiq: 0.06,
+	diq: 0.2,
+	drb: 0.18,
+	pss: 0.12,
+	reb: 0.22,
+};
+
+const PS_TP0 = {
+	ins: 0.35,
+	dnk: 0.45,
+	ft: 0.05,
+	fg: 0.28,
+	tp: 0,
+	oiq: 0.08,
+	diq: 0.25,
+	drb: 0.25,
+	pss: 0.18,
+	reb: 0.3,
+};
+
 const scaleVec = (obj, k) =>
 	Object.fromEntries(Object.entries(obj).map(([key, v]) => [key, Number((v * k).toFixed(4))]));
 
@@ -76,6 +102,19 @@ const A_REF = {
 	aLearn38Mult: 0.6,
 };
 
+const A_V2 = {
+	aPhysSlope: { stre: 0.6, spd: 1.25, jmp: 1.15, endu: 1.15 },
+	aPhysCap: 8,
+	aPhysSdMult: 1.25,
+	aRhoFloor38: 0.15,
+	aRhoSlope: {
+		ins: 0.34, dnk: 0.44, ft: 0.14, fg: 0.28, tp: 0.14, oiq: 0.22, diq: 0.3, drb: 0.3, pss: 0.22, reb: 0.26,
+	},
+	aRhoCap: 8,
+	aTauMult38: 1.18,
+	aLearn38Mult: 0.58,
+};
+
 const DEFAULTS = {
 	cStart: 99,
 	cPhysShift: null,
@@ -89,6 +128,7 @@ const DEFAULTS = {
 	cTauMult: 1,
 	cPhysLinkScalar: 0,
 	bStart: 30,
+	tpExempt: false,
 	bPhysShift: null,
 	bPhysSdMult: 1,
 	bPhysCorr: 0,
@@ -97,6 +137,7 @@ const DEFAULTS = {
 	bRhoShift: 0,
 	bTauMult: 1,
 	bPhysLink: null,
+	useFrailty: false,
 	persistAr: 0,
 	persistPhys: 0,
 	persistDCorr: 0,
@@ -222,10 +263,62 @@ const ARMS = {
 		bPhysDCorr: 0.65,
 		bPhysLink: scaleVec(PL_ARCH, 0.85),
 		bTauMult: 1.32,
+		useFrailty: true,
 		persistAr: 0.78,
 		persistPhys: 0.85,
 		persistDCorr: 0,
 		persistSkillVec: PS_VEC,
+	},
+	AB_P2_iid: {
+		...DEFAULTS,
+		...A_REF,
+		bStart: 31,
+		bRhoFloor: 0.03,
+		bRhoShift: 0.14,
+		bPhysShift: { stre: -0.1, spd: -0.26, jmp: -0.22, endu: -0.24 },
+		bPhysCorr: 0.75,
+		bPhysSdMult: 1.32,
+		bPhysDCorr: 0.65,
+		bPhysLink: scaleVec(PL_ARCH, 0.85),
+		bTauMult: 1.32,
+		useFrailty: true,
+		persistAr: 0,
+		persistPhys: 0.85,
+		persistDCorr: 0,
+		persistSkillVec: PS_VEC,
+	},
+	AB_S3v2: {
+		...DEFAULTS,
+		...A_V2,
+		bStart: 31,
+		tpExempt: true,
+		bRhoFloor: 0.03,
+		bRhoShift: 0.15,
+		bPhysShift: { stre: -0.1, spd: -0.28, jmp: -0.24, endu: -0.26 },
+		bPhysCorr: 0.75,
+		bPhysSdMult: 1.35,
+		bPhysDCorr: 0.68,
+		bPhysLink: PL_TP0,
+		bTauMult: 1.4,
+	},
+	AB_P2v2: {
+		...DEFAULTS,
+		...A_REF,
+		bStart: 31,
+		tpExempt: true,
+		bRhoFloor: 0.02,
+		bRhoShift: 0.1,
+		bPhysShift: { stre: -0.08, spd: -0.22, jmp: -0.18, endu: -0.2 },
+		bPhysCorr: 0.75,
+		bPhysSdMult: 1.32,
+		bPhysDCorr: 0.65,
+		bPhysLink: scaleVec(PL_TP0, 0.85),
+		bTauMult: 1.3,
+		useFrailty: true,
+		persistAr: 0.78,
+		persistPhys: 0.8,
+		persistDCorr: 0,
+		persistSkillVec: PS_TP0,
 	},
 	ABC_26_bal: {
 		...AB_S3_CFG,
@@ -258,16 +351,20 @@ const rLoop = `const CAND_CFG = ${cfgLiteral} as const;
 	const inB = age >= CAND_CFG.bStart;
 	const inA = age >= 38;
 	let fPos = 0;
-	if (inB && CAND_CFG.persistAr > 0) {
-		const prevF = ratings.agingFrailty;
+	if (inB && (CAND_CFG.useFrailty || CAND_CFG.persistAr > 0)) {
 		const eps = clip3(random.realGauss(0, 1));
-		const f =
-			prevF === undefined
-				? eps
-				: CAND_CFG.persistAr * prevF +
-					Math.sqrt(1 - CAND_CFG.persistAr * CAND_CFG.persistAr) * eps;
-		ratings.agingFrailty = f;
-		fPos = Math.max(0, f);
+		if (CAND_CFG.persistAr > 0) {
+			const prevF = ratings.agingFrailty;
+			const f =
+				prevF === undefined
+					? eps
+					: CAND_CFG.persistAr * prevF +
+						Math.sqrt(1 - CAND_CFG.persistAr * CAND_CFG.persistAr) * eps;
+			ratings.agingFrailty = f;
+			fPos = Math.max(0, f);
+		} else {
+			fPos = Math.max(0, eps);
+		}
 	}
 	const needComm =
 		(inB && (CAND_CFG.bPhysCorr > 0 || CAND_CFG.bPhysDCorr > 0)) ||
@@ -363,11 +460,13 @@ const rR = `let rhoVal = interp(age, P.rho[key]!);
 			}
 			tauVal *= CAND_CFG.cTauMult;
 		}
-		if (inB) {
+		if (inB && !(CAND_CFG.tpExempt && key === "tp")) {
 			rhoVal += CAND_CFG.bRhoShift;
 			if (CAND_CFG.bRhoFloor !== null) {
 				rhoVal = Math.max(rhoVal, CAND_CFG.bRhoFloor);
 			}
+			tauVal *= CAND_CFG.bTauMult;
+		} else if (inB && CAND_CFG.tpExempt && key === "tp") {
 			tauVal *= CAND_CFG.bTauMult;
 		}
 		if (inA) {
