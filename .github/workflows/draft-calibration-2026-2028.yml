@@ -35,6 +35,7 @@ jobs:
           node-version: 24.x
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - run: pnpm run pre-test
       - name: Run focused regression suites
         run: >-
           pnpm exec vitest run
@@ -64,6 +65,7 @@ jobs:
           node-version: 24.x
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - run: pnpm run pre-test
       - name: Run paired cohort matrix
         run: >-
           pnpm exec vitest run
@@ -101,6 +103,7 @@ jobs:
           node-version: 24.x
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - run: pnpm run pre-test
       - name: Run paired native league season path
         run: >-
           pnpm exec vitest run
