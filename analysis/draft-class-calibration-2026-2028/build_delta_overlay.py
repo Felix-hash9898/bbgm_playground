@@ -4,12 +4,13 @@ from __future__ import annotations
 
 import json
 import gzip
+import os
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 RESEARCH = ROOT / "analysis/draft-class-calibration-2026-2028"
 SOURCE = RESEARCH / "source-v0.2"
-EXPORTS = Path("/Users/felixhuang/Downloads")
+EXPORTS = Path(os.environ.get("BBGM_LEAGUE_EXPORTS", Path.home() / "Downloads"))
 GROWTH_EXPORT = EXPORTS / "BBGM_League_13_2027_regular_season_22-10.json.gz"
 KEYS = ("hgt", "stre", "spd", "jmp", "endu", "ins", "dnk", "ft", "fg", "tp", "diq", "oiq", "drb", "pss", "reb")
 
