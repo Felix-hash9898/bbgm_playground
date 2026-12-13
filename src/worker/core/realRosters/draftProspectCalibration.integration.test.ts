@@ -774,6 +774,8 @@ describe("hardening: rollback ownership, conflict detection, concurrency, persis
 		);
 		const reapplied = await applyLeagueObjectDraftCalibration(save, options);
 		expect(reapplied.updatedCount).toBe(0);
+		save.gameAttributes[FUTURE_CALIBRATION_META_KEY].appliedVersion =
+			"2026-2028-v0.1-delta1";
 		const rolledBack = await rollbackLeagueObjectDraftCalibration(
 			save,
 			undefined,

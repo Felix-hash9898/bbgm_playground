@@ -1,0 +1,692 @@
+{
+	"engine": "current Playground GameSim",
+	"seedPairs": [2601, 2701, 2801],
+	"perClassPlayers": 1,
+	"rotationModes": ["fixed 34-12 minute slots", "native auto rotation"],
+	"results": [
+		{
+			"season": 2026,
+			"srID": "dp_2026_aday_mara",
+			"arm": "baseline",
+			"seed": 2601,
+			"rotationMode": "fixed",
+			"teamScore": [103, 87],
+			"rotationMinutes": 34.37965079311399,
+			"playerStats": {
+				"pts": 19,
+				"orb": 2,
+				"drb": 11,
+				"ast": 3,
+				"fga": 14,
+				"tpa": 2,
+				"tov": 2
+			},
+			"ovr": 44
+		},
+		{
+			"season": 2026,
+			"srID": "dp_2026_aday_mara",
+			"arm": "candidate",
+			"seed": 2601,
+			"rotationMode": "fixed",
+			"teamScore": [97, 91],
+			"rotationMinutes": 35.87046828182175,
+			"playerStats": {
+				"pts": 19,
+				"orb": 3,
+				"drb": 8,
+				"ast": 5,
+				"fga": 16,
+				"tpa": 2,
+				"tov": 3
+			},
+			"ovr": 53
+		},
+		{
+			"season": 2026,
+			"srID": "dp_2026_aday_mara",
+			"arm": "baseline",
+			"seed": 2701,
+			"rotationMode": "fixed",
+			"teamScore": [98, 87],
+			"rotationMinutes": 33.288547936239056,
+			"playerStats": {
+				"pts": 13,
+				"orb": 9,
+				"drb": 12,
+				"ast": 4,
+				"fga": 18,
+				"tpa": 1,
+				"tov": 1
+			},
+			"ovr": 44
+		},
+		{
+			"season": 2026,
+			"srID": "dp_2026_aday_mara",
+			"arm": "candidate",
+			"seed": 2701,
+			"rotationMode": "fixed",
+			"teamScore": [96, 105],
+			"rotationMinutes": 35.94751606498602,
+			"playerStats": {
+				"pts": 19,
+				"orb": 3,
+				"drb": 14,
+				"ast": 2,
+				"fga": 15,
+				"tpa": 1,
+				"tov": 0
+			},
+			"ovr": 53
+		},
+		{
+			"season": 2026,
+			"srID": "dp_2026_aday_mara",
+			"arm": "baseline",
+			"seed": 2801,
+			"rotationMode": "fixed",
+			"teamScore": [96, 100],
+			"rotationMinutes": 33.07848539226013,
+			"playerStats": {
+				"pts": 9,
+				"orb": 5,
+				"drb": 11,
+				"ast": 14,
+				"fga": 14,
+				"tpa": 1,
+				"tov": 5
+			},
+			"ovr": 44
+		},
+		{
+			"season": 2026,
+			"srID": "dp_2026_aday_mara",
+			"arm": "candidate",
+			"seed": 2801,
+			"rotationMode": "fixed",
+			"teamScore": [93, 88],
+			"rotationMinutes": 37.32623927705523,
+			"playerStats": {
+				"pts": 20,
+				"orb": 3,
+				"drb": 15,
+				"ast": 11,
+				"fga": 20,
+				"tpa": 2,
+				"tov": 6
+			},
+			"ovr": 53
+		},
+		{
+			"season": 2026,
+			"srID": "dp_2026_aday_mara",
+			"arm": "baseline",
+			"seed": 2601,
+			"rotationMode": "auto",
+			"teamScore": [103, 99],
+			"rotationMinutes": 32.65988342679253,
+			"playerStats": {
+				"pts": 14,
+				"orb": 5,
+				"drb": 9,
+				"ast": 3,
+				"fga": 14,
+				"tpa": 1,
+				"tov": 1
+			},
+			"ovr": 44
+		},
+		{
+			"season": 2026,
+			"srID": "dp_2026_aday_mara",
+			"arm": "candidate",
+			"seed": 2601,
+			"rotationMode": "auto",
+			"teamScore": [100, 83],
+			"rotationMinutes": 35.66240364088134,
+			"playerStats": {
+				"pts": 22,
+				"orb": 5,
+				"drb": 8,
+				"ast": 2,
+				"fga": 19,
+				"tpa": 1,
+				"tov": 3
+			},
+			"ovr": 53
+		},
+		{
+			"season": 2026,
+			"srID": "dp_2026_aday_mara",
+			"arm": "baseline",
+			"seed": 2701,
+			"rotationMode": "auto",
+			"teamScore": [90, 105],
+			"rotationMinutes": 36.99839707421789,
+			"playerStats": {
+				"pts": 8,
+				"orb": 8,
+				"drb": 8,
+				"ast": 1,
+				"fga": 11,
+				"tpa": 0,
+				"tov": 0
+			},
+			"ovr": 44
+		},
+		{
+			"season": 2026,
+			"srID": "dp_2026_aday_mara",
+			"arm": "candidate",
+			"seed": 2701,
+			"rotationMode": "auto",
+			"teamScore": [103, 96],
+			"rotationMinutes": 40.14135789137372,
+			"playerStats": {
+				"pts": 24,
+				"orb": 5,
+				"drb": 14,
+				"ast": 3,
+				"fga": 19,
+				"tpa": 3,
+				"tov": 1
+			},
+			"ovr": 53
+		},
+		{
+			"season": 2026,
+			"srID": "dp_2026_aday_mara",
+			"arm": "baseline",
+			"seed": 2801,
+			"rotationMode": "auto",
+			"teamScore": [90, 97],
+			"rotationMinutes": 39.467432497518104,
+			"playerStats": {
+				"pts": 15,
+				"orb": 3,
+				"drb": 9,
+				"ast": 4,
+				"fga": 19,
+				"tpa": 0,
+				"tov": 3
+			},
+			"ovr": 44
+		},
+		{
+			"season": 2026,
+			"srID": "dp_2026_aday_mara",
+			"arm": "candidate",
+			"seed": 2801,
+			"rotationMode": "auto",
+			"teamScore": [110, 90],
+			"rotationMinutes": 31.402689335488645,
+			"playerStats": {
+				"pts": 20,
+				"orb": 2,
+				"drb": 13,
+				"ast": 9,
+				"fga": 14,
+				"tpa": 0,
+				"tov": 3
+			},
+			"ovr": 53
+		},
+		{
+			"season": 2027,
+			"srID": "dp_2027_aaron_bradshaw",
+			"arm": "baseline",
+			"seed": 2601,
+			"rotationMode": "fixed",
+			"teamScore": [115, 107],
+			"rotationMinutes": 34.623621888299944,
+			"playerStats": {
+				"pts": 27,
+				"orb": 4,
+				"drb": 13,
+				"ast": 2,
+				"fga": 25,
+				"tpa": 3,
+				"tov": 0
+			},
+			"ovr": 40
+		},
+		{
+			"season": 2027,
+			"srID": "dp_2027_aaron_bradshaw",
+			"arm": "candidate",
+			"seed": 2601,
+			"rotationMode": "fixed",
+			"teamScore": [111, 96],
+			"rotationMinutes": 35.45357823874678,
+			"playerStats": {
+				"pts": 36,
+				"orb": 6,
+				"drb": 13,
+				"ast": 1,
+				"fga": 23,
+				"tpa": 3,
+				"tov": 1
+			},
+			"ovr": 42
+		},
+		{
+			"season": 2027,
+			"srID": "dp_2027_aaron_bradshaw",
+			"arm": "baseline",
+			"seed": 2701,
+			"rotationMode": "fixed",
+			"teamScore": [102, 95],
+			"rotationMinutes": 37.31391023972274,
+			"playerStats": {
+				"pts": 30,
+				"orb": 7,
+				"drb": 9,
+				"ast": 1,
+				"fga": 22,
+				"tpa": 2,
+				"tov": 2
+			},
+			"ovr": 40
+		},
+		{
+			"season": 2027,
+			"srID": "dp_2027_aaron_bradshaw",
+			"arm": "candidate",
+			"seed": 2701,
+			"rotationMode": "fixed",
+			"teamScore": [106, 118],
+			"rotationMinutes": 34.63882961395716,
+			"playerStats": {
+				"pts": 19,
+				"orb": 5,
+				"drb": 9,
+				"ast": 1,
+				"fga": 18,
+				"tpa": 2,
+				"tov": 0
+			},
+			"ovr": 42
+		},
+		{
+			"season": 2027,
+			"srID": "dp_2027_aaron_bradshaw",
+			"arm": "baseline",
+			"seed": 2801,
+			"rotationMode": "fixed",
+			"teamScore": [109, 110],
+			"rotationMinutes": 35.55743117602245,
+			"playerStats": {
+				"pts": 22,
+				"orb": 4,
+				"drb": 9,
+				"ast": 2,
+				"fga": 17,
+				"tpa": 1,
+				"tov": 4
+			},
+			"ovr": 40
+		},
+		{
+			"season": 2027,
+			"srID": "dp_2027_aaron_bradshaw",
+			"arm": "candidate",
+			"seed": 2801,
+			"rotationMode": "fixed",
+			"teamScore": [110, 108],
+			"rotationMinutes": 35.55743117602244,
+			"playerStats": {
+				"pts": 21,
+				"orb": 4,
+				"drb": 10,
+				"ast": 2,
+				"fga": 16,
+				"tpa": 1,
+				"tov": 4
+			},
+			"ovr": 42
+		},
+		{
+			"season": 2027,
+			"srID": "dp_2027_aaron_bradshaw",
+			"arm": "baseline",
+			"seed": 2601,
+			"rotationMode": "auto",
+			"teamScore": [110, 102],
+			"rotationMinutes": 38.85379794158965,
+			"playerStats": {
+				"pts": 26,
+				"orb": 0,
+				"drb": 12,
+				"ast": 1,
+				"fga": 21,
+				"tpa": 4,
+				"tov": 1
+			},
+			"ovr": 40
+		},
+		{
+			"season": 2027,
+			"srID": "dp_2027_aaron_bradshaw",
+			"arm": "candidate",
+			"seed": 2601,
+			"rotationMode": "auto",
+			"teamScore": [114, 89],
+			"rotationMinutes": 33.94019172992018,
+			"playerStats": {
+				"pts": 23,
+				"orb": 2,
+				"drb": 12,
+				"ast": 1,
+				"fga": 18,
+				"tpa": 1,
+				"tov": 0
+			},
+			"ovr": 42
+		},
+		{
+			"season": 2027,
+			"srID": "dp_2027_aaron_bradshaw",
+			"arm": "baseline",
+			"seed": 2701,
+			"rotationMode": "auto",
+			"teamScore": [85, 93],
+			"rotationMinutes": 35.54537002010109,
+			"playerStats": {
+				"pts": 12,
+				"orb": 7,
+				"drb": 8,
+				"ast": 0,
+				"fga": 16,
+				"tpa": 1,
+				"tov": 0
+			},
+			"ovr": 40
+		},
+		{
+			"season": 2027,
+			"srID": "dp_2027_aaron_bradshaw",
+			"arm": "candidate",
+			"seed": 2701,
+			"rotationMode": "auto",
+			"teamScore": [91, 118],
+			"rotationMinutes": 34.607532088964824,
+			"playerStats": {
+				"pts": 23,
+				"orb": 3,
+				"drb": 8,
+				"ast": 1,
+				"fga": 21,
+				"tpa": 1,
+				"tov": 1
+			},
+			"ovr": 42
+		},
+		{
+			"season": 2027,
+			"srID": "dp_2027_aaron_bradshaw",
+			"arm": "baseline",
+			"seed": 2801,
+			"rotationMode": "auto",
+			"teamScore": [108, 102],
+			"rotationMinutes": 36.374025801099826,
+			"playerStats": {
+				"pts": 29,
+				"orb": 3,
+				"drb": 10,
+				"ast": 1,
+				"fga": 21,
+				"tpa": 2,
+				"tov": 2
+			},
+			"ovr": 40
+		},
+		{
+			"season": 2027,
+			"srID": "dp_2027_aaron_bradshaw",
+			"arm": "candidate",
+			"seed": 2801,
+			"rotationMode": "auto",
+			"teamScore": [84, 111],
+			"rotationMinutes": 34.24507369455718,
+			"playerStats": {
+				"pts": 15,
+				"orb": 3,
+				"drb": 8,
+				"ast": 0,
+				"fga": 12,
+				"tpa": 1,
+				"tov": 2
+			},
+			"ovr": 42
+		},
+		{
+			"season": 2028,
+			"srID": "dp_2028_cj_rosser",
+			"arm": "baseline",
+			"seed": 2601,
+			"rotationMode": "fixed",
+			"teamScore": [98, 97],
+			"rotationMinutes": 29.880901881865483,
+			"playerStats": {
+				"pts": 23,
+				"orb": 4,
+				"drb": 6,
+				"ast": 0,
+				"fga": 21,
+				"tpa": 5,
+				"tov": 2
+			},
+			"ovr": 42
+		},
+		{
+			"season": 2028,
+			"srID": "dp_2028_cj_rosser",
+			"arm": "candidate",
+			"seed": 2601,
+			"rotationMode": "fixed",
+			"teamScore": [108, 85],
+			"rotationMinutes": 33.62715425573555,
+			"playerStats": {
+				"pts": 19,
+				"orb": 1,
+				"drb": 8,
+				"ast": 0,
+				"fga": 13,
+				"tpa": 4,
+				"tov": 0
+			},
+			"ovr": 44
+		},
+		{
+			"season": 2028,
+			"srID": "dp_2028_cj_rosser",
+			"arm": "baseline",
+			"seed": 2701,
+			"rotationMode": "fixed",
+			"teamScore": [101, 108],
+			"rotationMinutes": 35.84663162151766,
+			"playerStats": {
+				"pts": 22,
+				"orb": 0,
+				"drb": 9,
+				"ast": 0,
+				"fga": 18,
+				"tpa": 4,
+				"tov": 2
+			},
+			"ovr": 42
+		},
+		{
+			"season": 2028,
+			"srID": "dp_2028_cj_rosser",
+			"arm": "candidate",
+			"seed": 2701,
+			"rotationMode": "fixed",
+			"teamScore": [114, 118],
+			"rotationMinutes": 35.40185113039413,
+			"playerStats": {
+				"pts": 30,
+				"orb": 1,
+				"drb": 7,
+				"ast": 2,
+				"fga": 21,
+				"tpa": 9,
+				"tov": 1
+			},
+			"ovr": 44
+		},
+		{
+			"season": 2028,
+			"srID": "dp_2028_cj_rosser",
+			"arm": "baseline",
+			"seed": 2801,
+			"rotationMode": "fixed",
+			"teamScore": [114, 86],
+			"rotationMinutes": 26.234130682890786,
+			"playerStats": {
+				"pts": 22,
+				"orb": 1,
+				"drb": 8,
+				"ast": 4,
+				"fga": 20,
+				"tpa": 7,
+				"tov": 3
+			},
+			"ovr": 42
+		},
+		{
+			"season": 2028,
+			"srID": "dp_2028_cj_rosser",
+			"arm": "candidate",
+			"seed": 2801,
+			"rotationMode": "fixed",
+			"teamScore": [89, 96],
+			"rotationMinutes": 35.99565697156567,
+			"playerStats": {
+				"pts": 23,
+				"orb": 1,
+				"drb": 7,
+				"ast": 3,
+				"fga": 24,
+				"tpa": 10,
+				"tov": 4
+			},
+			"ovr": 44
+		},
+		{
+			"season": 2028,
+			"srID": "dp_2028_cj_rosser",
+			"arm": "baseline",
+			"seed": 2601,
+			"rotationMode": "auto",
+			"teamScore": [105, 108],
+			"rotationMinutes": 34.663431445656656,
+			"playerStats": {
+				"pts": 30,
+				"orb": 4,
+				"drb": 7,
+				"ast": 2,
+				"fga": 27,
+				"tpa": 8,
+				"tov": 1
+			},
+			"ovr": 42
+		},
+		{
+			"season": 2028,
+			"srID": "dp_2028_cj_rosser",
+			"arm": "candidate",
+			"seed": 2601,
+			"rotationMode": "auto",
+			"teamScore": [104, 105],
+			"rotationMinutes": 41.30909720642659,
+			"playerStats": {
+				"pts": 28,
+				"orb": 2,
+				"drb": 4,
+				"ast": 1,
+				"fga": 29,
+				"tpa": 7,
+				"tov": 0
+			},
+			"ovr": 44
+		},
+		{
+			"season": 2028,
+			"srID": "dp_2028_cj_rosser",
+			"arm": "baseline",
+			"seed": 2701,
+			"rotationMode": "auto",
+			"teamScore": [90, 97],
+			"rotationMinutes": 38.86974403702618,
+			"playerStats": {
+				"pts": 21,
+				"orb": 2,
+				"drb": 6,
+				"ast": 2,
+				"fga": 19,
+				"tpa": 7,
+				"tov": 0
+			},
+			"ovr": 42
+		},
+		{
+			"season": 2028,
+			"srID": "dp_2028_cj_rosser",
+			"arm": "candidate",
+			"seed": 2701,
+			"rotationMode": "auto",
+			"teamScore": [88, 94],
+			"rotationMinutes": 39.47591138320108,
+			"playerStats": {
+				"pts": 18,
+				"orb": 2,
+				"drb": 5,
+				"ast": 2,
+				"fga": 19,
+				"tpa": 6,
+				"tov": 2
+			},
+			"ovr": 44
+		},
+		{
+			"season": 2028,
+			"srID": "dp_2028_cj_rosser",
+			"arm": "baseline",
+			"seed": 2801,
+			"rotationMode": "auto",
+			"teamScore": [83, 95],
+			"rotationMinutes": 36.24980110440299,
+			"playerStats": {
+				"pts": 16,
+				"orb": 2,
+				"drb": 5,
+				"ast": 5,
+				"fga": 20,
+				"tpa": 6,
+				"tov": 3
+			},
+			"ovr": 42
+		},
+		{
+			"season": 2028,
+			"srID": "dp_2028_cj_rosser",
+			"arm": "candidate",
+			"seed": 2801,
+			"rotationMode": "auto",
+			"teamScore": [97, 94],
+			"rotationMinutes": 39.1871792069446,
+			"playerStats": {
+				"pts": 24,
+				"orb": 2,
+				"drb": 7,
+				"ast": 8,
+				"fga": 26,
+				"tpa": 7,
+				"tov": 4
+			},
+			"ovr": 44
+		}
+	]
+}

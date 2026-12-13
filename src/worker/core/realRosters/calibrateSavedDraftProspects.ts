@@ -1345,10 +1345,7 @@ const runRollbackCore = async (
 			});
 			continue;
 		}
-		if (
-			p.tid !== PLAYER.UNDRAFTED &&
-			stateToUse.appliedVersion !== FUTURE_DRAFT_CALIBRATION_VERSION
-		) {
+		if (p.tid !== PLAYER.UNDRAFTED && entry.classYear < 2026) {
 			skippedDraftedPids.push(p.pid);
 			continue;
 		}
