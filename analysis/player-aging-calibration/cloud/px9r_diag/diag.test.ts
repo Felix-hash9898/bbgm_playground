@@ -222,6 +222,7 @@ async function exportLeagueAudit(
 			pot: r.pot,
 			pos: r.pos,
 			injuryIndex: (r as any).injuryIndex ?? null,
+			agingFrailty: (r as any).agingFrailty ?? null,
 			...Object.fromEntries(skills.map((key) => [key, (r as PlayerRatings)[key]])),
 		})),
 		stats: p.stats.filter((s) => !s.playoffs).map(mapStatRow),

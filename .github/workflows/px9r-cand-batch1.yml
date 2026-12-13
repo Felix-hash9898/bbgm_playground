@@ -1,0 +1,87 @@
+name: "PX9r Candidate R&D Batch 1 (Stage A, Stage B, and A+B)"
+
+on:
+  push:
+    branches: [research/px9r-cand-20261213]
+    paths:
+      - .github/workflows/px9r-cand-batch1.yml
+      - analysis/player-aging-calibration/cloud/px9r_cand/**
+      - analysis/player-aging-calibration/cloud/px9r_diag/**
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  HUSKY: "0"
+  PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+
+jobs:
+  cand:
+    if: ${{ github.event.repository.private == false }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        include:
+          # Stage A (38+): Physical, Skill, Combo
+          - { arm: A1_phys, mode: real, start: 2026, seed: 202637, years: 20 }
+          - { arm: A1_phys, mode: random, start: 2026, seed: 37, years: 20 }
+          - { arm: A2_skill, mode: real, start: 2026, seed: 202637, years: 20 }
+          - { arm: A2_skill, mode: random, start: 2026, seed: 37, years: 20 }
+          - { arm: A3_combo, mode: real, start: 2026, seed: 202637, years: 20 }
+          - { arm: A3_combo, mode: random, start: 2026, seed: 37, years: 20 }
+          # Stage B (30-38 independent)
+          - { arm: B_only, mode: real, start: 2026, seed: 202637, years: 20 }
+          - { arm: B_only, mode: random, start: 2026, seed: 37, years: 20 }
+          # A+B Stateless Mild
+          - { arm: AB_S1, mode: real, start: 2026, seed: 202637, years: 20 }
+          - { arm: AB_S1, mode: random, start: 2026, seed: 37, years: 20 }
+          - { arm: AB_S1, mode: real, start: 2018, seed: 201837, years: 10 }
+          # A+B Stateless Balanced (multi-seed)
+          - { arm: AB_S2, mode: real, start: 2026, seed: 202637, years: 20 }
+          - { arm: AB_S2, mode: real, start: 2026, seed: 202659, years: 20 }
+          - { arm: AB_S2, mode: random, start: 2026, seed: 37, years: 20 }
+          - { arm: AB_S2, mode: random, start: 2026, seed: 59, years: 20 }
+          - { arm: AB_S2, mode: real, start: 2018, seed: 201837, years: 10 }
+          # A+B Persistent Frailty (multi-seed)
+          - { arm: AB_P1, mode: real, start: 2026, seed: 202637, years: 20 }
+          - { arm: AB_P1, mode: real, start: 2026, seed: 202659, years: 20 }
+          - { arm: AB_P1, mode: random, start: 2026, seed: 37, years: 20 }
+          - { arm: AB_P1, mode: real, start: 2018, seed: 201837, years: 10 }
+    env:
+      DIAG_ARM: ${{ matrix.arm }}
+      DIAG_MODE: ${{ matrix.mode }}
+      DIAG_START: ${{ matrix.start }}
+      DIAG_SEED: ${{ matrix.seed }}
+      DIAG_YEARS: ${{ matrix.years }}
+      DIAG_OUT: ${{ github.workspace }}/cand-result
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.33.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24.14.0"
+      - run: |
+          pnpm install --frozen-lockfile
+          node --run pre-test
+      - name: Apply candidate patch
+        run: node analysis/player-aging-calibration/cloud/px9r_cand/patch_cand.mjs "$DIAG_ARM"
+      - name: Run simulation
+        run: |
+          set -euo pipefail
+          mkdir -p "$DIAG_OUT"
+          node --expose-gc node_modules/vitest/vitest.mjs run --project basketball --maxWorkers=1 --no-file-parallelism \
+            analysis/player-aging-calibration/cloud/px9r_diag/diag.test.ts 2>&1 | tee "$DIAG_OUT/vitest.log"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cand1__${{ matrix.mode }}__${{ matrix.arm }}__${{ matrix.start }}__${{ matrix.seed }}
+          path: cand-result
+          retention-days: 30

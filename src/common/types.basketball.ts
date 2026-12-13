@@ -135,6 +135,7 @@ export type PlayerRatings = {
 	fuzz: number;
 	hgt: number;
 	injuryIndex?: number;
+	agingFrailty?: number;
 	ins: number;
 	jmp: number;
 	locked?: boolean;
