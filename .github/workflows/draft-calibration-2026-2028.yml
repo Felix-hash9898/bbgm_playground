@@ -8,6 +8,11 @@ on:
         required: false
         type: boolean
         default: true
+      run_longterm_league:
+        description: Run paired native 10-season league simulations
+        required: false
+        type: boolean
+        default: true
   push:
     branches:
       - research/draft-calibration-2026-2028
@@ -73,4 +78,42 @@ jobs:
         with:
           name: future-draft-calibration-gamesim-${{ github.run_id }}
           path: analysis/draft-class-calibration-2026-2028/validation/future-gamesim-cohort.json
+          if-no-files-found: error
+
+  longterm-league:
+    name: Native 10-season league (${{ matrix.arm }}, seed ${{ matrix.seed }})
+    if: github.event_name != 'workflow_dispatch' || inputs.run_longterm_league
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        arm: [baseline, candidate]
+        seed: [2601, 2701]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.x
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Run paired native league season path
+        run: >-
+          pnpm exec vitest run
+          analysis/draft-class-calibration-2026-2028/future-native-league.test.ts
+          --maxWorkers=1 --no-file-parallelism
+        env:
+          FUTURE_NATIVE_LEAGUE_RUN: "1"
+          FUTURE_NATIVE_LEAGUE_YEARS: "10"
+          FUTURE_NATIVE_LEAGUE_ARM: ${{ matrix.arm }}
+          FUTURE_NATIVE_LEAGUE_SEED: ${{ matrix.seed }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: future-native-league-${{ matrix.arm }}-${{ matrix.seed }}-${{ github.run_id }}
+          path: analysis/draft-class-calibration-2026-2028/validation/longterm/native-league-${{ matrix.arm }}-${{ matrix.seed }}-10y.json.gz
           if-no-files-found: error
