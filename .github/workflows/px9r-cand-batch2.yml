@@ -1,12 +1,6 @@
 name: "PX9r Candidate R&D Batch 2 (Refined A+B, Stage C, Holdout & FD Multi-Seed)"
 
 on:
-  push:
-    branches: [research/px9r-cand-20261213]
-    paths:
-      - .github/workflows/px9r-cand-batch2.yml
-      - analysis/player-aging-calibration/cloud/px9r_cand/**
-      - analysis/player-aging-calibration/cloud/px9r_diag/**
   workflow_dispatch:
 
 permissions:
