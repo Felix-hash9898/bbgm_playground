@@ -24,7 +24,6 @@ import { league, player, realRosters } from "../../src/worker/core/index.ts";
 import createStreamFromLeagueObject from "../../src/worker/core/league/create/createStreamFromLeagueObject.ts";
 import { Cache, connectLeague, idb } from "../../src/worker/db/index.ts";
 import { resetG } from "../../src/test/helpers.ts";
-import { installRealStatsFetch } from "../draft-class-calibration/sim/fetchRealStats.ts";
 import { g, helpers, local, lock } from "../../src/worker/util/index.ts";
 import { getDefaultSettings } from "../../src/worker/views/newLeague.ts";
 
@@ -52,6 +51,29 @@ const TARGETS = new Set([
 			.filter((srID: string) => getFutureDraftCalibrationDelta(srID));
 	}),
 ]);
+
+// Match the real-player-stats fetch shim used by the 2018–2025 research harness,
+// kept local so this test can run from the code repository without that archive.
+const installRealStatsFetch = () => {
+	const orig = (globalThis as any).fetch;
+	if (orig.__futureDraftCalibrationShim) {
+		return;
+	}
+	const shim = async (url: string, ...rest: unknown[]) => {
+		if (typeof url === "string" && url.endsWith("real-player-stats.json")) {
+			return orig(
+				url.replace(
+					"real-player-stats.json",
+					"real-player-stats.basketball.json",
+				),
+				...rest,
+			);
+		}
+		return orig(url, ...rest);
+	};
+	(shim as any).__futureDraftCalibrationShim = true;
+	(globalThis as any).fetch = shim;
+};
 
 let randomState = 1;
 const seedRandom = (seed: number) => {
