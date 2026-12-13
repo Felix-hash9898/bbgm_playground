@@ -94,6 +94,8 @@ function makePXKernel(cfg = {}) {
 		const before = {};
 		for (const k of R15) before[k] = ratings[k];
 		const preOvr = ovr(before);
+		const ovrStarReliefFn = () =>
+			cfg.ovrRelief ? 1 - cfg.ovrRelief * Math.max(0, Math.min(1, (preOvr - (cfg.reliefStart ?? 57)) / (cfg.reliefSpan ?? 8))) : 1;
 
 		const physG = clip3(rng.gauss());
 		const physC = age >= (cfg.bStart ?? 31) ? (cfg.bPhysCorr ?? 0) : 0;
@@ -106,7 +108,8 @@ function makePXKernel(cfg = {}) {
 			}
 			if (cfg.mPhysStart && age >= cfg.mPhysStart && age < (cfg.bStart ?? 31)) {
 				const mpw = (age - cfg.mPhysStart + 1) / Math.max(1, (cfg.bStart ?? 31) - cfg.mPhysStart);
-				if (cfg.mPhysShift?.[k]) m += cfg.mPhysShift[k] * mpw;
+				const mpRel = cfg.mPhysRel ? (cfg.mPhysRelFloor ?? 0.3) + (1 - (cfg.mPhysRelFloor ?? 0.3)) * ovrStarReliefFn() : 1;
+				if (cfg.mPhysShift?.[k]) m += cfg.mPhysShift[k] * mpw * mpRel;
 			}
 			if (cfg.mStart && age >= cfg.mStart && age < (cfg.bStart ?? 31)) {
 				const mw = (age - cfg.mStart + 1) / Math.max(1, (cfg.bStart ?? 31) - cfg.mStart);
@@ -130,7 +133,8 @@ function makePXKernel(cfg = {}) {
 
 		let eta = interpKnots(age, knots, spec.eta);
 		if (cfg.yEtaBoost && age >= 23 && age <= 27) {
-			eta += cfg.yEtaBoost * interpKnots(age, [22, 23, 25, 26, 27, 28], [0, 0.7, 1, 0.9, 0.4, 0]);
+			const yEw = cfg.yEtaWeights ?? [0, 0.7, 1, 0.9, 0.4, 0];
+			eta += cfg.yEtaBoost * interpKnots(age, [22, 23, 25, 26, 27, 28], yEw);
 		}
 		const gam = interpKnots(age, knots, spec.gam);
 		const mu = interpKnots(age, knots, spec.mu);
@@ -155,7 +159,7 @@ function makePXKernel(cfg = {}) {
 		const sc = spec.spec_clip ?? 1.5;
 
 		const iqStarRelief = cfg.starRelief ? 1 - cfg.starRelief * Math.max(0, Math.min(1, ((before.oiq + before.diq) / 2 - 55) / 14)) : 1;
-		const ovrStarRelief = cfg.ovrRelief ? 1 - cfg.ovrRelief * Math.max(0, Math.min(1, (preOvr - (cfg.reliefStart ?? 57)) / (cfg.reliefSpan ?? 8))) : 1;
+		const ovrStarRelief = ovrStarReliefFn();
 		const rel = Math.min(iqStarRelief, ovrStarRelief);
 
 		spec.skills.forEach((key, j) => {
@@ -165,13 +169,15 @@ function makePXKernel(cfg = {}) {
 			let aVal = interpKnots(age, knots, spec.a[key]);
 			let sigVal = interpKnots(age, knots, spec.sigma[key]);
 			if (cfg.yIqBoost && isIq && age >= 23 && age <= 27) {
-				aVal += cfg.yIqBoost * interpKnots(age, [22, 23, 24, 26, 27, 28], [0, 0.8, 1.0, 0.8, 0.3, 0]);
+				const yIw = cfg.yIqWeights ?? [0, 0.8, 1.0, 0.8, 0.3, 0];
+				aVal += cfg.yIqBoost * interpKnots(age, [22, 23, 24, 26, 27, 28], yIw);
 			}
 			if (cfg.ySkillA && !isIq && age >= 23 && age <= 28) {
 				aVal += cfg.ySkillA * interpKnots(age, [22, 23, 25, 27, 28, 29], [0, 0.6, 1.0, 0.8, 0.3, 0]);
 			}
 			if (cfg.ySigMult && age >= 23 && age <= 29) {
-				const sw = interpKnots(age, [22, 24, 26, 28, 29, 30], [0, 0.8, 1.0, 0.9, 0.5, 0]);
+				const swW = cfg.ySigWeights ?? [0, 0.8, 1.0, 0.9, 0.5, 0];
+				const sw = interpKnots(age, [22, 24, 26, 28, 29, 30], swW);
 				const kSig = 1 + (cfg.ySigMult - 1) * sw;
 				sigVal *= kSig;
 				if (cfg.rectScaleFrac && aVal < 0) aVal *= 1 + cfg.rectScaleFrac * (kSig - 1);
@@ -199,7 +205,10 @@ function makePXKernel(cfg = {}) {
 					const shR = typeof cfg.mRhoShift === "object" ? (cfg.mRhoShift[key] ?? 0) : cfg.mRhoShift;
 					rho += shR * mw * rel;
 				}
-				if (cfg.mTauMult) tau *= 1 + (cfg.mTauMult - 1) * mw;
+				if (cfg.mTauMult) {
+					const tRel = cfg.mTauRel ? (cfg.mTauRelFloor ?? 0.2) + (1 - (cfg.mTauRelFloor ?? 0.2)) * rel : 1;
+					tau *= 1 + (cfg.mTauMult - 1) * mw * tRel;
+				}
 			}
 			if (age >= (cfg.bStart ?? 31)) {
 				const bw = Math.min(1, (age - (cfg.bStart ?? 31) + 1) / (cfg.bRamp ?? 3));
@@ -254,6 +263,66 @@ const ARMS = {
 		aRhoFloor38: 0.22, aRhoSlope: { ins: 0.24, dnk: 0.45, ft: 0.16, fg: 0.22, tp: 0.12, oiq: 0.14, diq: 0.22, drb: 0.22, pss: 0.14, reb: 0.18 },
 		aTauMult38: 1.22, aLearn38Mult: 0.48,
 	}),
+	V3_bal1: makePXKernel({
+		yPhysBoost: { endu: 0.14, stre: 0.04 }, yPhysWeights: [0, 0.0, 0.35, 0.85, 1.0, 0.5, 0],
+		yEtaBoost: 0.07, yEtaWeights: [0, 0.15, 0.85, 1.0, 0.5, 0],
+		yIqBoost: 0.18, yIqWeights: [0, 0.2, 0.8, 1.0, 0.4, 0], ySkillA: 0.0,
+		ySigMult: 1.32, ySigWeights: [0, 0.35, 1.0, 0.9, 0.4, 0], rectScaleFrac: 0.98, iqHi: 1.65, yLcapStart: 24, yLcapMult: 1.18,
+		ovrRelief: 0.94, reliefFloor: true, reliefStart: 56, reliefSpan: 6,
+		mStart: 25, mPhysStart: 29, mPhysRel: true, mPhysRelFloor: 0.35, mTauRel: true, mTauRelFloor: 0.15,
+		mTpExempt: true, mRhoFloor: 0.34, mIqRhoFloor: 0.08,
+		mRhoShift: { ins: 0.72, dnk: 0.78, ft: 0.56, fg: 0.64, tp: 0.12, oiq: 0.26, diq: 0.36, drb: 0.75, pss: 0.72, reb: 0.64 },
+		mTauMult: 2.25, mPhysShift: { stre: -0.18, spd: -0.4, jmp: -0.4, endu: -0.28 }, mPhysSdMult: 1.38,
+		bStart: 31, tpExempt: true, bRamp: 2,
+		bRhoFloor: { ins: 0.12, dnk: 0.24, ft: 0.16, fg: 0.22, tp: 0.02, oiq: 0.02, diq: 0.1, drb: 0.14, pss: 0.12, reb: 0.1 },
+		bRhoShift: { ins: 0.06, dnk: 0.12, ft: 0.08, fg: 0.1, tp: 0.02, oiq: 0.02, diq: 0.06, drb: 0.07, pss: 0.05, reb: 0.05 },
+		bPhysShift: { stre: -0.30, spd: -0.78, jmp: -0.78, endu: -0.62 },
+		bPhysRamp: { stre: 0.08, spd: 0.2, jmp: 0.2, endu: 0.16 }, bRampCap: 6,
+		bPhysCorr: 0.78, bPhysSdMult: 1.38, bPhysDCorr: 0.56, bPhysLink: PL_PHYS, bTauMult: 1.25,
+		aPhysSlope: { stre: 1.05, spd: 2.35, jmp: 2.25, endu: 1.95 }, aPhysCap: 10, aPhysSdMult: 1.35,
+		aRhoFloor38: 0.22, aRhoSlope: { ins: 0.24, dnk: 0.45, ft: 0.16, fg: 0.22, tp: 0.12, oiq: 0.14, diq: 0.22, drb: 0.22, pss: 0.14, reb: 0.18 },
+		aRhoCap: 8, aTauMult38: 1.22, aLearn38Mult: 0.48,
+	}),
+	V3_bal2: makePXKernel({
+		yPhysBoost: { endu: 0.18, stre: 0.05 }, yPhysWeights: [0, 0.0, 0.4, 0.9, 1.0, 0.5, 0],
+		yEtaBoost: 0.09, yEtaWeights: [0, 0.2, 0.9, 1.0, 0.5, 0],
+		yIqBoost: 0.24, yIqWeights: [0, 0.25, 0.85, 1.0, 0.4, 0], ySkillA: 0.0,
+		ySigMult: 1.40, ySigWeights: [0, 0.4, 1.0, 0.9, 0.4, 0], rectScaleFrac: 0.96, iqHi: 1.75, yLcapStart: 24, yLcapMult: 1.22,
+		ovrRelief: 0.94, reliefFloor: true, reliefStart: 56, reliefSpan: 6,
+		mStart: 25, mPhysStart: 29, mPhysRel: true, mPhysRelFloor: 0.35, mTauRel: true, mTauRelFloor: 0.15,
+		mTpExempt: true, mRhoFloor: 0.34, mIqRhoFloor: 0.08,
+		mRhoShift: { ins: 0.72, dnk: 0.78, ft: 0.56, fg: 0.64, tp: 0.12, oiq: 0.26, diq: 0.36, drb: 0.75, pss: 0.72, reb: 0.64 },
+		mTauMult: 2.15, mPhysShift: { stre: -0.16, spd: -0.36, jmp: -0.36, endu: -0.26 }, mPhysSdMult: 1.35,
+		bStart: 31, tpExempt: true, bRamp: 2,
+		bRhoFloor: { ins: 0.12, dnk: 0.24, ft: 0.16, fg: 0.22, tp: 0.02, oiq: 0.02, diq: 0.1, drb: 0.14, pss: 0.12, reb: 0.1 },
+		bRhoShift: { ins: 0.06, dnk: 0.12, ft: 0.08, fg: 0.1, tp: 0.02, oiq: 0.02, diq: 0.06, drb: 0.07, pss: 0.05, reb: 0.05 },
+		bPhysShift: { stre: -0.28, spd: -0.74, jmp: -0.74, endu: -0.58 },
+		bPhysRamp: { stre: 0.08, spd: 0.2, jmp: 0.2, endu: 0.16 }, bRampCap: 6,
+		bPhysCorr: 0.78, bPhysSdMult: 1.38, bPhysDCorr: 0.56, bPhysLink: PL_PHYS, bTauMult: 1.25,
+		aPhysSlope: { stre: 1.05, spd: 2.35, jmp: 2.25, endu: 1.95 }, aPhysCap: 10, aPhysSdMult: 1.35,
+		aRhoFloor38: 0.22, aRhoSlope: { ins: 0.24, dnk: 0.45, ft: 0.16, fg: 0.22, tp: 0.12, oiq: 0.14, diq: 0.22, drb: 0.22, pss: 0.14, reb: 0.18 },
+		aRhoCap: 8, aTauMult38: 1.22, aLearn38Mult: 0.48,
+	}),
+	V3_bal3: makePXKernel({
+		yPhysBoost: { endu: 0.12, stre: 0.04 }, yPhysWeights: [0, 0.0, 0.25, 0.8, 1.0, 0.5, 0],
+		yEtaBoost: 0.06, yEtaWeights: [0, 0.0, 0.8, 1.0, 0.5, 0],
+		yIqBoost: 0.16, yIqWeights: [0, 0.0, 0.8, 1.0, 0.4, 0], ySkillA: 0.0,
+		ySigMult: 1.28, ySigWeights: [0, 0.25, 1.0, 0.9, 0.4, 0], rectScaleFrac: 1.0, iqHi: 1.6, yLcapStart: 24, yLcapMult: 1.15,
+		ovrRelief: 0.94, reliefFloor: true, reliefStart: 56, reliefSpan: 6,
+		mStart: 25, mPhysStart: 29, mPhysRel: true, mPhysRelFloor: 0.35, mTauRel: true, mTauRelFloor: 0.15,
+		mTpExempt: true, mRhoFloor: 0.34, mIqRhoFloor: 0.08,
+		mRhoShift: { ins: 0.68, dnk: 0.72, ft: 0.54, fg: 0.6, tp: 0.1, oiq: 0.24, diq: 0.34, drb: 0.7, pss: 0.68, reb: 0.6 },
+		mTauMult: 2.1, mPhysShift: { stre: -0.16, spd: -0.36, jmp: -0.36, endu: -0.25 }, mPhysSdMult: 1.35,
+		bStart: 31, tpExempt: true, bRamp: 2,
+		bRhoFloor: { ins: 0.12, dnk: 0.24, ft: 0.16, fg: 0.22, tp: 0.02, oiq: 0.02, diq: 0.1, drb: 0.14, pss: 0.12, reb: 0.1 },
+		bRhoShift: { ins: 0.06, dnk: 0.12, ft: 0.08, fg: 0.1, tp: 0.02, oiq: 0.02, diq: 0.06, drb: 0.07, pss: 0.05, reb: 0.05 },
+		bPhysShift: { stre: -0.30, spd: -0.78, jmp: -0.78, endu: -0.62 },
+		bPhysRamp: { stre: 0.08, spd: 0.2, jmp: 0.2, endu: 0.16 }, bRampCap: 6,
+		bPhysCorr: 0.78, bPhysSdMult: 1.38, bPhysDCorr: 0.56, bPhysLink: PL_PHYS, bTauMult: 1.25,
+		aPhysSlope: { stre: 1.05, spd: 2.35, jmp: 2.25, endu: 1.95 }, aPhysCap: 10, aPhysSdMult: 1.35,
+		aRhoFloor38: 0.22, aRhoSlope: { ins: 0.24, dnk: 0.45, ft: 0.16, fg: 0.22, tp: 0.12, oiq: 0.14, diq: 0.22, drb: 0.22, pss: 0.14, reb: 0.18 },
+		aRhoCap: 8, aTauMult38: 1.22, aLearn38Mult: 0.48,
+	}),
 	V3_mod: makePXKernel({
 		yPhysBoost: { endu: 0.35, stre: 0.08 }, yPhysWeights: [0, 0.05, 0.45, 0.9, 1.0, 0.5, 0],
 		yEtaBoost: 0.16, yIqBoost: 0.5, ySkillA: 0.0,
@@ -272,6 +341,66 @@ const ARMS = {
 		aRhoFloor38: 0.22, aRhoSlope: { ins: 0.24, dnk: 0.45, ft: 0.16, fg: 0.22, tp: 0.12, oiq: 0.14, diq: 0.22, drb: 0.22, pss: 0.14, reb: 0.18 },
 		aTauMult38: 1.22, aLearn38Mult: 0.48,
 	}),
+	V3_bal1: makePXKernel({
+		yPhysBoost: { endu: 0.14, stre: 0.04 }, yPhysWeights: [0, 0.0, 0.35, 0.85, 1.0, 0.5, 0],
+		yEtaBoost: 0.07, yEtaWeights: [0, 0.15, 0.85, 1.0, 0.5, 0],
+		yIqBoost: 0.18, yIqWeights: [0, 0.2, 0.8, 1.0, 0.4, 0], ySkillA: 0.0,
+		ySigMult: 1.32, ySigWeights: [0, 0.35, 1.0, 0.9, 0.4, 0], rectScaleFrac: 0.98, iqHi: 1.65, yLcapStart: 24, yLcapMult: 1.18,
+		ovrRelief: 0.94, reliefFloor: true, reliefStart: 56, reliefSpan: 6,
+		mStart: 25, mPhysStart: 29, mPhysRel: true, mPhysRelFloor: 0.35, mTauRel: true, mTauRelFloor: 0.15,
+		mTpExempt: true, mRhoFloor: 0.34, mIqRhoFloor: 0.08,
+		mRhoShift: { ins: 0.72, dnk: 0.78, ft: 0.56, fg: 0.64, tp: 0.12, oiq: 0.26, diq: 0.36, drb: 0.75, pss: 0.72, reb: 0.64 },
+		mTauMult: 2.25, mPhysShift: { stre: -0.18, spd: -0.4, jmp: -0.4, endu: -0.28 }, mPhysSdMult: 1.38,
+		bStart: 31, tpExempt: true, bRamp: 2,
+		bRhoFloor: { ins: 0.12, dnk: 0.24, ft: 0.16, fg: 0.22, tp: 0.02, oiq: 0.02, diq: 0.1, drb: 0.14, pss: 0.12, reb: 0.1 },
+		bRhoShift: { ins: 0.06, dnk: 0.12, ft: 0.08, fg: 0.1, tp: 0.02, oiq: 0.02, diq: 0.06, drb: 0.07, pss: 0.05, reb: 0.05 },
+		bPhysShift: { stre: -0.30, spd: -0.78, jmp: -0.78, endu: -0.62 },
+		bPhysRamp: { stre: 0.08, spd: 0.2, jmp: 0.2, endu: 0.16 }, bRampCap: 6,
+		bPhysCorr: 0.78, bPhysSdMult: 1.38, bPhysDCorr: 0.56, bPhysLink: PL_PHYS, bTauMult: 1.25,
+		aPhysSlope: { stre: 1.05, spd: 2.35, jmp: 2.25, endu: 1.95 }, aPhysCap: 10, aPhysSdMult: 1.35,
+		aRhoFloor38: 0.22, aRhoSlope: { ins: 0.24, dnk: 0.45, ft: 0.16, fg: 0.22, tp: 0.12, oiq: 0.14, diq: 0.22, drb: 0.22, pss: 0.14, reb: 0.18 },
+		aRhoCap: 8, aTauMult38: 1.22, aLearn38Mult: 0.48,
+	}),
+	V3_bal2: makePXKernel({
+		yPhysBoost: { endu: 0.18, stre: 0.05 }, yPhysWeights: [0, 0.0, 0.4, 0.9, 1.0, 0.5, 0],
+		yEtaBoost: 0.09, yEtaWeights: [0, 0.2, 0.9, 1.0, 0.5, 0],
+		yIqBoost: 0.24, yIqWeights: [0, 0.25, 0.85, 1.0, 0.4, 0], ySkillA: 0.0,
+		ySigMult: 1.40, ySigWeights: [0, 0.4, 1.0, 0.9, 0.4, 0], rectScaleFrac: 0.96, iqHi: 1.75, yLcapStart: 24, yLcapMult: 1.22,
+		ovrRelief: 0.94, reliefFloor: true, reliefStart: 56, reliefSpan: 6,
+		mStart: 25, mPhysStart: 29, mPhysRel: true, mPhysRelFloor: 0.35, mTauRel: true, mTauRelFloor: 0.15,
+		mTpExempt: true, mRhoFloor: 0.34, mIqRhoFloor: 0.08,
+		mRhoShift: { ins: 0.72, dnk: 0.78, ft: 0.56, fg: 0.64, tp: 0.12, oiq: 0.26, diq: 0.36, drb: 0.75, pss: 0.72, reb: 0.64 },
+		mTauMult: 2.15, mPhysShift: { stre: -0.16, spd: -0.36, jmp: -0.36, endu: -0.26 }, mPhysSdMult: 1.35,
+		bStart: 31, tpExempt: true, bRamp: 2,
+		bRhoFloor: { ins: 0.12, dnk: 0.24, ft: 0.16, fg: 0.22, tp: 0.02, oiq: 0.02, diq: 0.1, drb: 0.14, pss: 0.12, reb: 0.1 },
+		bRhoShift: { ins: 0.06, dnk: 0.12, ft: 0.08, fg: 0.1, tp: 0.02, oiq: 0.02, diq: 0.06, drb: 0.07, pss: 0.05, reb: 0.05 },
+		bPhysShift: { stre: -0.28, spd: -0.74, jmp: -0.74, endu: -0.58 },
+		bPhysRamp: { stre: 0.08, spd: 0.2, jmp: 0.2, endu: 0.16 }, bRampCap: 6,
+		bPhysCorr: 0.78, bPhysSdMult: 1.38, bPhysDCorr: 0.56, bPhysLink: PL_PHYS, bTauMult: 1.25,
+		aPhysSlope: { stre: 1.05, spd: 2.35, jmp: 2.25, endu: 1.95 }, aPhysCap: 10, aPhysSdMult: 1.35,
+		aRhoFloor38: 0.22, aRhoSlope: { ins: 0.24, dnk: 0.45, ft: 0.16, fg: 0.22, tp: 0.12, oiq: 0.14, diq: 0.22, drb: 0.22, pss: 0.14, reb: 0.18 },
+		aRhoCap: 8, aTauMult38: 1.22, aLearn38Mult: 0.48,
+	}),
+	V3_bal3: makePXKernel({
+		yPhysBoost: { endu: 0.12, stre: 0.04 }, yPhysWeights: [0, 0.0, 0.25, 0.8, 1.0, 0.5, 0],
+		yEtaBoost: 0.06, yEtaWeights: [0, 0.0, 0.8, 1.0, 0.5, 0],
+		yIqBoost: 0.16, yIqWeights: [0, 0.0, 0.8, 1.0, 0.4, 0], ySkillA: 0.0,
+		ySigMult: 1.28, ySigWeights: [0, 0.25, 1.0, 0.9, 0.4, 0], rectScaleFrac: 1.0, iqHi: 1.6, yLcapStart: 24, yLcapMult: 1.15,
+		ovrRelief: 0.94, reliefFloor: true, reliefStart: 56, reliefSpan: 6,
+		mStart: 25, mPhysStart: 29, mPhysRel: true, mPhysRelFloor: 0.35, mTauRel: true, mTauRelFloor: 0.15,
+		mTpExempt: true, mRhoFloor: 0.34, mIqRhoFloor: 0.08,
+		mRhoShift: { ins: 0.68, dnk: 0.72, ft: 0.54, fg: 0.6, tp: 0.1, oiq: 0.24, diq: 0.34, drb: 0.7, pss: 0.68, reb: 0.6 },
+		mTauMult: 2.1, mPhysShift: { stre: -0.16, spd: -0.36, jmp: -0.36, endu: -0.25 }, mPhysSdMult: 1.35,
+		bStart: 31, tpExempt: true, bRamp: 2,
+		bRhoFloor: { ins: 0.12, dnk: 0.24, ft: 0.16, fg: 0.22, tp: 0.02, oiq: 0.02, diq: 0.1, drb: 0.14, pss: 0.12, reb: 0.1 },
+		bRhoShift: { ins: 0.06, dnk: 0.12, ft: 0.08, fg: 0.1, tp: 0.02, oiq: 0.02, diq: 0.06, drb: 0.07, pss: 0.05, reb: 0.05 },
+		bPhysShift: { stre: -0.30, spd: -0.78, jmp: -0.78, endu: -0.62 },
+		bPhysRamp: { stre: 0.08, spd: 0.2, jmp: 0.2, endu: 0.16 }, bRampCap: 6,
+		bPhysCorr: 0.78, bPhysSdMult: 1.38, bPhysDCorr: 0.56, bPhysLink: PL_PHYS, bTauMult: 1.25,
+		aPhysSlope: { stre: 1.05, spd: 2.35, jmp: 2.25, endu: 1.95 }, aPhysCap: 10, aPhysSdMult: 1.35,
+		aRhoFloor38: 0.22, aRhoSlope: { ins: 0.24, dnk: 0.45, ft: 0.16, fg: 0.22, tp: 0.12, oiq: 0.14, diq: 0.22, drb: 0.22, pss: 0.14, reb: 0.18 },
+		aRhoCap: 8, aTauMult38: 1.22, aLearn38Mult: 0.48,
+	}),
 	V3_clean2: makePXKernel({
 		yPhysBoost: { endu: 0.3, stre: 0.06 }, yPhysWeights: [0, 0.05, 0.45, 0.9, 1.0, 0.5, 0],
 		yEtaBoost: 0.18, yIqBoost: 0.4, ySkillA: 0.0,
@@ -289,6 +418,106 @@ const ARMS = {
 		aPhysSlope: { stre: 1.05, spd: 2.4, jmp: 2.3, endu: 2.0 }, aPhysCap: 10, aPhysSdMult: 1.35,
 		aRhoFloor38: 0.22, aRhoSlope: { ins: 0.24, dnk: 0.45, ft: 0.18, fg: 0.25, tp: 0.14, oiq: 0.14, diq: 0.22, drb: 0.22, pss: 0.14, reb: 0.18 },
 		aTauMult38: 1.22, aLearn38Mult: 0.48,
+	}),
+	V3_bal1: makePXKernel({
+		yPhysBoost: { endu: 0.14, stre: 0.04 }, yPhysWeights: [0, 0.0, 0.35, 0.85, 1.0, 0.5, 0],
+		yEtaBoost: 0.07, yEtaWeights: [0, 0.15, 0.85, 1.0, 0.5, 0],
+		yIqBoost: 0.18, yIqWeights: [0, 0.2, 0.8, 1.0, 0.4, 0], ySkillA: 0.0,
+		ySigMult: 1.32, ySigWeights: [0, 0.35, 1.0, 0.9, 0.4, 0], rectScaleFrac: 0.98, iqHi: 1.65, yLcapStart: 24, yLcapMult: 1.18,
+		ovrRelief: 0.94, reliefFloor: true, reliefStart: 56, reliefSpan: 6,
+		mStart: 25, mPhysStart: 29, mPhysRel: true, mPhysRelFloor: 0.35, mTauRel: true, mTauRelFloor: 0.15,
+		mTpExempt: true, mRhoFloor: 0.34, mIqRhoFloor: 0.08,
+		mRhoShift: { ins: 0.72, dnk: 0.78, ft: 0.56, fg: 0.64, tp: 0.12, oiq: 0.26, diq: 0.36, drb: 0.75, pss: 0.72, reb: 0.64 },
+		mTauMult: 2.25, mPhysShift: { stre: -0.18, spd: -0.4, jmp: -0.4, endu: -0.28 }, mPhysSdMult: 1.38,
+		bStart: 31, tpExempt: true, bRamp: 2,
+		bRhoFloor: { ins: 0.12, dnk: 0.24, ft: 0.16, fg: 0.22, tp: 0.02, oiq: 0.02, diq: 0.1, drb: 0.14, pss: 0.12, reb: 0.1 },
+		bRhoShift: { ins: 0.06, dnk: 0.12, ft: 0.08, fg: 0.1, tp: 0.02, oiq: 0.02, diq: 0.06, drb: 0.07, pss: 0.05, reb: 0.05 },
+		bPhysShift: { stre: -0.30, spd: -0.78, jmp: -0.78, endu: -0.62 },
+		bPhysRamp: { stre: 0.08, spd: 0.2, jmp: 0.2, endu: 0.16 }, bRampCap: 6,
+		bPhysCorr: 0.78, bPhysSdMult: 1.38, bPhysDCorr: 0.56, bPhysLink: PL_PHYS, bTauMult: 1.25,
+		aPhysSlope: { stre: 1.05, spd: 2.35, jmp: 2.25, endu: 1.95 }, aPhysCap: 10, aPhysSdMult: 1.35,
+		aRhoFloor38: 0.22, aRhoSlope: { ins: 0.24, dnk: 0.45, ft: 0.16, fg: 0.22, tp: 0.12, oiq: 0.14, diq: 0.22, drb: 0.22, pss: 0.14, reb: 0.18 },
+		aRhoCap: 8, aTauMult38: 1.22, aLearn38Mult: 0.48,
+	}),
+	V3_bal2: makePXKernel({
+		yPhysBoost: { endu: 0.18, stre: 0.05 }, yPhysWeights: [0, 0.0, 0.4, 0.9, 1.0, 0.5, 0],
+		yEtaBoost: 0.09, yEtaWeights: [0, 0.2, 0.9, 1.0, 0.5, 0],
+		yIqBoost: 0.24, yIqWeights: [0, 0.25, 0.85, 1.0, 0.4, 0], ySkillA: 0.0,
+		ySigMult: 1.40, ySigWeights: [0, 0.4, 1.0, 0.9, 0.4, 0], rectScaleFrac: 0.96, iqHi: 1.75, yLcapStart: 24, yLcapMult: 1.22,
+		ovrRelief: 0.94, reliefFloor: true, reliefStart: 56, reliefSpan: 6,
+		mStart: 25, mPhysStart: 29, mPhysRel: true, mPhysRelFloor: 0.35, mTauRel: true, mTauRelFloor: 0.15,
+		mTpExempt: true, mRhoFloor: 0.34, mIqRhoFloor: 0.08,
+		mRhoShift: { ins: 0.72, dnk: 0.78, ft: 0.56, fg: 0.64, tp: 0.12, oiq: 0.26, diq: 0.36, drb: 0.75, pss: 0.72, reb: 0.64 },
+		mTauMult: 2.15, mPhysShift: { stre: -0.16, spd: -0.36, jmp: -0.36, endu: -0.26 }, mPhysSdMult: 1.35,
+		bStart: 31, tpExempt: true, bRamp: 2,
+		bRhoFloor: { ins: 0.12, dnk: 0.24, ft: 0.16, fg: 0.22, tp: 0.02, oiq: 0.02, diq: 0.1, drb: 0.14, pss: 0.12, reb: 0.1 },
+		bRhoShift: { ins: 0.06, dnk: 0.12, ft: 0.08, fg: 0.1, tp: 0.02, oiq: 0.02, diq: 0.06, drb: 0.07, pss: 0.05, reb: 0.05 },
+		bPhysShift: { stre: -0.28, spd: -0.74, jmp: -0.74, endu: -0.58 },
+		bPhysRamp: { stre: 0.08, spd: 0.2, jmp: 0.2, endu: 0.16 }, bRampCap: 6,
+		bPhysCorr: 0.78, bPhysSdMult: 1.38, bPhysDCorr: 0.56, bPhysLink: PL_PHYS, bTauMult: 1.25,
+		aPhysSlope: { stre: 1.05, spd: 2.35, jmp: 2.25, endu: 1.95 }, aPhysCap: 10, aPhysSdMult: 1.35,
+		aRhoFloor38: 0.22, aRhoSlope: { ins: 0.24, dnk: 0.45, ft: 0.16, fg: 0.22, tp: 0.12, oiq: 0.14, diq: 0.22, drb: 0.22, pss: 0.14, reb: 0.18 },
+		aRhoCap: 8, aTauMult38: 1.22, aLearn38Mult: 0.48,
+	}),
+	V3_bal3: makePXKernel({
+		yPhysBoost: { endu: 0.12, stre: 0.04 }, yPhysWeights: [0, 0.0, 0.25, 0.8, 1.0, 0.5, 0],
+		yEtaBoost: 0.06, yEtaWeights: [0, 0.0, 0.8, 1.0, 0.5, 0],
+		yIqBoost: 0.16, yIqWeights: [0, 0.0, 0.8, 1.0, 0.4, 0], ySkillA: 0.0,
+		ySigMult: 1.28, ySigWeights: [0, 0.25, 1.0, 0.9, 0.4, 0], rectScaleFrac: 1.0, iqHi: 1.6, yLcapStart: 24, yLcapMult: 1.15,
+		ovrRelief: 0.94, reliefFloor: true, reliefStart: 56, reliefSpan: 6,
+		mStart: 25, mPhysStart: 29, mPhysRel: true, mPhysRelFloor: 0.35, mTauRel: true, mTauRelFloor: 0.15,
+		mTpExempt: true, mRhoFloor: 0.34, mIqRhoFloor: 0.08,
+		mRhoShift: { ins: 0.68, dnk: 0.72, ft: 0.54, fg: 0.6, tp: 0.1, oiq: 0.24, diq: 0.34, drb: 0.7, pss: 0.68, reb: 0.6 },
+		mTauMult: 2.1, mPhysShift: { stre: -0.16, spd: -0.36, jmp: -0.36, endu: -0.25 }, mPhysSdMult: 1.35,
+		bStart: 31, tpExempt: true, bRamp: 2,
+		bRhoFloor: { ins: 0.12, dnk: 0.24, ft: 0.16, fg: 0.22, tp: 0.02, oiq: 0.02, diq: 0.1, drb: 0.14, pss: 0.12, reb: 0.1 },
+		bRhoShift: { ins: 0.06, dnk: 0.12, ft: 0.08, fg: 0.1, tp: 0.02, oiq: 0.02, diq: 0.06, drb: 0.07, pss: 0.05, reb: 0.05 },
+		bPhysShift: { stre: -0.30, spd: -0.78, jmp: -0.78, endu: -0.62 },
+		bPhysRamp: { stre: 0.08, spd: 0.2, jmp: 0.2, endu: 0.16 }, bRampCap: 6,
+		bPhysCorr: 0.78, bPhysSdMult: 1.38, bPhysDCorr: 0.56, bPhysLink: PL_PHYS, bTauMult: 1.25,
+		aPhysSlope: { stre: 1.05, spd: 2.35, jmp: 2.25, endu: 1.95 }, aPhysCap: 10, aPhysSdMult: 1.35,
+		aRhoFloor38: 0.22, aRhoSlope: { ins: 0.24, dnk: 0.45, ft: 0.16, fg: 0.22, tp: 0.12, oiq: 0.14, diq: 0.22, drb: 0.22, pss: 0.14, reb: 0.18 },
+		aRhoCap: 8, aTauMult38: 1.22, aLearn38Mult: 0.48,
+	}),
+	V3_gold1: makePXKernel({
+		yPhysBoost: { endu: 0.14, stre: 0.04 }, yPhysWeights: [0, 0.0, 0.35, 0.85, 1.0, 0.5, 0],
+		yEtaBoost: 0.08, yEtaWeights: [0, 0.15, 0.85, 1.0, 0.5, 0],
+		yIqBoost: 0.20, yIqWeights: [0, 0.2, 0.85, 1.0, 0.4, 0], ySkillA: 0.0,
+		ySigMult: 1.36, ySigWeights: [0, 0.3, 1.0, 0.9, 0.4, 0], rectScaleFrac: 0.97, iqHi: 1.72, yLcapStart: 24, yLcapMult: 1.20,
+		ovrRelief: 0.95, reliefFloor: true, reliefStart: 56, reliefSpan: 6,
+		mStart: 25, mPhysStart: 29, mPhysRel: true, mPhysRelFloor: 0.35, mTauRel: true, mTauRelFloor: 0.15,
+		mTpExempt: true, mRhoFloor: 0.34, mIqRhoFloor: 0.08,
+		mRhoShift: { ins: 0.68, dnk: 0.72, ft: 0.52, fg: 0.60, tp: 0.11, oiq: 0.24, diq: 0.34, drb: 0.70, pss: 0.68, reb: 0.60 },
+		mTauMult: 2.0, mPhysShift: { stre: -0.15, spd: -0.34, jmp: -0.34, endu: -0.24 }, mPhysSdMult: 1.32,
+		bStart: 31, tpExempt: true, bRamp: 2,
+		bRhoFloor: { ins: 0.12, dnk: 0.24, ft: 0.16, fg: 0.22, tp: 0.02, oiq: 0.02, diq: 0.1, drb: 0.14, pss: 0.12, reb: 0.1 },
+		bRhoShift: { ins: 0.06, dnk: 0.12, ft: 0.08, fg: 0.1, tp: 0.02, oiq: 0.02, diq: 0.06, drb: 0.07, pss: 0.05, reb: 0.05 },
+		bPhysShift: { stre: -0.28, spd: -0.74, jmp: -0.74, endu: -0.58 },
+		bPhysRamp: { stre: 0.08, spd: 0.2, jmp: 0.2, endu: 0.16 }, bRampCap: 6,
+		bPhysCorr: 0.78, bPhysSdMult: 1.38, bPhysDCorr: 0.56, bPhysLink: PL_PHYS, bTauMult: 1.25,
+		aPhysSlope: { stre: 1.05, spd: 2.35, jmp: 2.25, endu: 1.95 }, aPhysCap: 10, aPhysSdMult: 1.35,
+		aRhoFloor38: 0.22, aRhoSlope: { ins: 0.24, dnk: 0.45, ft: 0.16, fg: 0.22, tp: 0.12, oiq: 0.14, diq: 0.22, drb: 0.22, pss: 0.14, reb: 0.18 },
+		aRhoCap: 8, aTauMult38: 1.22, aLearn38Mult: 0.48,
+	}),
+	V3_gold2: makePXKernel({
+		yPhysBoost: { endu: 0.16, stre: 0.04 }, yPhysWeights: [0, 0.0, 0.35, 0.85, 1.0, 0.5, 0],
+		yEtaBoost: 0.09, yEtaWeights: [0, 0.2, 0.85, 1.0, 0.5, 0],
+		yIqBoost: 0.22, yIqWeights: [0, 0.2, 0.85, 1.0, 0.4, 0], ySkillA: 0.0,
+		ySigMult: 1.38, ySigWeights: [0, 0.35, 1.0, 0.9, 0.4, 0], rectScaleFrac: 0.96, iqHi: 1.75, yLcapStart: 24, yLcapMult: 1.22,
+		ovrRelief: 0.95, reliefFloor: true, reliefStart: 56, reliefSpan: 6,
+		mStart: 25, mPhysStart: 29, mPhysRel: true, mPhysRelFloor: 0.35, mTauRel: true, mTauRelFloor: 0.15,
+		mTpExempt: true, mRhoFloor: 0.36, mIqRhoFloor: 0.09,
+		mRhoShift: { ins: 0.72, dnk: 0.76, ft: 0.56, fg: 0.64, tp: 0.12, oiq: 0.26, diq: 0.36, drb: 0.74, pss: 0.72, reb: 0.64 },
+		mTauMult: 2.05, mPhysShift: { stre: -0.15, spd: -0.34, jmp: -0.34, endu: -0.24 }, mPhysSdMult: 1.32,
+		bStart: 31, tpExempt: true, bRamp: 2,
+		bRhoFloor: { ins: 0.12, dnk: 0.24, ft: 0.16, fg: 0.22, tp: 0.02, oiq: 0.02, diq: 0.1, drb: 0.14, pss: 0.12, reb: 0.1 },
+		bRhoShift: { ins: 0.06, dnk: 0.12, ft: 0.08, fg: 0.1, tp: 0.02, oiq: 0.02, diq: 0.06, drb: 0.07, pss: 0.05, reb: 0.05 },
+		bPhysShift: { stre: -0.28, spd: -0.74, jmp: -0.74, endu: -0.58 },
+		bPhysRamp: { stre: 0.08, spd: 0.2, jmp: 0.2, endu: 0.16 }, bRampCap: 6,
+		bPhysCorr: 0.78, bPhysSdMult: 1.38, bPhysDCorr: 0.56, bPhysLink: PL_PHYS, bTauMult: 1.25,
+		aPhysSlope: { stre: 1.05, spd: 2.35, jmp: 2.25, endu: 1.95 }, aPhysCap: 10, aPhysSdMult: 1.35,
+		aRhoFloor38: 0.22, aRhoSlope: { ins: 0.24, dnk: 0.45, ft: 0.16, fg: 0.22, tp: 0.12, oiq: 0.14, diq: 0.22, drb: 0.22, pss: 0.14, reb: 0.18 },
+		aRhoCap: 8, aTauMult38: 1.22, aLearn38Mult: 0.48,
 	}),
 };
 
@@ -360,6 +589,8 @@ function simLeague(cellName, devFn, seedNum) {
 	let sd26_s = 0, sd26_s2 = 0, sd26_n = 0, c2_n = 0, c2_6 = 0, c2_8 = 0;
 	let l_had50 = 0, l_ge8 = 0, pkSum = 0, pkN = 0, st27_n = 0, st27_ok = 0, spd38_s = 0, spd38_n = 0;
 	let d1v = [], d3v = [], fg33s = 0, fg33n = 0, reb33s = 0, oiq33s = 0, spd33s = 0;
+	const aD1 = {}, aN = {};
+	for (let a = 22; a <= 32; a++) { aD1[a] = 0; aN[a] = 0; }
 	for (const p of players) {
 		const hs = p.hist;
 		if (p.draftYear >= st + 1 && p.draftYear <= st + 8 && p.maxOvr >= 52) {
@@ -381,6 +612,7 @@ function simLeague(cellName, devFn, seedNum) {
 				if (sy >= 5 && sy <= 18 && h.age >= 25 && h.age <= 29 && h.ovr >= 50 && h.ovr <= 59) {
 					s25_n++; if (h1.ovr >= 60) s25_up60++; else if (h1.ovr <= 49) s25_dn49++; else s25_stay++;
 				}
+				if (sy >= 5 && h.age >= 22 && h.age <= 32 && h.ovr >= 25) { aN[h.age]++; aD1[h.age] += h1.ovr - h.ovr; }
 				if (h.age >= 38 && h.ovr >= 52) { spd38_s += h.spd; spd38_n++; }
 			}
 			if (i + 2 < hs.length && hs[i + 2].season === h.season + 2 && h.season - st >= 1 && h.age >= 27 && h.age <= 33 && h.ovr >= 62) {
@@ -414,6 +646,7 @@ function simLeague(cellName, devFn, seedNum) {
 		vr3: vr(d3v) / (3 * vr(d1v)),
 		d33_fg: fg33n ? fg33s / fg33n : 0, d33_reb: fg33n ? reb33s / fg33n : 0,
 		d33_oiq: fg33n ? oiq33s / fg33n : 0, d33_spd: fg33n ? spd33s / fg33n : 0,
+		...Object.fromEntries(Object.keys(aD1).map((a) => [`d_${a}`, aD1[a] / Math.max(1, aN[a])])),
 	};
 }
 
@@ -421,11 +654,17 @@ const cells = ["real_2026_37", "real_2026_73", "rand_2026_37"];
 const hdr = "arm        | n50  25-30 | n60  lt60 | n70 lt70 | u28 33+ | 38p spd38 | b60  g60 | y21  y22 m3 | sd26 c6   c8   | st25  up60  dn49 | ge8y pkAge st27 vr3 | 33-36(spd/fg/reb/oiq)";
 console.log(hdr);
 console.log("-".repeat(hdr.length));
+const ageRows = [];
 for (const [name, fn] of Object.entries(ARMS)) {
 	const res = cells.map((c, idx) => simLeague(c, fn, 1000 + idx * 77));
 	const m = {};
 	for (const k of Object.keys(res[0])) m[k] = res.reduce((s, r) => s + r[k], 0) / res.length;
+	ageRows.push({ name, m });
 	console.log(
 		`${name.padEnd(10)} | ${m.n50.toFixed(0).padStart(3)} ${m.n50_25_30.toFixed(0).padStart(6)} | ${m.n60.toFixed(1).padStart(4)} ${m.late60.toFixed(1).padStart(4)} | ${m.n70.toFixed(1).padStart(3)} ${m.late70.toFixed(1).padStart(4)} | ${m.n60_u28.toFixed(1).padStart(4)} ${m.n60_33p.toFixed(1).padStart(3)} | ${m.n38p_52.toFixed(1).padStart(3)} ${m.spd38.toFixed(1).padStart(5)} | ${m.b60.toFixed(1).padStart(4)} ${m.g60.toFixed(1).padStart(4)} | ${m.y21_d1.toFixed(2)} ${m.y22_d1.toFixed(2)} ${m.y22_m3.toFixed(2)} | ${m.sd26.toFixed(2)} ${m.c2_6.toFixed(2)} ${m.c2_8.toFixed(3)} | ${m.s25_stay.toFixed(3)} ${m.s25_up60.toFixed(3)} ${m.s25_dn49.toFixed(3)} | ${m.l_ge8.toFixed(2)} ${m.pk_age.toFixed(2)} ${m.st27_ok.toFixed(2)} ${m.vr3.toFixed(2)} | ${m.d33_spd.toFixed(1)}/${m.d33_fg.toFixed(1)}/${m.d33_reb.toFixed(1)}/${m.d33_oiq.toFixed(1)}`,
 	);
+}
+console.log("\nAge-by-age d1 (22..32):");
+for (const { name, m } of ageRows) {
+	console.log(`${name.padEnd(10)}: ` + [22,23,24,25,26,27,28,29,30,31,32].map((a) => `${a}:${m[`d_${a}`].toFixed(2)}`).join(" "));
 }
