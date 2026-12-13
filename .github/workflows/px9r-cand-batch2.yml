@@ -1,0 +1,87 @@
+name: "PX9r Candidate R&D Batch 2 (Refined A+B, Stage C, Holdout & FD Multi-Seed)"
+
+on:
+  push:
+    branches: [research/px9r-cand-20261213]
+    paths:
+      - .github/workflows/px9r-cand-batch2.yml
+      - analysis/player-aging-calibration/cloud/px9r_cand/**
+      - analysis/player-aging-calibration/cloud/px9r_diag/**
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  HUSKY: "0"
+  PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+
+jobs:
+  cand2:
+    if: ${{ github.event.repository.private == false }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        include:
+          # 1. Holdout real 2011 (20y, seed 201137)
+          - { arm: PX9r_MAIN, mode: real, start: 2011, seed: 201137, years: 20 }
+          - { arm: OLD_MAIN, mode: real, start: 2011, seed: 201137, years: 20 }
+          - { arm: AB_S3, mode: real, start: 2011, seed: 201137, years: 20 }
+          - { arm: AB_P2, mode: real, start: 2011, seed: 201137, years: 20 }
+          - { arm: ABC_26_bal, mode: real, start: 2011, seed: 201137, years: 20 }
+          # 2. Holdout Fantasy Draft 2018 (10y, seed 201873)
+          - { arm: PX9r_MAIN, mode: fd, start: 2018, seed: 201873, years: 10 }
+          - { arm: OLD_MAIN, mode: fd, start: 2018, seed: 201873, years: 10 }
+          - { arm: AB_S3, mode: fd, start: 2018, seed: 201873, years: 10 }
+          - { arm: AB_P2, mode: fd, start: 2018, seed: 201873, years: 10 }
+          - { arm: ABC_26_bal, mode: fd, start: 2018, seed: 201873, years: 10 }
+          # 3. real 2026 paired (seed 202637, PX9r_MAIN & OLD_MAIN already in Phase 1)
+          - { arm: AB_S3, mode: real, start: 2026, seed: 202637, years: 20 }
+          - { arm: AB_P2, mode: real, start: 2026, seed: 202637, years: 20 }
+          - { arm: ABC_26_bal, mode: real, start: 2026, seed: 202637, years: 20 }
+          # 4. real 2026 independent holdout seed (seed 202673)
+          - { arm: PX9r_MAIN, mode: real, start: 2026, seed: 202673, years: 20 }
+          - { arm: AB_S3, mode: real, start: 2026, seed: 202673, years: 20 }
+          - { arm: AB_P2, mode: real, start: 2026, seed: 202673, years: 20 }
+          - { arm: ABC_26_bal, mode: real, start: 2026, seed: 202673, years: 20 }
+          # 5. random 2026 paired (seed 37, PX9r_MAIN & OLD_MAIN already in Phase 1)
+          - { arm: AB_S3, mode: random, start: 2026, seed: 37, years: 20 }
+          - { arm: AB_P2, mode: random, start: 2026, seed: 37, years: 20 }
+          - { arm: ABC_26_bal, mode: random, start: 2026, seed: 37, years: 20 }
+    env:
+      DIAG_ARM: ${{ matrix.arm }}
+      DIAG_MODE: ${{ matrix.mode }}
+      DIAG_START: ${{ matrix.start }}
+      DIAG_SEED: ${{ matrix.seed }}
+      DIAG_YEARS: ${{ matrix.years }}
+      DIAG_OUT: ${{ github.workspace }}/cand-result
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.33.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24.14.0"
+      - run: |
+          pnpm install --frozen-lockfile
+          node --run pre-test
+      - name: Apply candidate patch
+        run: node analysis/player-aging-calibration/cloud/px9r_cand/patch_cand.mjs "$DIAG_ARM"
+      - name: Run simulation
+        run: |
+          set -euo pipefail
+          mkdir -p "$DIAG_OUT"
+          node --expose-gc node_modules/vitest/vitest.mjs run --project basketball --maxWorkers=1 --no-file-parallelism \
+            analysis/player-aging-calibration/cloud/px9r_diag/diag.test.ts 2>&1 | tee "$DIAG_OUT/vitest.log"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cand2__${{ matrix.mode }}__${{ matrix.arm }}__${{ matrix.start }}__${{ matrix.seed }}
+          path: cand-result
+          retention-days: 30

@@ -129,10 +129,10 @@ async function openLeague(mode: string, start: number, lid: number) {
 				"version",
 			]),
 			lid,
-			name: `Diag Real ${start}`,
+			name: `Diag ${mode === "fd" ? "FD" : "Real"} ${start}`,
 			setLeagueCreationStatus: () => {},
 			settings,
-			shuffleRosters: false,
+			shuffleRosters: mode === "fd",
 			startingSeasonFromInput: undefined,
 			teamsFromInput: helpers.addPopRank(input.teams),
 			tid: 0,
@@ -301,7 +301,7 @@ test.runIf(Boolean(process.env.DIAG_OUT))(
 		const start = Number(process.env.DIAG_START);
 		const seed = Number(process.env.DIAG_SEED);
 		const years = Number(process.env.DIAG_YEARS ?? 0);
-		expect(["real", "random"].includes(mode)).toBe(true);
+		expect(["real", "random", "fd"].includes(mode)).toBe(true);
 		expect([0, 10, 20].includes(years)).toBe(true);
 		if (years > 0) {
 			expect(process.platform === "linux" && process.env.GITHUB_ACTIONS === "true").toBe(true);

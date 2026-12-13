@@ -1,12 +1,6 @@
 name: "PX9r Candidate R&D Batch 1 (Stage A, Stage B, and A+B)"
 
 on:
-  push:
-    branches: [research/px9r-cand-20261213]
-    paths:
-      - .github/workflows/px9r-cand-batch1.yml
-      - analysis/player-aging-calibration/cloud/px9r_cand/**
-      - analysis/player-aging-calibration/cloud/px9r_diag/**
   workflow_dispatch:
 
 permissions:

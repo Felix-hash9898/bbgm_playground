@@ -3,11 +3,27 @@ import { readFileSync, writeFileSync } from "node:fs";
 const arm = process.argv[2];
 if (!arm) throw new Error("Usage: patch_cand.mjs <ARM>");
 
+const devSeasonPath = "src/worker/core/player/developSeason.ts";
 const px9rPath = "src/worker/core/player/developSeasonPX9r.basketball.ts";
+
+if (arm === "PX9r_MAIN") {
+	console.log("PX9r_MAIN: baseline, no edits applied");
+	process.exit(0);
+}
+
+if (arm === "OLD_MAIN") {
+	let ds = readFileSync(devSeasonPath, "utf8");
+	const target = "(preDraft ? developSeasonBasketball : developSeasonPX9r)";
+	if (!ds.includes(target)) throw new Error("Target not found in developSeason.ts");
+	ds = ds.replace(target, "developSeasonBasketball");
+	writeFileSync(devSeasonPath, ds);
+	console.log("Applied candidate patch: OLD_MAIN");
+	process.exit(0);
+}
 
 const PL_ARCH = {
 	ins: 0.22,
-	dnk: 0.32,
+	dnk: 0.34,
 	ft: 0.04,
 	fg: 0.18,
 	tp: 0.04,
@@ -16,6 +32,19 @@ const PL_ARCH = {
 	drb: 0.18,
 	pss: 0.12,
 	reb: 0.22,
+};
+
+const PS_VEC = {
+	ins: 0.35,
+	dnk: 0.45,
+	ft: 0.05,
+	fg: 0.28,
+	tp: 0.05,
+	oiq: 0.15,
+	diq: 0.3,
+	drb: 0.25,
+	pss: 0.18,
+	reb: 0.3,
 };
 
 const scaleVec = (obj, k) =>
@@ -27,28 +56,38 @@ const A_WITH_B = {
 	aPhysSdMult: 1.2,
 	aRhoFloor38: 0.15,
 	aRhoSlope: {
-		ins: 0.25,
-		dnk: 0.35,
-		ft: 0.1,
-		fg: 0.2,
-		tp: 0.1,
-		oiq: 0.18,
-		diq: 0.25,
-		drb: 0.25,
-		pss: 0.18,
-		reb: 0.2,
+		ins: 0.25, dnk: 0.35, ft: 0.1, fg: 0.2, tp: 0.1, oiq: 0.18, diq: 0.25, drb: 0.25, pss: 0.18, reb: 0.2,
 	},
 	aRhoCap: 8,
 	aTauMult38: 1.15,
 	aLearn38Mult: 0.65,
 };
 
-const ZERO_PHYS = { stre: 0, spd: 0, jmp: 0, endu: 0 };
-const ZERO_SKILL = {
-	ins: 0, dnk: 0, ft: 0, fg: 0, tp: 0, oiq: 0, diq: 0, drb: 0, pss: 0, reb: 0,
+const A_REF = {
+	aPhysSlope: { stre: 0.55, spd: 1.15, jmp: 1.05, endu: 1.05 },
+	aPhysCap: 8,
+	aPhysSdMult: 1.25,
+	aRhoFloor38: 0.15,
+	aRhoSlope: {
+		ins: 0.3, dnk: 0.4, ft: 0.12, fg: 0.25, tp: 0.12, oiq: 0.2, diq: 0.28, drb: 0.28, pss: 0.2, reb: 0.24,
+	},
+	aRhoCap: 8,
+	aTauMult38: 1.15,
+	aLearn38Mult: 0.6,
 };
 
 const DEFAULTS = {
+	cStart: 99,
+	cPhysShift: null,
+	cPhysSdMult: 1,
+	cPhysCorr: 0,
+	cPhysDCorr: 0,
+	cSigmaMult: 1,
+	cAShift: 0,
+	cRhoFloor: null,
+	cRhoShift: 0,
+	cTauMult: 1,
+	cPhysLinkScalar: 0,
 	bStart: 30,
 	bPhysShift: null,
 	bPhysSdMult: 1,
@@ -61,6 +100,7 @@ const DEFAULTS = {
 	persistAr: 0,
 	persistPhys: 0,
 	persistDCorr: 0,
+	persistSkillVec: null,
 	aPhysSlope: null,
 	aPhysCap: 8,
 	aPhysSdMult: 1,
@@ -71,8 +111,21 @@ const DEFAULTS = {
 	aLearn38Mult: 1,
 };
 
+const AB_S3_CFG = {
+	...DEFAULTS,
+	...A_REF,
+	bStart: 30,
+	bRhoFloor: 0.05,
+	bRhoShift: 0.2,
+	bPhysShift: { stre: -0.14, spd: -0.36, jmp: -0.3, endu: -0.32 },
+	bPhysCorr: 0.75,
+	bPhysSdMult: 1.35,
+	bPhysDCorr: 0.68,
+	bPhysLink: PL_ARCH,
+	bTauMult: 1.42,
+};
+
 const ARMS = {
-	PX9r_MAIN: null,
 	A1_phys: {
 		...DEFAULTS,
 		aPhysSlope: { stre: 0.8, spd: 1.6, jmp: 1.5, endu: 1.5 },
@@ -111,7 +164,7 @@ const ARMS = {
 		bPhysCorr: 0.75,
 		bPhysSdMult: 1.35,
 		bPhysDCorr: 0.68,
-		bPhysLink: PL_ARCH,
+		bPhysLink: scaleVec(PL_ARCH, 0.95),
 		bTauMult: 1.42,
 	},
 	AB_S1: {
@@ -124,7 +177,7 @@ const ARMS = {
 		bPhysCorr: 0.72,
 		bPhysSdMult: 1.3,
 		bPhysDCorr: 0.65,
-		bPhysLink: scaleVec(PL_ARCH, 0.85),
+		bPhysLink: scaleVec(PL_ARCH, 0.8),
 		bTauMult: 1.32,
 	},
 	AB_S2: {
@@ -137,7 +190,7 @@ const ARMS = {
 		bPhysCorr: 0.75,
 		bPhysSdMult: 1.35,
 		bPhysDCorr: 0.68,
-		bPhysLink: PL_ARCH,
+		bPhysLink: scaleVec(PL_ARCH, 0.95),
 		bTauMult: 1.42,
 	},
 	AB_P1: {
@@ -150,28 +203,58 @@ const ARMS = {
 		bPhysCorr: 0.75,
 		bPhysSdMult: 1.32,
 		bPhysDCorr: 0.55,
-		bPhysLink: scaleVec(PL_ARCH, 0.85),
+		bPhysLink: scaleVec(PL_ARCH, 0.8),
 		bTauMult: 1.32,
 		persistAr: 0.78,
 		persistPhys: 0.8,
 		persistDCorr: 0.58,
 	},
+	AB_S3: AB_S3_CFG,
+	AB_P2: {
+		...DEFAULTS,
+		...A_REF,
+		bStart: 31,
+		bRhoFloor: 0.03,
+		bRhoShift: 0.14,
+		bPhysShift: { stre: -0.1, spd: -0.26, jmp: -0.22, endu: -0.24 },
+		bPhysCorr: 0.75,
+		bPhysSdMult: 1.32,
+		bPhysDCorr: 0.65,
+		bPhysLink: scaleVec(PL_ARCH, 0.85),
+		bTauMult: 1.32,
+		persistAr: 0.78,
+		persistPhys: 0.85,
+		persistDCorr: 0,
+		persistSkillVec: PS_VEC,
+	},
+	ABC_26_bal: {
+		...AB_S3_CFG,
+		cStart: 26,
+		cPhysShift: { stre: -0.35, spd: -0.25, jmp: -0.18, endu: -0.28 },
+		cPhysSdMult: 1.4,
+		cPhysCorr: 0.65,
+		cPhysDCorr: 0.55,
+		cSigmaMult: 1.12,
+		cAShift: -1,
+		cRhoFloor: -0.1,
+		cRhoShift: 0.2,
+		cTauMult: 1.5,
+		cPhysLinkScalar: 0.12,
+	},
 };
 
 if (!(arm in ARMS)) throw new Error(`Unknown candidate arm: ${arm}`);
 const cfg = ARMS[arm];
-if (!cfg) {
-	console.log(`${arm}: baseline, no edits applied`);
-	process.exit(0);
-}
 
 let s = readFileSync(px9rPath, "utf8");
 const cfgLiteral = JSON.stringify(cfg, null, "\t");
 
-const tLoop = "for (const key of PHYS_KEYS) {\n\t\tlet m = interp(age, P.phys[key]!.mean);\n\t\tm *= 1 + (m > 0 ? 1 : -1) * ce;\n\t\tconst x =\n\t\t\tratings[key] +\n\t\t\tm +\n\t\t\tinterp(age, P.phys[key]!.sd) * clip3(random.realGauss(0, 1));\n\t\tratings[key] = limitRating(Math.floor(x + Math.random()));\n\t}";
+const tLoop =
+	"for (const key of PHYS_KEYS) {\n\t\tlet m = interp(age, P.phys[key]!.mean);\n\t\tm *= 1 + (m > 0 ? 1 : -1) * ce;\n\t\tconst x =\n\t\t\tratings[key] +\n\t\t\tm +\n\t\t\tinterp(age, P.phys[key]!.sd) * clip3(random.realGauss(0, 1));\n\t\tratings[key] = limitRating(Math.floor(x + Math.random()));\n\t}";
 if (!s.includes(tLoop)) throw new Error("PHYS_KEYS loop target not found");
 
 const rLoop = `const CAND_CFG = ${cfgLiteral} as const;
+	const inC = age >= CAND_CFG.cStart && age <= 29;
 	const inB = age >= CAND_CFG.bStart;
 	const inA = age >= 38;
 	let fPos = 0;
@@ -186,13 +269,19 @@ const rLoop = `const CAND_CFG = ${cfgLiteral} as const;
 		ratings.agingFrailty = f;
 		fPos = Math.max(0, f);
 	}
-	const zPhysComm =
-		inB && (CAND_CFG.bPhysCorr > 0 || CAND_CFG.bPhysDCorr > 0)
-			? clip3(random.realGauss(0, 1))
-			: 0;
+	const needComm =
+		(inB && (CAND_CFG.bPhysCorr > 0 || CAND_CFG.bPhysDCorr > 0)) ||
+		(inC && (CAND_CFG.cPhysCorr > 0 || CAND_CFG.cPhysDCorr > 0));
+	const zPhysComm = needComm ? clip3(random.realGauss(0, 1)) : 0;
 	for (const key of PHYS_KEYS) {
 		let m = interp(age, P.phys[key]!.mean);
 		let sd = interp(age, P.phys[key]!.sd);
+		if (inC) {
+			if (CAND_CFG.cPhysShift) {
+				m += (CAND_CFG.cPhysShift as Record<string, number>)[key] ?? 0;
+			}
+			sd *= CAND_CFG.cPhysSdMult;
+		}
 		if (inB) {
 			if (CAND_CFG.bPhysShift) {
 				m += (CAND_CFG.bPhysShift as Record<string, number>)[key] ?? 0;
@@ -211,7 +300,11 @@ const rLoop = `const CAND_CFG = ${cfgLiteral} as const;
 		}
 		m *= 1 + (m > 0 ? 1 : -1) * ce;
 		let z = clip3(random.realGauss(0, 1));
-		if (inB && CAND_CFG.bPhysCorr > 0) {
+		if (inC && CAND_CFG.cPhysCorr > 0) {
+			z =
+				CAND_CFG.cPhysCorr * zPhysComm +
+				Math.sqrt(1 - CAND_CFG.cPhysCorr * CAND_CFG.cPhysCorr) * z;
+		} else if (inB && CAND_CFG.bPhysCorr > 0) {
 			z =
 				CAND_CFG.bPhysCorr * zPhysComm +
 				Math.sqrt(1 - CAND_CFG.bPhysCorr * CAND_CFG.bPhysCorr) * z;
@@ -219,12 +312,16 @@ const rLoop = `const CAND_CFG = ${cfgLiteral} as const;
 		const x = ratings[key] + m + sd * z;
 		ratings[key] = limitRating(Math.floor(x + Math.random()));
 	}`;
-
 s = s.replace(tLoop, rLoop);
 
 const tD = "const d = clip3(random.realGauss(0, 1));";
 if (!s.includes(tD)) throw new Error("d target not found");
 const rD = `let d = clip3(random.realGauss(0, 1));
+	if (inC && CAND_CFG.cPhysDCorr > 0) {
+		d =
+			-CAND_CFG.cPhysDCorr * zPhysComm +
+			Math.sqrt(1 - CAND_CFG.cPhysDCorr * CAND_CFG.cPhysDCorr) * d;
+	}
 	if (inB && CAND_CFG.bPhysDCorr > 0) {
 		d =
 			-CAND_CFG.bPhysDCorr * zPhysComm +
@@ -236,6 +333,15 @@ const rD = `let d = clip3(random.realGauss(0, 1));
 			Math.sqrt(1 - CAND_CFG.persistDCorr * CAND_CFG.persistDCorr) * d;
 	}`;
 s = s.replace(tD, rD);
+
+const tLPre =
+	"interp(age, P.a[key]!) +\n\t\t\t\t\tsh +\n\t\t\t\t\t(P.found_steady ? 0 : shF) +\n\t\t\t\t\tinterp(age, P.sigma[key]!) * e,";
+if (!s.includes(tLPre)) throw new Error("L pre-tanh target not found");
+const rLPre = `(interp(age, P.a[key]!) + (inC ? CAND_CFG.cAShift : 0)) +
+					sh +
+					(P.found_steady ? 0 : shF) +
+					(interp(age, P.sigma[key]!) * (inC ? CAND_CFG.cSigmaMult : 1)) * e,`;
+s = s.replace(tLPre, rLPre);
 
 const tL = "L = cap * Math.tanh(L / cap);";
 if (!s.includes(tL)) throw new Error("L target not found");
@@ -250,6 +356,13 @@ const tR =
 if (!s.includes(tR)) throw new Error("R target not found");
 const rR = `let rhoVal = interp(age, P.rho[key]!);
 		let tauVal = interp(age, P.tau[key]!);
+		if (inC) {
+			rhoVal += CAND_CFG.cRhoShift;
+			if (CAND_CFG.cRhoFloor !== null) {
+				rhoVal = Math.max(rhoVal, CAND_CFG.cRhoFloor);
+			}
+			tauVal *= CAND_CFG.cTauMult;
+		}
 		if (inB) {
 			rhoVal += CAND_CFG.bRhoShift;
 			if (CAND_CFG.bRhoFloor !== null) {
@@ -275,6 +388,15 @@ const rR = `let rhoVal = interp(age, P.rho[key]!);
 			R +=
 				((CAND_CFG.bPhysLink as Record<string, number>)[key] ?? 0) *
 				Math.max(0, -dpAvg);
+		}
+		if (inC && CAND_CFG.cPhysLinkScalar > 0) {
+			const dpAvg =
+				(ratings.spd - before.spd! + ratings.jmp - before.jmp! + ratings.endu - before.endu!) /
+				3;
+			R += CAND_CFG.cPhysLinkScalar * Math.max(0, -dpAvg);
+		}
+		if (inB && CAND_CFG.persistSkillVec && fPos > 0) {
+			R += fPos * ((CAND_CFG.persistSkillVec as Record<string, number>)[key] ?? 0);
 		}`;
 s = s.replace(tR, rR);
 
