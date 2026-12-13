@@ -36,11 +36,13 @@ jobs:
           src/worker/core/realRosters/draftProspectCalibration.integration.test.ts
           src/worker/core/realRosters/draftCalibration.copy.acceptance.test.ts
           src/worker/core/player/developSeasonPX9r.basketball.test.ts
+          analysis/draft-class-calibration-2026-2028/future-league-readiness.test.ts
           analysis/draft-class-calibration-2026-2028/native-rating-audit.test.ts
           analysis/draft-class-calibration-2026-2028/native-gamesim-smoke.test.ts
           --maxWorkers=1 --no-file-parallelism
         env:
           DRAFT_FUTURE_GAMESIM_SMOKE: "1"
+          DRAFT_FUTURE_LEAGUE_PREFLIGHT: "1"
 
   cohort-gamesim:
     name: Paired 30-team cohort GameSim
