@@ -334,6 +334,62 @@ const ARMS = {
 		cTauMult: 1.5,
 		cPhysLinkScalar: 0.12,
 	},
+	V3_physA2: {
+		isV3: true,
+		bStart: 31, tpExempt: true, bRamp: 2,
+		bRhoFloor: { ins: 0.04, dnk: 0.22, ft: 0.14, fg: 0.2, tp: 0.0, oiq: 0.0, diq: 0.06, drb: 0.08, pss: 0.06, reb: 0.08 },
+		bRhoShift: { ins: 0.06, dnk: 0.12, ft: 0.08, fg: 0.1, tp: 0.02, oiq: 0.02, diq: 0.06, drb: 0.07, pss: 0.05, reb: 0.05 },
+		bPhysShift: { stre: -0.32, spd: -0.82, jmp: -0.82, endu: -0.66 },
+		bPhysRamp: { stre: 0.08, spd: 0.2, jmp: 0.2, endu: 0.16 }, bRampCap: 6,
+		bPhysCorr: 0.78, bPhysSdMult: 1.38, bPhysDCorr: 0.56,
+		bPhysLink: { ins: 0.1, dnk: 0.36, ft: 0.0, fg: 0.06, tp: 0, oiq: 0.0, diq: 0.14, drb: 0.1, pss: 0.06, reb: 0.06 },
+		bTauMult: 1.25,
+		aPhysSlope: { stre: 1.05, spd: 2.35, jmp: 2.25, endu: 1.95 }, aPhysCap: 10, aPhysSdMult: 1.35,
+		aRhoFloor38: 0.22, aRhoSlope: { ins: 0.24, dnk: 0.45, ft: 0.16, fg: 0.22, tp: 0.12, oiq: 0.14, diq: 0.22, drb: 0.22, pss: 0.14, reb: 0.18 },
+		aRhoCap: 8, aTauMult38: 1.22, aLearn38Mult: 0.48,
+	},
+	V3_mod: {
+		isV3: true,
+		yPhysBoost: { endu: 0.35, stre: 0.08 }, yPhysWeights: [0, 0.05, 0.45, 0.9, 1.0, 0.5, 0],
+		yEtaBoost: 0.16, yIqBoost: 0.5, ySkillA: 0.0,
+		ySigMult: 1.65, rectScaleFrac: 0.9, iqHi: 2.0, yLcapStart: 24, yLcapMult: 1.38,
+		ovrRelief: 0.85, reliefFloor: true, reliefStart: 55, reliefSpan: 7,
+		mStart: 24, mPhysStart: 28, mTpExempt: true, mRhoFloor: 0.32, mIqRhoFloor: 0.08,
+		mRhoShift: { ins: 0.65, dnk: 0.7, ft: 0.52, fg: 0.6, tp: 0.12, oiq: 0.26, diq: 0.35, drb: 0.68, pss: 0.65, reb: 0.58 },
+		mTauMult: 2.35, mPhysShift: { stre: -0.22, spd: -0.5, jmp: -0.5, endu: -0.35 }, mPhysSdMult: 1.45,
+		bStart: 31, tpExempt: true, bRamp: 2,
+		bRhoFloor: { ins: 0.12, dnk: 0.24, ft: 0.16, fg: 0.22, tp: 0.02, oiq: 0.02, diq: 0.1, drb: 0.14, pss: 0.12, reb: 0.1 },
+		bRhoShift: { ins: 0.06, dnk: 0.12, ft: 0.08, fg: 0.1, tp: 0.02, oiq: 0.02, diq: 0.06, drb: 0.07, pss: 0.05, reb: 0.05 },
+		bPhysShift: { stre: -0.32, spd: -0.82, jmp: -0.82, endu: -0.66 },
+		bPhysRamp: { stre: 0.08, spd: 0.2, jmp: 0.2, endu: 0.16 }, bRampCap: 6,
+		bPhysCorr: 0.78, bPhysSdMult: 1.38, bPhysDCorr: 0.56,
+		bPhysLink: { ins: 0.1, dnk: 0.36, ft: 0.0, fg: 0.06, tp: 0, oiq: 0.0, diq: 0.14, drb: 0.1, pss: 0.06, reb: 0.06 },
+		bTauMult: 1.25,
+		aPhysSlope: { stre: 1.05, spd: 2.35, jmp: 2.25, endu: 1.95 }, aPhysCap: 10, aPhysSdMult: 1.35,
+		aRhoFloor38: 0.22, aRhoSlope: { ins: 0.24, dnk: 0.45, ft: 0.16, fg: 0.22, tp: 0.12, oiq: 0.14, diq: 0.22, drb: 0.22, pss: 0.14, reb: 0.18 },
+		aRhoCap: 8, aTauMult38: 1.22, aLearn38Mult: 0.48,
+	},
+	V3_clean2: {
+		isV3: true,
+		yPhysBoost: { endu: 0.3, stre: 0.06 }, yPhysWeights: [0, 0.05, 0.45, 0.9, 1.0, 0.5, 0],
+		yEtaBoost: 0.18, yIqBoost: 0.4, ySkillA: 0.0,
+		ySigMult: 1.7, rectScaleFrac: 0.95, iqHi: 2.0, yLcapStart: 24, yLcapMult: 1.35,
+		ovrRelief: 0.88, reliefFloor: true, reliefStart: 55, reliefSpan: 7,
+		mStart: 24, mPhysStart: 28, mTpExempt: true, mRhoFloor: 0.4, mIqRhoFloor: 0.1,
+		mRhoShift: { ins: 0.9, dnk: 0.95, ft: 0.68, fg: 0.78, tp: 0.16, oiq: 0.34, diq: 0.46, drb: 0.92, pss: 0.88, reb: 0.78 },
+		mTauMult: 2.7, mPhysShift: { stre: -0.26, spd: -0.58, jmp: -0.58, endu: -0.42 }, mPhysSdMult: 1.55,
+		bStart: 31, tpExempt: true, bRamp: 2,
+		bRhoFloor: { ins: 0.12, dnk: 0.24, ft: 0.18, fg: 0.25, tp: 0.03, oiq: 0.02, diq: 0.1, drb: 0.14, pss: 0.12, reb: 0.1 },
+		bRhoShift: { ins: 0.07, dnk: 0.12, ft: 0.1, fg: 0.12, tp: 0.03, oiq: 0.02, diq: 0.06, drb: 0.08, pss: 0.06, reb: 0.06 },
+		bPhysShift: { stre: -0.34, spd: -0.85, jmp: -0.85, endu: -0.7 },
+		bPhysRamp: { stre: 0.08, spd: 0.2, jmp: 0.2, endu: 0.16 }, bRampCap: 6,
+		bPhysCorr: 0.78, bPhysSdMult: 1.38, bPhysDCorr: 0.56,
+		bPhysLink: { ins: 0.1, dnk: 0.36, ft: 0.0, fg: 0.06, tp: 0, oiq: 0.0, diq: 0.14, drb: 0.1, pss: 0.06, reb: 0.06 },
+		bTauMult: 1.25,
+		aPhysSlope: { stre: 1.05, spd: 2.4, jmp: 2.3, endu: 2.0 }, aPhysCap: 10, aPhysSdMult: 1.35,
+		aRhoFloor38: 0.22, aRhoSlope: { ins: 0.24, dnk: 0.45, ft: 0.18, fg: 0.25, tp: 0.14, oiq: 0.14, diq: 0.22, drb: 0.22, pss: 0.14, reb: 0.18 },
+		aRhoCap: 8, aTauMult38: 1.22, aLearn38Mult: 0.48,
+	},
 };
 
 if (!(arm in ARMS)) throw new Error(`Unknown candidate arm: ${arm}`);
@@ -341,6 +397,186 @@ const cfg = ARMS[arm];
 
 let s = readFileSync(px9rPath, "utf8");
 const cfgLiteral = JSON.stringify(cfg, null, "\t");
+
+if (cfg.isV3) {
+	s = s.replace(
+		'import limitRating from "./limitRating.ts";',
+		'import limitRating from "./limitRating.ts";\nimport ovr from "./ovr.basketball.ts";',
+	);
+	s = s.replace(
+		"const clip3 = (z: number) => (z > 3 ? 3 : z < -3 ? -3 : z);",
+		`const interpArr = (x: number, xs: number[], ys: number[]) => {
+	if (x <= xs[0]!) return ys[0]!;
+	for (let i = 1; i < xs.length; i++) {
+		if (x <= xs[i]!) {
+			const t = (x - xs[i - 1]!) / (xs[i]! - xs[i - 1]!);
+			return ys[i - 1]! + t * (ys[i]! - ys[i - 1]!);
+		}
+	}
+	return ys.at(-1)!;
+};
+const clip3 = (z: number) => (z > 3 ? 3 : z < -3 ? -3 : z);`,
+	);
+	const tLoopV3 =
+		"for (const key of PHYS_KEYS) {\n\t\tlet m = interp(age, P.phys[key]!.mean);\n\t\tm *= 1 + (m > 0 ? 1 : -1) * ce;\n\t\tconst x =\n\t\t\tratings[key] +\n\t\t\tm +\n\t\t\tinterp(age, P.phys[key]!.sd) * clip3(random.realGauss(0, 1));\n\t\tratings[key] = limitRating(Math.floor(x + Math.random()));\n\t}";
+	if (!s.includes(tLoopV3)) throw new Error("V3 PHYS_KEYS target not found");
+	s = s.replace(
+		tLoopV3,
+		`const V3_CFG = ${cfgLiteral} as any;
+	const preOvr = ovr({ ...ratings, ...before } as PlayerRatings);
+	const bStart = V3_CFG.bStart ?? 31;
+	const zPhysComm = age >= bStart && ((V3_CFG.bPhysCorr ?? 0) > 0 || (V3_CFG.bPhysDCorr ?? 0) > 0) ? clip3(random.realGauss(0, 1)) : 0;
+	for (const key of PHYS_KEYS) {
+		let m = interp(age, P.phys[key]!.mean);
+		let sd = interp(age, P.phys[key]!.sd);
+		if (V3_CFG.yPhysBoost?.[key] && age >= 23 && age <= 27) {
+			const w = V3_CFG.yPhysWeights ? interpArr(age, [22, 23, 24, 25, 26, 27, 28], V3_CFG.yPhysWeights) : 0;
+			m += V3_CFG.yPhysBoost[key] * w;
+		}
+		if (V3_CFG.mPhysStart && age >= V3_CFG.mPhysStart && age < bStart) {
+			const mpw = (age - V3_CFG.mPhysStart + 1) / Math.max(1, bStart - V3_CFG.mPhysStart);
+			if (V3_CFG.mPhysShift?.[key]) m += V3_CFG.mPhysShift[key] * mpw;
+		}
+		if (V3_CFG.mStart && age >= V3_CFG.mStart && age < bStart) {
+			const mw = (age - V3_CFG.mStart + 1) / Math.max(1, bStart - V3_CFG.mStart);
+			if (!V3_CFG.mPhysStart && V3_CFG.mPhysShift?.[key]) m += V3_CFG.mPhysShift[key] * mw;
+			if (V3_CFG.mPhysSdMult) sd *= 1 + (V3_CFG.mPhysSdMult - 1) * mw;
+		}
+		if (age >= bStart) {
+			const bw = Math.min(1, (age - bStart + 1) / (V3_CFG.bRamp ?? 2));
+			if (V3_CFG.bPhysShift?.[key]) m += V3_CFG.bPhysShift[key] * bw;
+			if (V3_CFG.bPhysRamp?.[key] && age >= 33) m -= V3_CFG.bPhysRamp[key] * Math.min(V3_CFG.bRampCap ?? 6, age - 32);
+			if (V3_CFG.bPhysSdMult) sd *= 1 + (V3_CFG.bPhysSdMult - 1) * bw;
+		}
+		if (age >= 38 && V3_CFG.aPhysSlope?.[key]) {
+			const k38 = Math.min(V3_CFG.aPhysCap ?? 10, age - 37);
+			m -= V3_CFG.aPhysSlope[key] * k38;
+			if (V3_CFG.aPhysSdMult) sd *= V3_CFG.aPhysSdMult;
+		}
+		m *= 1 + (m > 0 ? 1 : -1) * ce;
+		const pc = age >= bStart ? (V3_CFG.bPhysCorr ?? 0) : 0;
+		let z = clip3(random.realGauss(0, 1));
+		if (pc > 0) z = pc * zPhysComm + Math.sqrt(1 - pc * pc) * z;
+		ratings[key] = limitRating(Math.floor(ratings[key] + m + sd * z + Math.random()));
+	}`,
+	);
+	s = s.replace(
+		"const eta = interp(age, P.eta);",
+		`let eta = interp(age, P.eta);
+	if (V3_CFG.yEtaBoost && age >= 23 && age <= 27) {
+		eta += V3_CFG.yEtaBoost * interpArr(age, [22, 23, 25, 26, 27, 28], [0, 0.7, 1, 0.9, 0.4, 0]);
+	}`,
+	);
+	s = s.replace(
+		"const d = clip3(random.realGauss(0, 1));",
+		`let d = clip3(random.realGauss(0, 1));
+	if (age >= bStart && (V3_CFG.bPhysDCorr ?? 0) > 0) {
+		d = -V3_CFG.bPhysDCorr * zPhysComm + Math.sqrt(1 - V3_CFG.bPhysDCorr * V3_CFG.bPhysDCorr) * d;
+	}`,
+	);
+	s = s.replace(
+		"P.iq_hi ?? 9,",
+		"age >= 23 ? (V3_CFG.iqHi ?? P.iq_hi ?? 9) : (P.iq_hi ?? 9),",
+	);
+	s = s.replace(
+		"const lam = P.spec_learn ? interp(age, P.spec_learn) : 0;",
+		`const iqMultV3 = age >= 38 && V3_CFG.aLearn38Mult ? V3_CFG.aLearn38Mult : 1;
+	const lam = (P.spec_learn ? interp(age, P.spec_learn) : 0) * iqMultV3;
+	const ovrRel = V3_CFG.ovrRelief ? 1 - V3_CFG.ovrRelief * Math.max(0, Math.min(1, (preOvr - (V3_CFG.reliefStart ?? 55)) / (V3_CFG.reliefSpan ?? 7))) : 1;`,
+	);
+	s = s.replace(
+		"const iqShift = P.iq_learn ? interp(age, P.iq_learn) * iqTerm : 0;",
+		"const iqShift = (P.iq_learn ? interp(age, P.iq_learn) * iqTerm : 0) * (age >= 38 && V3_CFG.aLearn38Mult ? V3_CFG.aLearn38Mult : 1);",
+	);
+	const tLPreV3 =
+		"interp(age, P.a[key]!) +\n\t\t\t\t\tsh +\n\t\t\t\t\t(P.found_steady ? 0 : shF) +\n\t\t\t\t\tinterp(age, P.sigma[key]!) * e,";
+	if (!s.includes(tLPreV3)) throw new Error("V3 L pre target not found");
+	s = s.replace(
+		tLPreV3,
+		`(() => {
+						const isIq = key === "oiq" || key === "diq";
+						let aVal = interp(age, P.a[key]!);
+						let sigVal = interp(age, P.sigma[key]!);
+						if (V3_CFG.yIqBoost && isIq && age >= 23 && age <= 27) {
+							aVal += V3_CFG.yIqBoost * interpArr(age, [22, 23, 24, 26, 27, 28], [0, 0.8, 1.0, 0.8, 0.3, 0]);
+						}
+						if (V3_CFG.ySkillA && !isIq && age >= 23 && age <= 28) {
+							aVal += V3_CFG.ySkillA * interpArr(age, [22, 23, 25, 27, 28, 29], [0, 0.6, 1.0, 0.8, 0.3, 0]);
+						}
+						if (V3_CFG.ySigMult && age >= 23 && age <= 29) {
+							const sw = interpArr(age, [22, 24, 26, 28, 29, 30], [0, 0.8, 1.0, 0.9, 0.5, 0]);
+							const kSig = 1 + (V3_CFG.ySigMult - 1) * sw;
+							sigVal *= kSig;
+							if (V3_CFG.rectScaleFrac && aVal < 0) aVal *= 1 + V3_CFG.rectScaleFrac * (kSig - 1);
+						}
+						if (age >= 38 && V3_CFG.aLearn38Mult) {
+							aVal *= V3_CFG.aLearn38Mult;
+							sigVal *= V3_CFG.aLearn38Mult;
+						}
+						return aVal + sh + (P.found_steady ? 0 : shF) + sigVal * e;
+					})(),`,
+	);
+	s = s.replace(
+		"const cap =\n\t\t\t\tinterp(age, P.lcap) *\n\t\t\t\t(key === \"oiq\" || key === \"diq\" ? (P.iq_cap_scale ?? 1.2) : 1);",
+		`let cap =
+				interp(age, P.lcap) *
+				(key === "oiq" || key === "diq" ? (P.iq_cap_scale ?? 1.2) : 1);
+			if (V3_CFG.yLcapMult && age >= (V3_CFG.yLcapStart ?? 24) && age <= 27) {
+				cap *= V3_CFG.yLcapMult;
+			}`,
+	);
+	const tRV3 =
+		"let R =\n\t\t\tMath.max(0, interp(age, P.rho[key]!) + interp(age, P.tau[key]!) * v) *\n\t\t\t(1 - ce);";
+	if (!s.includes(tRV3)) throw new Error("V3 R target not found");
+	s = s.replace(
+		tRV3,
+		`const isIqR = key === "oiq" || key === "diq";
+		let rhoVal = interp(age, P.rho[key]!);
+		let tauVal = interp(age, P.tau[key]!);
+		if (V3_CFG.mStart && age >= V3_CFG.mStart && age < bStart) {
+			const mw = interpArr(age, [V3_CFG.mStart - 1, V3_CFG.mStart + 1, 27, 29, bStart], [0, 0.5, 1.0, 1.0, 1.0]);
+			if (V3_CFG.mRhoFloor !== undefined && key !== "tp") {
+				const fl = isIqR ? (V3_CFG.mIqRhoFloor ?? V3_CFG.mRhoFloor) : V3_CFG.mRhoFloor;
+				if (rhoVal < fl) rhoVal += mw * (fl - rhoVal) * (V3_CFG.reliefFloor ? ovrRel : 1);
+			}
+			if (V3_CFG.mRhoShift && (!V3_CFG.mTpExempt || key !== "tp")) {
+				const shR = typeof V3_CFG.mRhoShift === "object" ? (V3_CFG.mRhoShift[key] ?? 0) : V3_CFG.mRhoShift;
+				rhoVal += shR * mw * ovrRel;
+			}
+			if (V3_CFG.mTauMult) tauVal *= 1 + (V3_CFG.mTauMult - 1) * mw;
+		}
+		if (age >= bStart) {
+			const bw = Math.min(1, (age - bStart + 1) / (V3_CFG.bRamp ?? 2));
+			if (V3_CFG.bRhoFloor !== undefined && !(V3_CFG.tpExempt && key === "tp")) {
+				const fl = typeof V3_CFG.bRhoFloor === "object" ? (V3_CFG.bRhoFloor[key] ?? 0) : V3_CFG.bRhoFloor;
+				if (rhoVal < fl) rhoVal = fl;
+			}
+			if (V3_CFG.bRhoShift && !(V3_CFG.tpExempt && key === "tp")) {
+				const shR = typeof V3_CFG.bRhoShift === "object" ? (V3_CFG.bRhoShift[key] ?? 0) : V3_CFG.bRhoShift;
+				rhoVal += shR * bw;
+			}
+			if (V3_CFG.bTauMult && !(V3_CFG.tpExempt && key === "tp")) {
+				tauVal *= 1 + (V3_CFG.bTauMult - 1) * bw;
+			}
+		}
+		if (age >= 38 && V3_CFG.aRhoSlope?.[key]) {
+			const k38 = Math.min(V3_CFG.aRhoCap ?? 8, age - 37);
+			if (V3_CFG.aRhoFloor38 !== undefined && rhoVal < V3_CFG.aRhoFloor38 && !(V3_CFG.tpExempt && key === "tp")) {
+				rhoVal = V3_CFG.aRhoFloor38;
+			}
+			rhoVal += k38 * V3_CFG.aRhoSlope[key];
+			if (V3_CFG.aTauMult38) tauVal *= V3_CFG.aTauMult38;
+		}
+		let R = Math.max(0, rhoVal + tauVal * v) * (1 - ce);
+		if (age >= bStart && V3_CFG.bPhysLink?.[key]) {
+			const dpAvg = (ratings.spd - before.spd! + ratings.jmp - before.jmp! + ratings.endu - before.endu!) / 3;
+			R += V3_CFG.bPhysLink[key] * Math.max(0, -dpAvg);
+		}`,
+	);
+	writeFileSync(px9rPath, s);
+	console.log(`Applied candidate patch: ${arm}`);
+	process.exit(0);
+}
 
 const tLoop =
 	"for (const key of PHYS_KEYS) {\n\t\tlet m = interp(age, P.phys[key]!.mean);\n\t\tm *= 1 + (m > 0 ? 1 : -1) * ce;\n\t\tconst x =\n\t\t\tratings[key] +\n\t\t\tm +\n\t\t\tinterp(age, P.phys[key]!.sd) * clip3(random.realGauss(0, 1));\n\t\tratings[key] = limitRating(Math.floor(x + Math.random()));\n\t}";

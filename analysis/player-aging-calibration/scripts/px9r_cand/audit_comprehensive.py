@@ -12,8 +12,8 @@ import numpy as np
 import pandas as pd
 
 NBA_DIR = "/tmp/claude-501/s/334024525060/scratchpad/px9r-audit/analysis/player-aging-calibration/data"
-DIRS = ("/tmp/px9r-diag-data", "/tmp/px9r-cand-data", "/tmp/px9r-cand2-data")
-FOCUS_ARMS = ["PX9r_MAIN", "OLD_MAIN", "A3_combo", "B_only", "AB_S3", "AB_P2"]
+DIRS = ("/tmp/px9r-diag-data", "/tmp/px9r-cand-data", "/tmp/px9r-cand2-data", "/tmp/px9r-cand3-data")
+FOCUS_ARMS = ["PX9r_MAIN", "OLD_MAIN", "A3_combo", "B_only", "AB_S3", "AB_S3v2", "AB_P2", "AB_P2_iid", "AB_P2v2", "ABC_26_bal"]
 
 BOX_CH = [
     "bpm", "obpm", "dbpm", "pts36", "ast36", "tov36", "tov100",
@@ -256,46 +256,58 @@ def run_part1_gamesim(df, nba):
         a32["dc"] = a32[c + "_n"] - a32[c]
         bm = a32.groupby("arm")["dc"].mean()
         pm = a32.groupby(["arm", "pg"])["dc"].mean().unstack("pg")
-        spec = pm.sub(bm, axis=0).reindex(["NBA", "PX9r_MAIN", "OLD_MAIN", "AB_S3", "AB_P2"])
+        spec = pm.sub(bm, axis=0).reindex(["NBA", "PX9r_MAIN", "OLD_MAIN", "AB_S3", "AB_S3v2", "AB_P2", "AB_P2v2"])
         print(f"-- {c} --\n" + spec.round(3).to_string())
 
 
 def run_part2_censoring_and_economy(df, tdf, nba):
-    # 2A. Censoring-free cohort survival & final age (cohort age 27-30, mpg>=15, gp>=30, sim_yr<=3 in 20y)
-    print("\n=== 2A. CENSORING-FREE FIXED-COHORT SURVIVAL (age 27-30 rot15 at entry, followed 16+ yrs) ===")
-    s20 = df[df["years"] == 20].copy()
-    coh = s20[s20["sim_yr"].between(0, 3) & s20["age"].between(27, 30) & (s20["mpg"] >= 15) & (s20["gp"] >= 30)].sort_values("season").groupby(["mode", "start", "seed", "arm", "pid"]).first().reset_index()
-    # NBA cohort: 1995-2006 age 27-30 rot15 (followed 18+ yrs up to 2024)
-    nba_c = nba[nba["season"].between(1995, 2006) & nba["age"].between(27, 30) & (nba["mpg"] >= 15) & (nba["gp"] >= 30)].sort_values("season").groupby("slug").first().reset_index()
-    nba_idx = nba.groupby("slug")["age"].max()
-    nba_c["final_age"] = nba_c["slug"].map(nba_idx)
+    # 2A. Censoring-free cohort survival & unified endpoints (cohort age 27-30, mpg>=15, gp>=30, sim_yr 0..2 in 20y)
+    print("\n=== 2A. UNIFIED CENSORING-FREE FIXED-COHORT ENDPOINTS (age 27-30 rot15 at sim_yr 0..2 vs NBA 1995-2005) ===")
+    s20 = df[(df["years"] == 20) & df["mode"].isin(["real", "random"]) & (df["start"] == 2026) & (df["seed"].isin([37, 202637]))].copy()
+    coh = s20[s20["sim_yr"].between(0, 2) & s20["age"].between(27, 30) & (s20["mpg"] >= 15) & (s20["gp"] >= 30)].sort_values("season").groupby(["mode", "start", "seed", "arm", "pid"]).first().reset_index()
+    nba_c = nba[nba["season"].between(1995, 2005) & nba["age"].between(27, 30) & (nba["mpg"] >= 15) & (nba["gp"] >= 30)].sort_values("season").groupby("slug").first().reset_index()
 
-    # Max observed age for sim cohort players (if still rot15 in final season, note truncated_age)
+    nba_rot = nba[(nba["mpg"] >= 15) & (nba["gp"] >= 30)].groupby("slug")["age"].max()
+    nba_any = nba[nba["min"] >= 100].groupby("slug")["age"].max()
+    nba_fin = nba.groupby("slug")["age"].max()
+    nba_c["rot15_age"] = nba_c["slug"].map(nba_rot).fillna(nba_c["age"])
+    nba_c["any100_age"] = nba_c["slug"].map(nba_any).fillna(nba_c["age"])
+    nba_c["fin_age"] = nba_c["slug"].map(nba_fin).fillna(nba_c["age"])
+
     s_rot = s20[(s20["mpg"] >= 15) & (s20["gp"] >= 30)].groupby(["mode", "start", "seed", "arm", "pid"])["age"].max()
+    s_any = s20[s20["min"] >= 100].groupby(["mode", "start", "seed", "arm", "pid"])["age"].max()
+    s_max = s20.groupby(["mode", "start", "seed", "arm", "pid"])["age"].max()
     coh = coh.set_index(["mode", "start", "seed", "arm", "pid"])
-    coh["final_rot_age"] = s_rot
-    coh["final_rot_age"] = coh["final_rot_age"].fillna(coh["age"])
+    coh["rot15_age"] = s_rot.reindex(coh.index).fillna(coh["age"])
+    coh["any100_age"] = s_any.reindex(coh.index).fillna(coh["age"])
+    coh["max_obs_age"] = s_max.reindex(coh.index)
     coh = coh.reset_index()
+    coh["ret_or_fin"] = np.where(coh["retiredYear"] < coh["start"] + coh["years"], coh["max_obs_age"] + 1, coh["max_obs_age"])
 
-    surv_rows = []
-    # NBA row
-    fa_n = nba_c["final_age"]
-    surv_rows.append({
-        "arm": "NBA (1995-06 cohort)", "n": len(fa_n),
-        "mean": round(float(fa_n.mean()), 2), "p50": float(fa_n.median()), "p90": float(fa_n.quantile(0.90)),
-        "S34": round(float((fa_n >= 34).mean()), 3), "S36": round(float((fa_n >= 36).mean()), 3),
-        "S38": round(float((fa_n >= 38).mean()), 3), "S40": round(float((fa_n >= 40).mean()), 3), "S42": round(float((fa_n >= 42).mean()), 3),
-    })
+    surv_rows = [{
+        "arm": "NBA (1995-05)", "n": len(nba_c),
+        "rot15_m": round(float(nba_c["rot15_age"].mean()), 2),
+        "any100_m": round(float(nba_c["any100_age"].mean()), 2),
+        "ret_or_fin": round(float(nba_c["fin_age"].mean()), 2),
+        "S34_r": round(float((nba_c["rot15_age"] >= 34).mean()), 3),
+        "S36_r": round(float((nba_c["rot15_age"] >= 36).mean()), 3),
+        "S38_r": round(float((nba_c["rot15_age"] >= 38).mean()), 3),
+        "S40_r": round(float((nba_c["rot15_age"] >= 40).mean()), 3),
+        "S42_r": round(float((nba_c["rot15_age"] >= 42).mean()), 3),
+    }]
     for arm in FOCUS_ARMS:
         sub = coh[coh["arm"] == arm]
-        fa = sub["final_rot_age"]
+        fa = sub["rot15_age"]
         surv_rows.append({
             "arm": arm, "n": len(fa),
-            "mean": round(float(fa.mean()), 2), "p50": float(fa.median()), "p90": float(fa.quantile(0.90)),
-            "S34": round(float((fa >= 34).mean()), 3), "S36": round(float((fa >= 36).mean()), 3),
-            "S38": round(float((fa >= 38).mean()), 3), "S40": round(float((fa >= 40).mean()), 3), "S42": round(float((fa >= 42).mean()), 3),
+            "rot15_m": round(float(fa.mean()), 2),
+            "any100_m": round(float(sub["any100_age"].mean()), 2),
+            "ret_or_fin": round(float(sub["ret_or_fin"].mean()), 2),
+            "S34_r": round(float((fa >= 34).mean()), 3), "S36_r": round(float((fa >= 36).mean()), 3),
+            "S38_r": round(float((fa >= 38).mean()), 3), "S40_r": round(float((fa >= 40).mean()), 3), "S42_r": round(float((fa >= 42).mean()), 3),
         })
     print(pd.DataFrame(surv_rows).to_string(index=False))
+    s20 = df[df["years"] == 20].copy()
 
     # 2B. Noise-corrected multi-year persistence (OVR, BPM, MPG) across ages 30-37
     print("\n=== 2B. PERSISTENCE (NON-OVERLAPPING 1-YR LAG2 CORR & 2-YR CORR + VR3, AGES 29-36) ===")
@@ -415,7 +427,7 @@ def run_part3_regressions_and_ecology(df):
     print("\n=== 3B. 20-YEAR ECOLOGY DRIFT BY 5-SEASON BIN (mean_ovr, n60p, n70p, avg_min_age) ===")
     s20["yr_bin"] = pd.cut(s20["sim_yr"], [-1, 4, 9, 14, 19], labels=["yr0-4", "yr5-9", "yr10-14", "yr15-19"])
     dr_rows = []
-    for (arm, yb), x in s20[s20["arm"].isin(["PX9r_MAIN", "OLD_MAIN", "AB_S3", "AB_P2"])].groupby(["arm", "yr_bin"], observed=True):
+    for (arm, yb), x in s20[s20["arm"].isin(["PX9r_MAIN", "OLD_MAIN", "AB_S3", "AB_S3v2", "AB_P2", "AB_P2v2"])].groupby(["arm", "yr_bin"], observed=True):
         n_ls = x.groupby(["mode", "start", "seed", "season"]).ngroups
         dr_rows.append({
             "arm": arm, "yr_bin": yb,
