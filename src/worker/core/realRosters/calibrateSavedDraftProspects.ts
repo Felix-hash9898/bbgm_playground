@@ -403,6 +403,24 @@ const pickBaseRatings = (
 	return out;
 };
 
+// Calibration changes only one ratings row, draft-derived fields, and top-level
+// values. Keep large read-only histories (stats, injuries, transactions) shared
+// while staging; this avoids duplicating years of save history for every match.
+const cloneProspectForCalibration = (p: any, ratingsIndex: number) => {
+	const ratings = [...p.ratings];
+	ratings[ratingsIndex] = { ...ratings[ratingsIndex] };
+	return {
+		...p,
+		ratings,
+		draft: p.draft
+			? {
+					...p.draft,
+					skills: [...(p.draft.skills ?? [])],
+				}
+			: p.draft,
+	};
+};
+
 const stringArrayEquals = (
 	a: readonly string[] | undefined,
 	b: readonly string[] | undefined,
@@ -477,7 +495,9 @@ const resolveTargetAndBaseline = (
 			? { draftRound: p.draft.round, draftPick: p.draft.pick }
 			: undefined);
 
-	const targetRatings: BaseRatings15 = { ...entry.ratings };
+	const targetRatings: BaseRatings15 = entry.futureDeltas
+		? pickBaseRatings(r)
+		: { ...entry.ratings };
 	if (entry.futureDeltas) {
 		for (const [key, delta] of Object.entries(entry.futureDeltas) as [
 			(typeof DRAFT_RATING_KEYS)[number],
@@ -1073,7 +1093,7 @@ const runApplyCore = async (
 			continue;
 		}
 
-		const staged = helpers.deepCopy(p);
+		const staged = cloneProspectForCalibration(p, rIdx);
 		const stagedR = staged.ratings[rIdx];
 		for (const key of DRAFT_RATING_KEYS) {
 			stagedR[key] = targetRatings[key];
@@ -1370,7 +1390,7 @@ const runRollbackCore = async (
 			continue;
 		}
 
-		const restored = helpers.deepCopy(p);
+		const restored = cloneProspectForCalibration(p, entry.ratingsIndex);
 		const restoredR = restored.ratings[entry.ratingsIndex];
 		for (const key of DRAFT_RATING_KEYS) {
 			restoredR[key] = entry.baseRatings[key];

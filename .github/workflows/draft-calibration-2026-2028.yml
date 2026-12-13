@@ -1,0 +1,74 @@
+name: Draft calibration 2026–2028 validation
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_cohort_gamesim:
+        description: Run the paired 30-team cohort GameSim matrix
+        required: false
+        type: boolean
+        default: true
+  push:
+    branches:
+      - research/draft-calibration-2026-2028
+
+permissions:
+  contents: read
+
+jobs:
+  regression:
+    name: Calibration and Growth G9 regression
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.x
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Run focused regression suites
+        run: >-
+          pnpm exec vitest run
+          src/worker/core/realRosters/draftProspectCalibration.integration.test.ts
+          src/worker/core/realRosters/draftCalibration.copy.acceptance.test.ts
+          src/worker/core/player/developSeasonPX9r.basketball.test.ts
+          analysis/draft-class-calibration-2026-2028/native-rating-audit.test.ts
+          analysis/draft-class-calibration-2026-2028/native-gamesim-smoke.test.ts
+          --maxWorkers=1 --no-file-parallelism
+        env:
+          DRAFT_FUTURE_GAMESIM_SMOKE: "1"
+
+  cohort-gamesim:
+    name: Paired 30-team cohort GameSim
+    if: github.event_name != 'workflow_dispatch' || inputs.run_cohort_gamesim
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.x
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Run paired cohort matrix
+        run: >-
+          pnpm exec vitest run
+          analysis/draft-class-calibration-2026-2028/future-gamesim-cohort.test.ts
+          --maxWorkers=1 --no-file-parallelism
+        env:
+          FUTURE_GAMESIM_RUN: "1"
+          FUTURE_GAMESIM_ROUNDS: "8"
+          FUTURE_GAMESIM_SEEDS: "2601,2701"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: future-draft-calibration-gamesim-${{ github.run_id }}
+          path: analysis/draft-class-calibration-2026-2028/validation/future-gamesim-cohort.json
+          if-no-files-found: error

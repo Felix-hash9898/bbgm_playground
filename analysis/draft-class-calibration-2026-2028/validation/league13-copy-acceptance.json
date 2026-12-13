@@ -1,0 +1,30 @@
+{
+	"version": "2026-2028-v0.2-delta1",
+	"inputFile": "bbgm-league13-future-calibration-copy.json.gz",
+	"inputSha256": "26c0250106e5cbffa19fdf08bbdccb738bcbb7eaed5281a6a43667e35ccce630",
+	"fullLeaguePlayers": 1823,
+	"matchedCandidatePlayers": 159,
+	"matchedByDraftYear": {
+		"2026": 70,
+		"2027": 51,
+		"2028": 38
+	},
+	"previewReady": 159,
+	"previewReadyByReason": {
+		"verified_growth_delta_overlay": 70,
+		"exact_future_baseline": 89
+	},
+	"applyUpdated": 159,
+	"repeatApplyUpdated": 0,
+	"rollbackRestored": 159,
+	"assertions": [
+		"all 15 candidate rating attributes equal baseline plus bounded delta",
+		"2026 Growth G9 ratings are used as the overlay base",
+		"PID, srID, team, birth data, contract, stats, awards, injuries, salaries, and draft identity are preserved",
+		"non-target player records remain unchanged",
+		"2018-2025 calibration state is untouched and future state is removed on rollback",
+		"second Apply is idempotent",
+		"Rollback restores all original rating rows and draft metadata"
+	],
+	"outputFileWritten": false
+}
