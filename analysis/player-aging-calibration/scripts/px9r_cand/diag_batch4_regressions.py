@@ -21,7 +21,7 @@ def main():
 
     # Pool 5-cell with OLD_MAIN, plus 3-cell with AB_S3v2
     sub5 = eb4.filter_cells(df, eb4.CELLS_5_OLD)
-    arms5 = ["PX9r_MAIN", "OLD_MAIN", "V3_physA2", "V3_mod", "V3_clean2"]
+    arms5 = ["PX9r_MAIN", "OLD_MAIN", "V3_physA2", "V3_mod", "V3_clean2", "V3_gold1", "V3_gold2"]
 
     # 1. GameSim channel breakdown for 19-22, 23-25, 26-28
     print("=== 1. GAMESIM PER-CHANNEL Z-SCORES (19-22, 23-25, 26-28; 5-cell incl OLD) ===")
@@ -105,7 +105,7 @@ def main():
     # 3. Decompose st27_60_4y failures (on 3-cell so AB_S3v2 is included too, and 5-cell for V3)
     print("\n=== 3. DECOMPOSE st27_60_4y FAILURES (age 25-27, ovr>=63, sim_yr>=1, 3-cell incl AB_S3v2) ===")
     sub3 = eb4.filter_cells(df, eb4.CELLS_3).copy()
-    for arm in ["PX9r_MAIN", "OLD_MAIN", "AB_S3v2", "V3_mod", "V3_clean2"]:
+    for arm in ["PX9r_MAIN", "OLD_MAIN", "AB_S3v2", "V3_mod", "V3_clean2", "V3_gold1", "V3_gold2"]:
         pool = df[df["arm"] == arm]
         if arm == "OLD_MAIN":
             pool = sub5[sub5["arm"] == arm]
@@ -134,7 +134,7 @@ def main():
 
     # 4. Censoring-free Career Endpoints (3-cell: real2026_37, real2026_73, rand2026_37)
     print("\n=== 4. CENSORING-FREE CAREER ENDPOINTS (3-cell, yr 1-8 cohorts, min100>=2) ===")
-    arms3 = ["PX9r_MAIN", "AB_S3v2", "AB_P2v2", "V3_physA2", "V3_mod", "V3_clean2"]
+    arms3 = ["PX9r_MAIN", "AB_S3v2", "AB_P2v2", "V3_physA2", "V3_mod", "V3_clean2", "V3_gold1", "V3_gold2"]
     s3 = eb4.filter_cells(df, eb4.CELLS_3).copy()
     ua.audit_protection_ceiling_economy(s3, eb4.filter_cells(tdf, eb4.CELLS_3), arms3, "3-cell")
     # Also compute exact rot15/any100/ret_or_fin from s3
