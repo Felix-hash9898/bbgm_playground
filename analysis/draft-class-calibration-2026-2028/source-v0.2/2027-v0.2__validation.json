@@ -1,0 +1,38 @@
+{
+	"status": "candidate, not frozen",
+	"originalPlayers": 70,
+	"modifiedPlayers": 51,
+	"modifiedAttributes": 170,
+	"up": 133,
+	"down": 37,
+	"medianAbsChange": 7,
+	"meanOVR": [36.829, 36.986, 38.286],
+	"top10": [42, 42.4, 46.1],
+	"top30ReferenceTop10": 51.2,
+	"boardCounts": {
+		"present": 14,
+		"cross-year-review": 35,
+		"missing": 36
+	},
+	"legacySensitivity": {
+		"draws": 500,
+		"coaching": 34,
+		"RPD": 0,
+		"meanBaselineAfter": 40.773,
+		"meanCandidateAfter": 42.179,
+		"ge50Baseline": 10.304,
+		"ge50Candidate": 13.764,
+		"notApplied": true
+	},
+	"limitations": [
+		"No native GameSim/PX9r acceptance or import test",
+		"Top30 profiles provisional, not declaration or outcome predictions",
+		"Original export growth lifecycle unknown",
+		"Full evidence and reproducibility scripts are in local downloadable research package"
+	],
+	"sources": [
+		"https://spreadsheetsports.com/draft/2027/",
+		"https://www.noceilingsnba.com/p/2027-nba-draft-big-board-v3",
+		"https://www.hoopshq.com/nba-draft/hoops-hq-2027-nba-mock"
+	]
+}

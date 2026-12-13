@@ -1,0 +1,202 @@
+{
+	"dp_2026_derrion_reid": {
+		"stre": 41,
+		"ft": 52,
+		"tp": 35
+	},
+	"dp_2026_ian_jackson": {
+		"tp": 61,
+		"reb": 37
+	},
+	"dp_2026_jasper_johnson": {
+		"ft": 59,
+		"tp": 60
+	},
+	"dp_2026_moustapha_thiam": {
+		"dnk": 49,
+		"ft": 43,
+		"tp": 32,
+		"diq": 40,
+		"pss": 28,
+		"reb": 69
+	},
+	"dp_2027_jacob_wilkins": {
+		"dnk": 59,
+		"ft": 42,
+		"tp": 37,
+		"diq": 28
+	},
+	"dp_2027_josiah_moseley": {
+		"tp": 23
+	},
+	"dp_2027_julius_halaifonua": {
+		"ft": 48
+	},
+	"dp_2027_khani_rooths": {
+		"tp": 27,
+		"reb": 42
+	},
+	"dp_2028_aiden_sherrell": {
+		"ft": 63,
+		"tp": 45,
+		"reb": 62
+	},
+	"dp_2028_bassala_bagayoko": {
+		"diq": 39
+	},
+	"dp_2028_boyuan_zhang": {
+		"ft": 49,
+		"tp": 49
+	},
+	"dp_2028_bryson_tiller": {
+		"ft": 51,
+		"tp": 38
+	},
+	"dp_2028_bryson_tucker": {
+		"ft": 34,
+		"tp": 42
+	},
+	"dp_2028_cam_scott": {
+		"ft": 63,
+		"tp": 61,
+		"reb": 39
+	},
+	"dp_2028_cj_rosser": {
+		"stre": 35,
+		"fg": 53,
+		"tp": 49,
+		"diq": 38
+	},
+	"dp_2028_declan_duru": {
+		"ft": 40,
+		"tp": 34
+	},
+	"dp_2028_elijah_williams": {
+		"ft": 34,
+		"tp": 35
+	},
+	"dp_2028_fabian_kayser": {
+		"drb": 48,
+		"pss": 43,
+		"reb": 52
+	},
+	"dp_2028_godson_okokoh": {
+		"tp": 28,
+		"reb": 59
+	},
+	"dp_2028_isaiah_elohim": {
+		"tp": 53,
+		"reb": 42
+	},
+	"dp_2028_jaden_toombs": {
+		"dnk": 58,
+		"tp": 19,
+		"oiq": 40,
+		"pss": 44
+	},
+	"dp_2028_jalen_haralson": {
+		"ft": 43,
+		"tp": 23,
+		"pss": 49
+	},
+	"dp_2028_jason_crowe_jr": {
+		"dnk": 44,
+		"ft": 76,
+		"tp": 62,
+		"oiq": 45,
+		"drb": 61,
+		"pss": 49,
+		"reb": 37
+	},
+	"dp_2028_jeremy_fears_jr": {
+		"dnk": 38,
+		"ft": 64,
+		"tp": 47,
+		"oiq": 55,
+		"drb": 62,
+		"pss": 72,
+		"reb": 35
+	},
+	"dp_2028_jj_andrews": {
+		"ft": 52,
+		"drb": 43,
+		"pss": 40
+	},
+	"dp_2028_john_bol": {
+		"tp": 13
+	},
+	"dp_2028_kanon_catchings": {
+		"ft": 40,
+		"tp": 45,
+		"diq": 38,
+		"reb": 56
+	},
+	"dp_2028_marcus_spears_jr": {
+		"stre": 46,
+		"spd": 61,
+		"jmp": 70,
+		"ins": 45,
+		"dnk": 65,
+		"ft": 29,
+		"diq": 37,
+		"oiq": 42,
+		"drb": 43,
+		"reb": 59
+	},
+	"dp_2028_miikka_muurinen": {
+		"ft": 43,
+		"fg": 45,
+		"tp": 36,
+		"oiq": 40
+	},
+	"dp_2028_mitar_bosnjakovic": {
+		"pss": 44,
+		"reb": 43
+	},
+	"dp_2028_nikola_kusturica": {
+		"hgt": 57,
+		"stre": 34,
+		"spd": 55,
+		"jmp": 48,
+		"endu": 28,
+		"ins": 39,
+		"dnk": 48,
+		"ft": 47,
+		"fg": 49,
+		"diq": 43,
+		"oiq": 43,
+		"drb": 53,
+		"pss": 50,
+		"reb": 53
+	},
+	"dp_2028_paul_osaruyi": {
+		"tp": 12,
+		"reb": 60
+	},
+	"dp_2028_ryan_hampton": {
+		"hgt": 46
+	},
+	"dp_2028_sadiq_white": {
+		"tp": 18,
+		"reb": 61
+	},
+	"dp_2028_savo_drezgic": {
+		"dnk": 46,
+		"pss": 54
+	},
+	"dp_2028_sebastian_rancik": {
+		"ft": 64,
+		"tp": 44,
+		"oiq": 44
+	},
+	"dp_2028_shon_abaev": {
+		"ft": 59,
+		"tp": 39,
+		"oiq": 33,
+		"drb": 45,
+		"pss": 43
+	},
+	"dp_2028_tajh_ariza": {
+		"hgt": 58
+	}
+}

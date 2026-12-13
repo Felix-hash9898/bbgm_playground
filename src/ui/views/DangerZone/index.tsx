@@ -158,7 +158,12 @@ const DangerZone = ({ autoSave, godMode, phase }: View<"dangerZone">) => {
 						</button>
 					</div>
 
-					{isSport("basketball") ? <DraftProspectCalibration /> : null}
+					{isSport("basketball") ? (
+						<>
+							<DraftProspectCalibration />
+							<DraftProspectCalibration future />
+						</>
+					) : null}
 				</div>
 
 				<div className="col-md-6 mt-5 mt-sm-0">

@@ -4,6 +4,7 @@ import {
 	CALIBRATION_VERSION,
 	COMPACT_CALIBRATION_ROWS,
 } from "./draftProspectCalibration.basketball.ts";
+import futureDeltaData from "./draftProspectCalibration.2026_2028.json";
 
 export const DRAFT_RATING_KEYS = [
 	"hgt",
@@ -31,7 +32,51 @@ export type CalibratedProspectEntry = {
 	name: string;
 	ratings: BaseRatings15;
 	baseline: BaseRatings15;
+	growthBaseline?: BaseRatings15;
+	futureDeltas?: Partial<BaseRatings15>;
 };
+
+export const FUTURE_DRAFT_CALIBRATION_VERSION = futureDeltaData.version;
+
+export type FutureDraftCalibrationYear = 2026 | 2027 | 2028;
+
+export type FutureDraftCalibrationDelta = Partial<BaseRatings15>;
+
+export type FutureDraftCalibrationEntry = {
+	classYear: FutureDraftCalibrationYear;
+	baseline: BaseRatings15;
+	growthBaseline?: BaseRatings15;
+	deltas: FutureDraftCalibrationDelta;
+};
+
+const FUTURE_DELTA_MAP = new Map<string, FutureDraftCalibrationEntry>();
+
+for (const year of [2026, 2027, 2028] as const) {
+	const classData =
+		futureDeltaData.classes[
+			String(year) as keyof typeof futureDeltaData.classes
+		];
+	for (const [srID, deltas] of Object.entries(classData.deltas)) {
+		FUTURE_DELTA_MAP.set(srID, {
+			classYear: year,
+			baseline: classData.baseline[
+				srID as keyof typeof classData.baseline
+			] as BaseRatings15,
+			growthBaseline:
+				year === 2026
+					? (classData.growthBaseline[
+							srID as keyof typeof classData.growthBaseline
+						] as BaseRatings15)
+					: undefined,
+			deltas: deltas as FutureDraftCalibrationDelta,
+		});
+	}
+}
+
+export const getFutureDraftCalibrationDelta = (srID: string | undefined) =>
+	srID ? FUTURE_DELTA_MAP.get(srID) : undefined;
+
+export const getFutureDraftCalibrationIds = () => [...FUTURE_DELTA_MAP.keys()];
 
 const tupleToBaseRatings = (vals: readonly number[]): BaseRatings15 => {
 	const out = {} as BaseRatings15;

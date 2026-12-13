@@ -1,0 +1,32 @@
+{
+	"status": "source-audit-incomplete",
+	"source": "current Playground",
+	"historicalVersion": "2018-2025-v1",
+	"files": [
+		{
+			"path": "src/common/constants.basketball.ts",
+			"sha256": "10de91cb083618522165d589d4e72ed0f41a68a72faadc927c3e98f4cd3bc079",
+			"bytes": 8755
+		},
+		{
+			"path": "src/worker/core/player/compositeRating.ts",
+			"sha256": "9a10ea4805ebdd4192061679485d1b59a065547b986737c6ffe8be495e5008c5",
+			"bytes": 1162
+		},
+		{
+			"path": "src/worker/core/GameSim.basketball/shotPriority.ts",
+			"sha256": "693a20d55599d68c52050e343a9db5a2aa71a82e7bd0b3edb3bc497959694ec5",
+			"bytes": 5930
+		},
+		{
+			"path": "analysis/draft-class-calibration/README.md",
+			"sha256": "75fa1ee4c20bdab25bac396c72726d086226c2cde2865c535ff3e12f65562048",
+			"bytes": 6869
+		}
+	],
+	"notes": [
+		"Native data file is 17587302 bytes, exceeds read tool limit; extraction pending.",
+		"No player ratings approved or modified.",
+		"Historical simulation is not a new PX9r validation."
+	]
+}

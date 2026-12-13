@@ -1,0 +1,8475 @@
+{
+	"version": 72,
+	"startingSeason": 2027,
+	"players": [
+		{
+			"born": {
+				"year": 2006,
+				"loc": "Alabama, USA"
+			},
+			"college": "Louisville",
+			"draft": {
+				"tid": -1,
+				"originalTid": -1,
+				"round": 0,
+				"pick": 0,
+				"year": 2027,
+				"skills": [],
+				"ovr": 34
+			},
+			"face": {
+				"fatness": 0.44,
+				"teamColors": ["#89bfd3", "#7a1319", "#07364f"],
+				"hairBg": {
+					"id": "none"
+				},
+				"body": {
+					"id": "body5",
+					"color": "#5c3937",
+					"size": 1.01
+				},
+				"jersey": {
+					"id": "jersey3"
+				},
+				"ear": {
+					"id": "ear3",
+					"size": 0.59
+				},
+				"head": {
+					"id": "head9",
+					"shave": "rgba(0,0,0,0)"
+				},
+				"eyeLine": {
+					"id": "line5"
+				},
+				"smileLine": {
+					"id": "none",
+					"size": 0.44
+				},
+				"miscLine": {
+					"id": "none"
+				},
+				"facialHair": {
+					"id": "muttonGoatee5"
+				},
+				"eye": {
+					"id": "eye11",
+					"angle": -1
+				},
+				"eyebrow": {
+					"id": "eyebrow16",
+					"angle": -6
+				},
+				"hair": {
+					"id": "high",
+					"color": "#272421",
+					"flip": true
+				},
+				"mouth": {
+					"id": "mouth6",
+					"flip": true
+				},
+				"nose": {
+					"id": "pinocchio",
+					"flip": true,
+					"size": 1.04
+				},
+				"glasses": {
+					"id": "none"
+				},
+				"accessories": {
+					"id": "none"
+				}
+			},
+			"firstName": "Adrian",
+			"hgt": 76,
+			"imgURL": "https://a.espncdn.com/combiner/i?img=/i/headshots/mens-college-basketball/players/full/5242127.png&w=350&h=254",
+			"injury": {
+				"type": "Healthy",
+				"gamesRemaining": 0
+			},
+			"injuries": [],
+			"lastName": "Wooley",
+			"pid": 909,
+			"pos": "SG",
+			"ratings": [
+				{
+					"hgt": 37,
+					"stre": 35,
+					"spd": 58,
+					"jmp": 41,
+					"endu": 28,
+					"ins": 35,
+					"dnk": 43,
+					"ft": 53,
+					"fg": 51,
+					"tp": 54,
+					"diq": 29,
+					"oiq": 36,
+					"drb": 47,
+					"pss": 37,
+					"reb": 46,
+					"season": 2027,
+					"pos": "SG",
+					"fuzz": 3.5007603085000656,
+					"ovr": 34
+				}
+			],
+			"stats": [],
+			"real": true,
+			"relatives": [],
+			"srID": "dp_2026_adrian_wooley",
+			"tid": -2,
+			"weight": 200
+		},
+		{
+			"born": {
+				"year": 2003,
+				"loc": "Senegal"
+			},
+			"college": "Georgia Tech",
+			"draft": {
+				"tid": -1,
+				"originalTid": -1,
+				"round": 0,
+				"pick": 0,
+				"year": 2027,
+				"skills": [],
+				"pot": 47,
+				"ovr": 42
+			},
+			"face": {
+				"fatness": 0.61,
+				"teamColors": ["#89bfd3", "#7a1319", "#07364f"],
+				"hairBg": {
+					"id": "none"
+				},
+				"body": {
+					"id": "body4",
+					"color": "#a67358",
+					"size": 1.04
+				},
+				"jersey": {
+					"id": "jersey3"
+				},
+				"ear": {
+					"id": "ear1",
+					"size": 0.52
+				},
+				"head": {
+					"id": "head9",
+					"shave": "rgba(0,0,0,0.14)"
+				},
+				"eyeLine": {
+					"id": "none"
+				},
+				"smileLine": {
+					"id": "line3",
+					"size": 1.37
+				},
+				"miscLine": {
+					"id": "freckles2"
+				},
+				"facialHair": {
+					"id": "soul-stache"
+				},
+				"eye": {
+					"id": "eye7",
+					"angle": -6
+				},
+				"eyebrow": {
+					"id": "eyebrow17",
+					"angle": -11
+				},
+				"hair": {
+					"id": "shortBangs",
+					"color": "#272421",
+					"flip": true
+				},
+				"mouth": {
+					"id": "mouth2",
+					"flip": false
+				},
+				"nose": {
+					"id": "nose9",
+					"flip": true,
+					"size": 1.21
+				},
+				"glasses": {
+					"id": "none"
+				},
+				"accessories": {
+					"id": "none"
+				}
+			},
+			"firstName": "Baye",
+			"hgt": 81,
+			"imgURL": "https://a.espncdn.com/combiner/i?img=/i/headshots/mens-college-basketball/players/full/5142356.png&w=350&h=254",
+			"injury": {
+				"type": "Healthy",
+				"gamesRemaining": 0
+			},
+			"injuries": [],
+			"lastName": "Ndongo",
+			"pid": 915,
+			"pos": "PF",
+			"ratings": [
+				{
+					"hgt": 56,
+					"stre": 59,
+					"spd": 48,
+					"jmp": 58,
+					"endu": 35,
+					"ins": 52,
+					"dnk": 60,
+					"ft": 34,
+					"fg": 35,
+					"tp": 27,
+					"diq": 39,
+					"oiq": 37,
+					"drb": 33,
+					"pss": 35,
+					"reb": 60,
+					"season": 2027,
+					"pos": "PF",
+					"fuzz": -3.3532609268088125,
+					"skills": [],
+					"ovr": 42,
+					"pot": 47
+				}
+			],
+			"stats": [],
+			"real": true,
+			"relatives": [],
+			"srID": "dp_2026_baye_ndongo",
+			"tid": -2,
+			"weight": 240
+		},
+		{
+			"born": {
+				"year": 2005,
+				"loc": "New Jersey, USA"
+			},
+			"college": "Texas A&M",
+			"draft": {
+				"tid": -1,
+				"originalTid": -1,
+				"round": 0,
+				"pick": 0,
+				"year": 2027,
+				"skills": [],
+				"ovr": 37
+			},
+			"face": {
+				"fatness": 0.37,
+				"teamColors": ["#89bfd3", "#7a1319", "#07364f"],
+				"hairBg": {
+					"id": "none"
+				},
+				"body": {
+					"id": "body",
+					"color": "#ad6453",
+					"size": 0.95
+				},
+				"jersey": {
+					"id": "jersey3"
+				},
+				"ear": {
+					"id": "ear2",
+					"size": 0.62
+				},
+				"head": {
+					"id": "head5",
+					"shave": "rgba(0,0,0,0)"
+				},
+				"eyeLine": {
+					"id": "line5"
+				},
+				"smileLine": {
+					"id": "line4",
+					"size": 0.48
+				},
+				"miscLine": {
+					"id": "freckles1"
+				},
+				"facialHair": {
+					"id": "loganGoatee2"
+				},
+				"eye": {
+					"id": "eye5",
+					"angle": 15
+				},
+				"eyebrow": {
+					"id": "eyebrow12",
+					"angle": -11
+				},
+				"hair": {
+					"id": "crop",
+					"color": "#272421",
+					"flip": true
+				},
+				"mouth": {
+					"id": "mouth3",
+					"flip": true
+				},
+				"nose": {
+					"id": "nose11",
+					"flip": true,
+					"size": 0.85
+				},
+				"glasses": {
+					"id": "none"
+				},
+				"accessories": {
+					"id": "none"
+				}
+			},
+			"firstName": "Mackenzie",
+			"hgt": 80,
+			"imgURL": "https://a.espncdn.com/combiner/i?img=/i/headshots/mens-college-basketball/players/full/4683779.png&w=350&h=254",
+			"injury": {
+				"type": "Healthy",
+				"gamesRemaining": 0
+			},
+			"injuries": [],
+			"lastName": "Mgbako",
+			"pid": 952,
+			"pos": "F",
+			"ratings": [
+				{
+					"hgt": 48,
+					"stre": 46,
+					"spd": 47,
+					"jmp": 55,
+					"endu": 34,
+					"ins": 44,
+					"dnk": 45,
+					"ft": 59,
+					"fg": 55,
+					"tp": 48,
+					"diq": 31,
+					"oiq": 37,
+					"drb": 33,
+					"pss": 35,
+					"reb": 51,
+					"season": 2027,
+					"pos": "F",
+					"fuzz": 2.4345094361501856,
+					"ovr": 37
+				}
+			],
+			"stats": [],
+			"real": true,
+			"relatives": [],
+			"srID": "dp_2026_mackenzie_mgbako",
+			"tid": -2,
+			"weight": 217
+		},
+		{
+			"born": {
+				"year": 2004,
+				"loc": "Texas, USA"
+			},
+			"college": "Kansas State",
+			"draft": {
+				"tid": -1,
+				"originalTid": -1,
+				"round": 0,
+				"pick": 0,
+				"year": 2027,
+				"skills": [],
+				"ovr": 42
+			},
+			"face": {
+				"fatness": 0.96,
+				"teamColors": ["#89bfd3", "#7a1319", "#07364f"],
+				"hairBg": {
+					"id": "none"
+				},
+				"body": {
+					"id": "body5",
+					"color": "#5c3937",
+					"size": 0.97
+				},
+				"jersey": {
+					"id": "jersey3"
+				},
+				"ear": {
+					"id": "ear1",
+					"size": 0.79
+				},
+				"head": {
+					"id": "head5",
+					"shave": "rgba(0,0,0,0)"
+				},
+				"eyeLine": {
+					"id": "none"
+				},
+				"smileLine": {
+					"id": "line3",
+					"size": 1.57
+				},
+				"miscLine": {
+					"id": "none"
+				},
+				"facialHair": {
+					"id": "none"
+				},
+				"eye": {
+					"id": "eye5",
+					"angle": 14
+				},
+				"eyebrow": {
+					"id": "eyebrow12",
+					"angle": 9
+				},
+				"hair": {
+					"id": "shaggy2",
+					"color": "#272421",
+					"flip": false
+				},
+				"mouth": {
+					"id": "smile",
+					"flip": false
+				},
+				"nose": {
+					"id": "nose2",
+					"flip": false,
+					"size": 0.72
+				},
+				"glasses": {
+					"id": "none"
+				},
+				"accessories": {
+					"id": "none"
+				}
+			},
+			"firstName": "P.J.",
+			"hgt": 75,
+			"imgURL": "https://a.espncdn.com/combiner/i?img=/i/headshots/mens-college-basketball/players/full/5106275.png&w=350&h=254",
+			"injury": {
+				"type": "Healthy",
+				"gamesRemaining": 0
+			},
+			"injuries": [],
+			"lastName": "Haggerty",
+			"pid": 969,
+			"pos": "SG",
+			"ratings": [
+				{
+					"hgt": 33,
+					"stre": 38,
+					"spd": 61,
+					"jmp": 46,
+					"endu": 33,
+					"ins": 40,
+					"dnk": 54,
+					"ft": 60,
+					"fg": 50,
+					"tp": 43,
+					"diq": 37,
+					"oiq": 45,
+					"drb": 55,
+					"pss": 52,
+					"reb": 47,
+					"season": 2027,
+					"pos": "SG",
+					"fuzz": -0.2665257582122275,
+					"ovr": 42
+				}
+			],
+			"stats": [],
+			"real": true,
+			"relatives": [],
+			"srID": "dp_2026_pj_haggerty",
+			"tid": -2,
+			"weight": 195
+		},
+		{
+			"born": {
+				"year": 2005,
+				"loc": "North Carolina, USA"
+			},
+			"college": "Connecticut",
+			"draft": {
+				"tid": -1,
+				"originalTid": -1,
+				"round": 0,
+				"pick": 0,
+				"year": 2027,
+				"skills": [],
+				"ovr": 41
+			},
+			"face": {
+				"fatness": 0.32,
+				"teamColors": ["#89bfd3", "#7a1319", "#07364f"],
+				"hairBg": {
+					"id": "none"
+				},
+				"body": {
+					"id": "body5",
+					"color": "#aa816f",
+					"size": 1
+				},
+				"jersey": {
+					"id": "jersey3"
+				},
+				"ear": {
+					"id": "ear3",
+					"size": 1.17
+				},
+				"head": {
+					"id": "head10",
+					"shave": "rgba(0,0,0,0.1)"
+				},
+				"eyeLine": {
+					"id": "none"
+				},
+				"smileLine": {
+					"id": "line4",
+					"size": 0.85
+				},
+				"miscLine": {
+					"id": "forehead4"
+				},
+				"facialHair": {
+					"id": "harly3-sb-2"
+				},
+				"eye": {
+					"id": "eye13",
+					"angle": 7
+				},
+				"eyebrow": {
+					"id": "eyebrow3",
+					"angle": -13
+				},
+				"hair": {
+					"id": "dreads",
+					"color": "#272421",
+					"flip": true
+				},
+				"mouth": {
+					"id": "mouth3",
+					"flip": true
+				},
+				"nose": {
+					"id": "nose9",
+					"flip": true,
+					"size": 0.98
+				},
+				"glasses": {
+					"id": "none"
+				},
+				"accessories": {
+					"id": "none"
+				}
+			},
+			"firstName": "Silas",
+			"hgt": 77,
+			"imgURL": "https://a.espncdn.com/combiner/i?img=/i/headshots/mens-college-basketball/players/full/5054083.png&w=350&h=254",
+			"injury": {
+				"type": "Healthy",
+				"gamesRemaining": 0
+			},
+			"injuries": [],
+			"lastName": "Demary Jr.",
+			"pid": 972,
+			"pos": "PG",
+			"ratings": [
+				{
+					"hgt": 41,
+					"stre": 38,
+					"spd": 65,
+					"jmp": 45,
+					"endu": 28,
+					"ins": 41,
+					"dnk": 55,
+					"ft": 55,
+					"fg": 44,
+					"tp": 34,
+					"diq": 40,
+					"oiq": 34,
+					"drb": 50,
+					"pss": 58,
+					"reb": 48,
+					"season": 2027,
+					"pos": "PG",
+					"fuzz": -0.07314217887769106,
+					"ovr": 41
+				}
+			],
+			"stats": [],
+			"real": true,
+			"relatives": [],
+			"srID": "dp_2026_silas_demary_jr",
+			"tid": -2,
+			"weight": 195
+		},
+		{
+			"born": {
+				"year": 2004,
+				"loc": "New Jersey, USA"
+			},
+			"college": "Memphis",
+			"draft": {
+				"tid": -1,
+				"originalTid": -1,
+				"round": 0,
+				"pick": 0,
+				"year": 2027,
+				"skills": ["R"],
+				"ovr": 42
+			},
+			"face": {
+				"fatness": 0.01,
+				"teamColors": ["#89bfd3", "#7a1319", "#07364f"],
+				"hairBg": {
+					"id": "none"
+				},
+				"body": {
+					"id": "body5",
+					"color": "#5c3937",
+					"size": 1.03
+				},
+				"jersey": {
+					"id": "jersey3"
+				},
+				"ear": {
+					"id": "ear3",
+					"size": 0.96
+				},
+				"head": {
+					"id": "head13",
+					"shave": "rgba(0,0,0,0)"
+				},
+				"eyeLine": {
+					"id": "line4"
+				},
+				"smileLine": {
+					"id": "none",
+					"size": 1.45
+				},
+				"miscLine": {
+					"id": "none"
+				},
+				"facialHair": {
+					"id": "none"
+				},
+				"eye": {
+					"id": "eye4",
+					"angle": 8
+				},
+				"eyebrow": {
+					"id": "eyebrow14",
+					"angle": 13
+				},
+				"hair": {
+					"id": "shaggy2",
+					"color": "#272421",
+					"flip": false
+				},
+				"mouth": {
+					"id": "closed",
+					"flip": true
+				},
+				"nose": {
+					"id": "nose7",
+					"flip": false,
+					"size": 1.02
+				},
+				"glasses": {
+					"id": "glasses2-black"
+				},
+				"accessories": {
+					"id": "none"
+				}
+			},
+			"firstName": "Aaron",
+			"hgt": 85,
+			"imgURL": "https://i.imgur.com/lEmfMth.png",
+			"injury": {
+				"type": "Healthy",
+				"gamesRemaining": 0
+			},
+			"injuries": [],
+			"lastName": "Bradshaw",
+			"pid": 979,
+			"pos": "C",
+			"ratings": [
+				{
+					"hgt": 71,
+					"stre": 44,
+					"spd": 48,
+					"jmp": 61,
+					"endu": 23,
+					"ins": 40,
+					"dnk": 65,
+					"ft": 51,
+					"fg": 48,
+					"tp": 33,
+					"diq": 32,
+					"oiq": 38,
+					"drb": 36,
+					"pss": 27,
+					"reb": 66,
+					"season": 2027,
+					"pos": "C",
+					"fuzz": 1.008954507936058,
+					"ovr": 42
+				}
+			],
+			"stats": [],
+			"real": true,
+			"relatives": [],
+			"srID": "dp_2027_aaron_bradshaw",
+			"tid": -2,
+			"weight": 215
+		},
+		{
+			"born": {
+				"year": 2007,
+				"loc": "Florida, USA"
+			},
+			"college": "Georgetown",
+			"draft": {
+				"tid": -1,
+				"originalTid": -1,
+				"round": 0,
+				"pick": 0,
+				"year": 2027,
+				"skills": [],
+				"ovr": 42
+			},
+			"face": {
+				"fatness": 0.16,
+				"teamColors": ["#89bfd3", "#7a1319", "#07364f"],
+				"hairBg": {
+					"id": "none"
+				},
+				"body": {
+					"id": "body5",
+					"color": "#f2d6cb",
+					"size": 0.96
+				},
+				"jersey": {
+					"id": "jersey3"
+				},
+				"ear": {
+					"id": "ear2",
+					"size": 0.77
+				},
+				"head": {
+					"id": "head16",
+					"shave": "rgba(0,0,0,0)"
+				},
+				"eyeLine": {
+					"id": "line3"
+				},
+				"smileLine": {
+					"id": "none",
+					"size": 2.21
+				},
+				"miscLine": {
+					"id": "none"
+				},
+				"facialHair": {
+					"id": "none"
+				},
+				"eye": {
+					"id": "eye5",
+					"angle": 4
+				},
+				"eyebrow": {
+					"id": "eyebrow15",
+					"angle": 16
+				},
+				"hair": {
+					"id": "short-fade",
+					"color": "#272421",
+					"flip": false
+				},
+				"mouth": {
+					"id": "smile",
+					"flip": false
+				},
+				"nose": {
+					"id": "nose7",
+					"flip": false,
+					"size": 0.73
+				},
+				"glasses": {
+					"id": "glasses2-secondary"
+				},
+				"accessories": {
+					"id": "none"
+				}
+			},
+			"firstName": "Alex",
+			"hgt": 81,
+			"imgURL": "https://i.imgur.com/Ojd0pUA.png",
+			"injury": {
+				"type": "Healthy",
+				"gamesRemaining": 0
+			},
+			"injuries": [],
+			"lastName": "Constanza",
+			"pid": 980,
+			"pos": "SF",
+			"ratings": [
+				{
+					"hgt": 59,
+					"stre": 43,
+					"spd": 49,
+					"jmp": 45,
+					"endu": 28,
+					"ins": 46,
+					"dnk": 57,
+					"ft": 50,
+					"fg": 58,
+					"tp": 43,
+					"diq": 33,
+					"oiq": 40,
+					"drb": 44,
+					"pss": 43,
+					"reb": 53,
+					"season": 2027,
+					"pos": "SF",
+					"fuzz": 0.18778174950224277,
+					"ovr": 42
+				}
+			],
+			"stats": [],
+			"real": true,
+			"relatives": [],
+			"srID": "dp_2027_alex_constanza",
+			"tid": -2,
+			"weight": 210
+		},
+		{
+			"born": {
+				"year": 2005,
+				"loc": "Greece"
+			},
+			"college": "Greece",
+			"draft": {
+				"tid": -1,
+				"originalTid": -1,
+				"round": 0,
+				"pick": 0,
+				"year": 2027,
+				"skills": [],
+				"ovr": 34
+			},
+			"face": {
+				"fatness": 0.31,
+				"teamColors": ["#89bfd3", "#7a1319", "#07364f"],
+				"hairBg": {
+					"id": "none"
+				},
+				"body": {
+					"id": "body2",
+					"color": "#bb876f",
+					"size": 0.98
+				},
+				"jersey": {
+					"id": "jersey3"
+				},
+				"ear": {
+					"id": "ear2",
+					"size": 0.65
+				},
+				"head": {
+					"id": "head13",
+					"shave": "rgba(0,0,0,0)"
+				},
+				"eyeLine": {
+					"id": "none"
+				},
+				"smileLine": {
+					"id": "line3",
+					"size": 1.78
+				},
+				"miscLine": {
+					"id": "chin1"
+				},
+				"facialHair": {
+					"id": "goatee16"
+				},
+				"eye": {
+					"id": "eye12",
+					"angle": 4
+				},
+				"eyebrow": {
+					"id": "eyebrow15",
+					"angle": -4
+				},
+				"hair": {
+					"id": "crop-fade",
+					"color": "#1c1008",
+					"flip": true
+				},
+				"mouth": {
+					"id": "angry",
+					"flip": false
+				},
+				"nose": {
+					"id": "nose11",
+					"flip": false,
+					"size": 0.99
+				},
+				"glasses": {
+					"id": "none"
+				},
+				"accessories": {
+					"id": "none"
+				}
+			},
+			"firstName": "Alexandros",
+			"hgt": 83,
+			"imgURL": "https://i.imgur.com/g22N6cm.png",
+			"injury": {
+				"type": "Healthy",
+				"gamesRemaining": 0
+			},
+			"injuries": [],
+			"lastName": "Samodurov",
+			"pid": 981,
+			"pos": "FC",
+			"ratings": [
+				{
+					"hgt": 64,
+					"stre": 30,
+					"spd": 50,
+					"jmp": 48,
+					"endu": 25,
+					"ins": 40,
+					"dnk": 54,
+					"ft": 37,
+					"fg": 38,
+					"tp": 27,
+					"diq": 27,
+					"oiq": 34,
+					"drb": 36,
+					"pss": 37,
+					"reb": 50,
+					"season": 2027,
+					"pos": "FC",
+					"fuzz": -2.117629109884028,
+					"ovr": 34
+				}
+			],
+			"stats": [],
+			"real": true,
+			"relatives": [],
+			"srID": "dp_2027_alexandros_samodurov",
+			"tid": -2,
+			"weight": 210
+		},
+		{
+			"born": {
+				"year": 2004,
+				"loc": "Spain"
+			},
+			"college": "Cincinnati",
+			"draft": {
+				"tid": -1,
+				"originalTid": -1,
+				"round": 0,
+				"pick": 0,
+				"year": 2027,
+				"skills": [],
+				"pot": 38,
+				"ovr": 32
+			},
+			"face": {
+				"fatness": 0.55,
+				"teamColors": ["#89bfd3", "#7a1319", "#07364f"],
+				"hairBg": {
+					"id": "none"
+				},
+				"body": {
+					"id": "body3",
+					"color": "#74453d",
+					"size": 1.02
+				},
+				"jersey": {
+					"id": "jersey3"
+				},
+				"ear": {
+					"id": "ear3",
+					"size": 1.44
+				},
+				"head": {
+					"id": "head13",
+					"shave": "rgba(0,0,0,0)"
+				},
+				"eyeLine": {
+					"id": "line6"
+				},
+				"smileLine": {
+					"id": "line4",
+					"size": 0.97
+				},
+				"miscLine": {
+					"id": "none"
+				},
+				"facialHair": {
+					"id": "muttonGoatee5"
+				},
+				"eye": {
+					"id": "eye5",
+					"angle": 9
+				},
+				"eyebrow": {
+					"id": "eyebrow17",
+					"angle": 7
+				},
+				"hair": {
+					"id": "emo",
+					"color": "#272421",
+					"flip": true
+				},
+				"mouth": {
+					"id": "mouth8",
+					"flip": true
+				},
+				"nose": {
+					"id": "nose2",
+					"flip": true,
+					"size": 0.91
+				},
+				"glasses": {
+					"id": "none"
+				},
+				"accessories": {
+					"id": "none"
+				}
+			},
+			"firstName": "Baba",
+			"hgt": 83,
+			"imgURL": "https://a.espncdn.com/combiner/i?img=/i/headshots/mens-college-basketball/players/full/5075626.png&w=350&h=254",
+			"injury": {
+				"type": "Healthy",
+				"gamesRemaining": 0
+			},
+			"injuries": [],
+			"lastName": "Miller",
+			"pid": 983,
+			"pos": "F",
+			"ratings": [
+				{
+					"hgt": 63,
+					"stre": 28,
+					"spd": 50,
+					"jmp": 48,
+					"endu": 22,
+					"ins": 43,
+					"dnk": 45,
+					"ft": 30,
+					"fg": 38,
+					"tp": 21,
+					"diq": 25,
+					"oiq": 35,
+					"drb": 33,
+					"pss": 38,
+					"reb": 48,
+					"season": 2027,
+					"pos": "F",
+					"fuzz": 2.0394310727163787,
+					"skills": [],
+					"ovr": 32,
+					"pot": 38
+				}
+			],
+			"stats": [],
+			"real": true,
+			"relatives": [],
+			"srID": "dp_2027_baba_miller",
+			"tid": -2,
+			"weight": 204
+		},
+		{
+			"born": {
+				"year": 2004,
+				"loc": "Senegal"
+			},
+			"college": "Rutgers",
+			"draft": {
+				"tid": -1,
+				"originalTid": -1,
+				"round": 0,
+				"pick": 0,
+				"year": 2027,
+				"skills": [],
+				"pot": 49,
+				"ovr": 40
+			},
+			"face": {
+				"fatness": 0.82,
+				"teamColors": ["#89bfd3", "#7a1319", "#07364f"],
+				"hairBg": {
+					"id": "none"
+				},
+				"body": {
+					"id": "body",
+					"color": "#5c3937",
+					"size": 1
+				},
+				"jersey": {
+					"id": "jersey3"
+				},
+				"ear": {
+					"id": "ear3",
+					"size": 1.35
+				},
+				"head": {
+					"id": "head1",
+					"shave": "rgba(0,0,0,0.01)"
+				},
+				"eyeLine": {
+					"id": "line2"
+				},
+				"smileLine": {
+					"id": "none",
+					"size": 1
+				},
+				"miscLine": {
+					"id": "none"
+				},
+				"facialHair": {
+					"id": "wilt"
+				},
+				"eye": {
+					"id": "eye3",
+					"angle": 1
+				},
+				"eyebrow": {
+					"id": "eyebrow8",
+					"angle": -8
+				},
+				"hair": {
+					"id": "short-bald",
+					"color": "#272421",
+					"flip": false
+				},
+				"mouth": {
+					"id": "smile4",
+					"flip": true
+				},
+				"nose": {
+					"id": "nose4",
+					"flip": false,
+					"size": 0.56
+				},
+				"glasses": {
+					"id": "none"
+				},
+				"accessories": {
+					"id": "none"
+				}
+			},
+			"firstName": "Baye",
+			"hgt": 83,
+			"imgURL": "https://i.imgur.com/gzklcsj.png",
+			"injury": {
+				"type": "Healthy",
+				"gamesRemaining": 0
+			},
+			"injuries": [],
+			"lastName": "Fall",
+			"pid": 984,
+			"pos": "C",
+			"ratings": [
+				{
+					"hgt": 66,
+					"stre": 37,
+					"spd": 55,
+					"jmp": 57,
+					"endu": 36,
+					"ins": 46,
+					"dnk": 57,
+					"ft": 28,
+					"fg": 37,
+					"tp": 23,
+					"diq": 34,
+					"oiq": 39,
+					"drb": 34,
+					"pss": 31,
+					"reb": 51,
+					"season": 2027,
+					"pos": "C",
+					"fuzz": -0.4172534521379173,
+					"skills": [],
+					"ovr": 40,
+					"pot": 49
+				}
+			],
+			"stats": [],
+			"real": true,
+			"relatives": [],
+			"srID": "dp_2027_baye_fall",
+			"tid": -2,
+			"weight": 200
+		},
+		{
+			"born": {
+				"year": 2005,
+				"loc": "Turkey"
+			},
+			"college": "Nebraska",
+			"draft": {
+				"tid": -1,
+				"originalTid": -1,
+				"round": 0,
+				"pick": 0,
+				"year": 2027,
+				"skills": [],
+				"ovr": 32
+			},
+			"face": {
+				"fatness": 0.52,
+				"teamColors": ["#89bfd3", "#7a1319", "#07364f"],
+				"hairBg": {
+					"id": "none"
+				},
+				"body": {
+					"id": "body5",
+					"color": "#ddb7a0",
+					"size": 1.04
+				},
+				"jersey": {
+					"id": "jersey3"
+				},
+				"ear": {
+					"id": "ear2",
+					"size": 1.07
+				},
+				"head": {
+					"id": "head12",
+					"shave": "rgba(0,0,0,0)"
+				},
+				"eyeLine": {
+					"id": "none"
+				},
+				"smileLine": {
+					"id": "none",
+					"size": 0.41
+				},
+				"miscLine": {
+					"id": "freckles2"
+				},
+				"facialHair": {
+					"id": "none"
+				},
+				"eye": {
+					"id": "eye3",
+					"angle": 5
+				},
+				"eyebrow": {
+					"id": "eyebrow14",
+					"angle": 1
+				},
+				"hair": {
+					"id": "short-bald",
+					"color": "#D7BF91",
+					"flip": false
+				},
+				"mouth": {
+					"id": "mouth2",
+					"flip": false
+				},
+				"nose": {
+					"id": "nose1",
+					"flip": false,
+					"size": 0.89
+				},
+				"glasses": {
+					"id": "none"
+				},
+				"accessories": {
+					"id": "none"
+				}
+			},
+			"firstName": "Berke",
+			"hgt": 82,
+			"imgURL": "https://a.espncdn.com/combiner/i?img=/i/headshots/mens-college-basketball/players/full/5174982.png&w=350&h=254",
+			"injury": {
+				"type": "Healthy",
+				"gamesRemaining": 0
+			},
+			"injuries": [],
+			"lastName": "Buyuktuncel",
+			"pid": 985,
+			"pos": "F",
+			"ratings": [
+				{
+					"hgt": 59,
+					"stre": 32,
+					"spd": 40,
+					"jmp": 42,
+					"endu": 22,
+					"ins": 42,
+					"dnk": 55,
+					"ft": 57,
+					"fg": 40,
+					"tp": 33,
+					"diq": 25,
+					"oiq": 32,
+					"drb": 44,
+					"pss": 40,
+					"reb": 56,
+					"season": 2027,
+					"pos": "F",
+					"fuzz": 2.2254700325165637,
+					"ovr": 32
+				}
+			],
+			"stats": [],
+			"real": true,
+			"relatives": [],
+			"srID": "dp_2027_berke_buyuktuncel",
+			"tid": -2,
+			"weight": 240
+		},
+		{
+			"born": {
+				"year": 2004,
+				"loc": "Oklahoma, USA"
+			},
+			"college": "Kentucky",
+			"draft": {
+				"tid": -1,
+				"originalTid": -1,
+				"round": 0,
+				"pick": 0,
+				"year": 2027,
+				"skills": [],
+				"pot": 39,
+				"ovr": 34
+			},
+			"face": {
+				"fatness": 0.5,
+				"teamColors": ["#89bfd3", "#7a1319", "#07364f"],
+				"hairBg": {
+					"id": "none"
+				},
+				"body": {
+					"id": "body2",
+					"color": "#aa816f",
+					"size": 1.01
+				},
+				"jersey": {
+					"id": "jersey3"
+				},
+				"ear": {
+					"id": "ear2",
+					"size": 0.85
+				},
+				"head": {
+					"id": "head4",
+					"shave": "rgba(0,0,0,0.04)"
+				},
+				"eyeLine": {
+					"id": "none"
+				},
+				"smileLine": {
+					"id": "none",
+					"size": 1.56
+				},
+				"miscLine": {
+					"id": "none"
+				},
+				"facialHair": {
+					"id": "none"
+				},
+				"eye": {
+					"id": "eye15",
+					"angle": 3
+				},
+				"eyebrow": {
+					"id": "eyebrow15",
+					"angle": -7
+				},
+				"hair": {
+					"id": "curlyFade1",
+					"color": "#1c1008",
+					"flip": false
+				},
+				"mouth": {
+					"id": "smile3",
+					"flip": false
+				},
+				"nose": {
+					"id": "nose7",
+					"flip": false,
+					"size": 0.75
+				},
+				"glasses": {
+					"id": "none"
+				},
+				"accessories": {
+					"id": "none"
+				}
+			},
+			"firstName": "Brandon",
+			"hgt": 82,
+			"imgURL": "https://a.espncdn.com/combiner/i?img=/i/headshots/mens-college-basketball/players/full/4711306.png&w=350&h=254",
+			"injury": {
+				"type": "Healthy",
+				"gamesRemaining": 0
+			},
+			"injuries": [],
+			"lastName": "Garrison",
+			"pid": 986,
+			"pos": "C",
+			"ratings": [
+				{
+					"hgt": 59,
+					"stre": 59,
+					"spd": 37,
+					"jmp": 52,
+					"endu": 28,
+					"ins": 57,
+					"dnk": 38,
+					"ft": 30,
+					"fg": 25,
+					"tp": 7,
+					"diq": 42,
+					"oiq": 32,
+					"drb": 31,
+					"pss": 28,
+					"reb": 57,
+					"season": 2027,
+					"pos": "C",
+					"fuzz": -0.8331962098280304,
+					"skills": [],
+					"ovr": 34,
+					"pot": 39
+				}
+			],
+			"stats": [],
+			"real": true,
+			"relatives": [],
+			"srID": "dp_2027_brandon_garrison",
+			"tid": -2,
+			"weight": 245
+		},
+		{
+			"born": {
+				"year": 2008,
+				"loc": "California, USA"
+			},
+			"college": "St. John Bosco HS (CA)",
+			"draft": {
+				"tid": -1,
+				"originalTid": -1,
+				"round": 0,
+				"pick": 0,
+				"year": 2027,
+				"skills": [],
+				"ovr": 43
+			},
+			"face": {
+				"fatness": 0.29,
+				"teamColors": ["#89bfd3", "#7a1319", "#07364f"],
+				"hairBg": {
+					"id": "shaggy"
+				},
+				"body": {
+					"id": "body4",
+					"color": "#bb876f",
+					"size": 0.96
+				},
+				"jersey": {
+					"id": "jersey3"
+				},
+				"ear": {
+					"id": "ear3",
+					"size": 0.9
+				},
+				"head": {
+					"id": "head1",
+					"shave": "rgba(0,0,0,0)"
+				},
+				"eyeLine": {
+					"id": "none"
+				},
+				"smileLine": {
+					"id": "none",
+					"size": 1.22
+				},
+				"miscLine": {
+					"id": "forehead5"
+				},
+				"facialHair": {
+					"id": "goatee19"
+				},
+				"eye": {
+					"id": "eye8",
+					"angle": 7
+				},
+				"eyebrow": {
+					"id": "eyebrow7",
+					"angle": -6
+				},
+				"hair": {
+					"id": "curly3",
+					"color": "#1c1008",
+					"flip": true
+				},
+				"mouth": {
+					"id": "closed",
+					"flip": false
+				},
+				"nose": {
+					"id": "nose6",
+					"flip": true,
+					"size": 1.12
+				},
+				"glasses": {
+					"id": "none"
+				},
+				"accessories": {
+					"id": "none"
+				}
+			},
+			"firstName": "Brandon",
+			"hgt": 76,
+			"imgURL": "https://i.imgur.com/cFGPbNn.png",
+			"injury": {
+				"type": "Healthy",
+				"gamesRemaining": 0
+			},
+			"injuries": [],
+			"lastName": "McCoy",
+			"pid": 987,
+			"pos": "PG",
+			"ratings": [
+				{
+					"hgt": 39,
+					"stre": 35,
+					"spd": 70,
+					"jmp": 69,
+					"endu": 32,
+					"ins": 47,
+					"dnk": 64,
+					"ft": 28,
+					"fg": 41,
+					"tp": 31,
+					"diq": 40,
+					"oiq": 36,
+					"drb": 54,
+					"pss": 44,
+					"reb": 60,
+					"season": 2027,
+					"pos": "PG",
+					"fuzz": 0.5093209140543197,
+					"ovr": 43
+				}
+			],
+			"stats": [],
+			"real": true,
+			"relatives": [],
+			"srID": "dp_2027_brandon_mccoy",
+			"tid": -2,
+			"weight": 170
+		},
+		{
+			"born": {
+				"year": 2005,
+				"loc": "North Carolina, USA"
+			},
+			"college": "Duke",
+			"draft": {
+				"tid": -1,
+				"originalTid": -1,
+				"round": 0,
+				"pick": 0,
+				"year": 2027,
+				"skills": [],
+				"ovr": 30
+			},
+			"face": {
+				"fatness": 0.44,
+				"teamColors": ["#89bfd3", "#7a1319", "#07364f"],
+				"hairBg": {
+					"id": "none"
+				},
+				"body": {
+					"id": "body5",
+					"color": "#5c3937",
+					"size": 1.04
+				},
+				"jersey": {
+					"id": "jersey3"
+				},
+				"ear": {
+					"id": "ear3",
+					"size": 1.16
+				},
+				"head": {
+					"id": "head1",
+					"shave": "rgba(0,0,0,0)"
+				},
+				"eyeLine": {
+					"id": "line6"
+				},
+				"smileLine": {
+					"id": "line3",
+					"size": 1.39
+				},
+				"miscLine": {
+					"id": "chin1"
+				},
+				"facialHair": {
+					"id": "none"
+				},
+				"eye": {
+					"id": "eye1",
+					"angle": 3
+				},
+				"eyebrow": {
+					"id": "eyebrow19",
+					"angle": -7
+				},
+				"hair": {
+					"id": "parted",
+					"color": "#272421",
+					"flip": false
+				},
+				"mouth": {
+					"id": "mouth7",
+					"flip": true
+				},
+				"nose": {
+					"id": "nose8",
+					"flip": false,
+					"size": 0.51
+				},
+				"glasses": {
+					"id": "none"
+				},
+				"accessories": {
+					"id": "none"
+				}
+			},
+			"firstName": "Caleb",
+			"hgt": 77,
+			"imgURL": "https://a.espncdn.com/combiner/i?img=/i/headshots/mens-college-basketball/players/full/4711256.png&w=350&h=254",
+			"injury": {
+				"type": "Healthy",
+				"gamesRemaining": 0
+			},
+			"injuries": [],
+			"lastName": "Foster",
+			"pid": 989,
+			"pos": "G",
+			"ratings": [
+				{
+					"hgt": 40,
+					"stre": 30,
+					"spd": 60,
+					"jmp": 51,
+					"endu": 21,
+					"ins": 32,
+					"dnk": 45,
+					"ft": 40,
+					"fg": 43,
+					"tp": 48,
+					"diq": 20,
+					"oiq": 27,
+					"drb": 45,
+					"pss": 42,
+					"reb": 43,
+					"season": 2027,
+					"pos": "G",
+					"fuzz": 0.6411153800789574,
+					"ovr": 30
+				}
+			],
+			"stats": [],
+			"real": true,
+			"relatives": [],
+			"srID": "dp_2027_caleb_foster",
+			"tid": -2,
+			"weight": 205
+		},
+		{
+			"born": {
+				"year": 2008,
+				"loc": "Alabama, USA"
+			},
+			"college": "Prolific Prep (FL)",
+			"draft": {
+				"tid": -1,
+				"originalTid": -1,
+				"round": 0,
+				"pick": 0,
+				"year": 2027,
+				"skills": [],
+				"ovr": 54
+			},
+			"face": {
+				"fatness": 0.93,
+				"teamColors": ["#89bfd3", "#7a1319", "#07364f"],
+				"hairBg": {
+					"id": "none"
+				},
+				"body": {
+					"id": "body5",
+					"color": "#aa816f",
+					"size": 1.02
+				},
+				"jersey": {
+					"id": "jersey3"
+				},
+				"ear": {
+					"id": "ear2",
+					"size": 0.65
+				},
+				"head": {
+					"id": "head7",
+					"shave": "rgba(0,0,0,0)"
+				},
+				"eyeLine": {
+					"id": "none"
+				},
+				"smileLine": {
+					"id": "none",
+					"size": 0.99
+				},
+				"miscLine": {
+					"id": "freckles2"
+				},
+				"facialHair": {
+					"id": "chin-strapStache"
+				},
+				"eye": {
+					"id": "eye9",
+					"angle": 0
+				},
+				"eyebrow": {
+					"id": "eyebrow3",
+					"angle": 14
+				},
+				"hair": {
+					"id": "short2",
+					"color": "#272421",
+					"flip": false
+				},
+				"mouth": {
+					"id": "angry",
+					"flip": true
+				},
+				"nose": {
+					"id": "honker",
+					"flip": true,
+					"size": 0.95
+				},
+				"glasses": {
+					"id": "facemask"
+				},
+				"accessories": {
+					"id": "none"
+				}
+			},
+			"firstName": "Caleb",
+			"hgt": 77,
+			"imgURL": "https://i.imgur.com/HeLJM5r.png",
+			"injury": {
+				"type": "Healthy",
+				"gamesRemaining": 0
+			},
+			"injuries": [],
+			"lastName": "Holt",
+			"pid": 990,
+			"pos": "GF",
+			"ratings": [
+				{
+					"hgt": 42,
+					"stre": 53,
+					"spd": 66,
+					"jmp": 66,
+					"endu": 39,
+					"ins": 36,
+					"dnk": 66,
+					"ft": 57,
+					"fg": 50,
+					"tp": 48,
+					"diq": 49,
+					"oiq": 44,
+					"drb": 45,
+					"pss": 41,
+					"reb": 62,
+					"season": 2027,
+					"pos": "GF",
+					"fuzz": -1.1881033640550875,
+					"ovr": 54
+				}
+			],
+			"stats": [],
+			"real": true,
+			"relatives": [],
+			"srID": "dp_2027_caleb_holt",
+			"tid": -2,
+			"weight": 200
+		},
+		{
+			"born": {
+				"year": 2006,
+				"loc": "Colorado, USA"
+			},
+			"college": "Colorado State",
+			"draft": {
+				"tid": -1,
+				"originalTid": -1,
+				"round": 0,
+				"pick": 0,
+				"year": 2027,
+				"skills": [],
+				"ovr": 43
+			},
+			"face": {
+				"fatness": 0.76,
+				"teamColors": ["#89bfd3", "#7a1319", "#07364f"],
+				"hairBg": {
+					"id": "none"
+				},
+				"body": {
+					"id": "body5",
+					"color": "#bb876f",
+					"size": 1.01
+				},
+				"jersey": {
+					"id": "jersey3"
+				},
+				"ear": {
+					"id": "ear2",
+					"size": 1.34
+				},
+				"head": {
+					"id": "head5",
+					"shave": "rgba(0,0,0,0)"
+				},
+				"eyeLine": {
+					"id": "line3"
+				},
+				"smileLine": {
+					"id": "line1",
+					"size": 1.03
+				},
+				"miscLine": {
+					"id": "forehead5"
+				},
+				"facialHair": {
+					"id": "none"
+				},
+				"eye": {
+					"id": "eye12",
+					"angle": 13
+				},
+				"eyebrow": {
+					"id": "eyebrow13",
+					"angle": -9
+				},
+				"hair": {
+					"id": "crop",
+					"color": "#272421",
+					"flip": false
+				},
+				"mouth": {
+					"id": "mouth",
+					"flip": false
+				},
+				"nose": {
+					"id": "nose6",
+					"flip": true,
+					"size": 0.96
+				},
+				"glasses": {
+					"id": "none"
+				},
+				"accessories": {
+					"id": "none"
+				}
+			},
+			"firstName": "Carey",
+			"hgt": 82,
+			"imgURL": "https://a.espncdn.com/combiner/i?img=/i/headshots/mens-college-basketball/players/full/5037880.png&w=350&h=254",
+			"injury": {
+				"type": "Healthy",
+				"gamesRemaining": 0
+			},
+			"injuries": [],
+			"lastName": "Booth",
+			"pid": 991,
+			"pos": "C",
+			"ratings": [
+				{
+					"hgt": 59,
+					"stre": 40,
+					"spd": 52,
+					"jmp": 56,
+					"endu": 29,
+					"ins": 43,
+					"dnk": 55,
+					"ft": 50,
+					"fg": 33,
+					"tp": 43,
+					"diq": 39,
+					"oiq": 40,
+					"drb": 36,
+					"pss": 32,
+					"reb": 61,
+					"season": 2027,
+					"pos": "C",
+					"fuzz": -0.777119087284742,
+					"ovr": 43
+				}
+			],
+			"stats": [],
+			"real": true,
+			"relatives": [],
+			"srID": "dp_2027_carey_booth",
+			"tid": -2,
+			"weight": 205
+		},
+		{
+			"born": {
+				"year": 2005,
+				"loc": "South Carolina, USA"
+			},
+			"college": "Michigan State",
+			"draft": {
+				"tid": -1,
+				"originalTid": -1,
+				"round": 0,
+				"pick": 0,
+				"year": 2027,
+				"skills": [],
+				"ovr": 43
+			},
+			"face": {
+				"fatness": 0.09,
+				"teamColors": ["#89bfd3", "#7a1319", "#07364f"],
+				"hairBg": {
+					"id": "none"
+				},
+				"body": {
+					"id": "body4",
+					"color": "#74453d",
+					"size": 0.99
+				},
+				"jersey": {
+					"id": "jersey3"
+				},
+				"ear": {
+					"id": "ear1",
+					"size": 0.84
+				},
+				"head": {
+					"id": "head1",
+					"shave": "rgba(0,0,0,0.03)"
+				},
+				"eyeLine": {
+					"id": "none"
+				},
+				"smileLine": {
+					"id": "line2",
+					"size": 0.57
+				},
+				"miscLine": {
+					"id": "none"
+				},
+				"facialHair": {
+					"id": "none"
+				},
+				"eye": {
+					"id": "eye2",
+					"angle": 13
+				},
+				"eyebrow": {
+					"id": "eyebrow19",
+					"angle": 17
+				},
+				"hair": {
+					"id": "curlyFade2",
+					"color": "#272421",
+					"flip": true
+				},
+				"mouth": {
+					"id": "mouth3",
+					"flip": false
+				},
+				"nose": {
+					"id": "nose8",
+					"flip": true,
+					"size": 0.93
+				},
+				"glasses": {
+					"id": "none"
+				},
+				"accessories": {
+					"id": "none"
+				}
+			},
+			"firstName": "Coen",
+			"hgt": 77,
+			"imgURL": "https://i.imgur.com/0AaMemQ.png",
+			"injury": {
+				"type": "Healthy",
+				"gamesRemaining": 0
+			},
+			"injuries": [],
+			"lastName": "Carr",
+			"pid": 992,
+			"pos": "GF",
+			"ratings": [
+				{
+					"hgt": 41,
+					"stre": 53,
+					"spd": 70,
+					"jmp": 77,
+					"endu": 40,
+					"ins": 39,
+					"dnk": 70,
+					"ft": 28,
+					"fg": 38,
+					"tp": 23,
+					"diq": 35,
+					"oiq": 36,
+					"drb": 39,
+					"pss": 35,
+					"reb": 61,
+					"season": 2027,
+					"pos": "GF",
+					"fuzz": -1.3154346935469885,
+					"ovr": 43
+				}
+			],
+			"stats": [],
+			"real": true,
+			"relatives": [],
+			"srID": "dp_2027_coen_carr",
+			"tid": -2,
+			"weight": 225
+		},
+		{
+			"born": {
+				"year": 2006,
+				"loc": "Illinois, USA"
+			},
+			"college": "Purdue",
+			"draft": {
+				"tid": -1,
+				"originalTid": -1,
+				"round": 0,
+				"pick": 0,
+				"year": 2027,
+				"skills": ["Di", "R"],
+				"ovr": 44
+			},
+			"face": {
+				"fatness": 0.93,
+				"teamColors": ["#89bfd3", "#7a1319", "#07364f"],
+				"hairBg": {
+					"id": "none"
+				},
+				"body": {
+					"id": "body",
+					"color": "#ad6453",
+					"size": 1.04
+				},
+				"jersey": {
+					"id": "jersey3"
+				},
+				"ear": {
+					"id": "ear3",
+					"size": 1.47
+				},
+				"head": {
+					"id": "head1",
+					"shave": "rgba(0,0,0,0)"
+				},
+				"eyeLine": {
+					"id": "line5"
+				},
+				"smileLine": {
+					"id": "line1",
+					"size": 2.24
+				},
+				"miscLine": {
+					"id": "forehead2"
+				},
+				"facialHair": {
+					"id": "none"
+				},
+				"eye": {
+					"id": "eye18",
+					"angle": 4
+				},
+				"eyebrow": {
+					"id": "eyebrow6",
+					"angle": 5
+				},
+				"hair": {
+					"id": "parted",
+					"color": "#272421",
+					"flip": true
+				},
+				"mouth": {
+					"id": "smile-closed",
+					"flip": false
+				},
+				"nose": {
+					"id": "nose14",
+					"flip": true,
+					"size": 0.65
+				},
+				"glasses": {
+					"id": "none"
+				},
+				"accessories": {
+					"id": "headband"
+				}
+			},
+			"firstName": "Daniel",
+			"hgt": 87,
+			"imgURL": "https://a.espncdn.com/combiner/i?img=/i/headshots/mens-college-basketball/players/full/5144147.png&w=350&h=254",
+			"injury": {
+				"type": "Healthy",
+				"gamesRemaining": 0
+			},
+			"injuries": [],
+			"lastName": "Jacobsen",
+			"pid": 993,
+			"pos": "C",
+			"ratings": [
+				{
+					"hgt": 78,
+					"stre": 55,
+					"spd": 39,
+					"jmp": 52,
+					"endu": 25,
+					"ins": 48,
+					"dnk": 55,
+					"ft": 55,
+					"fg": 30,
+					"tp": 5,
+					"diq": 49,
+					"oiq": 37,
+					"drb": 29,
+					"pss": 34,
+					"reb": 60,
+					"season": 2027,
+					"pos": "C",
+					"fuzz": 1.736622769021502,
+					"ovr": 44
+				}
+			],
+			"stats": [],
+			"real": true,
+			"relatives": [],
+			"srID": "dp_2027_daniel_jacobsen",
+			"tid": -2,
+			"weight": 255
+		},
+		{
+			"born": {
+				"year": 2005,
+				"loc": "New Jersey, USA"
+			},
+			"college": "Arkansas",
+			"draft": {
+				"tid": -1,
+				"originalTid": -1,
+				"round": 0,
+				"pick": 0,
+				"year": 2027,
+				"skills": [],
+				"ovr": 33
+			},
+			"face": {
+				"fatness": 0.61,
+				"teamColors": ["#89bfd3", "#7a1319", "#07364f"],
+				"hairBg": {
+					"id": "none"
+				},
+				"body": {
+					"id": "body2",
+					"color": "#74453d",
+					"size": 1.05
+				},
+				"jersey": {
+					"id": "jersey3"
+				},
+				"ear": {
+					"id": "ear2",
+					"size": 1.45
+				},
+				"head": {
+					"id": "head11",
+					"shave": "rgba(0,0,0,0)"
+				},
+				"eyeLine": {
+					"id": "none"
+				},
+				"smileLine": {
+					"id": "none",
+					"size": 0.48
+				},
+				"miscLine": {
+					"id": "none"
+				},
+				"facialHair": {
+					"id": "fullgoatee3"
+				},
+				"eye": {
+					"id": "eye8",
+					"angle": -3
+				},
+				"eyebrow": {
+					"id": "eyebrow8",
+					"angle": 5
+				},
+				"hair": {
+					"id": "shaggy2",
+					"color": "#272421",
+					"flip": true
+				},
+				"mouth": {
+					"id": "smile",
+					"flip": false
+				},
+				"nose": {
+					"id": "nose3",
+					"flip": true,
+					"size": 0.66
+				},
+				"glasses": {
+					"id": "none"
+				},
+				"accessories": {
+					"id": "headband-high"
+				}
+			},
+			"firstName": "D.J.",
+			"hgt": 76,
+			"imgURL": "https://a.espncdn.com/combiner/i?img=/i/headshots/mens-college-basketball/players/full/4683777.png&w=350&h=254",
+			"injury": {
+				"type": "Healthy",
+				"gamesRemaining": 0
+			},
+			"injuries": [],
+			"lastName": "Wagner",
+			"pid": 994,
+			"pos": "G",
+			"ratings": [
+				{
+					"hgt": 37,
+					"stre": 24,
+					"spd": 68,
+					"jmp": 55,
+					"endu": 21,
+					"ins": 32,
+					"dnk": 48,
+					"ft": 53,
+					"fg": 56,
+					"tp": 40,
+					"diq": 25,
+					"oiq": 35,
+					"drb": 45,
+					"pss": 40,
+					"reb": 43,
+					"season": 2027,
+					"pos": "G",
+					"fuzz": 0.91463443137197,
+					"ovr": 33
+				}
+			],
+			"stats": [],
+			"real": true,
+			"relatives": [],
+			"srID": "dp_2027_dj_wagner",
+			"tid": -2,
+			"weight": 195
+		},
+		{
+			"born": {
+				"year": 2005,
+				"loc": "New Jersey, USA"
+			},
+			"college": "Michigan",
+			"draft": {
+				"tid": -1,
+				"originalTid": -1,
+				"round": 0,
+				"pick": 0,
+				"year": 2027,
+				"skills": [],
+				"ovr": 42
+			},
+			"face": {
+				"fatness": 0.28,
+				"teamColors": ["#89bfd3", "#7a1319", "#07364f"],
+				"hairBg": {
+					"id": "none"
+				},
+				"body": {
+					"id": "body2",
+					"color": "#ad6453",
+					"size": 0.99
+				},
+				"jersey": {
+					"id": "jersey3"
+				},
+				"ear": {
+					"id": "ear1",
+					"size": 0.74
+				},
+				"head": {
+					"id": "head2",
+					"shave": "rgba(0,0,0,0)"
+				},
+				"eyeLine": {
+					"id": "none"
+				},
+				"smileLine": {
+					"id": "none",
+					"size": 0.54
+				},
+				"miscLine": {
+					"id": "chin2"
+				},
+				"facialHair": {
+					"id": "muttonGoatee5Stache"
+				},
+				"eye": {
+					"id": "eye8",
+					"angle": -8
+				},
+				"eyebrow": {
+					"id": "eyebrow20",
+					"angle": -7
+				},
+				"hair": {
+					"id": "hair",
+					"color": "#272421",
+					"flip": true
+				},
+				"mouth": {
+					"id": "mouth5",
+					"flip": false
+				},
+				"nose": {
+					"id": "nose14",
+					"flip": false,
+					"size": 0.81
+				},
+				"glasses": {
+					"id": "none"
+				},
+				"accessories": {
+					"id": "none"
+				}
+			},
+			"firstName": "Elliot",
+			"hgt": 74,
+			"imgURL": "https://a.espncdn.com/combiner/i?img=/i/headshots/mens-college-basketball/players/full/4869764.png&w=350&h=254",
+			"injury": {
+				"type": "Healthy",
+				"gamesRemaining": 0
+			},
+			"injuries": [],
+			"lastName": "Cadeau",
+			"pid": 995,
+			"pos": "PG",
+			"ratings": [
+				{
+					"hgt": 33,
+					"stre": 29,
+					"spd": 70,
+					"jmp": 62,
+					"endu": 30,
+					"ins": 39,
+					"dnk": 40,
+					"ft": 43,
+					"fg": 49,
+					"tp": 40,
+					"diq": 31,
+					"oiq": 44,
+					"drb": 60,
+					"pss": 65,
+					"reb": 43,
+					"season": 2027,
+					"pos": "PG",
+					"fuzz": 2.879046026459473,
+					"ovr": 42
+				}
+			],
+			"stats": [],
+			"real": true,
+			"relatives": [],
+			"srID": "dp_2027_elliot_cadeau",
+			"tid": -2,
+			"weight": 180
+		},
+		{
+			"born": {
+				"year": 2004,
+				"loc": "New Jersey, USA"
+			},
+			"college": "Kansas",
+			"draft": {
+				"tid": -1,
+				"originalTid": -1,
+				"round": 0,
+				"pick": 0,
+				"year": 2027,
+				"skills": [],
+				"ovr": 43
+			},
+			"face": {
+				"fatness": 0.33,
+				"teamColors": ["#89bfd3", "#7a1319", "#07364f"],
+				"hairBg": {
+					"id": "none"
+				},
+				"body": {
+					"id": "body4",
+					"color": "#5c3937",
+					"size": 1.01
+				},
+				"jersey": {
+					"id": "jersey3"
+				},
+				"ear": {
+					"id": "ear1",
+					"size": 1.08
+				},
+				"head": {
+					"id": "head16",
+					"shave": "rgba(0,0,0,0)"
+				},
+				"eyeLine": {
+					"id": "line2"
+				},
+				"smileLine": {
+					"id": "line4",
+					"size": 0.58
+				},
+				"miscLine": {
+					"id": "freckles1"
+				},
+				"facialHair": {
+					"id": "muttonGoatee2Stache"
+				},
+				"eye": {
+					"id": "eye14",
+					"angle": -5
+				},
+				"eyebrow": {
+					"id": "eyebrow9",
+					"angle": -2
+				},
+				"hair": {
+					"id": "middle-part",
+					"color": "#272421",
+					"flip": true
+				},
+				"mouth": {
+					"id": "smile2",
+					"flip": false
+				},
+				"nose": {
+					"id": "nose9",
+					"flip": false,
+					"size": 0.54
+				},
+				"glasses": {
+					"id": "none"
+				},
+				"accessories": {
+					"id": "none"
+				}
+			},
+			"firstName": "Elmarko",
+			"hgt": 75,
+			"imgURL": "https://a.espncdn.com/combiner/i?img=/i/headshots/mens-college-basketball/players/full/4872739.png&w=350&h=254",
+			"injury": {
+				"type": "Healthy",
+				"gamesRemaining": 0
+			},
+			"injuries": [],
+			"lastName": "Jackson",
+			"pid": 996,
+			"pos": "SG",
+			"ratings": [
+				{
+					"hgt": 33,
+					"stre": 57,
+					"spd": 56,
+					"jmp": 59,
+					"endu": 30,
+					"ins": 41,
+					"dnk": 57,
+					"ft": 59,
+					"fg": 49,
+					"tp": 48,
+					"diq": 39,
+					"oiq": 37,
+					"drb": 50,
+					"pss": 51,
+					"reb": 55,
+					"season": 2027,
+					"pos": "SG",
+					"fuzz": 2.2251073593555364,
+					"ovr": 43
+				}
+			],
+			"stats": [],
+			"real": true,
+			"relatives": [],
+			"srID": "dp_2027_elmarko_jackson",
+			"tid": -2,
+			"weight": 195
+		},
+		{
+			"born": {
+				"year": 2007,
+				"loc": "California, USA"
+			},
+			"college": "San Diego State",
+			"draft": {
+				"tid": -1,
+				"originalTid": -1,
+				"round": 0,
+				"pick": 0,
+				"year": 2027,
+				"skills": [],
+				"ovr": 42
+			},
+			"face": {
+				"fatness": 0.31,
+				"teamColors": ["#89bfd3", "#7a1319", "#07364f"],
+				"hairBg": {
+					"id": "none"
+				},
+				"body": {
+					"id": "body3",
+					"color": "#ddb7a0",
+					"size": 0.98
+				},
+				"jersey": {
+					"id": "jersey3"
+				},
+				"ear": {
+					"id": "ear2",
+					"size": 1.37
+				},
+				"head": {
+					"id": "head7",
+					"shave": "rgba(0,0,0,0)"
+				},
+				"eyeLine": {
+					"id": "line1"
+				},
+				"smileLine": {
+					"id": "line3",
+					"size": 2.22
+				},
+				"miscLine": {
+					"id": "forehead3"
+				},
+				"facialHair": {
+					"id": "muttonStacheSoul"
+				},
+				"eye": {
+					"id": "eye13",
+					"angle": 15
+				},
+				"eyebrow": {
+					"id": "eyebrow18",
+					"angle": 2
+				},
+				"hair": {
+					"id": "juice",
+					"color": "#e9c67b",
+					"flip": true
+				},
+				"mouth": {
+					"id": "mouth7",
+					"flip": true
+				},
+				"nose": {
+					"id": "honker",
+					"flip": false,
+					"size": 0.52
+				},
+				"glasses": {
+					"id": "none"
+				},
+				"accessories": {
+					"id": "none"
+				}
+			},
+			"firstName": "Elzie",
+			"hgt": 78,
+			"imgURL": "https://a.espncdn.com/combiner/i?img=/i/headshots/mens-college-basketball/players/full/5313924.png&w=350&h=254",
+			"injury": {
+				"type": "Healthy",
+				"gamesRemaining": 0
+			},
+			"injuries": [],
+			"lastName": "Harrington",
+			"pid": 997,
+			"pos": "PG",
+			"ratings": [
+				{
+					"hgt": 41,
+					"stre": 27,
+					"spd": 65,
+					"jmp": 54,
+					"endu": 31,
+					"ins": 40,
+					"dnk": 53,
+					"ft": 52,
+					"fg": 58,
+					"tp": 46,
+					"diq": 34,
+					"oiq": 39,
+					"drb": 56,
+					"pss": 51,
+					"reb": 48,
+					"season": 2027,
+					"pos": "PG",
+					"fuzz": 1.273978421347412,
+					"ovr": 42
+				}
+			],
+			"stats": [],
+			"real": true,
+			"relatives": [],
+			"srID": "dp_2027_elzie_harrington",
+			"tid": -2,
+			"weight": 170
+		},
+		{
+			"born": {
+				"year": 2005,
+				"loc": "North Carolina, USA"
+			},
+			"college": "Penn State",
+			"draft": {
+				"tid": -1,
+				"originalTid": -1,
+				"round": 0,
+				"pick": 0,
+				"year": 2027,
+				"skills": [],
+				"ovr": 37
+			},
+			"face": {
+				"fatness": 0.58,
+				"teamColors": ["#89bfd3", "#7a1319", "#07364f"],
+				"hairBg": {
+					"id": "none"
+				},
+				"body": {
+					"id": "body",
+					"color": "#5c3937",
+					"size": 1
+				},
+				"jersey": {
+					"id": "jersey3"
+				},
+				"ear": {
+					"id": "ear2",
+					"size": 1.48
+				},
+				"head": {
+					"id": "head2",
+					"shave": "rgba(0,0,0,0)"
+				},
+				"eyeLine": {
+					"id": "line4"
+				},
+				"smileLine": {
+					"id": "line1",
+					"size": 1.47
+				},
+				"miscLine": {
+					"id": "none"
+				},
+				"facialHair": {
+					"id": "harly3-sb-2"
+				},
+				"eye": {
+					"id": "eye1",
+					"angle": 0
+				},
+				"eyebrow": {
+					"id": "eyebrow17",
+					"angle": -15
+				},
+				"hair": {
+					"id": "curly3",
+					"color": "#272421",
+					"flip": true
+				},
+				"mouth": {
+					"id": "closed",
+					"flip": false
+				},
+				"nose": {
+					"id": "honker",
+					"flip": true,
+					"size": 1.09
+				},
+				"glasses": {
+					"id": "glasses2-secondary"
+				},
+				"accessories": {
+					"id": "none"
+				}
+			},
+			"firstName": "Freddie",
+			"hgt": 77,
+			"imgURL": "https://a.espncdn.com/combiner/i?img=/i/headshots/mens-college-basketball/players/full/5125192.png&w=350&h=254",
+			"injury": {
+				"type": "Healthy",
+				"gamesRemaining": 0
+			},
+			"injuries": [],
+			"lastName": "Dilione V",
+			"pid": 998,
+			"pos": "G",
+			"ratings": [
+				{
+					"hgt": 39,
+					"stre": 39,
+					"spd": 56,
+					"jmp": 54,
+					"endu": 38,
+					"ins": 50,
+					"dnk": 58,
+					"ft": 48,
+					"fg": 48,
+					"tp": 32,
+					"diq": 29,
+					"oiq": 36,
+					"drb": 53,
+					"pss": 47,
+					"reb": 48,
+					"season": 2027,
+					"pos": "G",
+					"fuzz": -0.7957305036676642,
+					"ovr": 37
+				}
+			],
+			"stats": [],
+			"real": true,
+			"relatives": [],
+			"srID": "dp_2027_freddie_dilione_v",
+			"tid": -2,
+			"weight": 185
+		},
+		{
+			"born": {
+				"year": 2005,
+				"loc": "Indiana, USA"
+			},
+			"college": "McNeese State",
+			"draft": {
+				"tid": -1,
+				"originalTid": -1,
+				"round": 0,
+				"pick": 0,
+				"year": 2027,
+				"skills": [],
+				"ovr": 33
+			},
+			"face": {
+				"fatness": 0.52,
+				"teamColors": ["#89bfd3", "#7a1319", "#07364f"],
+				"hairBg": {
+					"id": "none"
+				},
+				"body": {
+					"id": "body5",
+					"color": "#bb876f",
+					"size": 1.01
+				},
+				"jersey": {
+					"id": "jersey3"
+				},
+				"ear": {
+					"id": "ear2",
+					"size": 1.09
+				},
+				"head": {
+					"id": "head8",
+					"shave": "rgba(0,0,0,0)"
+				},
+				"eyeLine": {
+					"id": "line4"
+				},
+				"smileLine": {
+					"id": "line1",
+					"size": 0.57
+				},
+				"miscLine": {
+					"id": "none"
+				},
+				"facialHair": {
+					"id": "goatee4-stache"
+				},
+				"eye": {
+					"id": "eye4",
+					"angle": 3
+				},
+				"eyebrow": {
+					"id": "eyebrow4",
+					"angle": 12
+				},
+				"hair": {
+					"id": "parted",
+					"color": "#1c1008",
+					"flip": true
+				},
+				"mouth": {
+					"id": "smile3",
+					"flip": true
+				},
+				"nose": {
+					"id": "nose9",
+					"flip": true,
+					"size": 1.06
+				},
+				"glasses": {
+					"id": "none"
+				},
+				"accessories": {
+					"id": "none"
+				}
+			},
+			"firstName": "Garwey",
+			"hgt": 77,
+			"imgURL": "https://a.espncdn.com/combiner/i?img=/i/headshots/mens-college-basketball/players/full/5077373.png&w=350&h=254",
+			"injury": {
+				"type": "Healthy",
+				"gamesRemaining": 0
+			},
+			"injuries": [],
+			"lastName": "Dual",
+			"pid": 999,
+			"pos": "SG",
+			"ratings": [
+				{
+					"hgt": 45,
+					"stre": 25,
+					"spd": 61,
+					"jmp": 59,
+					"endu": 15,
+					"ins": 29,
+					"dnk": 35,
+					"ft": 48,
+					"fg": 38,
+					"tp": 39,
+					"diq": 35,
+					"oiq": 27,
+					"drb": 42,
+					"pss": 48,
+					"reb": 37,
+					"season": 2027,
+					"pos": "SG",
+					"fuzz": -0.8233654855934589,
+					"ovr": 33
+				}
+			],
+			"stats": [],
+			"real": true,
+			"relatives": [],
+			"srID": "dp_2027_garwey_dual",
+			"tid": -2,
+			"weight": 190
+		},
+		{
+			"born": {
+				"year": 2006,
+				"loc": "Qatar"
+			},
+			"college": "Cal Poly",
+			"draft": {
+				"tid": -1,
+				"originalTid": -1,
+				"round": 0,
+				"pick": 0,
+				"year": 2027,
+				"skills": ["3"],
+				"ovr": 33
+			},
+			"face": {
+				"fatness": 0.92,
+				"teamColors": ["#89bfd3", "#7a1319", "#07364f"],
+				"hairBg": {
+					"id": "none"
+				},
+				"body": {
+					"id": "body",
+					"color": "#ad6453",
+					"size": 0.97
+				},
+				"jersey": {
+					"id": "jersey3"
+				},
+				"ear": {
+					"id": "ear2",
+					"size": 1.19
+				},
+				"head": {
+					"id": "head13",
+					"shave": "rgba(0,0,0,0)"
+				},
+				"eyeLine": {
+					"id": "line6"
+				},
+				"smileLine": {
+					"id": "none",
+					"size": 0.53
+				},
+				"miscLine": {
+					"id": "forehead1"
+				},
+				"facialHair": {
+					"id": "beard4"
+				},
+				"eye": {
+					"id": "eye11",
+					"angle": 4
+				},
+				"eyebrow": {
+					"id": "eyebrow10",
+					"angle": -11
+				},
+				"hair": {
+					"id": "short2",
+					"color": "#272421",
+					"flip": true
+				},
+				"mouth": {
+					"id": "smile-closed",
+					"flip": true
+				},
+				"nose": {
+					"id": "nose4",
+					"flip": false,
+					"size": 0.8
+				},
+				"glasses": {
+					"id": "none"
+				},
+				"accessories": {
+					"id": "none"
+				}
+			},
+			"firstName": "Hamad",
+			"hgt": 79,
+			"imgURL": "https://a.espncdn.com/combiner/i?img=/i/headshots/mens-college-basketball/players/full/5239525.png&w=350&h=254",
+			"injury": {
+				"type": "Healthy",
+				"gamesRemaining": 0
+			},
+			"injuries": [],
+			"lastName": "Mousa",
+			"pid": 1000,
+			"pos": "F",
+			"ratings": [
+				{
+					"hgt": 57,
+					"stre": 20,
+					"spd": 42,
+					"jmp": 47,
+					"endu": 29,
+					"ins": 31,
+					"dnk": 38,
+					"ft": 52,
+					"fg": 53,
+					"tp": 65,
+					"diq": 22,
+					"oiq": 33,
+					"drb": 42,
+					"pss": 31,
+					"reb": 43,
+					"season": 2027,
+					"pos": "F",
+					"fuzz": 0.3723261767210955,
+					"ovr": 33
+				}
+			],
+			"stats": [],
+			"real": true,
+			"relatives": [],
+			"srID": "dp_2027_hamad_mousa",
+			"tid": -2,
+			"weight": 190
+		},
+		{
+			"born": {
+				"year": 2005,
+				"loc": "France"
+			},
+			"college": "France",
+			"draft": {
+				"tid": -1,
+				"originalTid": -1,
+				"round": 0,
+				"pick": 0,
+				"year": 2027,
+				"skills": [],
+				"pot": 51,
+				"ovr": 40
+			},
+			"face": {
+				"fatness": 0.71,
+				"teamColors": ["#89bfd3", "#7a1319", "#07364f"],
+				"hairBg": {
+					"id": "none"
+				},
+				"body": {
+					"id": "body4",
+					"color": "#74453d",
+					"size": 1.03
+				},
+				"jersey": {
+					"id": "jersey3"
+				},
+				"ear": {
+					"id": "ear1",
+					"size": 1.19
+				},
+				"head": {
+					"id": "head6",
+					"shave": "rgba(0,0,0,0)"
+				},
+				"eyeLine": {
+					"id": "none"
+				},
+				"smileLine": {
+					"id": "none",
+					"size": 1.42
+				},
+				"miscLine": {
+					"id": "forehead5"
+				},
+				"facialHair": {
+					"id": "none"
+				},
+				"eye": {
+					"id": "eye2",
+					"angle": -7
+				},
+				"eyebrow": {
+					"id": "eyebrow15",
+					"angle": 20
+				},
+				"hair": {
+					"id": "shaggy2",
+					"color": "#272421",
+					"flip": true
+				},
+				"mouth": {
+					"id": "mouth4",
+					"flip": true
+				},
+				"nose": {
+					"id": "nose14",
+					"flip": true,
+					"size": 1.17
+				},
+				"glasses": {
+					"id": "none"
+				},
+				"accessories": {
+					"id": "none"
+				}
+			},
+			"firstName": "Ilane",
+			"hgt": 77,
+			"imgURL": "https://a.espncdn.com/combiner/i?img=/i/headshots/mens-college-basketball/players/full/5142322.png&w=350&h=254",
+			"injury": {
+				"type": "Healthy",
+				"gamesRemaining": 0
+			},
+			"injuries": [],
+			"lastName": "Fibleuil",
+			"pid": 1001,
+			"pos": "G",
+			"ratings": [
+				{
+					"hgt": 44,
+					"stre": 38,
+					"spd": 64,
+					"jmp": 59,
+					"endu": 36,
+					"ins": 40,
+					"dnk": 57,
+					"ft": 42,
+					"fg": 42,
+					"tp": 48,
+					"diq": 30,
+					"oiq": 35,
+					"drb": 48,
+					"pss": 39,
+					"reb": 55,
+					"season": 2027,
+					"pos": "G",
+					"fuzz": 1.5501192309003797,
+					"skills": [],
+					"ovr": 40,
+					"pot": 51
+				}
+			],
+			"stats": [],
+			"real": true,
+			"relatives": [],
+			"srID": "dp_2027_ilane_fibleuil",
+			"tid": -2,
+			"weight": 180
+		},
+		{
+			"born": {
+				"year": 2006,
+				"loc": "France"
+			},
+			"college": "France",
+			"draft": {
+				"tid": -1,
+				"originalTid": -1,
+				"round": 0,
+				"pick": 0,
+				"year": 2027,
+				"skills": [],
+				"pot": 50,
+				"ovr": 36
+			},
+			"face": {
+				"fatness": 0.72,
+				"teamColors": ["#89bfd3", "#7a1319", "#07364f"],
+				"hairBg": {
+					"id": "none"
+				},
+				"body": {
+					"id": "body5",
+					"color": "#74453d",
+					"size": 1
+				},
+				"jersey": {
+					"id": "jersey3"
+				},
+				"ear": {
+					"id": "ear1",
+					"size": 1.27
+				},
+				"head": {
+					"id": "head15",
+					"shave": "rgba(0,0,0,0)"
+				},
+				"eyeLine": {
+					"id": "line2"
+				},
+				"smileLine": {
+					"id": "line1",
+					"size": 0.5
+				},
+				"miscLine": {
+					"id": "none"
+				},
+				"facialHair": {
+					"id": "none"
+				},
+				"eye": {
+					"id": "eye3",
+					"angle": 8
+				},
+				"eyebrow": {
+					"id": "eyebrow7",
+					"angle": -3
+				},
+				"hair": {
+					"id": "faux-hawk",
+					"color": "#272421",
+					"flip": true
+				},
+				"mouth": {
+					"id": "mouth7",
+					"flip": false
+				},
+				"nose": {
+					"id": "nose13",
+					"flip": false,
+					"size": 0.55
+				},
+				"glasses": {
+					"id": "none"
+				},
+				"accessories": {
+					"id": "none"
+				}
+			},
+			"firstName": "Illan",
+			"hgt": 75,
+			"imgURL": "https://i.imgur.com/QB5LxRA.png",
+			"injury": {
+				"type": "Healthy",
+				"gamesRemaining": 0
+			},
+			"injuries": [],
+			"lastName": "Pietrus",
+			"pid": 1002,
+			"pos": "PG",
+			"ratings": [
+				{
+					"hgt": 33,
+					"stre": 30,
+					"spd": 65,
+					"jmp": 43,
+					"endu": 29,
+					"ins": 39,
+					"dnk": 56,
+					"ft": 51,
+					"fg": 49,
+					"tp": 38,
+					"diq": 33,
+					"oiq": 38,
+					"drb": 56,
+					"pss": 46,
+					"reb": 37,
+					"season": 2027,
+					"pos": "PG",
+					"fuzz": 1.4209164976198865,
+					"skills": [],
+					"ovr": 36,
+					"pot": 50
+				}
+			],
+			"stats": [],
+			"real": true,
+			"relatives": [],
+			"srID": "dp_2027_illan_pietrus",
+			"tid": -2,
+			"weight": 165
+		},
+		{
+			"born": {
+				"year": 2004,
+				"loc": "North Carolina, USA"
+			},
+			"college": "Arizona",
+			"draft": {
+				"tid": -1,
+				"originalTid": -1,
+				"round": 0,
+				"pick": 0,
+				"year": 2027,
+				"skills": [],
+				"pot": 38,
+				"ovr": 32
+			},
+			"face": {
+				"fatness": 0.33,
+				"teamColors": ["#89bfd3", "#7a1319", "#07364f"],
+				"hairBg": {
+					"id": "none"
+				},
+				"body": {
+					"id": "body2",
+					"color": "#5c3937",
+					"size": 0.99
+				},
+				"jersey": {
+					"id": "jersey3"
+				},
+				"ear": {
+					"id": "ear3",
+					"size": 0.57
+				},
+				"head": {
+					"id": "head10",
+					"shave": "rgba(0,0,0,0)"
+				},
+				"eyeLine": {
+					"id": "none"
+				},
+				"smileLine": {
+					"id": "none",
+					"size": 1.81
+				},
+				"miscLine": {
+					"id": "freckles2"
+				},
+				"facialHair": {
+					"id": "none"
+				},
+				"eye": {
+					"id": "eye8",
+					"angle": -7
+				},
+				"eyebrow": {
+					"id": "eyebrow10",
+					"angle": -9
+				},
+				"hair": {
+					"id": "short",
+					"color": "#272421",
+					"flip": false
+				},
+				"mouth": {
+					"id": "mouth8",
+					"flip": false
+				},
+				"nose": {
+					"id": "nose12",
+					"flip": false,
+					"size": 1.15
+				},
+				"glasses": {
+					"id": "none"
+				},
+				"accessories": {
+					"id": "none"
+				}
+			},
+			"firstName": "Jaden",
+			"hgt": 75,
+			"imgURL": "https://a.espncdn.com/combiner/i?img=/i/headshots/mens-college-basketball/players/full/4432737.png&w=350&h=254",
+			"injury": {
+				"type": "Healthy",
+				"gamesRemaining": 0
+			},
+			"injuries": [],
+			"lastName": "Bradley",
+			"pid": 1005,
+			"pos": "PG",
+			"ratings": [
+				{
+					"hgt": 34,
+					"stre": 29,
+					"spd": 63,
+					"jmp": 58,
+					"endu": 32,
+					"ins": 35,
+					"dnk": 47,
+					"ft": 44,
+					"fg": 38,
+					"tp": 34,
+					"diq": 23,
+					"oiq": 33,
+					"drb": 50,
+					"pss": 45,
+					"reb": 29,
+					"season": 2027,
+					"pos": "PG",
+					"fuzz": -1.5316676850024096,
+					"skills": [],
+					"ovr": 32,
+					"pot": 38
+				}
+			],
+			"stats": [],
+			"real": true,
+			"relatives": [],
+			"srID": "dp_2027_jaden_bradley",
+			"tid": -2,
+			"weight": 200
+		},
+		{
+			"born": {
+				"year": 2006,
+				"loc": "Pennsylvania, USA"
+			},
+			"college": "Alabama",
+			"draft": {
+				"tid": -1,
+				"originalTid": -1,
+				"round": 0,
+				"pick": 0,
+				"year": 2027,
+				"skills": [],
+				"pot": 59,
+				"ovr": 42
+			},
+			"face": {
+				"fatness": 0.85,
+				"teamColors": ["#89bfd3", "#7a1319", "#07364f"],
+				"hairBg": {
+					"id": "none"
+				},
+				"body": {
+					"id": "body4",
+					"color": "#bb876f",
+					"size": 0.99
+				},
+				"jersey": {
+					"id": "jersey3"
+				},
+				"ear": {
+					"id": "ear3",
+					"size": 1.07
+				},
+				"head": {
+					"id": "head6",
+					"shave": "rgba(0,0,0,0)"
+				},
+				"eyeLine": {
+					"id": "none"
+				},
+				"smileLine": {
+					"id": "line4",
+					"size": 1.71
+				},
+				"miscLine": {
+					"id": "none"
+				},
+				"facialHair": {
+					"id": "none"
+				},
+				"eye": {
+					"id": "eye6",
+					"angle": 11
+				},
+				"eyebrow": {
+					"id": "eyebrow1",
+					"angle": 20
+				},
+				"hair": {
+					"id": "cornrows",
+					"color": "#1c1008",
+					"flip": false
+				},
+				"mouth": {
+					"id": "smile2",
+					"flip": true
+				},
+				"nose": {
+					"id": "nose5",
+					"flip": true,
+					"size": 1.06
+				},
+				"glasses": {
+					"id": "none"
+				},
+				"accessories": {
+					"id": "none"
+				}
+			},
+			"firstName": "Jalil",
+			"hgt": 76,
+			"imgURL": "https://i.imgur.com/Tk2wFaG.png",
+			"injury": {
+				"type": "Healthy",
+				"gamesRemaining": 0
+			},
+			"injuries": [],
+			"lastName": "Bethea",
+			"pid": 1006,
+			"pos": "SG",
+			"ratings": [
+				{
+					"hgt": 36,
+					"stre": 32,
+					"spd": 69,
+					"jmp": 57,
+					"endu": 30,
+					"ins": 47,
+					"dnk": 53,
+					"ft": 59,
+					"fg": 64,
+					"tp": 58,
+					"diq": 33,
+					"oiq": 36,
+					"drb": 52,
+					"pss": 42,
+					"reb": 46,
+					"season": 2027,
+					"pos": "SG",
+					"fuzz": -4.242640687119285,
+					"skills": [],
+					"ovr": 42,
+					"pot": 59
+				}
+			],
+			"stats": [],
+			"real": true,
+			"relatives": [],
+			"srID": "dp_2027_jahlil_bethea",
+			"tid": -2,
+			"weight": 190
+		},
+		{
+			"born": {
+				"year": 2004,
+				"loc": "Czech Republic"
+			},
+			"college": "Duquesne",
+			"draft": {
+				"tid": -1,
+				"originalTid": -1,
+				"round": 0,
+				"pick": 0,
+				"year": 2027,
+				"skills": [],
+				"ovr": 38
+			},
+			"face": {
+				"fatness": 0.88,
+				"teamColors": ["#89bfd3", "#7a1319", "#07364f"],
+				"hairBg": {
+					"id": "none"
+				},
+				"body": {
+					"id": "body2",
+					"color": "#74453d",
+					"size": 1.04
+				},
+				"jersey": {
+					"id": "jersey3"
+				},
+				"ear": {
+					"id": "ear2",
+					"size": 0.76
+				},
+				"head": {
+					"id": "head2",
+					"shave": "rgba(0,0,0,0)"
+				},
+				"eyeLine": {
+					"id": "none"
+				},
+				"smileLine": {
+					"id": "line2",
+					"size": 0.79
+				},
+				"miscLine": {
+					"id": "none"
+				},
+				"facialHair": {
+					"id": "goatee9"
+				},
+				"eye": {
+					"id": "eye5",
+					"angle": -6
+				},
+				"eyebrow": {
+					"id": "eyebrow17",
+					"angle": 7
+				},
+				"hair": {
+					"id": "parted",
+					"color": "#272421",
+					"flip": false
+				},
+				"mouth": {
+					"id": "angry",
+					"flip": false
+				},
+				"nose": {
+					"id": "pinocchio",
+					"flip": true,
+					"size": 0.57
+				},
+				"glasses": {
+					"id": "none"
+				},
+				"accessories": {
+					"id": "none"
+				}
+			},
+			"firstName": "Jakub",
+			"hgt": 80,
+			"imgURL": "https://a.espncdn.com/combiner/i?img=/i/headshots/mens-college-basketball/players/full/5174582.png&w=350&h=254",
+			"injury": {
+				"type": "Healthy",
+				"gamesRemaining": 0
+			},
+			"injuries": [],
+			"lastName": "Necas",
+			"pid": 1007,
+			"pos": "GF",
+			"ratings": [
+				{
+					"hgt": 47,
+					"stre": 46,
+					"spd": 43,
+					"jmp": 44,
+					"endu": 40,
+					"ins": 44,
+					"dnk": 47,
+					"ft": 58,
+					"fg": 51,
+					"tp": 45,
+					"diq": 32,
+					"oiq": 36,
+					"drb": 44,
+					"pss": 46,
+					"reb": 53,
+					"season": 2027,
+					"pos": "GF",
+					"fuzz": 1.0972662331264609,
+					"ovr": 38
+				}
+			],
+			"stats": [],
+			"real": true,
+			"relatives": [],
+			"srID": "dp_2027_jakub_necas",
+			"tid": -2,
+			"weight": 210
+		},
+		{
+			"born": {
+				"year": 2005,
+				"loc": "Texas, USA"
+			},
+			"college": "Kentucky",
+			"draft": {
+				"tid": -1,
+				"originalTid": -1,
+				"round": 0,
+				"pick": 0,
+				"year": 2027,
+				"skills": [],
+				"pot": 43,
+				"ovr": 34
+			},
+			"face": {
+				"fatness": 0.33,
+				"teamColors": ["#89bfd3", "#7a1319", "#07364f"],
+				"hairBg": {
+					"id": "none"
+				},
+				"body": {
+					"id": "body5",
+					"color": "#5c3937",
+					"size": 0.98
+				},
+				"jersey": {
+					"id": "jersey3"
+				},
+				"ear": {
+					"id": "ear3",
+					"size": 0.92
+				},
+				"head": {
+					"id": "head9",
+					"shave": "rgba(0,0,0,0)"
+				},
+				"eyeLine": {
+					"id": "line6"
+				},
+				"smileLine": {
+					"id": "none",
+					"size": 0.74
+				},
+				"miscLine": {
+					"id": "none"
+				},
+				"facialHair": {
+					"id": "none"
+				},
+				"eye": {
+					"id": "eye7",
+					"angle": -5
+				},
+				"eyebrow": {
+					"id": "eyebrow10",
+					"angle": 11
+				},
+				"hair": {
+					"id": "tall-fade",
+					"color": "#272421",
+					"flip": true
+				},
+				"mouth": {
+					"id": "mouth8",
+					"flip": true
+				},
+				"nose": {
+					"id": "nose5",
+					"flip": false,
+					"size": 0.82
+				},
+				"glasses": {
+					"id": "none"
+				},
+				"accessories": {
+					"id": "none"
+				}
+			},
+			"firstName": "Jaland",
+			"hgt": 75,
+			"imgURL": "https://a.espncdn.com/combiner/i?img=/i/headshots/mens-college-basketball/players/full/4684270.png&w=350&h=254",
+			"injury": {
+				"type": "Healthy",
+				"gamesRemaining": 0
+			},
+			"injuries": [],
+			"lastName": "Lowe",
+			"pid": 1008,
+			"pos": "G",
+			"ratings": [
+				{
+					"hgt": 33,
+					"stre": 17,
+					"spd": 57,
+					"jmp": 37,
+					"endu": 31,
+					"ins": 21,
+					"dnk": 47,
+					"ft": 62,
+					"fg": 43,
+					"tp": 37,
+					"diq": 30,
+					"oiq": 43,
+					"drb": 55,
+					"pss": 57,
+					"reb": 54,
+					"season": 2027,
+					"pos": "G",
+					"fuzz": 1.1564462310239414,
+					"skills": [],
+					"ovr": 34,
+					"pot": 43
+				}
+			],
+			"stats": [],
+			"real": true,
+			"relatives": [],
+			"srID": "dp_2027_jaland_lowe",
+			"tid": -2,
+			"weight": 175
+		},
+		{
+			"born": {
+				"year": 2005,
+				"loc": "Slovenia"
+			},
+			"college": "Loyola Marymount",
+			"draft": {
+				"tid": -1,
+				"originalTid": -1,
+				"round": 0,
+				"pick": 0,
+				"year": 2027,
+				"skills": [],
+				"ovr": 37
+			},
+			"face": {
+				"fatness": 0.79,
+				"teamColors": ["#89bfd3", "#7a1319", "#07364f"],
+				"hairBg": {
+					"id": "none"
+				},
+				"body": {
+					"id": "body4",
+					"color": "#aa816f",
+					"size": 1
+				},
+				"jersey": {
+					"id": "jersey3"
+				},
+				"ear": {
+					"id": "ear3",
+					"size": 1.07
+				},
+				"head": {
+					"id": "head2",
+					"shave": "rgba(0,0,0,0)"
+				},
+				"eyeLine": {
+					"id": "line6"
+				},
+				"smileLine": {
+					"id": "line2",
+					"size": 2.21
+				},
+				"miscLine": {
+					"id": "forehead4"
+				},
+				"facialHair": {
+					"id": "none"
+				},
+				"eye": {
+					"id": "eye19",
+					"angle": 7
+				},
+				"eyebrow": {
+					"id": "eyebrow7",
+					"angle": 15
+				},
+				"hair": {
+					"id": "spike",
+					"color": "#1c1008",
+					"flip": true
+				},
+				"mouth": {
+					"id": "mouth2",
+					"flip": false
+				},
+				"nose": {
+					"id": "nose1",
+					"flip": true,
+					"size": 0.74
+				},
+				"glasses": {
+					"id": "none"
+				},
+				"accessories": {
+					"id": "none"
+				}
+			},
+			"firstName": "Jan",
+			"hgt": 78,
+			"imgURL": "https://i.imgur.com/RKwfIfZ.png",
+			"injury": {
+				"type": "Healthy",
+				"gamesRemaining": 0
+			},
+			"injuries": [],
+			"lastName": "Vide",
+			"pid": 1010,
+			"pos": "G",
+			"ratings": [
+				{
+					"hgt": 43,
+					"stre": 48,
+					"spd": 61,
+					"jmp": 49,
+					"endu": 31,
+					"ins": 51,
+					"dnk": 61,
+					"ft": 51,
+					"fg": 49,
+					"tp": 30,
+					"diq": 24,
+					"oiq": 35,
+					"drb": 55,
+					"pss": 47,
+					"reb": 53,
+					"season": 2027,
+					"pos": "G",
+					"fuzz": -0.43510366858786403,
+					"ovr": 37
+				}
+			],
+			"stats": [],
+			"real": true,
+			"relatives": [],
+			"srID": "dp_2027_jan_vide",
+			"tid": -2,
+			"weight": 210
+		},
+		{
+			"born": {
+				"year": 2006,
+				"loc": "North Carolina, USA"
+			},
+			"college": "North Carolina",
+			"draft": {
+				"tid": -1,
+				"originalTid": -1,
+				"round": 0,
+				"pick": 0,
+				"year": 2027,
+				"skills": [],
+				"ovr": 31
+			},
+			"face": {
+				"fatness": 0.52,
+				"teamColors": ["#89bfd3", "#7a1319", "#07364f"],
+				"hairBg": {
+					"id": "none"
+				},
+				"body": {
+					"id": "body",
+					"color": "#74453d",
+					"size": 0.97
+				},
+				"jersey": {
+					"id": "jersey3"
+				},
+				"ear": {
+					"id": "ear3",
+					"size": 1.25
+				},
+				"head": {
+					"id": "head1",
+					"shave": "rgba(0,0,0,0)"
+				},
+				"eyeLine": {
+					"id": "line3"
+				},
+				"smileLine": {
+					"id": "none",
+					"size": 0.94
+				},
+				"miscLine": {
+					"id": "chin1"
+				},
+				"facialHair": {
+					"id": "neckbeard2SB2"
+				},
+				"eye": {
+					"id": "eye16",
+					"angle": -7
+				},
+				"eyebrow": {
+					"id": "eyebrow3",
+					"angle": -3
+				},
+				"hair": {
+					"id": "tall-fade",
+					"color": "#272421",
+					"flip": false
+				},
+				"mouth": {
+					"id": "straight",
+					"flip": true
+				},
+				"nose": {
+					"id": "pinocchio",
+					"flip": false,
+					"size": 1.24
+				},
+				"glasses": {
+					"id": "none"
+				},
+				"accessories": {
+					"id": "none"
+				}
+			},
+			"firstName": "Jarin",
+			"hgt": 83,
+			"imgURL": "https://a.espncdn.com/combiner/i?img=/i/headshots/mens-college-basketball/players/full/4873181.png&w=350&h=254",
+			"injury": {
+				"type": "Healthy",
+				"gamesRemaining": 0
+			},
+			"injuries": [],
+			"lastName": "Stevenson",
+			"pid": 1011,
+			"pos": "PF",
+			"ratings": [
+				{
+					"hgt": 63,
+					"stre": 38,
+					"spd": 41,
+					"jmp": 41,
+					"endu": 32,
+					"ins": 39,
+					"dnk": 47,
+					"ft": 35,
+					"fg": 36,
+					"tp": 28,
+					"diq": 28,
+					"oiq": 28,
+					"drb": 34,
+					"pss": 32,
+					"reb": 49,
+					"season": 2027,
+					"pos": "PF",
+					"fuzz": 0.40383415825775937,
+					"ovr": 31
+				}
+			],
+			"stats": [],
+			"real": true,
+			"relatives": [],
+			"srID": "dp_2027_jarin_stevenson",
+			"tid": -2,
+			"weight": 210
+		},
+		{
+			"born": {
+				"year": 2005,
+				"loc": "Massachusetts, USA"
+			},
+			"college": "Boston College",
+			"draft": {
+				"tid": -1,
+				"originalTid": -1,
+				"round": 0,
+				"pick": 0,
+				"year": 2027,
+				"skills": [],
+				"pot": 51,
+				"ovr": 40
+			},
+			"face": {
+				"fatness": 0.9,
+				"teamColors": ["#89bfd3", "#7a1319", "#07364f"],
+				"hairBg": {
+					"id": "none"
+				},
+				"body": {
+					"id": "body4",
+					"color": "#ad6453",
+					"size": 0.96
+				},
+				"jersey": {
+					"id": "jersey3"
+				},
+				"ear": {
+					"id": "ear2",
+					"size": 1.15
+				},
+				"head": {
+					"id": "head3",
+					"shave": "rgba(0,0,0,0)"
+				},
+				"eyeLine": {
+					"id": "line1"
+				},
+				"smileLine": {
+					"id": "none",
+					"size": 1.51
+				},
+				"miscLine": {
+					"id": "forehead2"
+				},
+				"facialHair": {
+					"id": "wilt-sideburns-short"
+				},
+				"eye": {
+					"id": "eye18",
+					"angle": 13
+				},
+				"eyebrow": {
+					"id": "eyebrow5",
+					"angle": 10
+				},
+				"hair": {
+					"id": "tall-fade",
+					"color": "#272421",
+					"flip": false
+				},
+				"mouth": {
+					"id": "smile2",
+					"flip": false
+				},
+				"nose": {
+					"id": "honker",
+					"flip": true,
+					"size": 0.92
+				},
+				"glasses": {
+					"id": "none"
+				},
+				"accessories": {
+					"id": "none"
+				}
+			},
+			"firstName": "Jason",
+			"hgt": 80,
+			"imgURL": "https://a.espncdn.com/combiner/i?img=/i/headshots/mens-college-basketball/players/full/5239489.png&w=350&h=254",
+			"injury": {
+				"type": "Healthy",
+				"gamesRemaining": 0
+			},
+			"injuries": [],
+			"lastName": "Asemota",
+			"pid": 1012,
+			"pos": "F",
+			"ratings": [
+				{
+					"hgt": 52,
+					"stre": 37,
+					"spd": 56,
+					"jmp": 55,
+					"endu": 31,
+					"ins": 40,
+					"dnk": 50,
+					"ft": 49,
+					"fg": 58,
+					"tp": 56,
+					"diq": 28,
+					"oiq": 38,
+					"drb": 44,
+					"pss": 34,
+					"reb": 57,
+					"season": 2027,
+					"pos": "F",
+					"fuzz": -0.5746150715933531,
+					"skills": [],
+					"ovr": 40,
+					"pot": 51
+				}
+			],
+			"stats": [],
+			"real": true,
+			"relatives": [],
+			"srID": "dp_2027_jason_asemota",
+			"tid": -2,
+			"weight": 195
+		},
+		{
+			"born": {
+				"year": 2005,
+				"loc": "Washington, USA"
+			},
+			"college": "Connecticut",
+			"draft": {
+				"tid": -1,
+				"originalTid": -1,
+				"round": 0,
+				"pick": 0,
+				"year": 2027,
+				"skills": [],
+				"pot": 41,
+				"ovr": 31
+			},
+			"face": {
+				"fatness": 0.18,
+				"teamColors": ["#89bfd3", "#7a1319", "#07364f"],
+				"hairBg": {
+					"id": "none"
+				},
+				"body": {
+					"id": "body3",
+					"color": "#f2d6cb",
+					"size": 1.01
+				},
+				"jersey": {
+					"id": "jersey3"
+				},
+				"ear": {
+					"id": "ear1",
+					"size": 1.28
+				},
+				"head": {
+					"id": "head8",
+					"shave": "rgba(0,0,0,0.02)"
+				},
+				"eyeLine": {
+					"id": "none"
+				},
+				"smileLine": {
+					"id": "line3",
+					"size": 0.28
+				},
+				"miscLine": {
+					"id": "chin1"
+				},
+				"facialHair": {
+					"id": "none"
+				},
+				"eye": {
+					"id": "eye19",
+					"angle": -4
+				},
+				"eyebrow": {
+					"id": "eyebrow6",
+					"angle": 13
+				},
+				"hair": {
+					"id": "curlyFade2",
+					"color": "#5A3825",
+					"flip": true
+				},
+				"mouth": {
+					"id": "mouth5",
+					"flip": true
+				},
+				"nose": {
+					"id": "nose4",
+					"flip": false,
+					"size": 0.95
+				},
+				"glasses": {
+					"id": "none"
+				},
+				"accessories": {
+					"id": "none"
+				}
+			},
+			"firstName": "Jaylin",
+			"hgt": 79,
+			"imgURL": "https://a.espncdn.com/combiner/i?img=/i/headshots/mens-college-basketball/players/full/4685647.png&w=350&h=254",
+			"injury": {
+				"type": "Healthy",
+				"gamesRemaining": 0
+			},
+			"injuries": [],
+			"lastName": "Stewart",
+			"pid": 1013,
+			"pos": "SG",
+			"ratings": [
+				{
+					"hgt": 48,
+					"stre": 43,
+					"spd": 49,
+					"jmp": 56,
+					"endu": 20,
+					"ins": 28,
+					"dnk": 37,
+					"ft": 28,
+					"fg": 33,
+					"tp": 32,
+					"diq": 37,
+					"oiq": 27,
+					"drb": 30,
+					"pss": 27,
+					"reb": 47,
+					"season": 2027,
+					"pos": "SG",
+					"fuzz": -0.3325839850059347,
+					"skills": [],
+					"ovr": 31,
+					"pot": 41
+				}
+			],
+			"stats": [],
+			"real": true,
+			"relatives": [],
+			"srID": "dp_2027_jaylin_stewart",
+			"tid": -2,
+			"weight": 215
+		},
+		{
+			"born": {
+				"year": 2008,
+				"loc": "Virginia, USA"
+			},
+			"college": "Arkansas",
+			"draft": {
+				"tid": -1,
+				"originalTid": -1,
+				"round": 0,
+				"pick": 0,
+				"year": 2027,
+				"skills": [],
+				"ovr": 50
+			},
+			"face": {
+				"fatness": 0.9,
+				"teamColors": ["#89bfd3", "#7a1319", "#07364f"],
+				"hairBg": {
+					"id": "shaggy"
+				},
+				"body": {
+					"id": "body2",
+					"color": "#aa816f",
+					"size": 1.02
+				},
+				"jersey": {
+					"id": "jersey3"
+				},
+				"ear": {
+					"id": "ear3",
+					"size": 1.28
+				},
+				"head": {
+					"id": "head12",
+					"shave": "rgba(0,0,0,0)"
+				},
+				"eyeLine": {
+					"id": "none"
+				},
+				"smileLine": {
+					"id": "line3",
+					"size": 1.42
+				},
+				"miscLine": {
+					"id": "none"
+				},
+				"facialHair": {
+					"id": "harley2"
+				},
+				"eye": {
+					"id": "eye16",
+					"angle": 7
+				},
+				"eyebrow": {
+					"id": "eyebrow10",
+					"angle": -3
+				},
+				"hair": {
+					"id": "short-fade",
+					"color": "#272421",
+					"flip": false
+				},
+				"mouth": {
+					"id": "angry",
+					"flip": true
+				},
+				"nose": {
+					"id": "nose4",
+					"flip": false,
+					"size": 0.59
+				},
+				"glasses": {
+					"id": "none"
+				},
+				"accessories": {
+					"id": "none"
+				}
+			},
+			"firstName": "Jordan",
+			"hgt": 75,
+			"imgURL": "https://i.imgur.com/BjWgdFo.png",
+			"injury": {
+				"type": "Healthy",
+				"gamesRemaining": 0
+			},
+			"injuries": [],
+			"lastName": "Smith Jr.",
+			"pid": 1014,
+			"pos": "SG",
+			"ratings": [
+				{
+					"hgt": 35,
+					"stre": 54,
+					"spd": 65,
+					"jmp": 64,
+					"endu": 38,
+					"ins": 37,
+					"dnk": 64,
+					"ft": 38,
+					"fg": 53,
+					"tp": 33,
+					"diq": 49,
+					"oiq": 45,
+					"drb": 49,
+					"pss": 47,
+					"reb": 52,
+					"season": 2027,
+					"pos": "SG",
+					"fuzz": -0.5250115469376456,
+					"ovr": 50
+				}
+			],
+			"stats": [],
+			"real": true,
+			"relatives": [],
+			"srID": "dp_2027_jordan_smith_jr",
+			"tid": -2,
+			"weight": 190
+		},
+		{
+			"born": {
+				"year": 2005,
+				"loc": "Georgia, USA"
+			},
+			"college": "Florida Atlantic",
+			"draft": {
+				"tid": -1,
+				"originalTid": -1,
+				"round": 0,
+				"pick": 0,
+				"year": 2027,
+				"skills": [],
+				"ovr": 39
+			},
+			"face": {
+				"fatness": 0.9,
+				"teamColors": ["#89bfd3", "#7a1319", "#07364f"],
+				"hairBg": {
+					"id": "none"
+				},
+				"body": {
+					"id": "body",
+					"color": "#aa816f",
+					"size": 0.97
+				},
+				"jersey": {
+					"id": "jersey3"
+				},
+				"ear": {
+					"id": "ear3",
+					"size": 1.44
+				},
+				"head": {
+					"id": "head9",
+					"shave": "rgba(0,0,0,0)"
+				},
+				"eyeLine": {
+					"id": "none"
+				},
+				"smileLine": {
+					"id": "line1",
+					"size": 1.82
+				},
+				"miscLine": {
+					"id": "none"
+				},
+				"facialHair": {
+					"id": "none"
+				},
+				"eye": {
+					"id": "eye3",
+					"angle": -6
+				},
+				"eyebrow": {
+					"id": "eyebrow16",
+					"angle": 6
+				},
+				"hair": {
+					"id": "messy-short",
+					"color": "#1c1008",
+					"flip": true
+				},
+				"mouth": {
+					"id": "mouth5",
+					"flip": true
+				},
+				"nose": {
+					"id": "nose13",
+					"flip": true,
+					"size": 1.14
+				},
+				"glasses": {
+					"id": "glasses2-secondary"
+				},
+				"accessories": {
+					"id": "none"
+				}
+			},
+			"firstName": "Kanaan",
+			"hgt": 74,
+			"imgURL": "https://a.espncdn.com/combiner/i?img=/i/headshots/mens-college-basketball/players/full/4683761.png&w=350&h=254",
+			"injury": {
+				"type": "Healthy",
+				"gamesRemaining": 0
+			},
+			"injuries": [],
+			"lastName": "Carlyle",
+			"pid": 1017,
+			"pos": "PG",
+			"ratings": [
+				{
+					"hgt": 32,
+					"stre": 28,
+					"spd": 74,
+					"jmp": 70,
+					"endu": 34,
+					"ins": 40,
+					"dnk": 48,
+					"ft": 58,
+					"fg": 50,
+					"tp": 51,
+					"diq": 29,
+					"oiq": 35,
+					"drb": 45,
+					"pss": 44,
+					"reb": 40,
+					"season": 2027,
+					"pos": "PG",
+					"fuzz": 1.3025676726463238,
+					"ovr": 39
+				}
+			],
+			"stats": [],
+			"real": true,
+			"relatives": [],
+			"srID": "dp_2027_kanaan_carlyle",
+			"tid": -2,
+			"weight": 185
+		},
+		{
+			"born": {
+				"year": 2006,
+				"loc": "France"
+			},
+			"college": "France",
+			"draft": {
+				"tid": -1,
+				"originalTid": -1,
+				"round": 0,
+				"pick": 0,
+				"year": 2027,
+				"skills": [],
+				"pot": 57,
+				"ovr": 42
+			},
+			"face": {
+				"fatness": 0.63,
+				"teamColors": ["#89bfd3", "#7a1319", "#07364f"],
+				"hairBg": {
+					"id": "none"
+				},
+				"body": {
+					"id": "body4",
+					"color": "#5c3937",
+					"size": 0.99
+				},
+				"jersey": {
+					"id": "jersey3"
+				},
+				"ear": {
+					"id": "ear2",
+					"size": 1.06
+				},
+				"head": {
+					"id": "head16",
+					"shave": "rgba(0,0,0,0)"
+				},
+				"eyeLine": {
+					"id": "none"
+				},
+				"smileLine": {
+					"id": "line1",
+					"size": 1.57
+				},
+				"miscLine": {
+					"id": "none"
+				},
+				"facialHair": {
+					"id": "goatee19"
+				},
+				"eye": {
+					"id": "eye16",
+					"angle": -5
+				},
+				"eyebrow": {
+					"id": "eyebrow7",
+					"angle": 18
+				},
+				"hair": {
+					"id": "messy",
+					"color": "#272421",
+					"flip": true
+				},
+				"mouth": {
+					"id": "mouth6",
+					"flip": false
+				},
+				"nose": {
+					"id": "nose14",
+					"flip": true,
+					"size": 0.97
+				},
+				"glasses": {
+					"id": "none"
+				},
+				"accessories": {
+					"id": "none"
+				}
+			},
+			"firstName": "Killian",
+			"hgt": 78,
+			"imgURL": "https://i.imgur.com/macjHIh.png",
+			"injury": {
+				"type": "Healthy",
+				"gamesRemaining": 0
+			},
+			"injuries": [],
+			"lastName": "Malwaya",
+			"pid": 1019,
+			"pos": "GF",
+			"ratings": [
+				{
+					"hgt": 44,
+					"stre": 49,
+					"spd": 66,
+					"jmp": 63,
+					"endu": 40,
+					"ins": 52,
+					"dnk": 60,
+					"ft": 35,
+					"fg": 44,
+					"tp": 33,
+					"diq": 34,
+					"oiq": 30,
+					"drb": 48,
+					"pss": 41,
+					"reb": 52,
+					"season": 2027,
+					"pos": "GF",
+					"fuzz": 2.3411006557596328,
+					"skills": [],
+					"ovr": 42,
+					"pot": 57
+				}
+			],
+			"stats": [],
+			"real": true,
+			"relatives": [],
+			"srID": "dp_2027_killian_malwaya",
+			"tid": -2,
+			"weight": 180
+		},
+		{
+			"born": {
+				"year": 2007,
+				"loc": "New York, USA"
+			},
+			"college": "Syracuse",
+			"draft": {
+				"tid": -1,
+				"originalTid": -1,
+				"round": 0,
+				"pick": 0,
+				"year": 2027,
+				"skills": [],
+				"ovr": 28
+			},
+			"face": {
+				"fatness": 0.49,
+				"teamColors": ["#89bfd3", "#7a1319", "#07364f"],
+				"hairBg": {
+					"id": "none"
+				},
+				"body": {
+					"id": "body3",
+					"color": "#f2d6cb",
+					"size": 0.99
+				},
+				"jersey": {
+					"id": "jersey3"
+				},
+				"ear": {
+					"id": "ear3",
+					"size": 0.73
+				},
+				"head": {
+					"id": "head1",
+					"shave": "rgba(0,0,0,0)"
+				},
+				"eyeLine": {
+					"id": "none"
+				},
+				"smileLine": {
+					"id": "line1",
+					"size": 1.53
+				},
+				"miscLine": {
+					"id": "forehead2"
+				},
+				"facialHair": {
+					"id": "goatee1-stache"
+				},
+				"eye": {
+					"id": "eye15",
+					"angle": 6
+				},
+				"eyebrow": {
+					"id": "eyebrow13",
+					"angle": 8
+				},
+				"hair": {
+					"id": "emo",
+					"color": "#272421",
+					"flip": true
+				},
+				"mouth": {
+					"id": "angry",
+					"flip": true
+				},
+				"nose": {
+					"id": "nose14",
+					"flip": false,
+					"size": 0.58
+				},
+				"glasses": {
+					"id": "none"
+				},
+				"accessories": {
+					"id": "none"
+				}
+			},
+			"firstName": "Kiyan",
+			"hgt": 76,
+			"imgURL": "https://a.espncdn.com/combiner/i?img=/i/headshots/mens-college-basketball/players/full/5120280.png&w=350&h=254",
+			"injury": {
+				"type": "Healthy",
+				"gamesRemaining": 0
+			},
+			"injuries": [],
+			"lastName": "Anthony",
+			"pid": 1020,
+			"pos": "SG",
+			"ratings": [
+				{
+					"hgt": 38,
+					"stre": 27,
+					"spd": 55,
+					"jmp": 42,
+					"endu": 28,
+					"ins": 40,
+					"dnk": 53,
+					"ft": 49,
+					"fg": 41,
+					"tp": 32,
+					"diq": 22,
+					"oiq": 33,
+					"drb": 44,
+					"pss": 35,
+					"reb": 42,
+					"season": 2027,
+					"pos": "SG",
+					"fuzz": 0.11098946898908434,
+					"ovr": 28
+				}
+			],
+			"stats": [],
+			"real": true,
+			"relatives": [
+				{
+					"type": "father",
+					"name": "Carmelo Anthony",
+					"pid": 22
+				}
+			],
+			"srID": "dp_2027_kiyan_anthony",
+			"tid": -2,
+			"weight": 175
+		},
+		{
+			"born": {
+				"year": 2005,
+				"loc": "Texas, USA"
+			},
+			"college": "Georgetown",
+			"draft": {
+				"tid": -1,
+				"originalTid": -1,
+				"round": 0,
+				"pick": 0,
+				"year": 2027,
+				"skills": [],
+				"ovr": 36
+			},
+			"face": {
+				"fatness": 0.62,
+				"teamColors": ["#89bfd3", "#7a1319", "#07364f"],
+				"hairBg": {
+					"id": "none"
+				},
+				"body": {
+					"id": "body5",
+					"color": "#a67358",
+					"size": 0.97
+				},
+				"jersey": {
+					"id": "jersey3"
+				},
+				"ear": {
+					"id": "ear3",
+					"size": 1.44
+				},
+				"head": {
+					"id": "head9",
+					"shave": "rgba(0,0,0,0)"
+				},
+				"eyeLine": {
+					"id": "none"
+				},
+				"smileLine": {
+					"id": "line2",
+					"size": 2.17
+				},
+				"miscLine": {
+					"id": "freckles1"
+				},
+				"facialHair": {
+					"id": "goatee6"
+				},
+				"eye": {
+					"id": "eye1",
+					"angle": -3
+				},
+				"eyebrow": {
+					"id": "eyebrow14",
+					"angle": 3
+				},
+				"hair": {
+					"id": "spike2",
+					"color": "#272421",
+					"flip": true
+				},
+				"mouth": {
+					"id": "mouth2",
+					"flip": true
+				},
+				"nose": {
+					"id": "nose14",
+					"flip": true,
+					"size": 1.11
+				},
+				"glasses": {
+					"id": "none"
+				},
+				"accessories": {
+					"id": "none"
+				}
+			},
+			"firstName": "KJ",
+			"hgt": 76,
+			"imgURL": "https://a.espncdn.com/combiner/i?img=/i/headshots/mens-college-basketball/players/full/5174952.png&w=350&h=254",
+			"injury": {
+				"type": "Healthy",
+				"gamesRemaining": 0
+			},
+			"injuries": [],
+			"lastName": "Lewis",
+			"pid": 1021,
+			"pos": "G",
+			"ratings": [
+				{
+					"hgt": 39,
+					"stre": 42,
+					"spd": 56,
+					"jmp": 53,
+					"endu": 25,
+					"ins": 36,
+					"dnk": 51,
+					"ft": 55,
+					"fg": 41,
+					"tp": 36,
+					"diq": 40,
+					"oiq": 32,
+					"drb": 41,
+					"pss": 38,
+					"reb": 55,
+					"season": 2027,
+					"pos": "G",
+					"fuzz": -0.8595899416580637,
+					"ovr": 36
+				}
+			],
+			"stats": [],
+			"real": true,
+			"relatives": [],
+			"srID": "dp_2027_kj_lewis",
+			"tid": -2,
+			"weight": 205
+		},
+		{
+			"born": {
+				"year": 2005,
+				"loc": "Maryland, USA"
+			},
+			"college": "Oregon",
+			"draft": {
+				"tid": -1,
+				"originalTid": -1,
+				"round": 0,
+				"pick": 0,
+				"year": 2027,
+				"skills": [],
+				"ovr": 35
+			},
+			"face": {
+				"fatness": 0.74,
+				"teamColors": ["#89bfd3", "#7a1319", "#07364f"],
+				"hairBg": {
+					"id": "none"
+				},
+				"body": {
+					"id": "body2",
+					"color": "#5c3937",
+					"size": 0.98
+				},
+				"jersey": {
+					"id": "jersey3"
+				},
+				"ear": {
+					"id": "ear1",
+					"size": 1.14
+				},
+				"head": {
+					"id": "head18",
+					"shave": "rgba(0,0,0,0)"
+				},
+				"eyeLine": {
+					"id": "line3"
+				},
+				"smileLine": {
+					"id": "line3",
+					"size": 2
+				},
+				"miscLine": {
+					"id": "none"
+				},
+				"facialHair": {
+					"id": "sideburns1"
+				},
+				"eye": {
+					"id": "eye8",
+					"angle": 2
+				},
+				"eyebrow": {
+					"id": "eyebrow6",
+					"angle": -9
+				},
+				"hair": {
+					"id": "curlyFade2",
+					"color": "#272421",
+					"flip": true
+				},
+				"mouth": {
+					"id": "mouth5",
+					"flip": true
+				},
+				"nose": {
+					"id": "nose14",
+					"flip": true,
+					"size": 0.53
+				},
+				"glasses": {
+					"id": "none"
+				},
+				"accessories": {
+					"id": "none"
+				}
+			},
+			"firstName": "Kwame",
+			"hgt": 81,
+			"imgURL": "https://a.espncdn.com/combiner/i?img=/i/headshots/mens-college-basketball/players/full/4683769.png&w=350&h=254",
+			"injury": {
+				"type": "Healthy",
+				"gamesRemaining": 0
+			},
+			"injuries": [],
+			"lastName": "Evans Jr.",
+			"pid": 1022,
+			"pos": "F",
+			"ratings": [
+				{
+					"hgt": 58,
+					"stre": 30,
+					"spd": 52,
+					"jmp": 47,
+					"endu": 30,
+					"ins": 34,
+					"dnk": 50,
+					"ft": 60,
+					"fg": 46,
+					"tp": 23,
+					"diq": 40,
+					"oiq": 28,
+					"drb": 36,
+					"pss": 36,
+					"reb": 54,
+					"season": 2027,
+					"pos": "F",
+					"fuzz": -2.8824197382333265,
+					"ovr": 35
+				}
+			],
+			"stats": [],
+			"real": true,
+			"relatives": [],
+			"srID": "dp_2027_kwame_evans_jr",
+			"tid": -2,
+			"weight": 200
+		},
+		{
+			"born": {
+				"year": 2005,
+				"loc": "Arkansas, USA"
+			},
+			"college": "DePaul",
+			"draft": {
+				"tid": -1,
+				"originalTid": -1,
+				"round": 0,
+				"pick": 0,
+				"year": 2027,
+				"skills": [],
+				"ovr": 41
+			},
+			"face": {
+				"fatness": 0.64,
+				"teamColors": ["#89bfd3", "#7a1319", "#07364f"],
+				"hairBg": {
+					"id": "none"
+				},
+				"body": {
+					"id": "body2",
+					"color": "#ddb7a0",
+					"size": 0.99
+				},
+				"jersey": {
+					"id": "jersey3"
+				},
+				"ear": {
+					"id": "ear2",
+					"size": 0.85
+				},
+				"head": {
+					"id": "head16",
+					"shave": "rgba(0,0,0,0)"
+				},
+				"eyeLine": {
+					"id": "none"
+				},
+				"smileLine": {
+					"id": "line4",
+					"size": 0.77
+				},
+				"miscLine": {
+					"id": "chin1"
+				},
+				"facialHair": {
+					"id": "fullgoatee"
+				},
+				"eye": {
+					"id": "eye7",
+					"angle": 12
+				},
+				"eyebrow": {
+					"id": "eyebrow7",
+					"angle": 17
+				},
+				"hair": {
+					"id": "faux-hawk",
+					"color": "#3D2314",
+					"flip": true
+				},
+				"mouth": {
+					"id": "closed",
+					"flip": true
+				},
+				"nose": {
+					"id": "nose1",
+					"flip": true,
+					"size": 0.7
+				},
+				"glasses": {
+					"id": "none"
+				},
+				"accessories": {
+					"id": "none"
+				}
+			},
+			"firstName": "Layden",
+			"hgt": 74,
+			"imgURL": "https://a.espncdn.com/combiner/i?img=/i/headshots/mens-college-basketball/players/full/4845358.png&w=350&h=254",
+			"injury": {
+				"type": "Healthy",
+				"gamesRemaining": 0
+			},
+			"injuries": [],
+			"lastName": "Blocker",
+			"pid": 1023,
+			"pos": "PG",
+			"ratings": [
+				{
+					"hgt": 30,
+					"stre": 26,
+					"spd": 63,
+					"jmp": 48,
+					"endu": 44,
+					"ins": 30,
+					"dnk": 61,
+					"ft": 56,
+					"fg": 59,
+					"tp": 32,
+					"diq": 42,
+					"oiq": 45,
+					"drb": 58,
+					"pss": 48,
+					"reb": 36,
+					"season": 2027,
+					"pos": "PG",
+					"fuzz": 1.8097133540711732,
+					"ovr": 41
+				}
+			],
+			"stats": [],
+			"real": true,
+			"relatives": [],
+			"srID": "dp_2027_layden_blocker",
+			"tid": -2,
+			"weight": 185
+		},
+		{
+			"born": {
+				"year": 2003,
+				"loc": "Kansas, USA"
+			},
+			"college": "Missouri",
+			"draft": {
+				"tid": -1,
+				"originalTid": -1,
+				"round": 0,
+				"pick": 0,
+				"year": 2027,
+				"skills": [],
+				"pot": 37,
+				"ovr": 34
+			},
+			"face": {
+				"fatness": 0.57,
+				"teamColors": ["#89bfd3", "#7a1319", "#07364f"],
+				"hairBg": {
+					"id": "none"
+				},
+				"body": {
+					"id": "body4",
+					"color": "#5c3937",
+					"size": 1.05
+				},
+				"jersey": {
+					"id": "jersey3"
+				},
+				"ear": {
+					"id": "ear3",
+					"size": 1.28
+				},
+				"head": {
+					"id": "head1",
+					"shave": "rgba(0,0,0,0)"
+				},
+				"eyeLine": {
+					"id": "line6"
+				},
+				"smileLine": {
+					"id": "none",
+					"size": 0.89
+				},
+				"miscLine": {
+					"id": "none"
+				},
+				"facialHair": {
+					"id": "beard5"
+				},
+				"eye": {
+					"id": "eye1",
+					"angle": -10
+				},
+				"eyebrow": {
+					"id": "eyebrow5",
+					"angle": -13
+				},
+				"hair": {
+					"id": "messy",
+					"color": "#272421",
+					"flip": true
+				},
+				"mouth": {
+					"id": "mouth4",
+					"flip": true
+				},
+				"nose": {
+					"id": "nose11",
+					"flip": false,
+					"size": 0.53
+				},
+				"glasses": {
+					"id": "none"
+				},
+				"accessories": {
+					"id": "none"
+				}
+			},
+			"firstName": "Mark",
+			"hgt": 81,
+			"imgURL": "https://a.espncdn.com/combiner/i?img=/i/headshots/mens-college-basketball/players/full/4433285.png&w=350&h=254",
+			"injury": {
+				"type": "Healthy",
+				"gamesRemaining": 0
+			},
+			"injuries": [],
+			"lastName": "Mitchell",
+			"pid": 1025,
+			"pos": "F",
+			"ratings": [
+				{
+					"hgt": 56,
+					"stre": 42,
+					"spd": 55,
+					"jmp": 48,
+					"endu": 27,
+					"ins": 36,
+					"dnk": 57,
+					"ft": 44,
+					"fg": 43,
+					"tp": 33,
+					"diq": 27,
+					"oiq": 31,
+					"drb": 38,
+					"pss": 28,
+					"reb": 46,
+					"season": 2027,
+					"pos": "F",
+					"fuzz": 0.03788368182674116,
+					"skills": [],
+					"ovr": 34,
+					"pot": 37
+				}
+			],
+			"stats": [],
+			"real": true,
+			"relatives": [],
+			"srID": "dp_2027_mark_mitchell",
+			"tid": -2,
+			"weight": 230
+		},
+		{
+			"born": {
+				"year": 2004,
+				"loc": "Finland"
+			},
+			"college": "UC Santa Barbara",
+			"draft": {
+				"tid": -1,
+				"originalTid": -1,
+				"round": 0,
+				"pick": 0,
+				"year": 2027,
+				"skills": [],
+				"ovr": 41
+			},
+			"face": {
+				"fatness": 1,
+				"teamColors": ["#89bfd3", "#7a1319", "#07364f"],
+				"hairBg": {
+					"id": "none"
+				},
+				"body": {
+					"id": "body5",
+					"color": "#bb876f",
+					"size": 1.05
+				},
+				"jersey": {
+					"id": "jersey3"
+				},
+				"ear": {
+					"id": "ear2",
+					"size": 1.45
+				},
+				"head": {
+					"id": "head18",
+					"shave": "rgba(0,0,0,0)"
+				},
+				"eyeLine": {
+					"id": "none"
+				},
+				"smileLine": {
+					"id": "none",
+					"size": 1.26
+				},
+				"miscLine": {
+					"id": "chin2"
+				},
+				"facialHair": {
+					"id": "none"
+				},
+				"eye": {
+					"id": "eye10",
+					"angle": 10
+				},
+				"eyebrow": {
+					"id": "eyebrow2",
+					"angle": 16
+				},
+				"hair": {
+					"id": "shaggy2",
+					"color": "#1c1008",
+					"flip": true
+				},
+				"mouth": {
+					"id": "straight",
+					"flip": true
+				},
+				"nose": {
+					"id": "honker",
+					"flip": true,
+					"size": 1.06
+				},
+				"glasses": {
+					"id": "none"
+				},
+				"accessories": {
+					"id": "none"
+				}
+			},
+			"firstName": "Miro",
+			"hgt": 76,
+			"imgURL": "https://i.imgur.com/BMp94Kz.png",
+			"injury": {
+				"type": "Healthy",
+				"gamesRemaining": 0
+			},
+			"injuries": [],
+			"lastName": "Little",
+			"pid": 1027,
+			"pos": "G",
+			"ratings": [
+				{
+					"hgt": 38,
+					"stre": 40,
+					"spd": 61,
+					"jmp": 56,
+					"endu": 32,
+					"ins": 38,
+					"dnk": 43,
+					"ft": 56,
+					"fg": 49,
+					"tp": 42,
+					"diq": 36,
+					"oiq": 39,
+					"drb": 51,
+					"pss": 52,
+					"reb": 43,
+					"season": 2027,
+					"pos": "G",
+					"fuzz": 0.4254724343136846,
+					"ovr": 41
+				}
+			],
+			"stats": [],
+			"real": true,
+			"relatives": [],
+			"srID": "dp_2027_miro_little",
+			"tid": -2,
+			"weight": 185
+		},
+		{
+			"born": {
+				"year": 2004,
+				"loc": "Oregon, USA"
+			},
+			"college": "San Francisco",
+			"draft": {
+				"tid": -1,
+				"originalTid": -1,
+				"round": 0,
+				"pick": 0,
+				"year": 2027,
+				"skills": [],
+				"ovr": 39
+			},
+			"face": {
+				"fatness": 0.02,
+				"teamColors": ["#89bfd3", "#7a1319", "#07364f"],
+				"hairBg": {
+					"id": "none"
+				},
+				"body": {
+					"id": "body3",
+					"color": "#ddb7a0",
+					"size": 0.98
+				},
+				"jersey": {
+					"id": "jersey3"
+				},
+				"ear": {
+					"id": "ear3",
+					"size": 0.53
+				},
+				"head": {
+					"id": "head15",
+					"shave": "rgba(0,0,0,0)"
+				},
+				"eyeLine": {
+					"id": "line3"
+				},
+				"smileLine": {
+					"id": "none",
+					"size": 1.3
+				},
+				"miscLine": {
+					"id": "none"
+				},
+				"facialHair": {
+					"id": "none"
+				},
+				"eye": {
+					"id": "eye10",
+					"angle": 1
+				},
+				"eyebrow": {
+					"id": "eyebrow17",
+					"angle": -9
+				},
+				"hair": {
+					"id": "juice",
+					"color": "#B55239",
+					"flip": true
+				},
+				"mouth": {
+					"id": "mouth8",
+					"flip": true
+				},
+				"nose": {
+					"id": "nose10",
+					"flip": true,
+					"size": 0.94
+				},
+				"glasses": {
+					"id": "none"
+				},
+				"accessories": {
+					"id": "none"
+				}
+			},
+			"firstName": "Mookie",
+			"hgt": 78,
+			"imgURL": "https://i.imgur.com/b7xhskF.png",
+			"injury": {
+				"type": "Healthy",
+				"gamesRemaining": 0
+			},
+			"injuries": [],
+			"lastName": "Cook",
+			"pid": 1028,
+			"pos": "SF",
+			"ratings": [
+				{
+					"hgt": 44,
+					"stre": 41,
+					"spd": 57,
+					"jmp": 62,
+					"endu": 41,
+					"ins": 44,
+					"dnk": 55,
+					"ft": 42,
+					"fg": 57,
+					"tp": 43,
+					"diq": 30,
+					"oiq": 37,
+					"drb": 44,
+					"pss": 36,
+					"reb": 49,
+					"season": 2027,
+					"pos": "SF",
+					"fuzz": -2.8719557258499973,
+					"ovr": 39
+				}
+			],
+			"stats": [],
+			"real": true,
+			"relatives": [],
+			"srID": "dp_2027_mookie_cook",
+			"tid": -2,
+			"weight": 205
+		},
+		{
+			"born": {
+				"year": 2006,
+				"loc": "Finland"
+			},
+			"college": "Oregon State",
+			"draft": {
+				"tid": -1,
+				"originalTid": -1,
+				"round": 0,
+				"pick": 0,
+				"year": 2027,
+				"skills": [],
+				"pot": 42,
+				"ovr": 31
+			},
+			"face": {
+				"fatness": 0.88,
+				"teamColors": ["#89bfd3", "#7a1319", "#07364f"],
+				"hairBg": {
+					"id": "none"
+				},
+				"body": {
+					"id": "body4",
+					"color": "#ddb7a0",
+					"size": 0.96
+				},
+				"jersey": {
+					"id": "jersey3"
+				},
+				"ear": {
+					"id": "ear3",
+					"size": 0.62
+				},
+				"head": {
+					"id": "head16",
+					"shave": "rgba(0,0,0,0)"
+				},
+				"eyeLine": {
+					"id": "line4"
+				},
+				"smileLine": {
+					"id": "line1",
+					"size": 0.88
+				},
+				"miscLine": {
+					"id": "forehead5"
+				},
+				"facialHair": {
+					"id": "none"
+				},
+				"eye": {
+					"id": "eye7",
+					"angle": -5
+				},
+				"eyebrow": {
+					"id": "eyebrow17",
+					"angle": -2
+				},
+				"hair": {
+					"id": "messy",
+					"color": "#B55239",
+					"flip": true
+				},
+				"mouth": {
+					"id": "smile",
+					"flip": true
+				},
+				"nose": {
+					"id": "nose13",
+					"flip": true,
+					"size": 0.53
+				},
+				"glasses": {
+					"id": "none"
+				},
+				"accessories": {
+					"id": "none"
+				}
+			},
+			"firstName": "Olavi",
+			"hgt": 81,
+			"imgURL": "https://a.espncdn.com/combiner/i?img=/i/headshots/mens-college-basketball/players/full/5313088.png&w=350&h=254",
+			"injury": {
+				"type": "Healthy",
+				"gamesRemaining": 0
+			},
+			"injuries": [],
+			"lastName": "Suutela",
+			"pid": 1029,
+			"pos": "FC",
+			"ratings": [
+				{
+					"hgt": 59,
+					"stre": 46,
+					"spd": 45,
+					"jmp": 49,
+					"endu": 24,
+					"ins": 54,
+					"dnk": 56,
+					"ft": 38,
+					"fg": 44,
+					"tp": 20,
+					"diq": 22,
+					"oiq": 29,
+					"drb": 32,
+					"pss": 38,
+					"reb": 60,
+					"season": 2027,
+					"pos": "FC",
+					"fuzz": 1.4372481146869465,
+					"skills": [],
+					"ovr": 31,
+					"pot": 42
+				}
+			],
+			"stats": [],
+			"real": true,
+			"relatives": [],
+			"srID": "dp_2027_olavi_suutela",
+			"tid": -2,
+			"weight": 215
+		},
+		{
+			"born": {
+				"year": 2006,
+				"loc": "Canada"
+			},
+			"college": "Florida",
+			"draft": {
+				"tid": -1,
+				"originalTid": -1,
+				"round": 0,
+				"pick": 0,
+				"year": 2027,
+				"skills": ["Di", "Po", "R"],
+				"ovr": 32
+			},
+			"face": {
+				"fatness": 0.94,
+				"teamColors": ["#89bfd3", "#7a1319", "#07364f"],
+				"hairBg": {
+					"id": "none"
+				},
+				"body": {
+					"id": "body",
+					"color": "#f2d6cb",
+					"size": 0.97
+				},
+				"jersey": {
+					"id": "jersey3"
+				},
+				"ear": {
+					"id": "ear3",
+					"size": 1.34
+				},
+				"head": {
+					"id": "head9",
+					"shave": "rgba(0,0,0,0)"
+				},
+				"eyeLine": {
+					"id": "none"
+				},
+				"smileLine": {
+					"id": "none",
+					"size": 0.65
+				},
+				"miscLine": {
+					"id": "none"
+				},
+				"facialHair": {
+					"id": "none"
+				},
+				"eye": {
+					"id": "eye12",
+					"angle": -7
+				},
+				"eyebrow": {
+					"id": "eyebrow5",
+					"angle": 2
+				},
+				"hair": {
+					"id": "afro",
+					"color": "#272421",
+					"flip": false
+				},
+				"mouth": {
+					"id": "closed",
+					"flip": false
+				},
+				"nose": {
+					"id": "nose1",
+					"flip": false,
+					"size": 0.62
+				},
+				"glasses": {
+					"id": "none"
+				},
+				"accessories": {
+					"id": "none"
+				}
+			},
+			"firstName": "Olivier",
+			"hgt": 91,
+			"imgURL": "https://a.espncdn.com/combiner/i?img=/i/headshots/mens-college-basketball/players/full/5184753.png&w=350&h=254",
+			"injury": {
+				"type": "Healthy",
+				"gamesRemaining": 0
+			},
+			"injuries": [],
+			"lastName": "Rioux",
+			"pid": 1030,
+			"pos": "C",
+			"ratings": [
+				{
+					"hgt": 92,
+					"stre": 50,
+					"spd": 23,
+					"jmp": 20,
+					"endu": 14,
+					"ins": 50,
+					"dnk": 41,
+					"ft": 12,
+					"fg": 29,
+					"tp": 0,
+					"diq": 35,
+					"oiq": 36,
+					"drb": 27,
+					"pss": 27,
+					"reb": 64,
+					"season": 2027,
+					"pos": "C",
+					"fuzz": 1.6278793099840052,
+					"ovr": 32
+				}
+			],
+			"stats": [],
+			"real": true,
+			"relatives": [],
+			"srID": "dp_2027_olivier_rioux",
+			"tid": -2,
+			"weight": 305
+		},
+		{
+			"born": {
+				"year": 2004,
+				"loc": "Nebraska, USA"
+			},
+			"college": "Wake Forest",
+			"draft": {
+				"tid": -1,
+				"originalTid": -1,
+				"round": 0,
+				"pick": 0,
+				"year": 2027,
+				"skills": [],
+				"ovr": 39
+			},
+			"face": {
+				"fatness": 0.24,
+				"teamColors": ["#89bfd3", "#7a1319", "#07364f"],
+				"hairBg": {
+					"id": "none"
+				},
+				"body": {
+					"id": "body3",
+					"color": "#ddb7a0",
+					"size": 0.97
+				},
+				"jersey": {
+					"id": "jersey3"
+				},
+				"ear": {
+					"id": "ear2",
+					"size": 0.74
+				},
+				"head": {
+					"id": "head9",
+					"shave": "rgba(0,0,0,0)"
+				},
+				"eyeLine": {
+					"id": "none"
+				},
+				"smileLine": {
+					"id": "none",
+					"size": 0.92
+				},
+				"miscLine": {
+					"id": "none"
+				},
+				"facialHair": {
+					"id": "goatee11"
+				},
+				"eye": {
+					"id": "eye18",
+					"angle": -2
+				},
+				"eyebrow": {
+					"id": "eyebrow14",
+					"angle": -4
+				},
+				"hair": {
+					"id": "middle-part",
+					"color": "#e9c67b",
+					"flip": false
+				},
+				"mouth": {
+					"id": "mouth8",
+					"flip": false
+				},
+				"nose": {
+					"id": "nose3",
+					"flip": false,
+					"size": 0.57
+				},
+				"glasses": {
+					"id": "none"
+				},
+				"accessories": {
+					"id": "none"
+				}
+			},
+			"firstName": "Omaha",
+			"hgt": 80,
+			"imgURL": "https://a.espncdn.com/combiner/i?img=/i/headshots/mens-college-basketball/players/full/5175037.png&w=350&h=254",
+			"injury": {
+				"type": "Healthy",
+				"gamesRemaining": 0
+			},
+			"injuries": [],
+			"lastName": "Biliew",
+			"pid": 1031,
+			"pos": "F",
+			"ratings": [
+				{
+					"hgt": 58,
+					"stre": 46,
+					"spd": 59,
+					"jmp": 57,
+					"endu": 40,
+					"ins": 41,
+					"dnk": 56,
+					"ft": 38,
+					"fg": 44,
+					"tp": 24,
+					"diq": 34,
+					"oiq": 28,
+					"drb": 41,
+					"pss": 34,
+					"reb": 53,
+					"season": 2027,
+					"pos": "F",
+					"fuzz": -3.9450285290243507,
+					"ovr": 39
+				}
+			],
+			"stats": [],
+			"real": true,
+			"relatives": [],
+			"srID": "dp_2027_omaha_biliew",
+			"tid": -2,
+			"weight": 225
+		},
+		{
+			"born": {
+				"year": 2004,
+				"loc": "Lithuania"
+			},
+			"college": "Saint Mary's",
+			"draft": {
+				"tid": -1,
+				"originalTid": -1,
+				"round": 0,
+				"pick": 0,
+				"year": 2027,
+				"skills": [],
+				"ovr": 35
+			},
+			"face": {
+				"fatness": 0.44,
+				"teamColors": ["#89bfd3", "#7a1319", "#07364f"],
+				"hairBg": {
+					"id": "none"
+				},
+				"body": {
+					"id": "body3",
+					"color": "#74453d",
+					"size": 1.03
+				},
+				"jersey": {
+					"id": "jersey3"
+				},
+				"ear": {
+					"id": "ear1",
+					"size": 1.02
+				},
+				"head": {
+					"id": "head4",
+					"shave": "rgba(0,0,0,0.05)"
+				},
+				"eyeLine": {
+					"id": "line6"
+				},
+				"smileLine": {
+					"id": "none",
+					"size": 2.1
+				},
+				"miscLine": {
+					"id": "forehead4"
+				},
+				"facialHair": {
+					"id": "none"
+				},
+				"eye": {
+					"id": "eye17",
+					"angle": -9
+				},
+				"eyebrow": {
+					"id": "eyebrow14",
+					"angle": 11
+				},
+				"hair": {
+					"id": "fauxhawk-fade",
+					"color": "#272421",
+					"flip": true
+				},
+				"mouth": {
+					"id": "mouth8",
+					"flip": true
+				},
+				"nose": {
+					"id": "honker",
+					"flip": true,
+					"size": 0.74
+				},
+				"glasses": {
+					"id": "none"
+				},
+				"accessories": {
+					"id": "none"
+				}
+			},
+			"firstName": "Paulius",
+			"hgt": 80,
+			"imgURL": "https://a.espncdn.com/combiner/i?img=/i/headshots/mens-college-basketball/players/full/5174955.png&w=350&h=254",
+			"injury": {
+				"type": "Healthy",
+				"gamesRemaining": 0
+			},
+			"injuries": [],
+			"lastName": "Murauskas",
+			"pid": 1033,
+			"pos": "PF",
+			"ratings": [
+				{
+					"hgt": 50,
+					"stre": 47,
+					"spd": 44,
+					"jmp": 40,
+					"endu": 45,
+					"ins": 55,
+					"dnk": 50,
+					"ft": 61,
+					"fg": 47,
+					"tp": 30,
+					"diq": 25,
+					"oiq": 40,
+					"drb": 38,
+					"pss": 35,
+					"reb": 61,
+					"season": 2027,
+					"pos": "PF",
+					"fuzz": 3.52142325160847,
+					"ovr": 35
+				}
+			],
+			"stats": [],
+			"real": true,
+			"relatives": [],
+			"srID": "dp_2027_paulius_murauskas",
+			"tid": -2,
+			"weight": 225
+		},
+		{
+			"born": {
+				"year": 2005,
+				"loc": "Portugal"
+			},
+			"college": "St. John's",
+			"draft": {
+				"tid": -1,
+				"originalTid": -1,
+				"round": 0,
+				"pick": 0,
+				"year": 2027,
+				"skills": [],
+				"pot": 40,
+				"ovr": 32
+			},
+			"face": {
+				"fatness": 0.4,
+				"teamColors": ["#89bfd3", "#7a1319", "#07364f"],
+				"hairBg": {
+					"id": "none"
+				},
+				"body": {
+					"id": "body",
+					"color": "#ad6453",
+					"size": 1.04
+				},
+				"jersey": {
+					"id": "jersey3"
+				},
+				"ear": {
+					"id": "ear3",
+					"size": 0.76
+				},
+				"head": {
+					"id": "head10",
+					"shave": "rgba(0,0,0,0)"
+				},
+				"eyeLine": {
+					"id": "line4"
+				},
+				"smileLine": {
+					"id": "none",
+					"size": 0.38
+				},
+				"miscLine": {
+					"id": "forehead1"
+				},
+				"facialHair": {
+					"id": "none"
+				},
+				"eye": {
+					"id": "eye9",
+					"angle": 11
+				},
+				"eyebrow": {
+					"id": "eyebrow5",
+					"angle": 3
+				},
+				"hair": {
+					"id": "curly",
+					"color": "#272421",
+					"flip": false
+				},
+				"mouth": {
+					"id": "mouth2",
+					"flip": false
+				},
+				"nose": {
+					"id": "nose8",
+					"flip": false,
+					"size": 1.05
+				},
+				"glasses": {
+					"id": "none"
+				},
+				"accessories": {
+					"id": "none"
+				}
+			},
+			"firstName": "Ruben",
+			"hgt": 82,
+			"imgURL": "https://a.espncdn.com/combiner/i?img=/i/headshots/mens-college-basketball/players/full/5240539.png&w=350&h=254",
+			"injury": {
+				"type": "Healthy",
+				"gamesRemaining": 0
+			},
+			"injuries": [],
+			"lastName": "Prey",
+			"pid": 1034,
+			"pos": "FC",
+			"ratings": [
+				{
+					"hgt": 60,
+					"stre": 30,
+					"spd": 50,
+					"jmp": 48,
+					"endu": 25,
+					"ins": 43,
+					"dnk": 45,
+					"ft": 36,
+					"fg": 38,
+					"tp": 39,
+					"diq": 27,
+					"oiq": 27,
+					"drb": 34,
+					"pss": 30,
+					"reb": 56,
+					"season": 2027,
+					"pos": "FC",
+					"fuzz": -1.9657150699728265,
+					"skills": [],
+					"ovr": 32,
+					"pot": 40
+				}
+			],
+			"stats": [],
+			"real": true,
+			"relatives": [],
+			"srID": "dp_2027_ruben_prey",
+			"tid": -2,
+			"weight": 230
+		},
+		{
+			"born": {
+				"year": 2004,
+				"loc": "Florida, USA"
+			},
+			"college": "Tulane",
+			"draft": {
+				"tid": -1,
+				"originalTid": -1,
+				"round": 0,
+				"pick": 0,
+				"year": 2027,
+				"skills": [],
+				"ovr": 43
+			},
+			"face": {
+				"fatness": 0.99,
+				"teamColors": ["#89bfd3", "#7a1319", "#07364f"],
+				"hairBg": {
+					"id": "none"
+				},
+				"body": {
+					"id": "body3",
+					"color": "#f2d6cb",
+					"size": 0.99
+				},
+				"jersey": {
+					"id": "jersey3"
+				},
+				"ear": {
+					"id": "ear3",
+					"size": 0.94
+				},
+				"head": {
+					"id": "head10",
+					"shave": "rgba(0,0,0,0)"
+				},
+				"eyeLine": {
+					"id": "none"
+				},
+				"smileLine": {
+					"id": "none",
+					"size": 1.25
+				},
+				"miscLine": {
+					"id": "forehead4"
+				},
+				"facialHair": {
+					"id": "none"
+				},
+				"eye": {
+					"id": "eye1",
+					"angle": 6
+				},
+				"eyebrow": {
+					"id": "eyebrow7",
+					"angle": 11
+				},
+				"hair": {
+					"id": "curly3",
+					"color": "#B55239",
+					"flip": true
+				},
+				"mouth": {
+					"id": "smile-closed",
+					"flip": false
+				},
+				"nose": {
+					"id": "nose5",
+					"flip": false,
+					"size": 0.59
+				},
+				"glasses": {
+					"id": "none"
+				},
+				"accessories": {
+					"id": "none"
+				}
+			},
+			"firstName": "Scotty",
+			"hgt": 79,
+			"imgURL": "https://a.espncdn.com/combiner/i?img=/i/headshots/mens-college-basketball/players/full/4711279.png&w=350&h=254",
+			"injury": {
+				"type": "Healthy",
+				"gamesRemaining": 0
+			},
+			"injuries": [],
+			"lastName": "Middleton",
+			"pid": 1035,
+			"pos": "SF",
+			"ratings": [
+				{
+					"hgt": 48,
+					"stre": 38,
+					"spd": 54,
+					"jmp": 56,
+					"endu": 38,
+					"ins": 41,
+					"dnk": 52,
+					"ft": 42,
+					"fg": 45,
+					"tp": 50,
+					"diq": 42,
+					"oiq": 44,
+					"drb": 32,
+					"pss": 33,
+					"reb": 55,
+					"season": 2027,
+					"pos": "SF",
+					"fuzz": -1.3999088577418521,
+					"ovr": 43
+				}
+			],
+			"stats": [],
+			"real": true,
+			"relatives": [],
+			"srID": "dp_2027_scotty_middleton",
+			"tid": -2,
+			"weight": 190
+		},
+		{
+			"born": {
+				"year": 2005,
+				"loc": "Florida, USA"
+			},
+			"college": "Oregon",
+			"draft": {
+				"tid": -1,
+				"originalTid": -1,
+				"round": 0,
+				"pick": 0,
+				"year": 2027,
+				"skills": [],
+				"pot": 54,
+				"ovr": 42
+			},
+			"face": {
+				"fatness": 0.92,
+				"teamColors": ["#89bfd3", "#7a1319", "#07364f"],
+				"hairBg": {
+					"id": "none"
+				},
+				"body": {
+					"id": "body3",
+					"color": "#a67358",
+					"size": 1.01
+				},
+				"jersey": {
+					"id": "jersey3"
+				},
+				"ear": {
+					"id": "ear2",
+					"size": 1.36
+				},
+				"head": {
+					"id": "head16",
+					"shave": "rgba(0,0,0,0)"
+				},
+				"eyeLine": {
+					"id": "line3"
+				},
+				"smileLine": {
+					"id": "line4",
+					"size": 1.15
+				},
+				"miscLine": {
+					"id": "forehead1"
+				},
+				"facialHair": {
+					"id": "goatee6"
+				},
+				"eye": {
+					"id": "eye11",
+					"angle": -8
+				},
+				"eyebrow": {
+					"id": "eyebrow6",
+					"angle": 5
+				},
+				"hair": {
+					"id": "bald",
+					"color": "#272421",
+					"flip": false
+				},
+				"mouth": {
+					"id": "mouth",
+					"flip": true
+				},
+				"nose": {
+					"id": "nose6",
+					"flip": true,
+					"size": 1.09
+				},
+				"glasses": {
+					"id": "none"
+				},
+				"accessories": {
+					"id": "none"
+				}
+			},
+			"firstName": "Sean",
+			"hgt": 81,
+			"imgURL": "https://a.espncdn.com/combiner/i?img=/i/headshots/mens-college-basketball/players/full/4869739.png&w=350&h=254",
+			"injury": {
+				"type": "Healthy",
+				"gamesRemaining": 0
+			},
+			"injuries": [],
+			"lastName": "Stewart",
+			"pid": 1036,
+			"pos": "PF",
+			"ratings": [
+				{
+					"hgt": 56,
+					"stre": 54,
+					"spd": 60,
+					"jmp": 66,
+					"endu": 38,
+					"ins": 56,
+					"dnk": 62,
+					"ft": 32,
+					"fg": 43,
+					"tp": 17,
+					"diq": 36,
+					"oiq": 30,
+					"drb": 41,
+					"pss": 32,
+					"reb": 63,
+					"season": 2027,
+					"pos": "PF",
+					"fuzz": -2.4283365440955156,
+					"skills": [],
+					"ovr": 42,
+					"pot": 54
+				}
+			],
+			"stats": [],
+			"real": true,
+			"relatives": [],
+			"srID": "dp_2027_sean_stewart",
+			"tid": -2,
+			"weight": 230
+		},
+		{
+			"born": {
+				"year": 2004,
+				"loc": "New Jersey, USA"
+			},
+			"college": "Texas",
+			"draft": {
+				"tid": -1,
+				"originalTid": -1,
+				"round": 0,
+				"pick": 0,
+				"year": 2027,
+				"skills": [],
+				"ovr": 38
+			},
+			"face": {
+				"fatness": 0.07,
+				"teamColors": ["#89bfd3", "#7a1319", "#07364f"],
+				"hairBg": {
+					"id": "none"
+				},
+				"body": {
+					"id": "body3",
+					"color": "#5c3937",
+					"size": 1.04
+				},
+				"jersey": {
+					"id": "jersey3"
+				},
+				"ear": {
+					"id": "ear1",
+					"size": 1.29
+				},
+				"head": {
+					"id": "head8",
+					"shave": "rgba(0,0,0,0)"
+				},
+				"eyeLine": {
+					"id": "line5"
+				},
+				"smileLine": {
+					"id": "none",
+					"size": 1.62
+				},
+				"miscLine": {
+					"id": "forehead2"
+				},
+				"facialHair": {
+					"id": "soul"
+				},
+				"eye": {
+					"id": "eye10",
+					"angle": 0
+				},
+				"eyebrow": {
+					"id": "eyebrow19",
+					"angle": 16
+				},
+				"hair": {
+					"id": "crop-fade",
+					"color": "#272421",
+					"flip": false
+				},
+				"mouth": {
+					"id": "smile-closed",
+					"flip": false
+				},
+				"nose": {
+					"id": "nose4",
+					"flip": false,
+					"size": 0.66
+				},
+				"glasses": {
+					"id": "none"
+				},
+				"accessories": {
+					"id": "none"
+				}
+			},
+			"firstName": "Simeon",
+			"hgt": 76,
+			"imgURL": "https://a.espncdn.com/combiner/i?img=/i/headshots/mens-college-basketball/players/full/4683785.png&w=350&h=254",
+			"injury": {
+				"type": "Healthy",
+				"gamesRemaining": 0
+			},
+			"injuries": [],
+			"lastName": "Wilcher",
+			"pid": 1037,
+			"pos": "PG",
+			"ratings": [
+				{
+					"hgt": 40,
+					"stre": 41,
+					"spd": 70,
+					"jmp": 63,
+					"endu": 31,
+					"ins": 38,
+					"dnk": 49,
+					"ft": 41,
+					"fg": 50,
+					"tp": 30,
+					"diq": 30,
+					"oiq": 33,
+					"drb": 54,
+					"pss": 39,
+					"reb": 47,
+					"season": 2027,
+					"pos": "PG",
+					"fuzz": 1.2921785604893805,
+					"ovr": 38
+				}
+			],
+			"stats": [],
+			"real": true,
+			"relatives": [],
+			"srID": "dp_2027_simeon_wilcher",
+			"tid": -2,
+			"weight": 180
+		},
+		{
+			"born": {
+				"year": 2005,
+				"loc": "Nigeria"
+			},
+			"college": "Georgia",
+			"draft": {
+				"tid": -1,
+				"originalTid": -1,
+				"round": 0,
+				"pick": 0,
+				"year": 2027,
+				"skills": [],
+				"ovr": 35
+			},
+			"face": {
+				"fatness": 0.71,
+				"teamColors": ["#89bfd3", "#7a1319", "#07364f"],
+				"hairBg": {
+					"id": "none"
+				},
+				"body": {
+					"id": "body2",
+					"color": "#74453d",
+					"size": 1.01
+				},
+				"jersey": {
+					"id": "jersey3"
+				},
+				"ear": {
+					"id": "ear1",
+					"size": 0.75
+				},
+				"head": {
+					"id": "head10",
+					"shave": "rgba(0,0,0,0.2)"
+				},
+				"eyeLine": {
+					"id": "none"
+				},
+				"smileLine": {
+					"id": "none",
+					"size": 1.64
+				},
+				"miscLine": {
+					"id": "forehead1"
+				},
+				"facialHair": {
+					"id": "beard-point"
+				},
+				"eye": {
+					"id": "eye19",
+					"angle": 15
+				},
+				"eyebrow": {
+					"id": "eyebrow19",
+					"angle": 13
+				},
+				"hair": {
+					"id": "faux-hawk",
+					"color": "#272421",
+					"flip": true
+				},
+				"mouth": {
+					"id": "mouth2",
+					"flip": true
+				},
+				"nose": {
+					"id": "nose6",
+					"flip": false,
+					"size": 0.57
+				},
+				"glasses": {
+					"id": "none"
+				},
+				"accessories": {
+					"id": "none"
+				}
+			},
+			"firstName": "Somto",
+			"hgt": 83,
+			"imgURL": "https://i.imgur.com/JO96HjF.png",
+			"injury": {
+				"type": "Healthy",
+				"gamesRemaining": 0
+			},
+			"injuries": [],
+			"lastName": "Cyril",
+			"pid": 1038,
+			"pos": "C",
+			"ratings": [
+				{
+					"hgt": 68,
+					"stre": 65,
+					"spd": 40,
+					"jmp": 58,
+					"endu": 30,
+					"ins": 60,
+					"dnk": 63,
+					"ft": 22,
+					"fg": 30,
+					"tp": 0,
+					"diq": 36,
+					"oiq": 25,
+					"drb": 30,
+					"pss": 26,
+					"reb": 63,
+					"season": 2027,
+					"pos": "C",
+					"fuzz": -1.6849779889540066,
+					"ovr": 35
+				}
+			],
+			"stats": [],
+			"real": true,
+			"relatives": [],
+			"srID": "dp_2027_somto_cyril",
+			"tid": -2,
+			"weight": 250
+		},
+		{
+			"born": {
+				"year": 2006,
+				"loc": "Mali"
+			},
+			"college": "Syracuse",
+			"draft": {
+				"tid": -1,
+				"originalTid": -1,
+				"round": 0,
+				"pick": 0,
+				"year": 2027,
+				"skills": [],
+				"ovr": 32
+			},
+			"face": {
+				"fatness": 0.08,
+				"teamColors": ["#89bfd3", "#7a1319", "#07364f"],
+				"hairBg": {
+					"id": "none"
+				},
+				"body": {
+					"id": "body5",
+					"color": "#5c3937",
+					"size": 1.04
+				},
+				"jersey": {
+					"id": "jersey3"
+				},
+				"ear": {
+					"id": "ear2",
+					"size": 0.76
+				},
+				"head": {
+					"id": "head2",
+					"shave": "rgba(0,0,0,0)"
+				},
+				"eyeLine": {
+					"id": "none"
+				},
+				"smileLine": {
+					"id": "none",
+					"size": 0.46
+				},
+				"miscLine": {
+					"id": "chin1"
+				},
+				"facialHair": {
+					"id": "none"
+				},
+				"eye": {
+					"id": "eye15",
+					"angle": 1
+				},
+				"eyebrow": {
+					"id": "eyebrow9",
+					"angle": 16
+				},
+				"hair": {
+					"id": "blowoutFade",
+					"color": "#272421",
+					"flip": true
+				},
+				"mouth": {
+					"id": "mouth5",
+					"flip": false
+				},
+				"nose": {
+					"id": "nose9",
+					"flip": false,
+					"size": 0.77
+				},
+				"glasses": {
+					"id": "none"
+				},
+				"accessories": {
+					"id": "none"
+				}
+			},
+			"firstName": "Tiefing",
+			"hgt": 83,
+			"imgURL": "https://a.espncdn.com/combiner/i?img=/i/headshots/mens-college-basketball/players/full/5311848.png&w=350&h=254",
+			"injury": {
+				"type": "Healthy",
+				"gamesRemaining": 0
+			},
+			"injuries": [],
+			"lastName": "Diawara",
+			"pid": 1039,
+			"pos": "C",
+			"ratings": [
+				{
+					"hgt": 65,
+					"stre": 49,
+					"spd": 43,
+					"jmp": 52,
+					"endu": 27,
+					"ins": 55,
+					"dnk": 57,
+					"ft": 38,
+					"fg": 40,
+					"tp": 18,
+					"diq": 20,
+					"oiq": 28,
+					"drb": 33,
+					"pss": 29,
+					"reb": 57,
+					"season": 2027,
+					"pos": "C",
+					"fuzz": -1.658118397622342,
+					"ovr": 32
+				}
+			],
+			"stats": [],
+			"real": true,
+			"relatives": [],
+			"srID": "dp_2027_tiefing_diawara",
+			"tid": -2,
+			"weight": 240
+		},
+		{
+			"born": {
+				"year": 2007,
+				"loc": "Netherlands"
+			},
+			"college": "Arizona",
+			"draft": {
+				"tid": -1,
+				"originalTid": -1,
+				"round": 0,
+				"pick": 0,
+				"year": 2027,
+				"skills": [],
+				"pot": 48,
+				"ovr": 26
+			},
+			"face": {
+				"fatness": 0.46,
+				"teamColors": ["#89bfd3", "#7a1319", "#07364f"],
+				"hairBg": {
+					"id": "none"
+				},
+				"body": {
+					"id": "body5",
+					"color": "#a67358",
+					"size": 0.97
+				},
+				"jersey": {
+					"id": "jersey3"
+				},
+				"ear": {
+					"id": "ear2",
+					"size": 1.15
+				},
+				"head": {
+					"id": "head9",
+					"shave": "rgba(0,0,0,0)"
+				},
+				"eyeLine": {
+					"id": "none"
+				},
+				"smileLine": {
+					"id": "line4",
+					"size": 0.89
+				},
+				"miscLine": {
+					"id": "none"
+				},
+				"facialHair": {
+					"id": "none"
+				},
+				"eye": {
+					"id": "eye10",
+					"angle": 8
+				},
+				"eyebrow": {
+					"id": "eyebrow8",
+					"angle": -13
+				},
+				"hair": {
+					"id": "longHair",
+					"color": "#272421",
+					"flip": true
+				},
+				"mouth": {
+					"id": "smile-closed",
+					"flip": false
+				},
+				"nose": {
+					"id": "nose14",
+					"flip": true,
+					"size": 0.81
+				},
+				"glasses": {
+					"id": "none"
+				},
+				"accessories": {
+					"id": "none"
+				}
+			},
+			"firstName": "Dwayne",
+			"hgt": 79,
+			"imgURL": "https://a.espncdn.com/combiner/i?img=/i/headshots/mens-college-basketball/players/full/5186456.png&w=350&h=254",
+			"injury": {
+				"type": "Healthy",
+				"gamesRemaining": 0
+			},
+			"injuries": [],
+			"lastName": "Aristode",
+			"pid": 1040,
+			"pos": "SF",
+			"ratings": [
+				{
+					"hgt": 50,
+					"stre": 31,
+					"spd": 44,
+					"jmp": 40,
+					"endu": 17,
+					"ins": 33,
+					"dnk": 11,
+					"ft": 38,
+					"fg": 40,
+					"tp": 52,
+					"diq": 22,
+					"oiq": 31,
+					"drb": 25,
+					"pss": 33,
+					"reb": 41,
+					"season": 2027,
+					"pos": "SF",
+					"fuzz": -2.3488453620651066,
+					"skills": [],
+					"ovr": 26,
+					"pot": 48
+				}
+			],
+			"stats": [],
+			"real": true,
+			"relatives": [],
+			"srID": "dp_2027_tita_aristode",
+			"tid": -2,
+			"weight": 205
+		},
+		{
+			"born": {
+				"year": 2004,
+				"loc": "Massachusetts, USA"
+			},
+			"college": "Pennsylvania",
+			"draft": {
+				"tid": -1,
+				"originalTid": -1,
+				"round": 0,
+				"pick": 0,
+				"year": 2027,
+				"skills": ["3"],
+				"ovr": 43
+			},
+			"face": {
+				"fatness": 0.45,
+				"teamColors": ["#89bfd3", "#7a1319", "#07364f"],
+				"hairBg": {
+					"id": "none"
+				},
+				"body": {
+					"id": "body3",
+					"color": "#f2d6cb",
+					"size": 1
+				},
+				"jersey": {
+					"id": "jersey3"
+				},
+				"ear": {
+					"id": "ear1",
+					"size": 1.34
+				},
+				"head": {
+					"id": "head17",
+					"shave": "rgba(0,0,0,0)"
+				},
+				"eyeLine": {
+					"id": "none"
+				},
+				"smileLine": {
+					"id": "line3",
+					"size": 1.66
+				},
+				"miscLine": {
+					"id": "none"
+				},
+				"facialHair": {
+					"id": "soul"
+				},
+				"eye": {
+					"id": "eye8",
+					"angle": -1
+				},
+				"eyebrow": {
+					"id": "eyebrow10",
+					"angle": 18
+				},
+				"hair": {
+					"id": "short2",
+					"color": "#3D2314",
+					"flip": true
+				},
+				"mouth": {
+					"id": "mouth",
+					"flip": false
+				},
+				"nose": {
+					"id": "nose9",
+					"flip": true,
+					"size": 1.23
+				},
+				"glasses": {
+					"id": "none"
+				},
+				"accessories": {
+					"id": "none"
+				}
+			},
+			"firstName": "T.J.",
+			"hgt": 81,
+			"imgURL": "https://i.imgur.com/KSsxMVj.png",
+			"injury": {
+				"type": "Healthy",
+				"gamesRemaining": 0
+			},
+			"injuries": [],
+			"lastName": "Power",
+			"pid": 1041,
+			"pos": "F",
+			"ratings": [
+				{
+					"hgt": 54,
+					"stre": 46,
+					"spd": 44,
+					"jmp": 42,
+					"endu": 45,
+					"ins": 43,
+					"dnk": 45,
+					"ft": 49,
+					"fg": 48,
+					"tp": 60,
+					"diq": 33,
+					"oiq": 39,
+					"drb": 37,
+					"pss": 49,
+					"reb": 50,
+					"season": 2027,
+					"pos": "F",
+					"fuzz": 0.7443644933678982,
+					"ovr": 43
+				}
+			],
+			"stats": [],
+			"real": true,
+			"relatives": [],
+			"srID": "dp_2027_tj_power",
+			"tid": -2,
+			"weight": 210
+		},
+		{
+			"born": {
+				"year": 2005,
+				"loc": "California, USA"
+			},
+			"college": "UCLA",
+			"draft": {
+				"tid": -1,
+				"originalTid": -1,
+				"round": 0,
+				"pick": 0,
+				"year": 2027,
+				"skills": [],
+				"ovr": 37
+			},
+			"face": {
+				"fatness": 0.54,
+				"teamColors": ["#89bfd3", "#7a1319", "#07364f"],
+				"hairBg": {
+					"id": "none"
+				},
+				"body": {
+					"id": "body4",
+					"color": "#74453d",
+					"size": 0.98
+				},
+				"jersey": {
+					"id": "jersey3"
+				},
+				"ear": {
+					"id": "ear3",
+					"size": 0.65
+				},
+				"head": {
+					"id": "head8",
+					"shave": "rgba(0,0,0,0)"
+				},
+				"eyeLine": {
+					"id": "none"
+				},
+				"smileLine": {
+					"id": "line3",
+					"size": 1.14
+				},
+				"miscLine": {
+					"id": "forehead2"
+				},
+				"facialHair": {
+					"id": "none"
+				},
+				"eye": {
+					"id": "eye15",
+					"angle": -4
+				},
+				"eyebrow": {
+					"id": "eyebrow10",
+					"angle": 19
+				},
+				"hair": {
+					"id": "tall-fade",
+					"color": "#272421",
+					"flip": false
+				},
+				"mouth": {
+					"id": "mouth4",
+					"flip": true
+				},
+				"nose": {
+					"id": "nose14",
+					"flip": true,
+					"size": 0.67
+				},
+				"glasses": {
+					"id": "none"
+				},
+				"accessories": {
+					"id": "none"
+				}
+			},
+			"firstName": "Trent",
+			"hgt": 75,
+			"imgURL": "https://a.espncdn.com/combiner/i?img=/i/headshots/mens-college-basketball/players/full/5060706.png&w=350&h=254",
+			"injury": {
+				"type": "Healthy",
+				"gamesRemaining": 0
+			},
+			"injuries": [],
+			"lastName": "Perry",
+			"pid": 1042,
+			"pos": "SG",
+			"ratings": [
+				{
+					"hgt": 33,
+					"stre": 50,
+					"spd": 54,
+					"jmp": 71,
+					"endu": 30,
+					"ins": 34,
+					"dnk": 36,
+					"ft": 53,
+					"fg": 43,
+					"tp": 54,
+					"diq": 30,
+					"oiq": 34,
+					"drb": 45,
+					"pss": 50,
+					"reb": 55,
+					"season": 2027,
+					"pos": "SG",
+					"fuzz": 0.47023926118477855,
+					"ovr": 37
+				}
+			],
+			"stats": [],
+			"real": true,
+			"relatives": [],
+			"srID": "dp_2027_trent_perry",
+			"tid": -2,
+			"weight": 180
+		},
+		{
+			"born": {
+				"year": 2008,
+				"loc": "Kentucky, USA"
+			},
+			"college": "Notre Dame HS (CA)",
+			"draft": {
+				"tid": -1,
+				"originalTid": -1,
+				"round": 0,
+				"pick": 0,
+				"year": 2027,
+				"skills": [],
+				"ovr": 55
+			},
+			"face": {
+				"fatness": 0.21,
+				"teamColors": ["#89bfd3", "#7a1319", "#07364f"],
+				"hairBg": {
+					"id": "none"
+				},
+				"body": {
+					"id": "body2",
+					"color": "#a67358",
+					"size": 1
+				},
+				"jersey": {
+					"id": "jersey3"
+				},
+				"ear": {
+					"id": "ear3",
+					"size": 0.8
+				},
+				"head": {
+					"id": "head6",
+					"shave": "rgba(0,0,0,0)"
+				},
+				"eyeLine": {
+					"id": "line3"
+				},
+				"smileLine": {
+					"id": "none",
+					"size": 0.7
+				},
+				"miscLine": {
+					"id": "chin1"
+				},
+				"facialHair": {
+					"id": "muttonGoatee5Stache"
+				},
+				"eye": {
+					"id": "eye13",
+					"angle": -3
+				},
+				"eyebrow": {
+					"id": "eyebrow5",
+					"angle": -2
+				},
+				"hair": {
+					"id": "short-bald",
+					"color": "#1c1008",
+					"flip": true
+				},
+				"mouth": {
+					"id": "angry",
+					"flip": false
+				},
+				"nose": {
+					"id": "nose1",
+					"flip": true,
+					"size": 1.08
+				},
+				"glasses": {
+					"id": "none"
+				},
+				"accessories": {
+					"id": "none"
+				}
+			},
+			"firstName": "Tyran",
+			"hgt": 79,
+			"imgURL": "https://i.imgur.com/DvZMMpH.png",
+			"injury": {
+				"type": "Healthy",
+				"gamesRemaining": 0
+			},
+			"injuries": [],
+			"lastName": "Stokes",
+			"pid": 1043,
+			"pos": "PF",
+			"ratings": [
+				{
+					"hgt": 58,
+					"stre": 63,
+					"spd": 60,
+					"jmp": 60,
+					"endu": 39,
+					"ins": 53,
+					"dnk": 73,
+					"ft": 37,
+					"fg": 46,
+					"tp": 41,
+					"diq": 37,
+					"oiq": 44,
+					"drb": 52,
+					"pss": 43,
+					"reb": 63,
+					"season": 2027,
+					"pos": "PF",
+					"fuzz": -0.3582294311907343,
+					"ovr": 55
+				}
+			],
+			"stats": [],
+			"real": true,
+			"relatives": [],
+			"srID": "dp_2027_tyran_stokes",
+			"tid": -2,
+			"weight": 230
+		},
+		{
+			"born": {
+				"year": 2006,
+				"loc": "California, USA"
+			},
+			"college": "Oklahoma State",
+			"draft": {
+				"tid": -1,
+				"originalTid": -1,
+				"round": 0,
+				"pick": 0,
+				"year": 2027,
+				"skills": [],
+				"pot": 55,
+				"ovr": 41
+			},
+			"face": {
+				"fatness": 0.86,
+				"teamColors": ["#89bfd3", "#7a1319", "#07364f"],
+				"hairBg": {
+					"id": "none"
+				},
+				"body": {
+					"id": "body4",
+					"color": "#a67358",
+					"size": 1.04
+				},
+				"jersey": {
+					"id": "jersey3"
+				},
+				"ear": {
+					"id": "ear2",
+					"size": 1.48
+				},
+				"head": {
+					"id": "head5",
+					"shave": "rgba(0,0,0,0)"
+				},
+				"eyeLine": {
+					"id": "line4"
+				},
+				"smileLine": {
+					"id": "none",
+					"size": 1.33
+				},
+				"miscLine": {
+					"id": "none"
+				},
+				"facialHair": {
+					"id": "none"
+				},
+				"eye": {
+					"id": "eye16",
+					"angle": -7
+				},
+				"eyebrow": {
+					"id": "eyebrow14",
+					"angle": 12
+				},
+				"hair": {
+					"id": "hair",
+					"color": "#272421",
+					"flip": true
+				},
+				"mouth": {
+					"id": "mouth3",
+					"flip": false
+				},
+				"nose": {
+					"id": "nose13",
+					"flip": true,
+					"size": 0.66
+				},
+				"glasses": {
+					"id": "none"
+				},
+				"accessories": {
+					"id": "none"
+				}
+			},
+			"firstName": "Vyctorius",
+			"hgt": 77,
+			"imgURL": "https://a.espncdn.com/combiner/i?img=/i/headshots/mens-college-basketball/players/full/5238208.png&w=350&h=254",
+			"injury": {
+				"type": "Healthy",
+				"gamesRemaining": 0
+			},
+			"injuries": [],
+			"lastName": "Miller",
+			"pid": 1044,
+			"pos": "SG",
+			"ratings": [
+				{
+					"hgt": 40,
+					"stre": 35,
+					"spd": 67,
+					"jmp": 62,
+					"endu": 29,
+					"ins": 39,
+					"dnk": 54,
+					"ft": 49,
+					"fg": 57,
+					"tp": 47,
+					"diq": 31,
+					"oiq": 34,
+					"drb": 54,
+					"pss": 48,
+					"reb": 45,
+					"season": 2027,
+					"pos": "SG",
+					"fuzz": -1.310610056008295,
+					"skills": [],
+					"ovr": 41,
+					"pot": 55
+				}
+			],
+			"stats": [],
+			"real": true,
+			"relatives": [],
+			"srID": "dp_2027_vyctorius_miller",
+			"tid": -2,
+			"weight": 175
+		},
+		{
+			"born": {
+				"year": 2005,
+				"loc": "Indiana, USA"
+			},
+			"college": "UCLA",
+			"draft": {
+				"tid": -1,
+				"originalTid": -1,
+				"round": 0,
+				"pick": 0,
+				"year": 2027,
+				"skills": [],
+				"ovr": 40
+			},
+			"face": {
+				"fatness": 0.09,
+				"teamColors": ["#89bfd3", "#7a1319", "#07364f"],
+				"hairBg": {
+					"id": "longHair"
+				},
+				"body": {
+					"id": "body2",
+					"color": "#5c3937",
+					"size": 1.02
+				},
+				"jersey": {
+					"id": "jersey3"
+				},
+				"ear": {
+					"id": "ear1",
+					"size": 0.7
+				},
+				"head": {
+					"id": "head8",
+					"shave": "rgba(0,0,0,0.07)"
+				},
+				"eyeLine": {
+					"id": "line6"
+				},
+				"smileLine": {
+					"id": "line2",
+					"size": 2.04
+				},
+				"miscLine": {
+					"id": "forehead1"
+				},
+				"facialHair": {
+					"id": "goatee4"
+				},
+				"eye": {
+					"id": "eye3",
+					"angle": 6
+				},
+				"eyebrow": {
+					"id": "eyebrow11",
+					"angle": -14
+				},
+				"hair": {
+					"id": "juice",
+					"color": "#272421",
+					"flip": false
+				},
+				"mouth": {
+					"id": "smile4",
+					"flip": false
+				},
+				"nose": {
+					"id": "nose9",
+					"flip": false,
+					"size": 1.09
+				},
+				"glasses": {
+					"id": "none"
+				},
+				"accessories": {
+					"id": "none"
+				}
+			},
+			"firstName": "Xavier",
+			"hgt": 83,
+			"imgURL": "https://a.espncdn.com/combiner/i?img=/i/headshots/mens-college-basketball/players/full/4711304.png&w=350&h=254",
+			"injury": {
+				"type": "Healthy",
+				"gamesRemaining": 0
+			},
+			"injuries": [],
+			"lastName": "Booker",
+			"pid": 1045,
+			"pos": "FC",
+			"ratings": [
+				{
+					"hgt": 64,
+					"stre": 40,
+					"spd": 41,
+					"jmp": 54,
+					"endu": 33,
+					"ins": 44,
+					"dnk": 51,
+					"ft": 38,
+					"fg": 53,
+					"tp": 46,
+					"diq": 35,
+					"oiq": 38,
+					"drb": 33,
+					"pss": 32,
+					"reb": 59,
+					"season": 2027,
+					"pos": "FC",
+					"fuzz": 1.7012197151553712,
+					"ovr": 40
+				}
+			],
+			"stats": [],
+			"real": true,
+			"relatives": [],
+			"srID": "dp_2027_xavier_booker",
+			"tid": -2,
+			"weight": 220
+		},
+		{
+			"born": {
+				"year": 2005,
+				"loc": "France"
+			},
+			"college": "Germany",
+			"draft": {
+				"tid": -1,
+				"originalTid": -1,
+				"round": 0,
+				"pick": 0,
+				"year": 2027,
+				"skills": [],
+				"ovr": 41
+			},
+			"face": {
+				"fatness": 0.02,
+				"teamColors": ["#89bfd3", "#7a1319", "#07364f"],
+				"hairBg": {
+					"id": "none"
+				},
+				"body": {
+					"id": "body",
+					"color": "#74453d",
+					"size": 1.04
+				},
+				"jersey": {
+					"id": "jersey3"
+				},
+				"ear": {
+					"id": "ear1",
+					"size": 1.3
+				},
+				"head": {
+					"id": "head8",
+					"shave": "rgba(0,0,0,0)"
+				},
+				"eyeLine": {
+					"id": "line1"
+				},
+				"smileLine": {
+					"id": "line3",
+					"size": 2.12
+				},
+				"miscLine": {
+					"id": "none"
+				},
+				"facialHair": {
+					"id": "none"
+				},
+				"eye": {
+					"id": "eye5",
+					"angle": 12
+				},
+				"eyebrow": {
+					"id": "eyebrow4",
+					"angle": 12
+				},
+				"hair": {
+					"id": "short3",
+					"color": "#272421",
+					"flip": true
+				},
+				"mouth": {
+					"id": "straight",
+					"flip": true
+				},
+				"nose": {
+					"id": "nose6",
+					"flip": false,
+					"size": 0.95
+				},
+				"glasses": {
+					"id": "none"
+				},
+				"accessories": {
+					"id": "none"
+				}
+			},
+			"firstName": "Zacharie",
+			"hgt": 83,
+			"imgURL": "https://i.imgur.com/AoYToDM.png",
+			"injury": {
+				"type": "Healthy",
+				"gamesRemaining": 0
+			},
+			"injuries": [],
+			"lastName": "Perrin",
+			"pid": 1046,
+			"pos": "PF",
+			"ratings": [
+				{
+					"hgt": 63,
+					"stre": 60,
+					"spd": 34,
+					"jmp": 37,
+					"endu": 41,
+					"ins": 52,
+					"dnk": 54,
+					"ft": 37,
+					"fg": 34,
+					"tp": 34,
+					"diq": 39,
+					"oiq": 41,
+					"drb": 29,
+					"pss": 39,
+					"reb": 66,
+					"season": 2027,
+					"pos": "PF",
+					"fuzz": 1.6216278190640105,
+					"ovr": 41
+				}
+			],
+			"stats": [],
+			"real": true,
+			"relatives": [],
+			"srID": "dp_2027_zacharie_perrin",
+			"tid": -2,
+			"weight": 220
+		},
+		{
+			"born": {
+				"year": 2004,
+				"loc": "Croatia"
+			},
+			"college": "Illinois",
+			"draft": {
+				"tid": -1,
+				"originalTid": -1,
+				"round": 0,
+				"pick": 0,
+				"year": 2027,
+				"skills": [],
+				"pot": 48,
+				"ovr": 42
+			},
+			"face": {
+				"fatness": 0.04,
+				"teamColors": ["#89bfd3", "#7a1319", "#07364f"],
+				"hairBg": {
+					"id": "none"
+				},
+				"body": {
+					"id": "body4",
+					"color": "#ddb7a0",
+					"size": 1
+				},
+				"jersey": {
+					"id": "jersey3"
+				},
+				"ear": {
+					"id": "ear1",
+					"size": 0.82
+				},
+				"head": {
+					"id": "head2",
+					"shave": "rgba(0,0,0,0)"
+				},
+				"eyeLine": {
+					"id": "line1"
+				},
+				"smileLine": {
+					"id": "none",
+					"size": 1.98
+				},
+				"miscLine": {
+					"id": "none"
+				},
+				"facialHair": {
+					"id": "goatee5"
+				},
+				"eye": {
+					"id": "eye14",
+					"angle": 2
+				},
+				"eyebrow": {
+					"id": "eyebrow18",
+					"angle": 16
+				},
+				"hair": {
+					"id": "short2",
+					"color": "#e9c67b",
+					"flip": false
+				},
+				"mouth": {
+					"id": "mouth4",
+					"flip": false
+				},
+				"nose": {
+					"id": "small",
+					"flip": true,
+					"size": 0.52
+				},
+				"glasses": {
+					"id": "none"
+				},
+				"accessories": {
+					"id": "none"
+				}
+			},
+			"firstName": "Zvonimir",
+			"hgt": 86,
+			"imgURL": "https://a.espncdn.com/combiner/i?img=/i/headshots/mens-college-basketball/players/full/5174665.png&w=350&h=254",
+			"injury": {
+				"type": "Healthy",
+				"gamesRemaining": 0
+			},
+			"injuries": [],
+			"lastName": "Ivisic",
+			"pid": 1047,
+			"pos": "C",
+			"ratings": [
+				{
+					"hgt": 74,
+					"stre": 43,
+					"spd": 39,
+					"jmp": 48,
+					"endu": 39,
+					"ins": 46,
+					"dnk": 22,
+					"ft": 42,
+					"fg": 47,
+					"tp": 48,
+					"diq": 32,
+					"oiq": 43,
+					"drb": 31,
+					"pss": 28,
+					"reb": 54,
+					"season": 2027,
+					"pos": "C",
+					"fuzz": -0.05743244079038319,
+					"skills": [],
+					"ovr": 42,
+					"pot": 48
+				}
+			],
+			"stats": [],
+			"real": true,
+			"relatives": [
+				{
+					"type": "brother",
+					"name": "Tomislav Ivisic",
+					"pid": 976
+				}
+			],
+			"srID": "dp_2027_zvonimir_ivisic",
+			"tid": -2,
+			"weight": 245
+		},
+		{
+			"born": {
+				"year": 2005,
+				"loc": "California, USA"
+			},
+			"college": "UC Santa Barbara",
+			"draft": {
+				"tid": -1,
+				"originalTid": -1,
+				"round": 0,
+				"pick": 0,
+				"year": 2027,
+				"skills": [],
+				"ovr": 37
+			},
+			"face": {
+				"fatness": 0.62,
+				"teamColors": ["#89bfd3", "#7a1319", "#07364f"],
+				"hairBg": {
+					"id": "none"
+				},
+				"body": {
+					"id": "body3",
+					"color": "#eab687",
+					"size": 0.99
+				},
+				"jersey": {
+					"id": "jersey3"
+				},
+				"ear": {
+					"id": "ear3",
+					"size": 0.56
+				},
+				"head": {
+					"id": "head7",
+					"shave": "rgba(0,0,0,0)"
+				},
+				"eyeLine": {
+					"id": "line3"
+				},
+				"smileLine": {
+					"id": "none",
+					"size": 0.87
+				},
+				"miscLine": {
+					"id": "forehead1"
+				},
+				"facialHair": {
+					"id": "none"
+				},
+				"eye": {
+					"id": "eye1",
+					"angle": 4
+				},
+				"eyebrow": {
+					"id": "eyebrow18",
+					"angle": -7
+				},
+				"hair": {
+					"id": "messy",
+					"color": "#272421",
+					"flip": true
+				},
+				"mouth": {
+					"id": "mouth8",
+					"flip": false
+				},
+				"nose": {
+					"id": "pinocchio",
+					"flip": true,
+					"size": 0.9
+				},
+				"glasses": {
+					"id": "none"
+				},
+				"accessories": {
+					"id": "none"
+				}
+			},
+			"firstName": "Z.Z.",
+			"hgt": 74,
+			"imgURL": "https://i.imgur.com/G2Z8uGW.png",
+			"injury": {
+				"type": "Healthy",
+				"gamesRemaining": 0
+			},
+			"injuries": [],
+			"lastName": "Clark",
+			"pid": 1048,
+			"pos": "PG",
+			"ratings": [
+				{
+					"hgt": 33,
+					"stre": 40,
+					"spd": 64,
+					"jmp": 61,
+					"endu": 26,
+					"ins": 41,
+					"dnk": 49,
+					"ft": 59,
+					"fg": 54,
+					"tp": 51,
+					"diq": 26,
+					"oiq": 35,
+					"drb": 54,
+					"pss": 43,
+					"reb": 55,
+					"season": 2027,
+					"pos": "PG",
+					"fuzz": -0.6476852136243506,
+					"ovr": 37
+				}
+			],
+			"stats": [],
+			"real": true,
+			"relatives": [],
+			"srID": "dp_2027_zz_clark",
+			"tid": -2,
+			"weight": 205
+		},
+		{
+			"born": {
+				"year": 2009,
+				"loc": "Ohio, USA"
+			},
+			"college": "Ohio State",
+			"draft": {
+				"tid": -1,
+				"originalTid": -1,
+				"round": 0,
+				"pick": 0,
+				"year": 2027,
+				"skills": [],
+				"ovr": 38
+			},
+			"face": {
+				"fatness": 0.76,
+				"teamColors": ["#89bfd3", "#7a1319", "#07364f"],
+				"hairBg": {
+					"id": "none"
+				},
+				"body": {
+					"id": "body",
+					"color": "#5c3937",
+					"size": 1.04
+				},
+				"jersey": {
+					"id": "jersey3"
+				},
+				"ear": {
+					"id": "ear1",
+					"size": 0.82
+				},
+				"head": {
+					"id": "head10",
+					"shave": "rgba(0,0,0,0.15)"
+				},
+				"eyeLine": {
+					"id": "line2"
+				},
+				"smileLine": {
+					"id": "line1",
+					"size": 0.61
+				},
+				"miscLine": {
+					"id": "none"
+				},
+				"facialHair": {
+					"id": "muttonGoatee1Stache"
+				},
+				"eye": {
+					"id": "eye1",
+					"angle": 2
+				},
+				"eyebrow": {
+					"id": "eyebrow7",
+					"angle": 12
+				},
+				"hair": {
+					"id": "fauxhawk-fade",
+					"color": "#272421",
+					"flip": false
+				},
+				"mouth": {
+					"id": "mouth4",
+					"flip": true
+				},
+				"nose": {
+					"id": "nose14",
+					"flip": true,
+					"size": 1.21
+				},
+				"glasses": {
+					"id": "none"
+				},
+				"accessories": {
+					"id": "none"
+				}
+			},
+			"firstName": "Anthony",
+			"hgt": 79,
+			"imgURL": "https://i.imgur.com/UcyG3HY.png",
+			"injury": {
+				"type": "Healthy",
+				"gamesRemaining": 0
+			},
+			"injuries": [],
+			"lastName": "Thompson",
+			"pid": 1054,
+			"pos": "F",
+			"ratings": [
+				{
+					"hgt": 60,
+					"stre": 40,
+					"spd": 46,
+					"jmp": 56,
+					"endu": 29,
+					"ins": 41,
+					"dnk": 42,
+					"ft": 49,
+					"fg": 54,
+					"tp": 44,
+					"diq": 32,
+					"oiq": 34,
+					"drb": 37,
+					"pss": 36,
+					"reb": 48,
+					"season": 2027,
+					"pos": "F",
+					"fuzz": 0.1427433527802327,
+					"ovr": 38
+				}
+			],
+			"stats": [],
+			"real": true,
+			"relatives": [],
+			"srID": "dp_2028_anthony_thompson",
+			"tid": -2,
+			"weight": 185
+		},
+		{
+			"born": {
+				"year": 2008,
+				"loc": "California, USA"
+			},
+			"college": "Duke",
+			"draft": {
+				"tid": -1,
+				"originalTid": -1,
+				"round": 0,
+				"pick": 0,
+				"year": 2027,
+				"skills": [],
+				"ovr": 43
+			},
+			"face": {
+				"fatness": 0.53,
+				"teamColors": ["#89bfd3", "#7a1319", "#07364f"],
+				"hairBg": {
+					"id": "none"
+				},
+				"body": {
+					"id": "body2",
+					"color": "#ad6453",
+					"size": 1
+				},
+				"jersey": {
+					"id": "jersey3"
+				},
+				"ear": {
+					"id": "ear2",
+					"size": 0.67
+				},
+				"head": {
+					"id": "head15",
+					"shave": "rgba(0,0,0,0.03)"
+				},
+				"eyeLine": {
+					"id": "line6"
+				},
+				"smileLine": {
+					"id": "line2",
+					"size": 1.95
+				},
+				"miscLine": {
+					"id": "none"
+				},
+				"facialHair": {
+					"id": "none"
+				},
+				"eye": {
+					"id": "eye3",
+					"angle": -2
+				},
+				"eyebrow": {
+					"id": "eyebrow15",
+					"angle": -9
+				},
+				"hair": {
+					"id": "messy",
+					"color": "#272421",
+					"flip": true
+				},
+				"mouth": {
+					"id": "mouth6",
+					"flip": true
+				},
+				"nose": {
+					"id": "pinocchio",
+					"flip": false,
+					"size": 0.73
+				},
+				"glasses": {
+					"id": "none"
+				},
+				"accessories": {
+					"id": "none"
+				}
+			},
+			"firstName": "Christian",
+			"hgt": 80,
+			"imgURL": "https://i.imgur.com/eH9Enbf.png",
+			"injury": {
+				"type": "Healthy",
+				"gamesRemaining": 0
+			},
+			"injuries": [],
+			"lastName": "Collins",
+			"pid": 1065,
+			"pos": "F",
+			"ratings": [
+				{
+					"hgt": 57,
+					"stre": 36,
+					"spd": 56,
+					"jmp": 57,
+					"endu": 36,
+					"ins": 43,
+					"dnk": 53,
+					"ft": 46,
+					"fg": 48,
+					"tp": 37,
+					"diq": 36,
+					"oiq": 41,
+					"drb": 41,
+					"pss": 35,
+					"reb": 59,
+					"season": 2027,
+					"pos": "F",
+					"fuzz": 1.0956852203550804,
+					"ovr": 43
+				}
+			],
+			"stats": [],
+			"real": true,
+			"relatives": [],
+			"srID": "dp_2028_christian_collins",
+			"tid": -2,
+			"weight": 180
+		},
+		{
+			"born": {
+				"year": 2009,
+				"loc": "New York, USA"
+			},
+			"college": "North Carolina",
+			"draft": {
+				"tid": -1,
+				"originalTid": -1,
+				"round": 0,
+				"pick": 0,
+				"year": 2027,
+				"skills": [],
+				"ovr": 42
+			},
+			"face": {
+				"fatness": 0.04,
+				"teamColors": ["#89bfd3", "#7a1319", "#07364f"],
+				"hairBg": {
+					"id": "none"
+				},
+				"body": {
+					"id": "body",
+					"color": "#bb876f",
+					"size": 1.03
+				},
+				"jersey": {
+					"id": "jersey3"
+				},
+				"ear": {
+					"id": "ear2",
+					"size": 1.09
+				},
+				"head": {
+					"id": "head9",
+					"shave": "rgba(0,0,0,0)"
+				},
+				"eyeLine": {
+					"id": "line2"
+				},
+				"smileLine": {
+					"id": "none",
+					"size": 1.2
+				},
+				"miscLine": {
+					"id": "none"
+				},
+				"facialHair": {
+					"id": "none"
+				},
+				"eye": {
+					"id": "eye12",
+					"angle": 3
+				},
+				"eyebrow": {
+					"id": "eyebrow14",
+					"angle": 18
+				},
+				"hair": {
+					"id": "fauxhawk-fade",
+					"color": "#272421",
+					"flip": true
+				},
+				"mouth": {
+					"id": "mouth2",
+					"flip": true
+				},
+				"nose": {
+					"id": "nose9",
+					"flip": false,
+					"size": 0.87
+				},
+				"glasses": {
+					"id": "none"
+				},
+				"accessories": {
+					"id": "none"
+				}
+			},
+			"firstName": "Dylan",
+			"hgt": 78,
+			"imgURL": "https://i.imgur.com/6pTn3Js.png",
+			"injury": {
+				"type": "Healthy",
+				"gamesRemaining": 0
+			},
+			"injuries": [],
+			"lastName": "Mingo",
+			"pid": 1070,
+			"pos": "PG",
+			"ratings": [
+				{
+					"hgt": 44,
+					"stre": 26,
+					"spd": 63,
+					"jmp": 51,
+					"endu": 31,
+					"ins": 40,
+					"dnk": 56,
+					"ft": 50,
+					"fg": 57,
+					"tp": 33,
+					"diq": 42,
+					"oiq": 40,
+					"drb": 50,
+					"pss": 49,
+					"reb": 50,
+					"season": 2027,
+					"pos": "PG",
+					"fuzz": 1.4910269294832228,
+					"ovr": 42
+				}
+			],
+			"stats": [],
+			"real": true,
+			"relatives": [],
+			"srID": "dp_2028_dylan_mingo",
+			"tid": -2,
+			"weight": 175
+		},
+		{
+			"born": {
+				"year": 2008,
+				"loc": "Mali"
+			},
+			"college": "Spain",
+			"draft": {
+				"tid": -1,
+				"originalTid": -1,
+				"round": 0,
+				"pick": 0,
+				"year": 2027,
+				"skills": [],
+				"ovr": 39
+			},
+			"face": {
+				"fatness": 0.65,
+				"teamColors": ["#89bfd3", "#7a1319", "#07364f"],
+				"hairBg": {
+					"id": "longHair"
+				},
+				"body": {
+					"id": "body",
+					"color": "#5c3937",
+					"size": 0.98
+				},
+				"jersey": {
+					"id": "jersey3"
+				},
+				"ear": {
+					"id": "ear1",
+					"size": 1.39
+				},
+				"head": {
+					"id": "head12",
+					"shave": "rgba(0,0,0,0)"
+				},
+				"eyeLine": {
+					"id": "line3"
+				},
+				"smileLine": {
+					"id": "none",
+					"size": 0.57
+				},
+				"miscLine": {
+					"id": "freckles2"
+				},
+				"facialHair": {
+					"id": "goatee8"
+				},
+				"eye": {
+					"id": "eye17",
+					"angle": 15
+				},
+				"eyebrow": {
+					"id": "eyebrow1",
+					"angle": 18
+				},
+				"hair": {
+					"id": "fauxhawk-fade",
+					"color": "#272421",
+					"flip": true
+				},
+				"mouth": {
+					"id": "closed",
+					"flip": false
+				},
+				"nose": {
+					"id": "nose6",
+					"flip": false,
+					"size": 0.82
+				},
+				"glasses": {
+					"id": "none"
+				},
+				"accessories": {
+					"id": "none"
+				}
+			},
+			"firstName": "Sayon",
+			"hgt": 84,
+			"imgURL": "https://i.imgur.com/GvH5iXb.png",
+			"injury": {
+				"type": "Healthy",
+				"gamesRemaining": 0
+			},
+			"injuries": [],
+			"lastName": "Keita",
+			"pid": 1113,
+			"pos": "C",
+			"ratings": [
+				{
+					"hgt": 69,
+					"stre": 51,
+					"spd": 49,
+					"jmp": 54,
+					"endu": 25,
+					"ins": 39,
+					"dnk": 61,
+					"ft": 26,
+					"fg": 45,
+					"tp": 11,
+					"diq": 36,
+					"oiq": 38,
+					"drb": 37,
+					"pss": 26,
+					"reb": 63,
+					"season": 2027,
+					"pos": "C",
+					"fuzz": 1.1936199495212425,
+					"ovr": 39
+				}
+			],
+			"stats": [],
+			"real": true,
+			"relatives": [],
+			"srID": "dp_2028_sayon_keita",
+			"tid": -2,
+			"weight": 210
+		},
+		{
+			"born": {
+				"year": 2005,
+				"loc": "Florida, USA"
+			},
+			"college": "Missouri",
+			"draft": {
+				"tid": -1,
+				"originalTid": -1,
+				"round": 0,
+				"pick": 0,
+				"year": 2027,
+				"skills": [],
+				"ovr": 36
+			},
+			"face": {
+				"fatness": 0.52,
+				"teamColors": ["#89bfd3", "#7a1319", "#07364f"],
+				"hairBg": {
+					"id": "none"
+				},
+				"body": {
+					"id": "body3",
+					"color": "#ddb7a0",
+					"size": 1.02
+				},
+				"jersey": {
+					"id": "jersey3"
+				},
+				"ear": {
+					"id": "ear1",
+					"size": 0.6
+				},
+				"head": {
+					"id": "head14",
+					"shave": "rgba(0,0,0,0)"
+				},
+				"eyeLine": {
+					"id": "line5"
+				},
+				"smileLine": {
+					"id": "line3",
+					"size": 1.77
+				},
+				"miscLine": {
+					"id": "none"
+				},
+				"facialHair": {
+					"id": "none"
+				},
+				"eye": {
+					"id": "eye13",
+					"angle": -4
+				},
+				"eyebrow": {
+					"id": "eyebrow3",
+					"angle": -7
+				},
+				"hair": {
+					"id": "short2",
+					"color": "#5A3825",
+					"flip": true
+				},
+				"mouth": {
+					"id": "smile",
+					"flip": true
+				},
+				"nose": {
+					"id": "nose6",
+					"flip": false,
+					"size": 1.19
+				},
+				"glasses": {
+					"id": "none"
+				},
+				"accessories": {
+					"id": "none"
+				}
+			},
+			"firstName": "Anthony",
+			"hgt": 75,
+			"imgURL": "https://a.espncdn.com/combiner/i?img=/i/headshots/mens-college-basketball/players/full/5054085.png&w=350&h=254",
+			"injury": {
+				"type": "Healthy",
+				"gamesRemaining": 0
+			},
+			"injuries": [],
+			"lastName": "Robinson II",
+			"pid": 1121,
+			"pos": "PG",
+			"ratings": [
+				{
+					"hgt": 32,
+					"stre": 29,
+					"spd": 56,
+					"jmp": 45,
+					"endu": 22,
+					"ins": 35,
+					"dnk": 49,
+					"ft": 53,
+					"fg": 42,
+					"tp": 42,
+					"diq": 44,
+					"oiq": 36,
+					"drb": 59,
+					"pss": 48,
+					"reb": 41,
+					"season": 2027,
+					"pos": "PG",
+					"fuzz": -1.0128431589783575,
+					"ovr": 36
+				}
+			],
+			"stats": [],
+			"real": true,
+			"relatives": [],
+			"srID": "dp_anthony_robinson_ii",
+			"tid": -2,
+			"weight": 180
+		},
+		{
+			"born": {
+				"year": 2008,
+				"loc": "Arizona, USA"
+			},
+			"college": "Duke",
+			"draft": {
+				"tid": -1,
+				"originalTid": -1,
+				"round": 0,
+				"pick": 0,
+				"year": 2027,
+				"skills": [],
+				"ovr": 43
+			},
+			"face": {
+				"fatness": 0.52,
+				"teamColors": ["#89bfd3", "#7a1319", "#07364f"],
+				"hairBg": {
+					"id": "none"
+				},
+				"body": {
+					"id": "body",
+					"color": "#aa816f",
+					"size": 1
+				},
+				"jersey": {
+					"id": "jersey3"
+				},
+				"ear": {
+					"id": "ear2",
+					"size": 0.56
+				},
+				"head": {
+					"id": "head15",
+					"shave": "rgba(0,0,0,0.06)"
+				},
+				"eyeLine": {
+					"id": "line4"
+				},
+				"smileLine": {
+					"id": "line1",
+					"size": 2.2
+				},
+				"miscLine": {
+					"id": "forehead3"
+				},
+				"facialHair": {
+					"id": "none"
+				},
+				"eye": {
+					"id": "eye19",
+					"angle": 9
+				},
+				"eyebrow": {
+					"id": "eyebrow5",
+					"angle": -10
+				},
+				"hair": {
+					"id": "spike3",
+					"color": "#1c1008",
+					"flip": false
+				},
+				"mouth": {
+					"id": "smile-closed",
+					"flip": false
+				},
+				"nose": {
+					"id": "nose8",
+					"flip": false,
+					"size": 0.7
+				},
+				"glasses": {
+					"id": "none"
+				},
+				"accessories": {
+					"id": "none"
+				}
+			},
+			"firstName": "Cameron",
+			"hgt": 83,
+			"imgURL": "https://i.ibb.co/9HHSRVtj/dp-cameron-williams.png",
+			"injury": {
+				"type": "Healthy",
+				"gamesRemaining": 0
+			},
+			"injuries": [],
+			"lastName": "Williams",
+			"pid": 1123,
+			"pos": "FC",
+			"ratings": [
+				{
+					"hgt": 66,
+					"stre": 45,
+					"spd": 48,
+					"jmp": 47,
+					"endu": 21,
+					"ins": 36,
+					"dnk": 52,
+					"ft": 55,
+					"fg": 49,
+					"tp": 40,
+					"diq": 39,
+					"oiq": 40,
+					"drb": 33,
+					"pss": 34,
+					"reb": 62,
+					"season": 2027,
+					"pos": "FC",
+					"fuzz": -2.9826512953045357,
+					"ovr": 43
+				}
+			],
+			"stats": [],
+			"real": true,
+			"relatives": [],
+			"srID": "dp_cameron_williams",
+			"tid": -2,
+			"weight": 200
+		}
+	]
+}

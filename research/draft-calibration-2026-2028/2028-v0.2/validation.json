@@ -1,0 +1,60 @@
+{
+	"status": "candidate, not frozen",
+	"players": 70,
+	"modifiedPlayers": 38,
+	"modifiedAttributes": 124,
+	"up": 88,
+	"down": 36,
+	"medianAbs": 8,
+	"meanOVR": [36.5, 36.814, 37.443],
+	"top10": [42.3, 42.7, 45],
+	"top30ReferenceTop10": 44.4,
+	"boardCounts": {
+		"present-2028": 21,
+		"cross-year-review": 12,
+		"missing-from-three-exports": 76
+	},
+	"top30Counts": {
+		"present-2028": 6,
+		"cross-year-review": 3,
+		"missing-from-three-exports": 21
+	},
+	"growthSensitivity": {
+		"replicates": 500,
+		"RPD": 0,
+		"coachingLevel": 34,
+		"additionalLegacySeasons": {
+			"1": {
+				"baseline": {
+					"mean": 40.846,
+					"top10": 53.258,
+					"ge50": 11.256
+				},
+				"candidate": {
+					"mean": 41.791,
+					"top10": 54.19,
+					"ge50": 13.292
+				}
+			},
+			"2": {
+				"baseline": {
+					"mean": 45.516,
+					"top10": 58.77,
+					"ge50": 25.522
+				},
+				"candidate": {
+					"mean": 46.443,
+					"top10": 59.395,
+					"ge50": 27.91
+				}
+			}
+		},
+		"note": "Python approximation; no actual growth applied"
+	},
+	"limitations": [
+		"Export lifecycle unknown",
+		"No native GameSim/PX9r/import acceptance",
+		"Full evidence, composite deltas, scripts in local ZIP",
+		"Missing profiles beyond top30 not rated"
+	]
+}

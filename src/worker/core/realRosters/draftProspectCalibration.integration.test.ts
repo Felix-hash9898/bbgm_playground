@@ -30,6 +30,7 @@ import updateValues from "../player/updateValues.ts";
 import {
 	applyLeagueObjectDraftCalibration,
 	CALIBRATION_META_KEY,
+	FUTURE_CALIBRATION_META_KEY,
 	previewLeagueObjectDraftCalibration,
 	rollbackLeagueObjectDraftCalibration,
 } from "./calibrateSavedDraftProspects.ts";
@@ -39,6 +40,8 @@ import {
 	DRAFT_RATING_KEYS,
 	getCalibratedProspectEntry,
 	getCalibratedProspectIds,
+	getFutureDraftCalibrationDelta,
+	FUTURE_DRAFT_CALIBRATION_VERSION,
 	hasSameBaseRatings,
 	setDraftProspectCalibrationEnabled,
 } from "./draftProspectCalibration.ts";
@@ -685,6 +688,219 @@ describe("existing save batch calibration (cloned real_saves + live IDB Worker A
 });
 
 describe("hardening: rollback ownership, conflict detection, concurrency, persistence, CLI, and RPD updates", () => {
+	it("uses a separate future-calibration version and overlays verified 2026 growth rows", async () => {
+		const entry = getFutureDraftCalibrationDelta("dp_2026_aday_mara")!;
+		const first: any = {
+			...entry.baseline,
+			season: 2026,
+			ovr: 40,
+			pot: 55,
+			skills: [],
+			pos: "C",
+			fuzz: 1,
+		};
+		const current: any = {
+			...entry.growthBaseline!,
+			season: 2027,
+			ovr: 44,
+			pot: 58,
+			skills: [],
+			pos: "C",
+			fuzz: 1,
+		};
+		const save: any = {
+			startingSeason: 2027,
+			teams: [{ tid: 0, abbrev: "T0", name: "Team0", disabled: false }],
+			gameAttributes: {
+				season: 2027,
+				startingSeason: 2027,
+				realDraftRatings: "rookie",
+			},
+			players: [
+				{
+					pid: 501,
+					srID: "dp_2026_aday_mara",
+					name: "Aday Mara",
+					real: true,
+					tid: 0,
+					pos: "C",
+					born: { year: 2005, loc: "Spain" },
+					draft: {
+						year: 2026,
+						round: 1,
+						pick: 1,
+						tid: 0,
+						originalTid: 0,
+						skills: [],
+					},
+					ratings: [first, current],
+					stats: [{ season: 2026, tid: 0, gp: 1 }],
+					contract: { amount: 1000, exp: 2028 },
+				},
+			],
+		};
+		const preview = await previewLeagueObjectDraftCalibration(save, {
+			calibrationVersion: FUTURE_DRAFT_CALIBRATION_VERSION,
+		});
+		expect(preview.summary.calibrationVersion).toBe(
+			FUTURE_DRAFT_CALIBRATION_VERSION,
+		);
+		expect({
+			ready: preview.summary.ready,
+			item: preview.items[0],
+		}).toMatchObject({
+			ready: 1,
+			item: { reason: "verified_growth_delta_overlay" },
+		});
+		expect(preview.items[0]?.reason).toBe("verified_growth_delta_overlay");
+		expect(
+			preview.items[0]?.diffs.find((diff) => diff.key === "stre")?.after,
+		).toBe(helpers.bound(current.stre + (entry.deltas.stre ?? 0), 0, 100));
+		expect(save.players[0].contract.amount).toBe(1000);
+		expect(save.players[0].stats[0].gp).toBe(1);
+		const beforeNonRating = {
+			tid: save.players[0].tid,
+			draft: structuredClone(save.players[0].draft),
+			stats: structuredClone(save.players[0].stats),
+			contract: structuredClone(save.players[0].contract),
+		};
+		const options = { calibrationVersion: FUTURE_DRAFT_CALIBRATION_VERSION };
+		const applied = await applyLeagueObjectDraftCalibration(save, options);
+		expect(applied.updatedCount).toBe(1);
+		expect(save.gameAttributes[FUTURE_CALIBRATION_META_KEY]).toBeDefined();
+		expect(save.gameAttributes[CALIBRATION_META_KEY]).toBeUndefined();
+		expect(save.players[0].ratings[1].stre).toBe(
+			helpers.bound(current.stre + (entry.deltas.stre ?? 0), 0, 100),
+		);
+		const reapplied = await applyLeagueObjectDraftCalibration(save, options);
+		expect(reapplied.updatedCount).toBe(0);
+		const rolledBack = await rollbackLeagueObjectDraftCalibration(
+			save,
+			undefined,
+			options,
+		);
+		expect(rolledBack.restoredCount).toBe(1);
+		expect(save.players[0].ratings[1].stre).toBe(current.stre);
+		expect(save.players[0].tid).toBe(beforeNonRating.tid);
+		expect(save.players[0].draft).toEqual(beforeNonRating.draft);
+		expect(save.players[0].stats).toEqual(beforeNonRating.stats);
+		expect(save.players[0].contract).toEqual(beforeNonRating.contract);
+		expect(save.gameAttributes[FUTURE_CALIBRATION_META_KEY]).toBeUndefined();
+		const manuallyEdited2026 = structuredClone(save);
+		manuallyEdited2026.players = [
+			{
+				pid: 501,
+				srID: "dp_2026_aday_mara",
+				name: "Aday Mara",
+				real: true,
+				tid: 0,
+				pos: "C",
+				born: { year: 2005, loc: "Spain" },
+				draft: {
+					year: 2026,
+					round: 1,
+					pick: 1,
+					tid: 0,
+					originalTid: 0,
+					skills: [],
+				},
+				ratings: [first, { ...current, tp: current.tp + 1 }],
+				stats: [],
+			},
+		];
+		manuallyEdited2026.gameAttributes.season = 2027;
+		const growthEditPreview = await previewLeagueObjectDraftCalibration(
+			manuallyEdited2026,
+			options,
+		);
+		expect(growthEditPreview.summary.ready).toBe(0);
+		expect(growthEditPreview.items[0]?.reason).toBe(
+			"future_baseline_or_growth_history_mismatch",
+		);
+
+		const futurePlayers = [
+			[2027, "dp_2027_aaron_bradshaw", 601],
+			[2028, "dp_2028_cj_rosser", 602],
+		].map(([year, srID, pid]) => {
+			const futureEntry = getFutureDraftCalibrationDelta(srID as string)!;
+			return {
+				pid,
+				srID,
+				name: srID,
+				real: true,
+				tid: PLAYER.UNDRAFTED,
+				pos: "G",
+				born: { year: (year as number) - 19, loc: "USA" },
+				draft: {
+					year,
+					round: 0,
+					pick: 0,
+					tid: -1,
+					originalTid: -1,
+					skills: [],
+				},
+				ratings: [
+					{
+						...futureEntry.baseline,
+						season: year,
+						ovr: 40,
+						pot: 55,
+						skills: [],
+						pos: "G",
+						fuzz: 1,
+					},
+				],
+				stats: [],
+			};
+		});
+		save.players = futurePlayers;
+		save.gameAttributes.season = 2027;
+		const futurePreview = await previewLeagueObjectDraftCalibration(
+			save,
+			options,
+		);
+		expect({
+			ready: futurePreview.summary.ready,
+			items: futurePreview.items.map(({ srID, status, reason }) => ({
+				srID,
+				status,
+				reason,
+			})),
+		}).toEqual({
+			ready: 2,
+			items: futurePlayers.map((p) => ({
+				srID: p.srID,
+				status: "ready",
+				reason: "exact_future_baseline",
+			})),
+		});
+		expect(
+			futurePreview.items.every(
+				(item) => item.reason === "exact_future_baseline",
+			),
+		).toBe(true);
+		futurePlayers[0].ratings[0].tp += 1;
+		const manualPreview = await previewLeagueObjectDraftCalibration(
+			save,
+			options,
+		);
+		expect(
+			manualPreview.items.find((item) => item.srID === futurePlayers[0].srID)
+				?.status,
+		).toBe("skipped_manual");
+		const wrongDraftYearSave = structuredClone(save);
+		wrongDraftYearSave.players = [structuredClone(futurePlayers[0])];
+		wrongDraftYearSave.players[0].draft.year = 2026;
+		const wrongDraftYearPreview = await previewLeagueObjectDraftCalibration(
+			wrongDraftYearSave,
+			options,
+		);
+		expect(wrongDraftYearPreview.items[0]?.status).toBe("skipped_manual");
+		expect(wrongDraftYearPreview.items[0]?.reason).toBe(
+			"future_baseline_or_growth_history_mismatch",
+		);
+	});
+
 	const makeSaveWithProspect = (
 		srID: string,
 		season: number,

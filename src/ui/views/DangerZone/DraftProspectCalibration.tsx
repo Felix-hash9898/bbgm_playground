@@ -7,7 +7,11 @@ type PreviewResult = Awaited<
 	>
 >;
 
-const DraftProspectCalibration = () => {
+const FUTURE_CALIBRATION_VERSION = "2026-2028-v0.2-delta1" as const;
+
+const DraftProspectCalibration = ({ future = false }: { future?: boolean }) => {
+	const calibrationVersion = future ? FUTURE_CALIBRATION_VERSION : undefined;
+	const calibrationOptions = calibrationVersion ? { calibrationVersion } : {};
 	const [busy, setBusy] = useState(false);
 	const [preview, setPreview] = useState<PreviewResult | undefined>(undefined);
 	const [statusMsg, setStatusMsg] = useState<string | undefined>(undefined);
@@ -18,6 +22,7 @@ const DraftProspectCalibration = () => {
 		try {
 			const res = await toWorker("main", "previewDraftProspectCalibration", {
 				maxSampleItems: 40,
+				...calibrationOptions,
 			});
 			setPreview(res);
 		} catch (error) {
@@ -33,14 +38,15 @@ const DraftProspectCalibration = () => {
 		try {
 			const res = await toWorker("main", "applyDraftProspectCalibration", {
 				maxSampleItems: 40,
+				...calibrationOptions,
 			});
 			const refreshed = await toWorker(
 				"main",
 				"previewDraftProspectCalibration",
-				{ maxSampleItems: 40 },
+				{ maxSampleItems: 40, ...calibrationOptions },
 			);
 			setPreview(refreshed);
-			const msg = `Calibrated ${res.updatedCount} undrafted 2018-2025 prospect(s). Skipped: ${res.skippedPids.alreadyCalibrated.length} already calibrated, ${res.skippedPids.locked.length} locked, ${res.skippedPids.manual.length} manually edited.`;
+			const msg = `${future ? "Applied 2026-2028 candidate to" : "Calibrated"} ${res.updatedCount} ${future ? "player(s)" : "prospect(s)"}. Skipped: ${res.skippedPids.alreadyCalibrated.length} already calibrated, ${res.skippedPids.locked.length} locked, ${res.skippedPids.manual.length} manually edited.`;
 			setStatusMsg(msg);
 			logEvent({
 				saveToDb: false,
@@ -58,18 +64,16 @@ const DraftProspectCalibration = () => {
 		setBusy(true);
 		setStatusMsg(undefined);
 		try {
-			const res = await toWorker(
-				"main",
-				"rollbackDraftProspectCalibration",
-				undefined,
-			);
+			const res = await toWorker("main", "rollbackDraftProspectCalibration", {
+				options: calibrationOptions,
+			});
 			const refreshed = await toWorker(
 				"main",
 				"previewDraftProspectCalibration",
-				{ maxSampleItems: 40 },
+				{ maxSampleItems: 40, ...calibrationOptions },
 			);
 			setPreview(refreshed);
-			const msg = `Rolled back ${res.restoredCount} undrafted prospect(s). Skipped: ${res.skippedDraftedPids.length} drafted, ${res.skippedLockedPids.length} locked, ${res.skippedManualPids.length} post-calibration edited, ${res.skippedMismatchedPids.length} mismatched.`;
+			const msg = `Rolled back ${res.restoredCount} ${future ? "player(s)" : "undrafted prospect(s)"}. Skipped: ${res.skippedDraftedPids.length} drafted, ${res.skippedLockedPids.length} locked, ${res.skippedManualPids.length} post-calibration edited, ${res.skippedMismatchedPids.length} mismatched.`;
 			setStatusMsg(msg);
 			logEvent({
 				saveToDb: false,
@@ -85,12 +89,28 @@ const DraftProspectCalibration = () => {
 
 	return (
 		<div className="mt-5">
-			<h2>2018-2025 Draft Class Calibration</h2>
+			<h2>
+				{future
+					? "2026-2028 Draft Class Calibration (v0.2 candidate)"
+					: "2018-2025 Draft Class Calibration"}
+			</h2>
 			<p>
-				Preview, apply, or roll back the calibrated 2018-2025 draft prospect
-				ratings in place for undrafted real prospects in this save. Existing
-				PIDs, ages, histories, and scouting fuzz are preserved, while locked or
-				manually customized prospects are skipped.
+				{future ? (
+					<>
+						Review candidate deltas on a copied save. This version preserves
+						existing growth, skips rows that do not match the verified source
+						state, and has not passed native GameSim or long-term league
+						validation.
+					</>
+				) : (
+					<>
+						Preview, apply, or roll back the calibrated 2018-2025 draft prospect
+						ratings in place.
+					</>
+				)}{" "}
+				Existing PIDs, player history, transactions, stats, contracts, and
+				scouting fuzz are preserved. Locked or manually changed players are
+				skipped.
 			</p>
 			<div className="d-flex flex-wrap gap-2">
 				<button

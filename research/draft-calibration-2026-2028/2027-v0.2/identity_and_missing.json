@@ -1,0 +1,607 @@
+{
+	"date": "2026-12-06",
+	"source": "https://spreadsheetsports.com/draft/2027/",
+	"board": [
+		{
+			"rank": 1,
+			"name": "Tyran Stokes",
+			"exportYear": 2027,
+			"srID": "dp_2027_tyran_stokes",
+			"status": "present"
+		},
+		{
+			"rank": 2,
+			"name": "Caleb Holt",
+			"exportYear": 2027,
+			"srID": "dp_2027_caleb_holt",
+			"status": "present"
+		},
+		{
+			"rank": 3,
+			"name": "Quentin Coleman",
+			"exportYear": null,
+			"srID": null,
+			"status": "missing"
+		},
+		{
+			"rank": 4,
+			"name": "Bruce Branch III",
+			"exportYear": null,
+			"srID": null,
+			"status": "missing"
+		},
+		{
+			"rank": 5,
+			"name": "Jordan Smith Jr.",
+			"exportYear": 2027,
+			"srID": "dp_2027_jordan_smith_jr",
+			"status": "present"
+		},
+		{
+			"rank": 6,
+			"name": "Stefan Joksimovic",
+			"exportYear": null,
+			"srID": null,
+			"status": "missing"
+		},
+		{
+			"rank": 7,
+			"name": "Motiejus Krivas",
+			"exportYear": 2026,
+			"srID": "dp_2026_motiejus_krivas",
+			"status": "cross-year-review"
+		},
+		{
+			"rank": 8,
+			"name": "Ivan Kharchenkov",
+			"exportYear": null,
+			"srID": null,
+			"status": "missing"
+		},
+		{
+			"rank": 9,
+			"name": "Amari Allen",
+			"exportYear": null,
+			"srID": null,
+			"status": "missing"
+		},
+		{
+			"rank": 10,
+			"name": "Patrick Ngongba II",
+			"exportYear": 2026,
+			"srID": "dp_2026_patrick_ngongba_ii",
+			"status": "cross-year-review"
+		},
+		{
+			"rank": 11,
+			"name": "Alijah Arenas",
+			"exportYear": null,
+			"srID": null,
+			"status": "missing"
+		},
+		{
+			"rank": 12,
+			"name": "Braylon Mullins",
+			"exportYear": 2026,
+			"srID": "dp_2026_braylon_mullins",
+			"status": "cross-year-review"
+		},
+		{
+			"rank": 13,
+			"name": "Thomas Haugh",
+			"exportYear": 2026,
+			"srID": "dp_2026_thomas_haugh",
+			"status": "cross-year-review"
+		},
+		{
+			"rank": 14,
+			"name": "Colben Landrew",
+			"exportYear": null,
+			"srID": null,
+			"status": "missing"
+		},
+		{
+			"rank": 15,
+			"name": "Obinna Ekezie Jr.",
+			"exportYear": null,
+			"srID": null,
+			"status": "missing"
+		},
+		{
+			"rank": 16,
+			"name": "Tounde Yessoufou",
+			"exportYear": 2026,
+			"srID": "dp_2026_tounde_yessoufou",
+			"status": "cross-year-review"
+		},
+		{
+			"rank": 17,
+			"name": "Billy Richmond III",
+			"exportYear": null,
+			"srID": null,
+			"status": "missing"
+		},
+		{
+			"rank": 18,
+			"name": "Davis Fogle",
+			"exportYear": null,
+			"srID": null,
+			"status": "missing"
+		},
+		{
+			"rank": 19,
+			"name": "Jason Crowe Jr.",
+			"exportYear": 2028,
+			"srID": "dp_2028_jason_crowe_jr",
+			"status": "cross-year-review"
+		},
+		{
+			"rank": 20,
+			"name": "Malachi Moreno",
+			"exportYear": null,
+			"srID": null,
+			"status": "missing"
+		},
+		{
+			"rank": 21,
+			"name": "Luigi Suigo",
+			"exportYear": null,
+			"srID": null,
+			"status": "missing"
+		},
+		{
+			"rank": 22,
+			"name": "Tyler Tanner",
+			"exportYear": 2026,
+			"srID": "dp_tyler_tanner",
+			"status": "cross-year-review"
+		},
+		{
+			"rank": 23,
+			"name": "Hugo Yimga-Moukouri",
+			"exportYear": null,
+			"srID": null,
+			"status": "missing"
+		},
+		{
+			"rank": 24,
+			"name": "Brandon McCoy Jr.",
+			"exportYear": 2027,
+			"srID": "dp_2027_brandon_mccoy",
+			"status": "present"
+		},
+		{
+			"rank": 25,
+			"name": "Dame Sarr",
+			"exportYear": 2026,
+			"srID": "dp_2026_dame_sarr",
+			"status": "cross-year-review"
+		},
+		{
+			"rank": 26,
+			"name": "Miles Sadler",
+			"exportYear": null,
+			"srID": null,
+			"status": "missing"
+		},
+		{
+			"rank": 27,
+			"name": "David Mirkovic",
+			"exportYear": 2026,
+			"srID": "dp_david_mirkovic",
+			"status": "cross-year-review"
+		},
+		{
+			"rank": 28,
+			"name": "Alex Condon",
+			"exportYear": 2026,
+			"srID": "dp_2026_alex_condon",
+			"status": "cross-year-review"
+		},
+		{
+			"rank": 29,
+			"name": "Trey McKenney",
+			"exportYear": null,
+			"srID": null,
+			"status": "missing"
+		},
+		{
+			"rank": 30,
+			"name": "Michael Ruzic",
+			"exportYear": 2026,
+			"srID": "dp_2028_michael_ruzic",
+			"status": "cross-year-review"
+		},
+		{
+			"rank": 31,
+			"name": "Caleb Gaskins",
+			"exportYear": 2028,
+			"srID": "dp_2028_caleb_gaskins",
+			"status": "cross-year-review"
+		},
+		{
+			"rank": 32,
+			"name": "Austin Goosby",
+			"exportYear": null,
+			"srID": null,
+			"status": "missing"
+		},
+		{
+			"rank": 33,
+			"name": "Jeremy Fears Jr.",
+			"exportYear": 2028,
+			"srID": "dp_2028_jeremy_fears_jr",
+			"status": "cross-year-review"
+		},
+		{
+			"rank": 34,
+			"name": "Andrej Stojakovic",
+			"exportYear": 2026,
+			"srID": "dp_2027_andrej_stojakovic",
+			"status": "cross-year-review"
+		},
+		{
+			"rank": 35,
+			"name": "Dash Daniels",
+			"exportYear": 2026,
+			"srID": "dp_2026_dash_daniels",
+			"status": "cross-year-review"
+		},
+		{
+			"rank": 36,
+			"name": "Cameron Williams",
+			"exportYear": 2027,
+			"srID": "dp_cameron_williams",
+			"status": "present"
+		},
+		{
+			"rank": 37,
+			"name": "JJ Andrews",
+			"exportYear": 2028,
+			"srID": "dp_2028_jj_andrews",
+			"status": "cross-year-review"
+		},
+		{
+			"rank": 38,
+			"name": "Dylan Mingo",
+			"exportYear": 2027,
+			"srID": "dp_2028_dylan_mingo",
+			"status": "present"
+		},
+		{
+			"rank": 39,
+			"name": "Christian Collins",
+			"exportYear": 2027,
+			"srID": "dp_2028_christian_collins",
+			"status": "present"
+		},
+		{
+			"rank": 40,
+			"name": "Miikka Muurinen",
+			"exportYear": 2028,
+			"srID": "dp_2028_miikka_muurinen",
+			"status": "cross-year-review"
+		},
+		{
+			"rank": 41,
+			"name": "Pryce Sandfort",
+			"exportYear": null,
+			"srID": null,
+			"status": "missing"
+		},
+		{
+			"rank": 42,
+			"name": "Anthony Thompson",
+			"exportYear": 2027,
+			"srID": "dp_2028_anthony_thompson",
+			"status": "present"
+		},
+		{
+			"rank": 43,
+			"name": "Abdou Toure",
+			"exportYear": null,
+			"srID": null,
+			"status": "missing"
+		},
+		{
+			"rank": 44,
+			"name": "Na'jai Hines",
+			"exportYear": null,
+			"srID": null,
+			"status": "missing"
+		},
+		{
+			"rank": 45,
+			"name": "Shelton Henderson",
+			"exportYear": null,
+			"srID": null,
+			"status": "missing"
+		},
+		{
+			"rank": 46,
+			"name": "Matas Vokietaitis",
+			"exportYear": null,
+			"srID": null,
+			"status": "missing"
+		},
+		{
+			"rank": 47,
+			"name": "Jordan Scott",
+			"exportYear": null,
+			"srID": null,
+			"status": "missing"
+		},
+		{
+			"rank": 48,
+			"name": "Rueben Chinyelu",
+			"exportYear": null,
+			"srID": null,
+			"status": "missing"
+		},
+		{
+			"rank": 49,
+			"name": "Baba Oladotun",
+			"exportYear": 2028,
+			"srID": "dp_2028_baba_oladotun",
+			"status": "cross-year-review"
+		},
+		{
+			"rank": 50,
+			"name": "Milan Momcilovic",
+			"exportYear": 2026,
+			"srID": "dp_2027_milan_momcilovic",
+			"status": "cross-year-review"
+		},
+		{
+			"rank": 51,
+			"name": "Daniel Jacobsen",
+			"exportYear": 2027,
+			"srID": "dp_2027_daniel_jacobsen",
+			"status": "present"
+		},
+		{
+			"rank": 52,
+			"name": "Matt Able",
+			"exportYear": 2026,
+			"srID": "dp_matt_able",
+			"status": "cross-year-review"
+		},
+		{
+			"rank": 53,
+			"name": "Sayon Keita",
+			"exportYear": 2027,
+			"srID": "dp_2028_sayon_keita",
+			"status": "present"
+		},
+		{
+			"rank": 54,
+			"name": "Adonis Ratliff",
+			"exportYear": null,
+			"srID": null,
+			"status": "missing"
+		},
+		{
+			"rank": 55,
+			"name": "Juke Harris",
+			"exportYear": 2026,
+			"srID": "dp_juke_harris",
+			"status": "cross-year-review"
+		},
+		{
+			"rank": 56,
+			"name": "Stefan Vaaks",
+			"exportYear": null,
+			"srID": null,
+			"status": "missing"
+		},
+		{
+			"rank": 57,
+			"name": "Flory Bidunga",
+			"exportYear": 2026,
+			"srID": "dp_2026_flory_bidunga",
+			"status": "cross-year-review"
+		},
+		{
+			"rank": 58,
+			"name": "Brady Koehler",
+			"exportYear": null,
+			"srID": null,
+			"status": "missing"
+		},
+		{
+			"rank": 59,
+			"name": "Cheickh Niang",
+			"exportYear": null,
+			"srID": null,
+			"status": "missing"
+		},
+		{
+			"rank": 60,
+			"name": "Joseph Tugler",
+			"exportYear": 2026,
+			"srID": "dp_2026_joseph_tugler",
+			"status": "cross-year-review"
+		},
+		{
+			"rank": 61,
+			"name": "Paul McNeil Jr.",
+			"exportYear": 2026,
+			"srID": "dp_paul_mcneil",
+			"status": "cross-year-review"
+		},
+		{
+			"rank": 62,
+			"name": "Amare Bynum",
+			"exportYear": null,
+			"srID": null,
+			"status": "missing"
+		},
+		{
+			"rank": 63,
+			"name": "Kayden Mingo",
+			"exportYear": null,
+			"srID": null,
+			"status": "missing"
+		},
+		{
+			"rank": 64,
+			"name": "Miles Byrd",
+			"exportYear": 2026,
+			"srID": "dp_2026_miles_byrd",
+			"status": "cross-year-review"
+		},
+		{
+			"rank": 65,
+			"name": "Cayden Boozer",
+			"exportYear": 2026,
+			"srID": "dp_2026_cayden_boozer",
+			"status": "cross-year-review"
+		},
+		{
+			"rank": 66,
+			"name": "Moustapha Thiam",
+			"exportYear": 2028,
+			"srID": "dp_2026_moustapha_thiam",
+			"status": "cross-year-review"
+		},
+		{
+			"rank": 67,
+			"name": "Nik Khamenia",
+			"exportYear": 2026,
+			"srID": "dp_2026_nikolas_khamenia",
+			"status": "cross-year-review"
+		},
+		{
+			"rank": 68,
+			"name": "Silas Demary Jr.",
+			"exportYear": 2027,
+			"srID": "dp_2026_silas_demary_jr",
+			"status": "present"
+		},
+		{
+			"rank": 69,
+			"name": "Paulius Murauskas",
+			"exportYear": 2027,
+			"srID": "dp_2027_paulius_murauskas",
+			"status": "present"
+		},
+		{
+			"rank": 70,
+			"name": "Neoklis Avdalas",
+			"exportYear": 2026,
+			"srID": "dp_2026_neoklis_avdalas",
+			"status": "cross-year-review"
+		},
+		{
+			"rank": 71,
+			"name": "Johann Grunloh",
+			"exportYear": 2026,
+			"srID": "dp_2026_johann_grunloh",
+			"status": "cross-year-review"
+		},
+		{
+			"rank": 72,
+			"name": "Robert Wright III",
+			"exportYear": null,
+			"srID": null,
+			"status": "missing"
+		},
+		{
+			"rank": 73,
+			"name": "Cameron Houindo",
+			"exportYear": 2028,
+			"srID": "dp_2028_cameron_houindo",
+			"status": "cross-year-review"
+		},
+		{
+			"rank": 74,
+			"name": "Collin Chandler",
+			"exportYear": null,
+			"srID": null,
+			"status": "missing"
+		},
+		{
+			"rank": 75,
+			"name": "Isaiah Johnson",
+			"exportYear": null,
+			"srID": null,
+			"status": "missing"
+		},
+		{
+			"rank": 76,
+			"name": "Sam Lewis",
+			"exportYear": null,
+			"srID": null,
+			"status": "missing"
+		},
+		{
+			"rank": 77,
+			"name": "Kanon Catchings",
+			"exportYear": 2028,
+			"srID": "dp_2028_kanon_catchings",
+			"status": "cross-year-review"
+		},
+		{
+			"rank": 78,
+			"name": "JT Toppin",
+			"exportYear": 2026,
+			"srID": "dp_2026_jt_toppin",
+			"status": "cross-year-review"
+		},
+		{
+			"rank": 79,
+			"name": "Tomislav Ivisic",
+			"exportYear": 2026,
+			"srID": "dp_2026_tomislav_ivisic",
+			"status": "cross-year-review"
+		},
+		{
+			"rank": 80,
+			"name": "Amani Hansberry",
+			"exportYear": null,
+			"srID": null,
+			"status": "missing"
+		},
+		{
+			"rank": 81,
+			"name": "Marc-Owen Fodzo Dada",
+			"exportYear": null,
+			"srID": null,
+			"status": "missing"
+		},
+		{
+			"rank": 82,
+			"name": "Somto Cyril",
+			"exportYear": 2027,
+			"srID": "dp_2027_somto_cyril",
+			"status": "present"
+		},
+		{
+			"rank": 83,
+			"name": "Zvonimir Ivisic",
+			"exportYear": 2027,
+			"srID": "dp_2027_zvonimir_ivisic",
+			"status": "present"
+		},
+		{
+			"rank": 84,
+			"name": "Karter Knox",
+			"exportYear": 2026,
+			"srID": "dp_2026_karter_knox",
+			"status": "cross-year-review"
+		},
+		{
+			"rank": 85,
+			"name": "Mason Falslev",
+			"exportYear": null,
+			"srID": null,
+			"status": "missing"
+		}
+	],
+	"counts": {
+		"present": 14,
+		"cross-year-review": 35,
+		"missing": 36
+	},
+	"note": "2026 draftees Baba Miller and Jaden Bradley flagged separately; no auto-move, delete, or add."
+}

@@ -1,0 +1,811 @@
+{
+	"source": [
+		"https://nbadraftroom.com/2028-nba-mock-draft/",
+		"https://nbadraftroom.com/2028-2nd-round/"
+	],
+	"boardRows": [
+		{
+			"rank": 1,
+			"name": "Nikola Kusturica",
+			"matches": [[2028, "dp_2028_nikola_kusturica"]],
+			"status": "present-2028",
+			"profileAvailable": true
+		},
+		{
+			"rank": 2,
+			"name": "Joaquim Boumtje Boumtje",
+			"matches": [],
+			"status": "missing-from-three-exports",
+			"profileAvailable": true
+		},
+		{
+			"rank": 3,
+			"name": "Marcus Spears Jr.",
+			"matches": [[2028, "dp_2028_marcus_spears_jr"]],
+			"status": "present-2028",
+			"profileAvailable": true
+		},
+		{
+			"rank": 4,
+			"name": "CJ Rosser",
+			"matches": [[2028, "dp_2028_cj_rosser"]],
+			"status": "present-2028",
+			"profileAvailable": true
+		},
+		{
+			"rank": 5,
+			"name": "Beckham Black",
+			"matches": [],
+			"status": "missing-from-three-exports",
+			"profileAvailable": true
+		},
+		{
+			"rank": 6,
+			"name": "Demarcus Henry",
+			"matches": [],
+			"status": "missing-from-three-exports",
+			"profileAvailable": true
+		},
+		{
+			"rank": 7,
+			"name": "Asa Montgomery",
+			"matches": [],
+			"status": "missing-from-three-exports",
+			"profileAvailable": true
+		},
+		{
+			"rank": 8,
+			"name": "Adan Diggs",
+			"matches": [],
+			"status": "missing-from-three-exports",
+			"profileAvailable": true
+		},
+		{
+			"rank": 9,
+			"name": "AJ Williams",
+			"matches": [],
+			"status": "missing-from-three-exports",
+			"profileAvailable": true
+		},
+		{
+			"rank": 10,
+			"name": "Matija Lukic",
+			"matches": [],
+			"status": "missing-from-three-exports",
+			"profileAvailable": true
+		},
+		{
+			"rank": 11,
+			"name": "Lewis Uvwo",
+			"matches": [],
+			"status": "missing-from-three-exports",
+			"profileAvailable": true
+		},
+		{
+			"rank": 12,
+			"name": "Luke Paul",
+			"matches": [],
+			"status": "missing-from-three-exports",
+			"profileAvailable": true
+		},
+		{
+			"rank": 13,
+			"name": "Nathan Soliman",
+			"matches": [],
+			"status": "missing-from-three-exports",
+			"profileAvailable": true
+		},
+		{
+			"rank": 14,
+			"name": "Sayon Keita",
+			"matches": [[2027, "dp_2028_sayon_keita"]],
+			"status": "cross-year-review",
+			"profileAvailable": true
+		},
+		{
+			"rank": 15,
+			"name": "Luigi Suigo",
+			"matches": [],
+			"status": "missing-from-three-exports",
+			"profileAvailable": true
+		},
+		{
+			"rank": 16,
+			"name": "Ethan Brown",
+			"matches": [],
+			"status": "missing-from-three-exports",
+			"profileAvailable": true
+		},
+		{
+			"rank": 17,
+			"name": "Brandon McCoy Jr.",
+			"matches": [[2027, "dp_2027_brandon_mccoy"]],
+			"status": "cross-year-review",
+			"profileAvailable": true
+		},
+		{
+			"rank": 18,
+			"name": "Messi Yangala",
+			"matches": [],
+			"status": "missing-from-three-exports",
+			"profileAvailable": true
+		},
+		{
+			"rank": 19,
+			"name": "Cameron Williams",
+			"matches": [[2027, "dp_cameron_williams"]],
+			"status": "cross-year-review",
+			"profileAvailable": true
+		},
+		{
+			"rank": 20,
+			"name": "Fabian Kayser",
+			"matches": [[2028, "dp_2028_fabian_kayser"]],
+			"status": "present-2028",
+			"profileAvailable": true
+		},
+		{
+			"rank": 21,
+			"name": "Jordan Page",
+			"matches": [],
+			"status": "missing-from-three-exports",
+			"profileAvailable": true
+		},
+		{
+			"rank": 22,
+			"name": "Brady Koehler",
+			"matches": [],
+			"status": "missing-from-three-exports",
+			"profileAvailable": true
+		},
+		{
+			"rank": 23,
+			"name": "Jordan Scott",
+			"matches": [],
+			"status": "missing-from-three-exports",
+			"profileAvailable": true
+		},
+		{
+			"rank": 24,
+			"name": "Caleb Gaskins",
+			"matches": [[2028, "dp_2028_caleb_gaskins"]],
+			"status": "present-2028",
+			"profileAvailable": true
+		},
+		{
+			"rank": 25,
+			"name": "Na'jai Hines",
+			"matches": [],
+			"status": "missing-from-three-exports",
+			"profileAvailable": true
+		},
+		{
+			"rank": 26,
+			"name": "Paul Osaruyi",
+			"matches": [[2028, "dp_2028_paul_osaruyi"]],
+			"status": "present-2028",
+			"profileAvailable": true
+		},
+		{
+			"rank": 27,
+			"name": "Kager Knueppel",
+			"matches": [],
+			"status": "missing-from-three-exports",
+			"profileAvailable": true
+		},
+		{
+			"rank": 28,
+			"name": "Joe Philon III",
+			"matches": [],
+			"status": "missing-from-three-exports",
+			"profileAvailable": true
+		},
+		{
+			"rank": 29,
+			"name": "Marcus Ponder",
+			"matches": [],
+			"status": "missing-from-three-exports",
+			"profileAvailable": true
+		},
+		{
+			"rank": 30,
+			"name": "Abdou Toure",
+			"matches": [],
+			"status": "missing-from-three-exports",
+			"profileAvailable": true
+		},
+		{
+			"rank": 31,
+			"name": "Killyan Toure",
+			"matches": [],
+			"status": "missing-from-three-exports",
+			"profileAvailable": false
+		},
+		{
+			"rank": 32,
+			"name": "Tony Bryant",
+			"matches": [],
+			"status": "missing-from-three-exports",
+			"profileAvailable": false
+		},
+		{
+			"rank": 33,
+			"name": "Sebastian Williams-Adams",
+			"matches": [],
+			"status": "missing-from-three-exports",
+			"profileAvailable": false
+		},
+		{
+			"rank": 34,
+			"name": "Tajh Ariza",
+			"matches": [[2028, "dp_2028_tajh_ariza"]],
+			"status": "present-2028",
+			"profileAvailable": false
+		},
+		{
+			"rank": 35,
+			"name": "Davion Thompson",
+			"matches": [],
+			"status": "missing-from-three-exports",
+			"profileAvailable": false
+		},
+		{
+			"rank": 36,
+			"name": "JJ Andrews",
+			"matches": [[2028, "dp_2028_jj_andrews"]],
+			"status": "present-2028",
+			"profileAvailable": false
+		},
+		{
+			"rank": 37,
+			"name": "Egor Amosov",
+			"matches": [],
+			"status": "missing-from-three-exports",
+			"profileAvailable": false
+		},
+		{
+			"rank": 38,
+			"name": "Mathias Vazquez",
+			"matches": [],
+			"status": "missing-from-three-exports",
+			"profileAvailable": false
+		},
+		{
+			"rank": 39,
+			"name": "Lincoln Cosby",
+			"matches": [[2028, "dp_2028_lincoln_cosby"]],
+			"status": "present-2028",
+			"profileAvailable": false
+		},
+		{
+			"rank": 40,
+			"name": "Darrius Wabbington",
+			"matches": [],
+			"status": "missing-from-three-exports",
+			"profileAvailable": false
+		},
+		{
+			"rank": 41,
+			"name": "Stefan Vaaks",
+			"matches": [],
+			"status": "missing-from-three-exports",
+			"profileAvailable": false
+		},
+		{
+			"rank": 42,
+			"name": "Jasper Johnson",
+			"matches": [[2028, "dp_2026_jasper_johnson"]],
+			"status": "present-2028",
+			"profileAvailable": false
+		},
+		{
+			"rank": 43,
+			"name": "Alex Constanza",
+			"matches": [[2027, "dp_2027_alex_constanza"]],
+			"status": "cross-year-review",
+			"profileAvailable": false
+		},
+		{
+			"rank": 44,
+			"name": "Abdramane Siby",
+			"matches": [],
+			"status": "missing-from-three-exports",
+			"profileAvailable": false
+		},
+		{
+			"rank": 45,
+			"name": "CJ Ingram",
+			"matches": [],
+			"status": "missing-from-three-exports",
+			"profileAvailable": false
+		},
+		{
+			"rank": 46,
+			"name": "Petar Bjelica",
+			"matches": [],
+			"status": "missing-from-three-exports",
+			"profileAvailable": false
+		},
+		{
+			"rank": 47,
+			"name": "Somto Cyril",
+			"matches": [[2027, "dp_2027_somto_cyril"]],
+			"status": "cross-year-review",
+			"profileAvailable": false
+		},
+		{
+			"rank": 48,
+			"name": "Sinan Huan",
+			"matches": [],
+			"status": "missing-from-three-exports",
+			"profileAvailable": false
+		},
+		{
+			"rank": 49,
+			"name": "Isaiah Johnson",
+			"matches": [],
+			"status": "missing-from-three-exports",
+			"profileAvailable": false
+		},
+		{
+			"rank": 50,
+			"name": "Ethan Taylor",
+			"matches": [],
+			"status": "missing-from-three-exports",
+			"profileAvailable": false
+		},
+		{
+			"rank": 51,
+			"name": "Paul Mbiya",
+			"matches": [],
+			"status": "missing-from-three-exports",
+			"profileAvailable": false
+		},
+		{
+			"rank": 52,
+			"name": "Sebastian Wilkins",
+			"matches": [],
+			"status": "missing-from-three-exports",
+			"profileAvailable": false
+		},
+		{
+			"rank": 53,
+			"name": "Ryan Hampton",
+			"matches": [[2028, "dp_2028_ryan_hampton"]],
+			"status": "present-2028",
+			"profileAvailable": false
+		},
+		{
+			"rank": 54,
+			"name": "Godson Okokoh",
+			"matches": [[2028, "dp_2028_godson_okokoh"]],
+			"status": "present-2028",
+			"profileAvailable": false
+		},
+		{
+			"rank": 55,
+			"name": "Jamier Jones",
+			"matches": [],
+			"status": "missing-from-three-exports",
+			"profileAvailable": false
+		},
+		{
+			"rank": 56,
+			"name": "Jacob Webber",
+			"matches": [],
+			"status": "missing-from-three-exports",
+			"profileAvailable": false
+		},
+		{
+			"rank": 57,
+			"name": "Cayden Boozer",
+			"matches": [[2026, "dp_2026_cayden_boozer"]],
+			"status": "cross-year-review",
+			"profileAvailable": false
+		},
+		{
+			"rank": 58,
+			"name": "Darius Ratliff",
+			"matches": [],
+			"status": "missing-from-three-exports",
+			"profileAvailable": false
+		},
+		{
+			"rank": 59,
+			"name": "Larry Johnson",
+			"matches": [],
+			"status": "missing-from-three-exports",
+			"profileAvailable": false
+		},
+		{
+			"rank": 60,
+			"name": "Donnie Freeman",
+			"matches": [[2026, "dp_2026_donnie_freeman"]],
+			"status": "cross-year-review",
+			"profileAvailable": false
+		},
+		{
+			"rank": 61,
+			"name": "Kohl Rosario",
+			"matches": [],
+			"status": "missing-from-three-exports",
+			"profileAvailable": false
+		},
+		{
+			"rank": 62,
+			"name": "Dooney Johnson",
+			"matches": [],
+			"status": "missing-from-three-exports",
+			"profileAvailable": false
+		},
+		{
+			"rank": 63,
+			"name": "Cam Ward",
+			"matches": [],
+			"status": "missing-from-three-exports",
+			"profileAvailable": false
+		},
+		{
+			"rank": 64,
+			"name": "Jackson McAndrew",
+			"matches": [],
+			"status": "missing-from-three-exports",
+			"profileAvailable": false
+		},
+		{
+			"rank": 65,
+			"name": "Cameron Holmes",
+			"matches": [],
+			"status": "missing-from-three-exports",
+			"profileAvailable": false
+		},
+		{
+			"rank": 66,
+			"name": "LJ Smith",
+			"matches": [],
+			"status": "missing-from-three-exports",
+			"profileAvailable": false
+		},
+		{
+			"rank": 67,
+			"name": "Bukky Oboye",
+			"matches": [],
+			"status": "missing-from-three-exports",
+			"profileAvailable": false
+		},
+		{
+			"rank": 68,
+			"name": "Jake Wilkins",
+			"matches": [[2028, "dp_2027_jacob_wilkins"]],
+			"status": "present-2028",
+			"profileAvailable": false
+		},
+		{
+			"rank": 69,
+			"name": "Chase McCarty",
+			"matches": [],
+			"status": "missing-from-three-exports",
+			"profileAvailable": false
+		},
+		{
+			"rank": 70,
+			"name": "Jordan Ellerbee",
+			"matches": [],
+			"status": "missing-from-three-exports",
+			"profileAvailable": false
+		},
+		{
+			"rank": 71,
+			"name": "Olivier Rioux",
+			"matches": [[2027, "dp_2027_olivier_rioux"]],
+			"status": "cross-year-review",
+			"profileAvailable": false
+		},
+		{
+			"rank": 72,
+			"name": "Hugo Facorat",
+			"matches": [],
+			"status": "missing-from-three-exports",
+			"profileAvailable": false
+		},
+		{
+			"rank": 73,
+			"name": "Acaden Lewis",
+			"matches": [],
+			"status": "missing-from-three-exports",
+			"profileAvailable": false
+		},
+		{
+			"rank": 74,
+			"name": "JP Estrella",
+			"matches": [],
+			"status": "missing-from-three-exports",
+			"profileAvailable": false
+		},
+		{
+			"rank": 75,
+			"name": "Elzie Harrington",
+			"matches": [[2027, "dp_2027_elzie_harrington"]],
+			"status": "cross-year-review",
+			"profileAvailable": false
+		},
+		{
+			"rank": 76,
+			"name": "Elijah Williams",
+			"matches": [[2028, "dp_2028_elijah_williams"]],
+			"status": "present-2028",
+			"profileAvailable": false
+		},
+		{
+			"rank": 77,
+			"name": "Chris Washington Jr.",
+			"matches": [],
+			"status": "missing-from-three-exports",
+			"profileAvailable": false
+		},
+		{
+			"rank": 78,
+			"name": "Tahaad Pettiford",
+			"matches": [[2026, "dp_2026_tahaad_pettiford"]],
+			"status": "cross-year-review",
+			"profileAvailable": false
+		},
+		{
+			"rank": 79,
+			"name": "David Punch",
+			"matches": [],
+			"status": "missing-from-three-exports",
+			"profileAvailable": false
+		},
+		{
+			"rank": 80,
+			"name": "Joson Sanon",
+			"matches": [[2028, "dp_2026_joson_sanon"]],
+			"status": "present-2028",
+			"profileAvailable": false
+		},
+		{
+			"rank": 81,
+			"name": "Mahamadou Landoure",
+			"matches": [],
+			"status": "missing-from-three-exports",
+			"profileAvailable": false
+		},
+		{
+			"rank": 82,
+			"name": "Martay Barnes",
+			"matches": [],
+			"status": "missing-from-three-exports",
+			"profileAvailable": false
+		},
+		{
+			"rank": 83,
+			"name": "Sananda Fru",
+			"matches": [],
+			"status": "missing-from-three-exports",
+			"profileAvailable": false
+		},
+		{
+			"rank": 84,
+			"name": "TJ Crumble",
+			"matches": [],
+			"status": "missing-from-three-exports",
+			"profileAvailable": false
+		},
+		{
+			"rank": 85,
+			"name": "Sam Funches",
+			"matches": [],
+			"status": "missing-from-three-exports",
+			"profileAvailable": false
+		},
+		{
+			"rank": 86,
+			"name": "Melih Tunca",
+			"matches": [],
+			"status": "missing-from-three-exports",
+			"profileAvailable": false
+		},
+		{
+			"rank": 87,
+			"name": "Adam Oumiddoch",
+			"matches": [[2028, "dp_2028_adam_oumiddoch"]],
+			"status": "present-2028",
+			"profileAvailable": false
+		},
+		{
+			"rank": 88,
+			"name": "Ismaila Diagne",
+			"matches": [[2028, "dp_2027_ismaila_diagne"]],
+			"status": "present-2028",
+			"profileAvailable": false
+		},
+		{
+			"rank": 89,
+			"name": "Josh Irving",
+			"matches": [],
+			"status": "missing-from-three-exports",
+			"profileAvailable": false
+		},
+		{
+			"rank": 90,
+			"name": "Jamari Phillips",
+			"matches": [],
+			"status": "missing-from-three-exports",
+			"profileAvailable": false
+		},
+		{
+			"rank": 91,
+			"name": "Dylan Grant",
+			"matches": [],
+			"status": "missing-from-three-exports",
+			"profileAvailable": false
+		},
+		{
+			"rank": 92,
+			"name": "Boogie Fland",
+			"matches": [[2026, "dp_2026_boogie_fland"]],
+			"status": "cross-year-review",
+			"profileAvailable": false
+		},
+		{
+			"rank": 93,
+			"name": "Tyrone Jamison",
+			"matches": [],
+			"status": "missing-from-three-exports",
+			"profileAvailable": false
+		},
+		{
+			"rank": 94,
+			"name": "Junior County",
+			"matches": [],
+			"status": "missing-from-three-exports",
+			"profileAvailable": false
+		},
+		{
+			"rank": 95,
+			"name": "Xavion Staton",
+			"matches": [],
+			"status": "missing-from-three-exports",
+			"profileAvailable": false
+		},
+		{
+			"rank": 96,
+			"name": "Moustapha Diop",
+			"matches": [[2028, "dp_2028_moustapha_diop"]],
+			"status": "present-2028",
+			"profileAvailable": false
+		},
+		{
+			"rank": 97,
+			"name": "Darren Harris",
+			"matches": [],
+			"status": "missing-from-three-exports",
+			"profileAvailable": false
+		},
+		{
+			"rank": 98,
+			"name": "Dante Allen",
+			"matches": [],
+			"status": "missing-from-three-exports",
+			"profileAvailable": false
+		},
+		{
+			"rank": 99,
+			"name": "Oswin Erhunmwunse",
+			"matches": [],
+			"status": "missing-from-three-exports",
+			"profileAvailable": false
+		},
+		{
+			"rank": 100,
+			"name": "Arturas Butajevas",
+			"matches": [],
+			"status": "missing-from-three-exports",
+			"profileAvailable": false
+		},
+		{
+			"rank": 101,
+			"name": "Cam Scott",
+			"matches": [[2028, "dp_2028_cam_scott"]],
+			"status": "present-2028",
+			"profileAvailable": false
+		},
+		{
+			"rank": 102,
+			"name": "Trent Perry",
+			"matches": [[2027, "dp_2027_trent_perry"]],
+			"status": "cross-year-review",
+			"profileAvailable": false
+		},
+		{
+			"rank": 103,
+			"name": "Niko Bundalo",
+			"matches": [],
+			"status": "missing-from-three-exports",
+			"profileAvailable": false
+		},
+		{
+			"rank": 104,
+			"name": "Jermaine O'Neal Jr.",
+			"matches": [],
+			"status": "missing-from-three-exports",
+			"profileAvailable": false
+		},
+		{
+			"rank": 105,
+			"name": "Savo Drezgic",
+			"matches": [[2028, "dp_2028_savo_drezgic"]],
+			"status": "present-2028",
+			"profileAvailable": false
+		},
+		{
+			"rank": 106,
+			"name": "Mercy Miller",
+			"matches": [],
+			"status": "missing-from-three-exports",
+			"profileAvailable": false
+		},
+		{
+			"rank": 107,
+			"name": "Ace Glass",
+			"matches": [],
+			"status": "missing-from-three-exports",
+			"profileAvailable": false
+		},
+		{
+			"rank": 108,
+			"name": "John Bol",
+			"matches": [[2028, "dp_2028_john_bol"]],
+			"status": "present-2028",
+			"profileAvailable": false
+		},
+		{
+			"rank": 109,
+			"name": "Qayden Samuels",
+			"matches": [],
+			"status": "missing-from-three-exports",
+			"profileAvailable": false
+		}
+	],
+	"counts": {
+		"present-2028": 21,
+		"cross-year-review": 12,
+		"missing-from-three-exports": 76
+	},
+	"top30Counts": {
+		"present-2028": 6,
+		"cross-year-review": 3,
+		"missing-from-three-exports": 21
+	},
+	"identityFlags": [
+		{
+			"name": "Adam Atamna",
+			"export": 2008,
+			"reported": 2007,
+			"source": "https://www.fiba.basketball/en/players/344984-adam-atamna"
+		},
+		{
+			"name": "Savo Drezgic",
+			"export": 2007,
+			"reported": 2006,
+			"source": "https://www.fiba.basketball/en/players/295124-savo-drezgic"
+		},
+		{
+			"name": "Baba Oladotun",
+			"export": 2009,
+			"reported": 2008,
+			"source": "https://basketball.realgm.com/player/Baba-Oladotun/Bio/218051",
+			"note": "verify conflict before moving"
+		},
+		{
+			"name": "Bryson Tucker",
+			"note": "professional team record; eligibility unverified"
+		},
+		{
+			"name": "JD Palm",
+			"note": "identity not independently verified"
+		}
+	],
+	"noAutomaticMoves": true
+}

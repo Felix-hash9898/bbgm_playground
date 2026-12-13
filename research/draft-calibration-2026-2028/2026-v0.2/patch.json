@@ -1,0 +1,540 @@
+{
+	"dp_2026_aday_mara": {
+		"stre": 46,
+		"jmp": 44,
+		"endu": 35,
+		"ins": 44,
+		"dnk": 62,
+		"ft": 20,
+		"diq": 45,
+		"oiq": 44,
+		"pss": 51
+	},
+	"dp_2026_aj_dybantsa": {
+		"hgt": 59,
+		"jmp": 60,
+		"endu": 45,
+		"ft": 54,
+		"fg": 68,
+		"tp": 43,
+		"diq": 35,
+		"oiq": 52,
+		"drb": 63,
+		"pss": 49,
+		"reb": 56
+	},
+	"dp_2026_alex_condon": {
+		"ft": 33,
+		"tp": 30,
+		"oiq": 44,
+		"pss": 47
+	},
+	"dp_2026_alex_karaban": {
+		"jmp": 43,
+		"endu": 33,
+		"fg": 50,
+		"tp": 62,
+		"oiq": 49,
+		"reb": 46
+	},
+	"dp_2026_bennett_stirtz": {
+		"ft": 65,
+		"tp": 57,
+		"oiq": 54,
+		"drb": 56,
+		"pss": 58,
+		"reb": 43
+	},
+	"dp_2026_boogie_fland": {
+		"endu": 26,
+		"ft": 47,
+		"fg": 46,
+		"tp": 28
+	},
+	"dp_2026_braden_smith": {
+		"stre": 27,
+		"endu": 36,
+		"dnk": 22,
+		"oiq": 57,
+		"drb": 69,
+		"pss": 72,
+		"reb": 31
+	},
+	"dp_2026_brayden_burries": {
+		"hgt": 38,
+		"stre": 47,
+		"spd": 60,
+		"jmp": 52,
+		"endu": 40,
+		"ft": 59,
+		"tp": 56,
+		"diq": 46,
+		"oiq": 44,
+		"drb": 53,
+		"pss": 46
+	},
+	"dp_2026_braylon_mullins": {
+		"ft": 72,
+		"tp": 56,
+		"diq": 35
+	},
+	"dp_2026_caleb_wilson": {
+		"spd": 64,
+		"jmp": 70,
+		"endu": 45,
+		"ins": 49,
+		"dnk": 73,
+		"ft": 44,
+		"fg": 49,
+		"tp": 24,
+		"diq": 47,
+		"oiq": 44,
+		"pss": 45,
+		"reb": 67
+	},
+	"dp_2026_cameron_boozer": {
+		"stre": 64,
+		"jmp": 48,
+		"endu": 47,
+		"ins": 58,
+		"dnk": 58,
+		"ft": 56,
+		"tp": 60,
+		"diq": 43,
+		"oiq": 58,
+		"drb": 48,
+		"pss": 61,
+		"reb": 70
+	},
+	"dp_2026_cayden_boozer": {
+		"endu": 25,
+		"ft": 60,
+		"tp": 37,
+		"pss": 53
+	},
+	"dp_2026_chris_cenac_jr": {
+		"hgt": 66,
+		"ft": 29,
+		"fg": 40,
+		"diq": 35,
+		"pss": 28
+	},
+	"dp_2026_dame_sarr": {
+		"endu": 28,
+		"ft": 14,
+		"tp": 37,
+		"diq": 41
+	},
+	"dp_2026_darius_acuff": {
+		"endu": 41,
+		"tp": 70,
+		"diq": 25,
+		"oiq": 54,
+		"drb": 66,
+		"pss": 65,
+		"reb": 37
+	},
+	"dp_2026_darrion_williams": {
+		"ft": 54,
+		"tp": 58,
+		"drb": 39,
+		"reb": 49
+	},
+	"dp_2026_darryn_peterson": {
+		"endu": 38,
+		"ft": 61,
+		"fg": 66,
+		"tp": 65,
+		"diq": 43,
+		"oiq": 49,
+		"drb": 60,
+		"pss": 45
+	},
+	"dp_2026_dash_daniels": {
+		"ft": 12,
+		"tp": 36
+	},
+	"dp_2026_donnie_freeman": {
+		"endu": 30,
+		"ft": 53,
+		"tp": 37
+	},
+	"dp_2026_flory_bidunga": {
+		"endu": 32,
+		"ft": 34,
+		"tp": 7,
+		"diq": 40,
+		"oiq": 40
+	},
+	"dp_2026_hannes_steinbach": {
+		"stre": 59,
+		"endu": 36,
+		"ins": 50,
+		"dnk": 54,
+		"ft": 51,
+		"tp": 35,
+		"diq": 40,
+		"oiq": 44,
+		"reb": 77
+	},
+	"dp_2026_henri_veesar": {
+		"endu": 40,
+		"ins": 47,
+		"ft": 28,
+		"tp": 60,
+		"diq": 32,
+		"oiq": 46
+	},
+	"dp_2026_isaiah_evans": {
+		"ft": 68,
+		"fg": 58,
+		"tp": 63,
+		"diq": 31,
+		"drb": 34
+	},
+	"dp_2026_jayden_quaintance": {
+		"stre": 60,
+		"dnk": 69,
+		"tp": 8,
+		"diq": 47
+	},
+	"dp_2026_johann_grunloh": {
+		"ft": 19,
+		"diq": 42
+	},
+	"dp_2026_joseph_tugler": {
+		"hgt": 49,
+		"jmp": 55,
+		"ft": 43,
+		"tp": 3,
+		"reb": 65
+	},
+	"dp_2026_jt_toppin": {
+		"endu": 39,
+		"ins": 52,
+		"ft": 22,
+		"tp": 27,
+		"diq": 40,
+		"oiq": 43,
+		"reb": 70
+	},
+	"dp_2026_karim_lopez": {
+		"stre": 42,
+		"endu": 31,
+		"ft": 48,
+		"tp": 42,
+		"oiq": 39
+	},
+	"dp_2026_karter_knox": {
+		"ft": 46,
+		"reb": 48
+	},
+	"dp_2026_kingston_flemings": {
+		"hgt": 37,
+		"endu": 36,
+		"ft": 65,
+		"tp": 54,
+		"diq": 46,
+		"oiq": 51,
+		"drb": 62,
+		"pss": 59
+	},
+	"dp_2026_koa_peat": {
+		"stre": 61,
+		"endu": 29,
+		"ins": 52,
+		"ft": 29,
+		"tp": 17,
+		"oiq": 44,
+		"pss": 48
+	},
+	"dp_2026_labaron_philon": {
+		"spd": 62,
+		"ft": 57,
+		"fg": 59,
+		"tp": 52,
+		"oiq": 50,
+		"drb": 60,
+		"pss": 58
+	},
+	"dp_2026_magoon_gwath": {
+		"ft": 48,
+		"tp": 51,
+		"diq": 36,
+		"oiq": 30
+	},
+	"dp_2026_meleek_thomas": {
+		"endu": 37,
+		"ft": 58,
+		"tp": 64,
+		"diq": 39,
+		"oiq": 43,
+		"drb": 55,
+		"pss": 44
+	},
+	"dp_2026_mikel_brown_jr": {
+		"endu": 39,
+		"dnk": 49,
+		"ft": 66,
+		"fg": 60,
+		"tp": 56,
+		"diq": 26,
+		"oiq": 48,
+		"drb": 66,
+		"pss": 63
+	},
+	"dp_2026_miles_byrd": {
+		"endu": 25,
+		"diq": 48
+	},
+	"dp_2026_milos_uzan": {
+		"ft": 48,
+		"fg": 45,
+		"tp": 41
+	},
+	"dp_2026_morez_johnson_jr": {
+		"hgt": 61,
+		"stre": 65,
+		"spd": 49,
+		"jmp": 56,
+		"endu": 34,
+		"ins": 54,
+		"dnk": 61,
+		"ft": 55,
+		"tp": 18,
+		"diq": 46,
+		"oiq": 43,
+		"drb": 32,
+		"pss": 25
+	},
+	"dp_2026_motiejus_krivas": {
+		"ft": 55,
+		"diq": 42,
+		"oiq": 38,
+		"reb": 65
+	},
+	"dp_2026_mouhamed_faye": {
+		"ft": 23,
+		"tp": 0,
+		"diq": 39
+	},
+	"dp_2026_nate_ament": {
+		"hgt": 64,
+		"stre": 31,
+		"endu": 37,
+		"ins": 41,
+		"dnk": 48,
+		"ft": 57,
+		"tp": 43,
+		"oiq": 40
+	},
+	"dp_2026_nate_bittle": {
+		"ins": 46,
+		"tp": 43,
+		"diq": 43,
+		"oiq": 41
+	},
+	"dp_2026_neoklis_avdalas": {
+		"ft": 37,
+		"fg": 49,
+		"tp": 40,
+		"oiq": 48,
+		"drb": 55,
+		"pss": 57
+	},
+	"dp_2026_nikolas_khamenia": {
+		"dnk": 34,
+		"ft": 37,
+		"tp": 43
+	},
+	"dp_2026_otega_oweh": {
+		"stre": 48,
+		"diq": 37,
+		"oiq": 43,
+		"drb": 47
+	},
+	"dp_2026_patrick_ngongba_ii": {
+		"ins": 48,
+		"ft": 36,
+		"tp": 22,
+		"diq": 41
+	},
+	"dp_2026_ryan_conwell": {
+		"diq": 39
+	},
+	"dp_2026_sergio_de_larrea": {
+		"endu": 33,
+		"dnk": 34,
+		"tp": 57,
+		"oiq": 47,
+		"pss": 58
+	},
+	"dp_2026_solo_ball": {
+		"ft": 65,
+		"tp": 53,
+		"reb": 40
+	},
+	"dp_2026_tahaad_pettiford": {
+		"endu": 32,
+		"ft": 62,
+		"fg": 55,
+		"tp": 36,
+		"drb": 54,
+		"pss": 50
+	},
+	"dp_2026_thomas_haugh": {
+		"endu": 39,
+		"ft": 54,
+		"tp": 44,
+		"diq": 37,
+		"oiq": 44
+	},
+	"dp_2026_tomislav_ivisic": {
+		"ins": 45,
+		"ft": 55,
+		"tp": 48,
+		"oiq": 43,
+		"reb": 56
+	},
+	"dp_2026_tounde_yessoufou": {
+		"stre": 52,
+		"ft": 50,
+		"fg": 52,
+		"tp": 37,
+		"diq": 44
+	},
+	"dp_2026_yaxel_lendeborg": {
+		"stre": 50,
+		"spd": 46,
+		"jmp": 41,
+		"endu": 39,
+		"ft": 62,
+		"tp": 52,
+		"diq": 44,
+		"oiq": 50,
+		"drb": 43,
+		"pss": 50
+	},
+	"dp_2027_andrej_stojakovic": {
+		"ins": 48,
+		"ft": 59,
+		"tp": 29,
+		"reb": 48
+	},
+	"dp_2027_milan_momcilovic": {
+		"endu": 35,
+		"ins": 36,
+		"ft": 71,
+		"fg": 65,
+		"tp": 77,
+		"reb": 34
+	},
+	"dp_2028_christian_anderson": {
+		"jmp": 52,
+		"endu": 37,
+		"ft": 63,
+		"tp": 68,
+		"oiq": 48,
+		"drb": 60,
+		"pss": 66,
+		"reb": 33
+	},
+	"dp_2028_michael_ruzic": {
+		"ft": 24,
+		"tp": 37
+	},
+	"dp_cameron_carr": {
+		"hgt": 50,
+		"jmp": 75,
+		"endu": 38,
+		"tp": 57,
+		"diq": 36
+	},
+	"dp_daily_swain": {
+		"spd": 56,
+		"jmp": 57,
+		"endu": 33,
+		"ft": 49,
+		"tp": 38,
+		"diq": 40,
+		"oiq": 40,
+		"drb": 48,
+		"pss": 48
+	},
+	"dp_david_mirkovic": {
+		"stre": 45,
+		"endu": 30,
+		"ft": 51,
+		"pss": 43,
+		"reb": 65
+	},
+	"dp_joshua_jefferson": {
+		"endu": 27,
+		"ins": 48,
+		"tp": 43,
+		"oiq": 47,
+		"pss": 53
+	},
+	"dp_juke_harris": {
+		"endu": 37,
+		"ft": 55,
+		"oiq": 43,
+		"reb": 55
+	},
+	"dp_keaton_wagler": {
+		"endu": 42,
+		"ins": 34,
+		"dnk": 35,
+		"fg": 59,
+		"tp": 66,
+		"diq": 34,
+		"oiq": 55,
+		"drb": 63,
+		"pss": 63,
+		"reb": 49
+	},
+	"dp_matt_able": {
+		"endu": 23,
+		"ft": 58,
+		"tp": 52
+	},
+	"dp_paul_mcneil": {
+		"ft": 62,
+		"tp": 69,
+		"pss": 37,
+		"reb": 37
+	},
+	"dp_richie_saunders": {
+		"fg": 54,
+		"tp": 72,
+		"oiq": 49,
+		"reb": 45
+	},
+	"dp_tarris_reed": {
+		"hgt": 64,
+		"stre": 64,
+		"endu": 35,
+		"ins": 55,
+		"dnk": 63,
+		"ft": 27,
+		"diq": 43,
+		"oiq": 39,
+		"pss": 43
+	},
+	"dp_tyler_tanner": {
+		"endu": 35,
+		"ft": 67,
+		"tp": 55,
+		"diq": 44,
+		"oiq": 49,
+		"drb": 64,
+		"pss": 61,
+		"reb": 32
+	},
+	"dp_zuby_ejiofor": {
+		"endu": 31,
+		"diq": 43,
+		"oiq": 45,
+		"pss": 42
+	}
+}

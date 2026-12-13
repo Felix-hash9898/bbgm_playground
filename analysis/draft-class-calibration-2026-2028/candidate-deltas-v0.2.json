@@ -1,0 +1,1066 @@
+{
+	"version": "2026-2028-v0.2-delta1",
+	"sourceCommit": "358dfaf71b48c80260d9c6b658bd07c4de640cbf",
+	"keys": [
+		"hgt",
+		"stre",
+		"spd",
+		"jmp",
+		"endu",
+		"ins",
+		"dnk",
+		"ft",
+		"fg",
+		"tp",
+		"diq",
+		"oiq",
+		"drb",
+		"pss",
+		"reb"
+	],
+	"classes": {
+		"2026": {
+			"baselineExport": "BBGM_draft_class_League_13_2026-2.json",
+			"playerCount": 71,
+			"patchPlayerCount": 70,
+			"unmatchedPatchIds": [],
+			"zeroDeltaPlayers": [],
+			"changedPlayers": 70,
+			"changedAttributes": 398,
+			"deltas": {
+				"dp_2026_aday_mara": {
+					"stre": 4,
+					"jmp": 6,
+					"endu": 1,
+					"ins": -6,
+					"dnk": 15,
+					"ft": 2,
+					"diq": 16,
+					"oiq": 3,
+					"pss": 6
+				},
+				"dp_2026_aj_dybantsa": {
+					"hgt": 2,
+					"jmp": 9,
+					"endu": 13,
+					"ft": 9,
+					"fg": -2,
+					"tp": 7,
+					"diq": 5,
+					"oiq": 7,
+					"drb": 10,
+					"pss": 9,
+					"reb": -2
+				},
+				"dp_2026_alex_condon": {
+					"ft": 3,
+					"tp": 3,
+					"oiq": 3,
+					"pss": 5
+				},
+				"dp_2026_alex_karaban": {
+					"jmp": -8,
+					"endu": 4,
+					"fg": -7,
+					"tp": 4,
+					"oiq": 3,
+					"reb": -9
+				},
+				"dp_2026_bennett_stirtz": {
+					"ft": 15,
+					"tp": 2,
+					"oiq": 7,
+					"drb": 7,
+					"pss": 12,
+					"reb": -10
+				},
+				"dp_2026_boogie_fland": {
+					"endu": 11,
+					"ft": -4,
+					"fg": -12,
+					"tp": -8
+				},
+				"dp_2026_braden_smith": {
+					"stre": 1,
+					"endu": 5,
+					"dnk": -21,
+					"oiq": 7,
+					"drb": 3,
+					"pss": 6,
+					"reb": -6
+				},
+				"dp_2026_brayden_burries": {
+					"hgt": -4,
+					"stre": 6,
+					"spd": 3,
+					"jmp": 3,
+					"endu": 11,
+					"ft": 4,
+					"tp": 15,
+					"diq": 10,
+					"oiq": 11,
+					"drb": 7,
+					"pss": 3
+				},
+				"dp_2026_braylon_mullins": {
+					"ft": 18,
+					"tp": -3,
+					"diq": -8
+				},
+				"dp_2026_caleb_wilson": {
+					"spd": 7,
+					"jmp": 10,
+					"endu": 16,
+					"ins": 3,
+					"dnk": 8,
+					"ft": 9,
+					"fg": -11,
+					"tp": -3,
+					"diq": 13,
+					"oiq": 8,
+					"pss": 6,
+					"reb": 2
+				},
+				"dp_2026_cameron_boozer": {
+					"stre": 16,
+					"jmp": -6,
+					"endu": 18,
+					"ins": 7,
+					"dnk": -8,
+					"ft": 2,
+					"tp": 13,
+					"diq": 5,
+					"oiq": 17,
+					"drb": 3,
+					"pss": 17,
+					"reb": 5
+				},
+				"dp_2026_cayden_boozer": {
+					"endu": 9,
+					"ft": 14,
+					"tp": -4,
+					"pss": 5
+				},
+				"dp_2026_chris_cenac_jr": {
+					"hgt": 4,
+					"ft": -3,
+					"fg": -9,
+					"diq": 4,
+					"pss": -4
+				},
+				"dp_2026_dame_sarr": {
+					"endu": 10,
+					"ft": -12,
+					"tp": -4,
+					"diq": 2
+				},
+				"dp_2026_darius_acuff": {
+					"endu": 12,
+					"tp": 9,
+					"diq": -4,
+					"oiq": 13,
+					"drb": 13,
+					"pss": 16,
+					"reb": -7
+				},
+				"dp_2026_darrion_williams": {
+					"ft": -4,
+					"tp": 18,
+					"drb": 11,
+					"reb": -14
+				},
+				"dp_2026_darryn_peterson": {
+					"endu": 6,
+					"ft": 7,
+					"fg": -4,
+					"tp": 4,
+					"diq": 1,
+					"oiq": 4,
+					"drb": 8,
+					"pss": 3
+				},
+				"dp_2026_dash_daniels": {
+					"ft": -24,
+					"tp": -8
+				},
+				"dp_2026_donnie_freeman": {
+					"endu": 9,
+					"ft": 1,
+					"tp": -2
+				},
+				"dp_2026_flory_bidunga": {
+					"endu": 9,
+					"ft": 8,
+					"tp": -8,
+					"diq": 10,
+					"oiq": 4
+				},
+				"dp_2026_hannes_steinbach": {
+					"stre": 7,
+					"endu": 3,
+					"ins": 6,
+					"dnk": -2,
+					"ft": 9,
+					"tp": 4,
+					"diq": 5,
+					"oiq": 5,
+					"reb": 3
+				},
+				"dp_2026_henri_veesar": {
+					"endu": -3,
+					"ins": 7,
+					"ft": -7,
+					"tp": 14,
+					"diq": 3,
+					"oiq": 3
+				},
+				"dp_2026_isaiah_evans": {
+					"ft": 8,
+					"fg": -9,
+					"tp": -5,
+					"diq": -4,
+					"drb": -4
+				},
+				"dp_2026_jayden_quaintance": {
+					"stre": 8,
+					"dnk": 3,
+					"tp": -5,
+					"diq": 10
+				},
+				"dp_2026_johann_grunloh": {
+					"ft": 2,
+					"diq": 11
+				},
+				"dp_2026_joseph_tugler": {
+					"hgt": 14,
+					"jmp": 3,
+					"ft": 28,
+					"tp": -4,
+					"reb": -1
+				},
+				"dp_2026_jt_toppin": {
+					"endu": 3,
+					"ins": 8,
+					"ft": 3,
+					"tp": -3,
+					"diq": 2,
+					"oiq": 2,
+					"reb": 8
+				},
+				"dp_2026_karim_lopez": {
+					"stre": 7,
+					"endu": 11,
+					"ft": 1,
+					"tp": -7,
+					"oiq": 3
+				},
+				"dp_2026_karter_knox": {
+					"ft": -12,
+					"reb": -7
+				},
+				"dp_2026_kingston_flemings": {
+					"hgt": -3,
+					"endu": 9,
+					"ft": 20,
+					"tp": 9,
+					"diq": 4,
+					"oiq": 13,
+					"drb": 15,
+					"pss": 9
+				},
+				"dp_2026_koa_peat": {
+					"stre": 14,
+					"endu": 5,
+					"ins": 1,
+					"ft": -9,
+					"tp": -2,
+					"oiq": 3,
+					"pss": 5
+				},
+				"dp_2026_labaron_philon": {
+					"spd": 6,
+					"ft": 10,
+					"fg": -8,
+					"tp": 9,
+					"oiq": 2,
+					"drb": 13,
+					"pss": 6
+				},
+				"dp_2026_magoon_gwath": {
+					"ft": 14,
+					"tp": 12,
+					"diq": 8,
+					"oiq": 7
+				},
+				"dp_2026_meleek_thomas": {
+					"endu": 16,
+					"ft": 2,
+					"tp": 11,
+					"diq": 6,
+					"oiq": 4,
+					"drb": 2,
+					"pss": 2
+				},
+				"dp_2026_mikel_brown_jr": {
+					"endu": 2,
+					"dnk": -14,
+					"ft": 8,
+					"fg": -3,
+					"tp": 8,
+					"diq": -4,
+					"oiq": 6,
+					"drb": 10,
+					"pss": 14
+				},
+				"dp_2026_miles_byrd": {
+					"endu": 9,
+					"diq": 3
+				},
+				"dp_2026_milos_uzan": {
+					"ft": -7,
+					"fg": -11,
+					"tp": -6
+				},
+				"dp_2026_morez_johnson_jr": {
+					"hgt": 5,
+					"stre": 3,
+					"spd": 9,
+					"jmp": 4,
+					"endu": 4,
+					"ins": -12,
+					"dnk": 15,
+					"ft": 30,
+					"tp": 13,
+					"diq": 7,
+					"oiq": 4,
+					"drb": -2,
+					"pss": 13
+				},
+				"dp_2026_motiejus_krivas": {
+					"ft": 4,
+					"diq": 14,
+					"oiq": 8,
+					"reb": 14
+				},
+				"dp_2026_mouhamed_faye": {
+					"ft": 17,
+					"tp": -8,
+					"diq": 6
+				},
+				"dp_2026_nate_ament": {
+					"hgt": 4,
+					"stre": 6,
+					"endu": 10,
+					"ins": -7,
+					"dnk": -15,
+					"ft": 6,
+					"tp": -2,
+					"oiq": 1
+				},
+				"dp_2026_nate_bittle": {
+					"ins": -10,
+					"tp": 6,
+					"diq": 4,
+					"oiq": 2
+				},
+				"dp_2026_neoklis_avdalas": {
+					"ft": -2,
+					"fg": -15,
+					"tp": -5,
+					"oiq": 4,
+					"drb": 7,
+					"pss": 10
+				},
+				"dp_2026_nikolas_khamenia": {
+					"dnk": -12,
+					"ft": -6,
+					"tp": 3
+				},
+				"dp_2026_otega_oweh": {
+					"stre": 4,
+					"diq": 6,
+					"oiq": 2,
+					"drb": 5
+				},
+				"dp_2026_patrick_ngongba_ii": {
+					"ins": -7,
+					"ft": -3,
+					"tp": 17,
+					"diq": 1
+				},
+				"dp_2026_ryan_conwell": {
+					"diq": 1
+				},
+				"dp_2026_sergio_de_larrea": {
+					"endu": 7,
+					"dnk": -19,
+					"tp": 4,
+					"oiq": 6,
+					"pss": 8
+				},
+				"dp_2026_solo_ball": {
+					"ft": 25,
+					"tp": -2,
+					"reb": -14
+				},
+				"dp_2026_tahaad_pettiford": {
+					"endu": 13,
+					"ft": 14,
+					"fg": -10,
+					"tp": -5,
+					"drb": 7,
+					"pss": 6
+				},
+				"dp_2026_thomas_haugh": {
+					"endu": 4,
+					"ft": 3,
+					"tp": 4,
+					"diq": 5,
+					"oiq": 5
+				},
+				"dp_2026_tomislav_ivisic": {
+					"ins": -9,
+					"ft": 14,
+					"tp": -1,
+					"oiq": -3,
+					"reb": -4
+				},
+				"dp_2026_tounde_yessoufou": {
+					"stre": 2,
+					"ft": 4,
+					"fg": -11,
+					"tp": -7,
+					"diq": 5
+				},
+				"dp_2026_yaxel_lendeborg": {
+					"stre": 7,
+					"spd": 6,
+					"jmp": 2,
+					"endu": 5,
+					"ft": 14,
+					"tp": 14,
+					"diq": 3,
+					"oiq": 7,
+					"drb": 10,
+					"pss": 9
+				},
+				"dp_2027_andrej_stojakovic": {
+					"ins": 3,
+					"ft": 1,
+					"tp": -25,
+					"reb": -7
+				},
+				"dp_2027_milan_momcilovic": {
+					"endu": 5,
+					"ins": -12,
+					"ft": 11,
+					"fg": 6,
+					"tp": 19,
+					"reb": -11
+				},
+				"dp_2028_christian_anderson": {
+					"jmp": -10,
+					"endu": 8,
+					"ft": 14,
+					"tp": 18,
+					"oiq": 14,
+					"drb": 11,
+					"pss": 16,
+					"reb": -11
+				},
+				"dp_2028_michael_ruzic": {
+					"ft": -23,
+					"tp": -9
+				},
+				"dp_cameron_carr": {
+					"hgt": -4,
+					"jmp": 10,
+					"endu": 4,
+					"tp": 5,
+					"diq": 5
+				},
+				"dp_daily_swain": {
+					"spd": 7,
+					"jmp": 10,
+					"endu": 7,
+					"ft": -7,
+					"tp": 4,
+					"diq": 7,
+					"oiq": 8,
+					"drb": 8,
+					"pss": 8
+				},
+				"dp_david_mirkovic": {
+					"stre": 8,
+					"endu": 16,
+					"ft": -5,
+					"pss": 9,
+					"reb": 13
+				},
+				"dp_joshua_jefferson": {
+					"endu": 7,
+					"ins": -2,
+					"tp": 3,
+					"oiq": 7,
+					"pss": 18
+				},
+				"dp_juke_harris": {
+					"endu": 10,
+					"ft": 8,
+					"oiq": 5,
+					"reb": -5
+				},
+				"dp_keaton_wagler": {
+					"endu": 8,
+					"ins": -2,
+					"dnk": -17,
+					"fg": 16,
+					"tp": 11,
+					"diq": 6,
+					"oiq": 16,
+					"drb": 15,
+					"pss": 17,
+					"reb": -5
+				},
+				"dp_matt_able": {
+					"endu": 8,
+					"ft": 8,
+					"tp": 8
+				},
+				"dp_paul_mcneil": {
+					"ft": 6,
+					"tp": 21,
+					"pss": -9,
+					"reb": -8
+				},
+				"dp_richie_saunders": {
+					"fg": 1,
+					"tp": 11,
+					"oiq": -1,
+					"reb": -5
+				},
+				"dp_tarris_reed": {
+					"hgt": 12,
+					"stre": 2,
+					"endu": 4,
+					"ins": -3,
+					"dnk": 13,
+					"ft": 2,
+					"diq": 4,
+					"oiq": 6,
+					"pss": 5
+				},
+				"dp_tyler_tanner": {
+					"endu": 8,
+					"ft": 4,
+					"tp": 3,
+					"diq": 4,
+					"oiq": 2,
+					"drb": 6,
+					"pss": 8,
+					"reb": -15
+				},
+				"dp_zuby_ejiofor": {
+					"endu": 8,
+					"diq": 4,
+					"oiq": 3,
+					"pss": 7
+				}
+			}
+		},
+		"2027": {
+			"baselineExport": "BBGM_draft_class_League_13_2027.json",
+			"playerCount": 70,
+			"patchPlayerCount": 51,
+			"unmatchedPatchIds": [],
+			"zeroDeltaPlayers": [],
+			"changedPlayers": 51,
+			"changedAttributes": 170,
+			"deltas": {
+				"dp_2026_adrian_wooley": {
+					"endu": 6,
+					"ft": 5,
+					"tp": 3
+				},
+				"dp_2026_mackenzie_mgbako": {
+					"tp": 5,
+					"reb": -9
+				},
+				"dp_2026_pj_haggerty": {
+					"drb": 5,
+					"reb": -14
+				},
+				"dp_2026_silas_demary_jr": {
+					"endu": 6,
+					"diq": 9,
+					"pss": 8
+				},
+				"dp_2027_aaron_bradshaw": {
+					"ft": 16,
+					"tp": 7
+				},
+				"dp_2027_alex_constanza": {
+					"drb": 5,
+					"pss": 7
+				},
+				"dp_2027_alexandros_samodurov": {
+					"diq": 6,
+					"oiq": 7,
+					"pss": 6
+				},
+				"dp_2027_berke_buyuktuncel": {
+					"ft": 20,
+					"diq": 10,
+					"oiq": 8,
+					"pss": 4
+				},
+				"dp_2027_brandon_mccoy": {
+					"fg": -5,
+					"diq": 8,
+					"pss": -6
+				},
+				"dp_2027_caleb_foster": {
+					"endu": 7,
+					"tp": 7
+				},
+				"dp_2027_caleb_holt": {
+					"hgt": 1,
+					"stre": 7,
+					"spd": 4,
+					"jmp": 6,
+					"endu": 6,
+					"dnk": 9,
+					"ft": 5,
+					"fg": 4,
+					"tp": 12,
+					"diq": 7,
+					"oiq": 6,
+					"drb": 8,
+					"pss": 1,
+					"reb": 6
+				},
+				"dp_2027_carey_booth": {
+					"ft": 18,
+					"tp": 14
+				},
+				"dp_2027_coen_carr": {
+					"fg": -8,
+					"tp": -2,
+					"diq": 7
+				},
+				"dp_2027_daniel_jacobsen": {
+					"dnk": 4,
+					"ft": 21,
+					"pss": 12
+				},
+				"dp_2027_dj_wagner": {
+					"ft": 3,
+					"tp": 12
+				},
+				"dp_2027_elliot_cadeau": {
+					"dnk": -20,
+					"tp": 1,
+					"oiq": 3,
+					"pss": 10,
+					"reb": -7
+				},
+				"dp_2027_elmarko_jackson": {
+					"ft": 14,
+					"tp": 8
+				},
+				"dp_2027_elzie_harrington": {
+					"ft": 9,
+					"tp": 7
+				},
+				"dp_2027_freddie_dilione_v": {
+					"fg": -8,
+					"tp": -10
+				},
+				"dp_2027_garwey_dual": {
+					"ft": 11,
+					"tp": 4,
+					"oiq": 7,
+					"pss": 6
+				},
+				"dp_2027_hamad_mousa": {
+					"endu": 13,
+					"ft": 8,
+					"fg": 7,
+					"tp": 25,
+					"oiq": 8,
+					"drb": 8
+				},
+				"dp_2027_jakub_necas": {
+					"ft": 15,
+					"tp": 7
+				},
+				"dp_2027_jan_vide": {
+					"pss": 6
+				},
+				"dp_2027_jarin_stevenson": {
+					"tp": -4
+				},
+				"dp_2027_jordan_smith_jr": {
+					"hgt": -3,
+					"stre": 5,
+					"spd": 9,
+					"jmp": 4,
+					"endu": 8,
+					"dnk": 12,
+					"ft": 13,
+					"fg": -14,
+					"tp": -12,
+					"diq": 9,
+					"oiq": 3,
+					"drb": 9,
+					"pss": 4,
+					"reb": 8
+				},
+				"dp_2027_kanaan_carlyle": {
+					"endu": 14,
+					"ft": 16,
+					"tp": 14,
+					"diq": 9,
+					"oiq": 10
+				},
+				"dp_2027_kiyan_anthony": {
+					"ft": 10,
+					"reb": -11
+				},
+				"dp_2027_kj_lewis": {
+					"diq": 5
+				},
+				"dp_2027_kwame_evans_jr": {
+					"ft": 6,
+					"tp": -6
+				},
+				"dp_2027_layden_blocker": {
+					"ft": 14,
+					"pss": -7
+				},
+				"dp_2027_miro_little": {
+					"dnk": -14,
+					"ft": 14,
+					"reb": -14
+				},
+				"dp_2027_mookie_cook": {
+					"tp": -11
+				},
+				"dp_2027_olivier_rioux": {
+					"ft": 12,
+					"tp": -9,
+					"diq": -3,
+					"reb": 12
+				},
+				"dp_2027_omaha_biliew": {
+					"tp": -14
+				},
+				"dp_2027_paulius_murauskas": {
+					"endu": 5,
+					"ins": 4,
+					"ft": 25,
+					"oiq": 6,
+					"drb": 4,
+					"pss": 7,
+					"reb": 16
+				},
+				"dp_2027_scotty_middleton": {
+					"ft": 8,
+					"tp": 7
+				},
+				"dp_2027_simeon_wilcher": {
+					"endu": -10,
+					"ins": -10,
+					"dnk": -14,
+					"tp": -6,
+					"pss": -6
+				},
+				"dp_2027_somto_cyril": {
+					"diq": 10,
+					"reb": 2
+				},
+				"dp_2027_tiefing_diawara": {
+					"ft": 15
+				},
+				"dp_2027_tj_power": {
+					"ft": -5,
+					"tp": 5,
+					"pss": 6
+				},
+				"dp_2027_trent_perry": {
+					"ft": 9,
+					"tp": 10,
+					"drb": 11,
+					"pss": 18
+				},
+				"dp_2027_tyran_stokes": {
+					"hgt": 1,
+					"spd": 9,
+					"jmp": 15,
+					"endu": 3,
+					"ins": -7,
+					"dnk": 5,
+					"ft": 6,
+					"fg": 3,
+					"tp": 6,
+					"diq": 12,
+					"oiq": 5,
+					"drb": 8,
+					"pss": 9,
+					"reb": 8
+				},
+				"dp_2027_xavier_booker": {
+					"ft": 2,
+					"tp": 15,
+					"diq": 5
+				},
+				"dp_2027_zacharie_perrin": {
+					"pss": 7,
+					"reb": 6
+				},
+				"dp_2027_zz_clark": {
+					"pss": -9
+				},
+				"dp_2028_anthony_thompson": {
+					"hgt": 3,
+					"stre": 4,
+					"fg": -5,
+					"tp": -3
+				},
+				"dp_2028_christian_collins": {
+					"hgt": 5,
+					"ins": -8
+				},
+				"dp_2028_dylan_mingo": {
+					"tp": -7,
+					"diq": 8,
+					"reb": 6
+				},
+				"dp_2028_sayon_keita": {
+					"hgt": 4,
+					"dnk": 5
+				},
+				"dp_anthony_robinson_ii": {
+					"dnk": -12,
+					"pss": 3
+				},
+				"dp_cameron_williams": {
+					"hgt": 3,
+					"jmp": 7,
+					"ins": -5
+				}
+			}
+		},
+		"2028": {
+			"baselineExport": "BBGM_draft_class_League_13_2028.json",
+			"playerCount": 70,
+			"patchPlayerCount": 38,
+			"unmatchedPatchIds": [],
+			"zeroDeltaPlayers": [],
+			"changedPlayers": 38,
+			"changedAttributes": 124,
+			"deltas": {
+				"dp_2026_derrion_reid": {
+					"stre": 7,
+					"ft": 27,
+					"tp": 4
+				},
+				"dp_2026_ian_jackson": {
+					"tp": 6,
+					"reb": -8
+				},
+				"dp_2026_jasper_johnson": {
+					"ft": 4,
+					"tp": 4
+				},
+				"dp_2026_moustapha_thiam": {
+					"dnk": 14,
+					"ft": 18,
+					"tp": 5,
+					"diq": 13,
+					"pss": 8,
+					"reb": 7
+				},
+				"dp_2027_jacob_wilkins": {
+					"dnk": 11,
+					"ft": 6,
+					"tp": 9,
+					"diq": 7
+				},
+				"dp_2027_josiah_moseley": {
+					"tp": -21
+				},
+				"dp_2027_julius_halaifonua": {
+					"ft": 11
+				},
+				"dp_2027_khani_rooths": {
+					"tp": -12,
+					"reb": -5
+				},
+				"dp_2028_aiden_sherrell": {
+					"ft": 19,
+					"tp": 21,
+					"reb": 5
+				},
+				"dp_2028_bassala_bagayoko": {
+					"diq": 7
+				},
+				"dp_2028_boyuan_zhang": {
+					"ft": -10,
+					"tp": -10
+				},
+				"dp_2028_bryson_tiller": {
+					"ft": 24,
+					"tp": 21
+				},
+				"dp_2028_bryson_tucker": {
+					"ft": -21,
+					"tp": -16
+				},
+				"dp_2028_cam_scott": {
+					"ft": 20,
+					"tp": 23,
+					"reb": -15
+				},
+				"dp_2028_cj_rosser": {
+					"stre": 2,
+					"fg": -7,
+					"tp": -5,
+					"diq": 5
+				},
+				"dp_2028_declan_duru": {
+					"ft": 21,
+					"tp": 9
+				},
+				"dp_2028_elijah_williams": {
+					"ft": -1,
+					"tp": -7
+				},
+				"dp_2028_fabian_kayser": {
+					"drb": 3,
+					"pss": 6,
+					"reb": 8
+				},
+				"dp_2028_godson_okokoh": {
+					"tp": -9,
+					"reb": 2
+				},
+				"dp_2028_isaiah_elohim": {
+					"tp": 4,
+					"reb": -7
+				},
+				"dp_2028_jaden_toombs": {
+					"dnk": 4,
+					"tp": 14,
+					"oiq": 5,
+					"pss": 11
+				},
+				"dp_2028_jalen_haralson": {
+					"ft": -1,
+					"tp": -11,
+					"pss": 5
+				},
+				"dp_2028_jason_crowe_jr": {
+					"dnk": -15,
+					"ft": 17,
+					"tp": 24,
+					"oiq": 5,
+					"drb": 9,
+					"pss": 2,
+					"reb": -13
+				},
+				"dp_2028_jeremy_fears_jr": {
+					"dnk": -29,
+					"ft": 12,
+					"tp": 8,
+					"oiq": 12,
+					"drb": 5,
+					"pss": 20,
+					"reb": -7
+				},
+				"dp_2028_jj_andrews": {
+					"ft": -2,
+					"drb": -7,
+					"pss": -10
+				},
+				"dp_2028_john_bol": {
+					"tp": -27
+				},
+				"dp_2028_kanon_catchings": {
+					"ft": 12,
+					"tp": 7,
+					"diq": 5,
+					"reb": 2
+				},
+				"dp_2028_marcus_spears_jr": {
+					"stre": 8,
+					"spd": 2,
+					"jmp": 3,
+					"ins": -1,
+					"dnk": 16,
+					"ft": -19,
+					"diq": 4,
+					"oiq": 3,
+					"drb": 5,
+					"reb": -3
+				},
+				"dp_2028_miikka_muurinen": {
+					"ft": 8,
+					"fg": -9,
+					"tp": -10,
+					"oiq": -5
+				},
+				"dp_2028_mitar_bosnjakovic": {
+					"pss": 6,
+					"reb": 11
+				},
+				"dp_2028_nikola_kusturica": {
+					"hgt": 17,
+					"stre": 16,
+					"spd": 8,
+					"jmp": 12,
+					"endu": 13,
+					"ins": -5,
+					"dnk": 13,
+					"ft": 1,
+					"fg": -6,
+					"diq": 19,
+					"oiq": 9,
+					"drb": 13,
+					"pss": 10,
+					"reb": 9
+				},
+				"dp_2028_paul_osaruyi": {
+					"tp": -6,
+					"reb": 3
+				},
+				"dp_2028_ryan_hampton": {
+					"hgt": 2
+				},
+				"dp_2028_sadiq_white": {
+					"tp": -10,
+					"reb": 4
+				},
+				"dp_2028_savo_drezgic": {
+					"dnk": -14,
+					"pss": 4
+				},
+				"dp_2028_sebastian_rancik": {
+					"ft": 25,
+					"tp": 7,
+					"oiq": 4
+				},
+				"dp_2028_shon_abaev": {
+					"ft": 21,
+					"tp": 8,
+					"oiq": 10,
+					"drb": 6,
+					"pss": 12
+				},
+				"dp_2028_tajh_ariza": {
+					"hgt": 6
+				}
+			}
+		}
+	}
+}

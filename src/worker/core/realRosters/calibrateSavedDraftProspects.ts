@@ -21,6 +21,9 @@ import {
 	DRAFT_RATING_KEYS,
 	getCalibratedProspectEntry,
 	getCalibratedProspectIds,
+	getFutureDraftCalibrationDelta,
+	getFutureDraftCalibrationIds,
+	FUTURE_DRAFT_CALIBRATION_VERSION,
 	hasSameBaseRatings,
 } from "./draftProspectCalibration.ts";
 import loadDataBasketball, { type Basketball } from "./loadData.basketball.ts";
@@ -28,6 +31,7 @@ import nerfDraftProspect from "./nerfDraftProspect.ts";
 import setDraftProspectRatingsBasedOnDraftPosition from "./setDraftProspectRatingsBasedOnDraftPosition.ts";
 
 export const CALIBRATION_META_KEY = "draftProspectCalibration";
+export const FUTURE_CALIBRATION_META_KEY = "draftProspectCalibration2026_2028";
 
 export type CalibrationBaselineReason =
 	| "exact_baseline"
@@ -179,11 +183,52 @@ export type CalibrationRollbackResult = {
 };
 
 export type CalibrationOptions = {
+	calibrationVersion?:
+		| typeof DRAFT_PROSPECT_CALIBRATION_VERSION
+		| typeof FUTURE_DRAFT_CALIBRATION_VERSION;
 	forceOverwriteManual?: boolean;
 	forceRollbackLocked?: boolean;
 	forceRollbackModified?: boolean;
 	maxSampleItems?: number;
 	basketballData?: Basketball;
+};
+
+const getCalibrationMetaKey = (options?: CalibrationOptions) =>
+	options?.calibrationVersion === FUTURE_DRAFT_CALIBRATION_VERSION
+		? FUTURE_CALIBRATION_META_KEY
+		: CALIBRATION_META_KEY;
+
+const getProspectIds = (options?: CalibrationOptions) =>
+	options?.calibrationVersion === FUTURE_DRAFT_CALIBRATION_VERSION
+		? getFutureDraftCalibrationIds()
+		: getCalibratedProspectIds();
+
+const getProspectEntry = (
+	srID: string | undefined,
+	options?: CalibrationOptions,
+) => {
+	if (options?.calibrationVersion === FUTURE_DRAFT_CALIBRATION_VERSION) {
+		const future = getFutureDraftCalibrationDelta(srID);
+		if (!future) {
+			return undefined;
+		}
+		const ratings = { ...future.baseline };
+		for (const [key, delta] of Object.entries(future.deltas) as [
+			(typeof DRAFT_RATING_KEYS)[number],
+			number,
+		][]) {
+			ratings[key] = helpers.bound(ratings[key] + delta, 0, 100);
+		}
+		return {
+			classYear: future.classYear,
+			name: srID ?? "",
+			ratings,
+			baseline: future.baseline,
+			growthBaseline: future.growthBaseline,
+			futureDeltas: future.deltas,
+		};
+	}
+	return getCalibratedProspectEntry(srID);
 };
 
 export type LeagueFileLike = {
@@ -433,6 +478,19 @@ const resolveTargetAndBaseline = (
 			: undefined);
 
 	const targetRatings: BaseRatings15 = { ...entry.ratings };
+	if (entry.futureDeltas) {
+		for (const [key, delta] of Object.entries(entry.futureDeltas) as [
+			(typeof DRAFT_RATING_KEYS)[number],
+			number,
+		][]) {
+			targetRatings[key] = helpers.bound((r[key] ?? 0) + delta, 0, 100);
+		}
+		return {
+			targetRatings,
+			expectedBaseline: { ...entry.baseline },
+			bio: undefined,
+		};
+	}
 	if (realDraftRatings === "draft" && draftBio) {
 		setDraftProspectRatingsBasedOnDraftPosition(targetRatings, age, draftBio);
 	}
@@ -456,6 +514,7 @@ const classifyProspect = (
 	realDraftRatings: "rookie" | "draft",
 	bios: Basketball["bios"] | undefined,
 	options?: CalibrationOptions,
+	storedState?: StoredCalibrationState,
 ): {
 	status: ProspectCalibrationStatus;
 	reason: string;
@@ -468,6 +527,62 @@ const classifyProspect = (
 		realDraftRatings,
 		bios,
 	);
+	if (entry.futureDeltas) {
+		const backup = storedState?.backups[String(p.pid)];
+		if (backup) {
+			return hasSameBaseRatings(r, backup.appliedBaseRatings)
+				? {
+						status: "skipped_already_calibrated",
+						reason: "future_overlay_backup",
+						targetRatings,
+					}
+				: {
+						status: "skipped_manual",
+						reason: "future_overlay_post_apply_edit",
+						targetRatings,
+					};
+		}
+		if (r.locked) {
+			return {
+				status: "skipped_locked",
+				reason: "ratings_locked",
+				targetRatings,
+			};
+		}
+		const first = p.ratings?.[0];
+		const baselineVerified =
+			first && hasSameBaseRatings(first, expectedBaseline);
+		const draftYearVerified = p.draft?.year === entry.classYear;
+		const historyVerified =
+			draftYearVerified &&
+			(entry.classYear === 2026
+				? baselineVerified &&
+					entry.growthBaseline !== undefined &&
+					p.ratings?.length === 2 &&
+					p.ratings[1]?.season === 2027 &&
+					r.season === 2027 &&
+					hasSameBaseRatings(r, entry.growthBaseline)
+				: baselineVerified &&
+					p.ratings?.length === 1 &&
+					r.season === entry.classYear);
+		if (!historyVerified) {
+			return {
+				status: "skipped_manual",
+				reason: "future_baseline_or_growth_history_mismatch",
+				targetRatings,
+			};
+		}
+		return {
+			status: hasSameBaseRatings(r, targetRatings)
+				? "skipped_already_calibrated"
+				: "ready",
+			reason:
+				entry.classYear === 2026
+					? "verified_growth_delta_overlay"
+					: "exact_future_baseline",
+			targetRatings,
+		};
+	}
 
 	if (hasSameBaseRatings(r, targetRatings)) {
 		return {
@@ -734,7 +849,7 @@ const summarizePlayers = (
 	bios: Basketball["bios"] | undefined,
 	options?: CalibrationOptions,
 ): CalibrationPreviewResult => {
-	const targetSet = new Set(getCalibratedProspectIds());
+	const targetSet = new Set(getProspectIds(options));
 	const readyByReason: Record<string, number> = {};
 	const items: ProspectCalibrationPreviewItem[] = [];
 
@@ -749,11 +864,11 @@ const summarizePlayers = (
 		if (!p.real || !p.srID || !targetSet.has(p.srID)) {
 			continue;
 		}
-		const entry = getCalibratedProspectEntry(p.srID);
+		const entry = getProspectEntry(p.srID, options);
 		if (!entry) {
 			continue;
 		}
-		if (p.tid !== PLAYER.UNDRAFTED) {
+		if (p.tid !== PLAYER.UNDRAFTED && !entry.futureDeltas) {
 			skippedDrafted += 1;
 			continue;
 		}
@@ -770,6 +885,7 @@ const summarizePlayers = (
 			realDraftRatings,
 			bios,
 			options,
+			state,
 		);
 
 		if (status === "ready") {
@@ -819,7 +935,8 @@ const summarizePlayers = (
 
 	return {
 		summary: {
-			calibrationVersion: DRAFT_PROSPECT_CALIBRATION_VERSION,
+			calibrationVersion:
+				options?.calibrationVersion ?? DRAFT_PROSPECT_CALIBRATION_VERSION,
 			leagueSeason,
 			realDraftRatings,
 			alreadyAppliedVersion: state?.appliedVersion,
@@ -880,7 +997,7 @@ const runApplyCore = async (
 	}
 	adapter.assertContextValid?.();
 
-	const targetSet = new Set(getCalibratedProspectIds());
+	const targetSet = new Set(getProspectIds(options));
 	const players = await adapter.getAllPlayers();
 	const teams = await adapter.getTeams();
 	const startingSeason = adapter.getStartingSeason();
@@ -923,12 +1040,12 @@ const runApplyCore = async (
 		if (!p.real || !p.srID || !targetSet.has(p.srID)) {
 			continue;
 		}
-		if (p.tid !== PLAYER.UNDRAFTED) {
+		const entry = getProspectEntry(p.srID, options);
+		if (!entry || (p.tid !== PLAYER.UNDRAFTED && !entry.futureDeltas)) {
 			continue;
 		}
-		const entry = getCalibratedProspectEntry(p.srID);
 		const rIdx = (p.ratings?.length ?? 0) - 1;
-		if (!entry || rIdx < 0) {
+		if (rIdx < 0) {
 			continue;
 		}
 		const r = p.ratings[rIdx];
@@ -940,6 +1057,7 @@ const runApplyCore = async (
 			realDraftRatings,
 			bios,
 			options,
+			existingState,
 		);
 
 		if (status === "skipped_locked") {
@@ -992,7 +1110,8 @@ const runApplyCore = async (
 			archiveToken: existingState?.archiveToken ?? generateArchiveToken(),
 			leagueFingerprint: existingState?.leagueFingerprint ?? currentFingerprint,
 			lid: existingState?.lid ?? currentLid,
-			appliedVersion: DRAFT_PROSPECT_CALIBRATION_VERSION,
+			appliedVersion:
+				options?.calibrationVersion ?? DRAFT_PROSPECT_CALIBRATION_VERSION,
 			appliedAt: existingState?.appliedAt ?? new Date().toISOString(),
 			realDraftRatings,
 			backups,
@@ -1226,7 +1345,10 @@ const runRollbackCore = async (
 			});
 			continue;
 		}
-		if (p.tid !== PLAYER.UNDRAFTED) {
+		if (
+			p.tid !== PLAYER.UNDRAFTED &&
+			stateToUse.appliedVersion !== FUTURE_DRAFT_CALIBRATION_VERSION
+		) {
 			skippedDraftedPids.push(p.pid);
 			continue;
 		}
@@ -1322,7 +1444,11 @@ const runRollbackCore = async (
 	};
 };
 
-const createIdbAdapter = (ctx: CapturedIdbContext): StorageAdapter => {
+const createIdbAdapter = (
+	ctx: CapturedIdbContext,
+	options?: CalibrationOptions,
+): StorageAdapter => {
+	const metaKey = getCalibrationMetaKey(options);
 	let cachedTeams: any[] | undefined;
 	return {
 		getAllPlayers: () => ctx.cache.players.getAll(),
@@ -1338,7 +1464,7 @@ const createIdbAdapter = (ctx: CapturedIdbContext): StorageAdapter => {
 				: ctx.season,
 		getLid: () => ctx.lid,
 		getState: async () => {
-			const row = await ctx.cache.gameAttributes.get(CALIBRATION_META_KEY);
+			const row = await ctx.cache.gameAttributes.get(metaKey);
 			return row?.value as StoredCalibrationState | undefined;
 		},
 		assertContextValid: () => assertIdbContextStillValid(ctx),
@@ -1357,14 +1483,14 @@ const createIdbAdapter = (ctx: CapturedIdbContext): StorageAdapter => {
 					await ctx.cache.players.putAll(stagedPlayers);
 				}
 				if (nextState === undefined) {
-					await ctx.cache.gameAttributes.delete(CALIBRATION_META_KEY);
-					delete (g as any)[CALIBRATION_META_KEY];
+					await ctx.cache.gameAttributes.delete(metaKey);
+					delete (g as any)[metaKey];
 				} else {
 					await ctx.cache.gameAttributes.put({
-						key: CALIBRATION_META_KEY,
+						key: metaKey,
 						value: nextState,
 					});
-					g.setWithoutSavingToDB(CALIBRATION_META_KEY as any, nextState as any);
+					g.setWithoutSavingToDB(metaKey as any, nextState as any);
 				}
 
 				await ctx.cache.flush(["players", "gameAttributes"], {
@@ -1382,17 +1508,14 @@ const createIdbAdapter = (ctx: CapturedIdbContext): StorageAdapter => {
 							await ctx.cache.players.putAll(preCommitOriginals);
 						}
 						if (preCommitState === undefined) {
-							await ctx.cache.gameAttributes.delete(CALIBRATION_META_KEY);
-							delete (g as any)[CALIBRATION_META_KEY];
+							await ctx.cache.gameAttributes.delete(metaKey);
+							delete (g as any)[metaKey];
 						} else {
 							await ctx.cache.gameAttributes.put({
-								key: CALIBRATION_META_KEY,
+								key: metaKey,
 								value: preCommitState,
 							});
-							g.setWithoutSavingToDB(
-								CALIBRATION_META_KEY as any,
-								preCommitState as any,
-							);
+							g.setWithoutSavingToDB(metaKey as any, preCommitState as any);
 						}
 						await ctx.cache.flush(["players", "gameAttributes"], {
 							league: ctx.leagueDB,
@@ -1416,7 +1539,9 @@ const createIdbAdapter = (ctx: CapturedIdbContext): StorageAdapter => {
 
 const createLeagueObjectAdapter = (
 	leagueObj: LeagueFileLike,
+	options?: CalibrationOptions,
 ): StorageAdapter => {
+	const metaKey = getCalibrationMetaKey(options);
 	const fakeCache: any = {
 		players: {
 			indexGetAll: async (_index: string, range: [number, number]) => {
@@ -1452,7 +1577,7 @@ const createLeagueObjectAdapter = (
 			),
 		getLid: () => undefined,
 		getState: async () =>
-			readGameAttrFromObject(leagueObj.gameAttributes, CALIBRATION_META_KEY) as
+			readGameAttrFromObject(leagueObj.gameAttributes, metaKey) as
 				| StoredCalibrationState
 				| undefined,
 		commitPlayersAndState: async (
@@ -1486,7 +1611,7 @@ const createLeagueObjectAdapter = (
 				}
 				leagueObj.gameAttributes = writeGameAttrOnObject(
 					leagueObj.gameAttributes,
-					CALIBRATION_META_KEY,
+					metaKey,
 					nextState,
 				);
 			} catch (error) {
@@ -1503,7 +1628,7 @@ const createLeagueObjectAdapter = (
 				}
 				leagueObj.gameAttributes = writeGameAttrOnObject(
 					leagueObj.gameAttributes,
-					CALIBRATION_META_KEY,
+					metaKey,
 					preCommitState,
 				);
 				throw error;
@@ -1530,7 +1655,7 @@ export const previewSavedDraftProspectCalibrationInLeague = async (
 	options?: CalibrationOptions,
 ) => {
 	const ctx = captureIdbContext();
-	return runPreviewCore(createIdbAdapter(ctx), options);
+	return runPreviewCore(createIdbAdapter(ctx, options), options);
 };
 
 export const applySavedDraftProspectCalibrationInLeague = async (
@@ -1539,7 +1664,7 @@ export const applySavedDraftProspectCalibrationInLeague = async (
 	const ctx = captureIdbContext();
 	return enqueueCalibrationMutation(ctx.cache, () => {
 		assertIdbContextStillValid(ctx);
-		return runApplyCore(createIdbAdapter(ctx), options);
+		return runApplyCore(createIdbAdapter(ctx, options), options);
 	});
 };
 
@@ -1550,7 +1675,7 @@ export const rollbackSavedDraftProspectCalibrationInLeague = async (
 	const ctx = captureIdbContext();
 	return enqueueCalibrationMutation(ctx.cache, () => {
 		assertIdbContextStillValid(ctx);
-		return runRollbackCore(createIdbAdapter(ctx), manifest, options);
+		return runRollbackCore(createIdbAdapter(ctx, options), manifest, options);
 	});
 };
 
@@ -1561,7 +1686,7 @@ export const previewLeagueObjectDraftCalibration = (
 	options?: CalibrationOptions,
 ) =>
 	withLeagueObjGlobals(leagueObj, () =>
-		runPreviewCore(createLeagueObjectAdapter(leagueObj), options),
+		runPreviewCore(createLeagueObjectAdapter(leagueObj, options), options),
 	);
 
 export const applyLeagueObjectDraftCalibration = (
@@ -1569,7 +1694,7 @@ export const applyLeagueObjectDraftCalibration = (
 	options?: CalibrationOptions,
 ) =>
 	withLeagueObjGlobals(leagueObj, () =>
-		runApplyCore(createLeagueObjectAdapter(leagueObj), options),
+		runApplyCore(createLeagueObjectAdapter(leagueObj, options), options),
 	);
 
 export const rollbackLeagueObjectDraftCalibration = (
@@ -1578,5 +1703,9 @@ export const rollbackLeagueObjectDraftCalibration = (
 	options?: CalibrationOptions,
 ) =>
 	withLeagueObjGlobals(leagueObj, () =>
-		runRollbackCore(createLeagueObjectAdapter(leagueObj), manifest, options),
+		runRollbackCore(
+			createLeagueObjectAdapter(leagueObj, options),
+			manifest,
+			options,
+		),
 	);
