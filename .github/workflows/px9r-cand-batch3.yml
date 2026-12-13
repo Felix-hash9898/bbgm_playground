@@ -1,11 +1,6 @@
 name: "PX9r Final Verification Batch 3 (Persistence Ablation, Multi-Seed & GameSim v2)"
 
 on:
-  push:
-    branches: [research/px9r-cand-20261213]
-    paths:
-      - .github/workflows/px9r-cand-batch3.yml
-      - analysis/player-aging-calibration/cloud/px9r_cand/patch_cand.mjs
   workflow_dispatch:
 
 permissions:

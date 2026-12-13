@@ -96,13 +96,145 @@ const developPX = (
 	for (const key of ["hgt", ...P.skills, ...PHYS_KEYS] as RatingKey[]) {
 		before[key] = ratings[key];
 	}
+	const CAND_CFG = {
+	"cStart": 99,
+	"cPhysShift": null,
+	"cPhysSdMult": 1,
+	"cPhysCorr": 0,
+	"cPhysDCorr": 0,
+	"cSigmaMult": 1,
+	"cAShift": 0,
+	"cRhoFloor": null,
+	"cRhoShift": 0,
+	"cTauMult": 1,
+	"cPhysLinkScalar": 0,
+	"bStart": 31,
+	"tpExempt": true,
+	"bPhysShift": {
+		"stre": -0.08,
+		"spd": -0.22,
+		"jmp": -0.18,
+		"endu": -0.2
+	},
+	"bPhysSdMult": 1.32,
+	"bPhysCorr": 0.75,
+	"bPhysDCorr": 0.65,
+	"bRhoFloor": 0.02,
+	"bRhoShift": 0.1,
+	"bTauMult": 1.3,
+	"bPhysLink": {
+		"ins": 0.187,
+		"dnk": 0.289,
+		"ft": 0.034,
+		"fg": 0.153,
+		"tp": 0,
+		"oiq": 0.051,
+		"diq": 0.17,
+		"drb": 0.153,
+		"pss": 0.102,
+		"reb": 0.187
+	},
+	"useFrailty": true,
+	"persistAr": 0.78,
+	"persistPhys": 0.8,
+	"persistDCorr": 0,
+	"persistSkillVec": {
+		"ins": 0.35,
+		"dnk": 0.45,
+		"ft": 0.05,
+		"fg": 0.28,
+		"tp": 0,
+		"oiq": 0.08,
+		"diq": 0.25,
+		"drb": 0.25,
+		"pss": 0.18,
+		"reb": 0.3
+	},
+	"aPhysSlope": {
+		"stre": 0.55,
+		"spd": 1.15,
+		"jmp": 1.05,
+		"endu": 1.05
+	},
+	"aPhysCap": 8,
+	"aPhysSdMult": 1.25,
+	"aRhoFloor38": 0.15,
+	"aRhoSlope": {
+		"ins": 0.3,
+		"dnk": 0.4,
+		"ft": 0.12,
+		"fg": 0.25,
+		"tp": 0.12,
+		"oiq": 0.2,
+		"diq": 0.28,
+		"drb": 0.28,
+		"pss": 0.2,
+		"reb": 0.24
+	},
+	"aRhoCap": 8,
+	"aTauMult38": 1.15,
+	"aLearn38Mult": 0.6
+} as const;
+	const inC = age >= CAND_CFG.cStart && age <= 29;
+	const inB = age >= CAND_CFG.bStart;
+	const inA = age >= 38;
+	let fPos = 0;
+	if (inB && (CAND_CFG.useFrailty || CAND_CFG.persistAr > 0)) {
+		const eps = clip3(random.realGauss(0, 1));
+		if (CAND_CFG.persistAr > 0) {
+			const prevF = ratings.agingFrailty;
+			const f =
+				prevF === undefined
+					? eps
+					: CAND_CFG.persistAr * prevF +
+						Math.sqrt(1 - CAND_CFG.persistAr * CAND_CFG.persistAr) * eps;
+			ratings.agingFrailty = f;
+			fPos = Math.max(0, f);
+		} else {
+			fPos = Math.max(0, eps);
+		}
+	}
+	const needComm =
+		(inB && (CAND_CFG.bPhysCorr > 0 || CAND_CFG.bPhysDCorr > 0)) ||
+		(inC && (CAND_CFG.cPhysCorr > 0 || CAND_CFG.cPhysDCorr > 0));
+	const zPhysComm = needComm ? clip3(random.realGauss(0, 1)) : 0;
 	for (const key of PHYS_KEYS) {
 		let m = interp(age, P.phys[key]!.mean);
+		let sd = interp(age, P.phys[key]!.sd);
+		if (inC) {
+			if (CAND_CFG.cPhysShift) {
+				m += (CAND_CFG.cPhysShift as Record<string, number>)[key] ?? 0;
+			}
+			sd *= CAND_CFG.cPhysSdMult;
+		}
+		if (inB) {
+			if (CAND_CFG.bPhysShift) {
+				m += (CAND_CFG.bPhysShift as Record<string, number>)[key] ?? 0;
+			}
+			sd *= CAND_CFG.bPhysSdMult;
+			if (CAND_CFG.persistPhys > 0 && fPos > 0) {
+				m -= CAND_CFG.persistPhys * fPos;
+			}
+		}
+		if (inA) {
+			if (CAND_CFG.aPhysSlope) {
+				const k38 = Math.min(CAND_CFG.aPhysCap, age - 37);
+				m -= k38 * ((CAND_CFG.aPhysSlope as Record<string, number>)[key] ?? 0);
+			}
+			sd *= CAND_CFG.aPhysSdMult;
+		}
 		m *= 1 + (m > 0 ? 1 : -1) * ce;
-		const x =
-			ratings[key] +
-			m +
-			interp(age, P.phys[key]!.sd) * clip3(random.realGauss(0, 1));
+		let z = clip3(random.realGauss(0, 1));
+		if (inC && CAND_CFG.cPhysCorr > 0) {
+			z =
+				CAND_CFG.cPhysCorr * zPhysComm +
+				Math.sqrt(1 - CAND_CFG.cPhysCorr * CAND_CFG.cPhysCorr) * z;
+		} else if (inB && CAND_CFG.bPhysCorr > 0) {
+			z =
+				CAND_CFG.bPhysCorr * zPhysComm +
+				Math.sqrt(1 - CAND_CFG.bPhysCorr * CAND_CFG.bPhysCorr) * z;
+		}
+		const x = ratings[key] + m + sd * z;
 		ratings[key] = limitRating(Math.floor(x + Math.random()));
 	}
 	const eta = interp(age, P.eta);
@@ -112,7 +244,22 @@ const developPX = (
 	const M = Math.exp(
 		eta * Math.min(mc, Math.max(-mc, random.realGauss(0, 1))) - (eta * eta) / 2,
 	);
-	const d = clip3(random.realGauss(0, 1));
+	let d = clip3(random.realGauss(0, 1));
+	if (inC && CAND_CFG.cPhysDCorr > 0) {
+		d =
+			-CAND_CFG.cPhysDCorr * zPhysComm +
+			Math.sqrt(1 - CAND_CFG.cPhysDCorr * CAND_CFG.cPhysDCorr) * d;
+	}
+	if (inB && CAND_CFG.bPhysDCorr > 0) {
+		d =
+			-CAND_CFG.bPhysDCorr * zPhysComm +
+			Math.sqrt(1 - CAND_CFG.bPhysDCorr * CAND_CFG.bPhysDCorr) * d;
+	}
+	if (inB && CAND_CFG.persistDCorr > 0 && fPos > 0) {
+		d =
+			CAND_CFG.persistDCorr * fPos +
+			Math.sqrt(1 - CAND_CFG.persistDCorr * CAND_CFG.persistDCorr) * d;
+	}
 	const g: number[] = [];
 	for (let i = 0; i < P.ngroups; i++) {
 		g.push(clip3(random.realGauss(0, 1)));
@@ -162,10 +309,10 @@ const developPX = (
 		let L =
 			Math.max(
 				0,
-				interp(age, P.a[key]!) +
+				(interp(age, P.a[key]!) + (inC ? CAND_CFG.cAShift : 0)) +
 					sh +
 					(P.found_steady ? 0 : shF) +
-					interp(age, P.sigma[key]!) * e,
+					(interp(age, P.sigma[key]!) * (inC ? CAND_CFG.cSigmaMult : 1)) * e,
 			) *
 			M *
 			(1 + ce);
@@ -183,11 +330,57 @@ const developPX = (
 				interp(age, P.lcap) *
 				(key === "oiq" || key === "diq" ? (P.iq_cap_scale ?? 1.2) : 1);
 			L = cap * Math.tanh(L / cap);
+		if (inA && CAND_CFG.aLearn38Mult !== 1) {
+			L *= CAND_CFG.aLearn38Mult;
+		}
 		}
 		const v = mu * d + Math.sqrt(1 - mu * mu) * clip3(random.realGauss(0, 1));
-		let R =
-			Math.max(0, interp(age, P.rho[key]!) + interp(age, P.tau[key]!) * v) *
-			(1 - ce);
+		let rhoVal = interp(age, P.rho[key]!);
+		let tauVal = interp(age, P.tau[key]!);
+		if (inC) {
+			rhoVal += CAND_CFG.cRhoShift;
+			if (CAND_CFG.cRhoFloor !== null) {
+				rhoVal = Math.max(rhoVal, CAND_CFG.cRhoFloor);
+			}
+			tauVal *= CAND_CFG.cTauMult;
+		}
+		if (inB && !(CAND_CFG.tpExempt && key === "tp")) {
+			rhoVal += CAND_CFG.bRhoShift;
+			if (CAND_CFG.bRhoFloor !== null) {
+				rhoVal = Math.max(rhoVal, CAND_CFG.bRhoFloor);
+			}
+			tauVal *= CAND_CFG.bTauMult;
+		} else if (inB && CAND_CFG.tpExempt && key === "tp") {
+			tauVal *= CAND_CFG.bTauMult;
+		}
+		if (inA) {
+			if (CAND_CFG.aRhoSlope) {
+				const k38 = Math.min(CAND_CFG.aRhoCap, age - 37);
+				rhoVal += k38 * ((CAND_CFG.aRhoSlope as Record<string, number>)[key] ?? 0);
+			}
+			if (CAND_CFG.aRhoFloor38 !== null) {
+				rhoVal = Math.max(rhoVal, CAND_CFG.aRhoFloor38);
+			}
+			tauVal *= CAND_CFG.aTauMult38;
+		}
+		let R = Math.max(0, rhoVal + tauVal * v) * (1 - ce);
+		if (inB && CAND_CFG.bPhysLink) {
+			const dpAvg =
+				(ratings.spd - before.spd! + ratings.jmp - before.jmp! + ratings.endu - before.endu!) /
+				3;
+			R +=
+				((CAND_CFG.bPhysLink as Record<string, number>)[key] ?? 0) *
+				Math.max(0, -dpAvg);
+		}
+		if (inC && CAND_CFG.cPhysLinkScalar > 0) {
+			const dpAvg =
+				(ratings.spd - before.spd! + ratings.jmp - before.jmp! + ratings.endu - before.endu!) /
+				3;
+			R += CAND_CFG.cPhysLinkScalar * Math.max(0, -dpAvg);
+		}
+		if (inB && CAND_CFG.persistSkillVec && fPos > 0) {
+			R += fPos * ((CAND_CFG.persistSkillVec as Record<string, number>)[key] ?? 0);
+		}
 		const pl = P.phys_link?.[key];
 		if (pl) {
 			const dp =
