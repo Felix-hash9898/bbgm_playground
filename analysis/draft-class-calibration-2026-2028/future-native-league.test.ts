@@ -279,6 +279,26 @@ const snapshot = async (season: number) => {
 	};
 };
 
+const careerRecord = (p: any) => ({
+	srID: p.srID,
+	draftYear: p.draft?.year,
+	tid: p.tid,
+	retiredYear: p.retiredYear ?? null,
+	ratings: p.ratings.map((r: any) => ({
+		season: r.season,
+		ovr: r.ovr,
+		pot: r.pot,
+	})),
+	stats: (p.stats ?? [])
+		.filter((s: any) => !s.playoffs && s.season >= 2027)
+		.map((s: any) => ({
+			season: s.season,
+			gp: s.gp ?? 0,
+			min: s.min ?? 0,
+			pts: s.pts ?? 0,
+		})),
+});
+
 it.skipIf(!RUN)(
 	`runs a native ${YEARS}-season 30-team league; arm=${ARM}, seed=${SEED}`,
 	async () => {
@@ -429,6 +449,11 @@ it.skipIf(!RUN)(
 		const pruneTimer = setInterval(prune, 2000);
 		const snapshots: any[] = [];
 		const timings: any[] = [];
+		// Long-running league sims may purge retired players. Archive candidate
+		// rows after each season so the final output retains all 159 opening targets.
+		const careerArchive = new Map(
+			openingCandidates.map((p: any) => [p.srID, careerRecord(p)]),
+		);
 		seedRandom(2000 + SEED);
 		for (let year = 0; year < YEARS; year++) {
 			const target = g.get("season") + 1;
@@ -446,6 +471,11 @@ it.skipIf(!RUN)(
 				Number(process.env.FUTURE_NATIVE_SEASON_TIMEOUT_MS ?? 40 * 60_000),
 			);
 			snapshots.push(await snapshot(target));
+			for (const p of await idb.cache.players.getAll()) {
+				if (p.srID && TARGETS.has(p.srID)) {
+					careerArchive.set(p.srID, careerRecord(p));
+				}
+			}
 			for (const store of [
 				"games",
 				"events",
@@ -473,29 +503,8 @@ it.skipIf(!RUN)(
 		}
 		clearInterval(pruneTimer);
 		await idb.cache.flush();
-		const players = await idb.cache.players.getAll();
 		const teamStats = await idb.league.getAll("teamStats");
-		const careers = players
-			.filter((p: any) => p.srID && TARGETS.has(p.srID))
-			.map((p: any) => ({
-				srID: p.srID,
-				draftYear: p.draft?.year,
-				tid: p.tid,
-				retiredYear: p.retiredYear ?? null,
-				ratings: p.ratings.map((r: any) => ({
-					season: r.season,
-					ovr: r.ovr,
-					pot: r.pot,
-				})),
-				stats: (p.stats ?? [])
-					.filter((s: any) => !s.playoffs && s.season >= 2027)
-					.map((s: any) => ({
-						season: s.season,
-						gp: s.gp ?? 0,
-						min: s.min ?? 0,
-						pts: s.pts ?? 0,
-					})),
-			}));
+		const careers = [...careerArchive.values()];
 		const output = {
 			arm: ARM,
 			seed: SEED,
