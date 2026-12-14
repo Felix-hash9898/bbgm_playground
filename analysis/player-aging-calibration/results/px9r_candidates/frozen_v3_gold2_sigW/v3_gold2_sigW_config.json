@@ -1,0 +1,164 @@
+{
+  "name": "V3_gold2_sigW",
+  "baseline": "PX9r_MAIN (growth-g9-final-20261210)",
+  "batch_validated": "Batch 6 (run 49177078148, 2026-12-13)",
+  "params": {
+    "yPhysBoost": {
+      "endu": 0.16,
+      "stre": 0.04
+    },
+    "yPhysWeights": [
+      0,
+      0.0,
+      0.35,
+      0.85,
+      1.0,
+      0.5,
+      0
+    ],
+    "yEtaBoost": 0.09,
+    "yEtaWeights": [
+      0,
+      0.2,
+      0.85,
+      1.0,
+      0.5,
+      0
+    ],
+    "yIqBoost": 0.22,
+    "yIqWeights": [
+      0,
+      0.2,
+      0.85,
+      1.0,
+      0.4,
+      0
+    ],
+    "ySigMult": 1.38,
+    "ySigWeights": [
+      0,
+      0.35,
+      1.0,
+      0.9,
+      0.4,
+      0
+    ],
+    "rectScaleFrac": 0.96,
+    "iqHi": 1.75,
+    "yLcapStart": 24,
+    "yLcapMult": 1.22,
+    "ovrRelief": 0.85,
+    "reliefFloor": true,
+    "sigCenter": 58.0,
+    "sigScale": 2.2,
+    "mStart": 25,
+    "mPhysStart": 29,
+    "mPhysRel": true,
+    "mPhysRelFloor": 0.35,
+    "mTauRel": true,
+    "mTauRelFloor": 0.15,
+    "mTpExempt": true,
+    "mRhoFloor": 0.36,
+    "mIqRhoFloor": 0.09,
+    "mRhoShift": {
+      "ins": 0.72,
+      "dnk": 0.76,
+      "ft": 0.56,
+      "fg": 0.64,
+      "tp": 0.12,
+      "oiq": 0.26,
+      "diq": 0.36,
+      "drb": 0.74,
+      "pss": 0.72,
+      "reb": 0.64
+    },
+    "mTauMult": 2.05,
+    "mPhysShift": {
+      "stre": -0.15,
+      "spd": -0.34,
+      "jmp": -0.34,
+      "endu": -0.24
+    },
+    "mPhysSdMult": 1.32,
+    "bStart": 31,
+    "tpExempt": true,
+    "bRamp": 2,
+    "bRhoFloor": {
+      "ins": 0.12,
+      "dnk": 0.24,
+      "ft": 0.16,
+      "fg": 0.22,
+      "tp": 0.02,
+      "oiq": 0.02,
+      "diq": 0.1,
+      "drb": 0.14,
+      "pss": 0.12,
+      "reb": 0.1
+    },
+    "bRhoShift": {
+      "ins": 0.06,
+      "dnk": 0.12,
+      "ft": 0.08,
+      "fg": 0.1,
+      "tp": 0.02,
+      "oiq": 0.02,
+      "diq": 0.06,
+      "drb": 0.07,
+      "pss": 0.05,
+      "reb": 0.05
+    },
+    "bPhysShift": {
+      "stre": -0.28,
+      "spd": -0.74,
+      "jmp": -0.74,
+      "endu": -0.58
+    },
+    "bPhysRamp": {
+      "stre": 0.08,
+      "spd": 0.2,
+      "jmp": 0.2,
+      "endu": 0.16
+    },
+    "bRampCap": 6,
+    "bPhysCorr": 0.78,
+    "bPhysSdMult": 1.38,
+    "bPhysDCorr": 0.56,
+    "bPhysLink": {
+      "ins": 0.1,
+      "dnk": 0.36,
+      "ft": 0.0,
+      "fg": 0.06,
+      "tp": 0,
+      "oiq": 0.0,
+      "diq": 0.14,
+      "drb": 0.1,
+      "pss": 0.06,
+      "reb": 0.06
+    },
+    "bTauMult": 1.25,
+    "aPhysSlope": {
+      "stre": 1.05,
+      "spd": 2.35,
+      "jmp": 2.25,
+      "endu": 1.95
+    },
+    "aPhysCap": 10,
+    "aPhysSdMult": 1.35,
+    "aRhoFloor38": 0.22,
+    "aRhoSlope": {
+      "ins": 0.24,
+      "dnk": 0.45,
+      "ft": 0.16,
+      "fg": 0.22,
+      "tp": 0.12,
+      "oiq": 0.14,
+      "diq": 0.22,
+      "drb": 0.22,
+      "pss": 0.14,
+      "reb": 0.18
+    },
+    "aRhoCap": 8,
+    "aTauMult38": 1.22,
+    "aLearn38Mult": 0.48
+  }
+}
