@@ -13,8 +13,8 @@ import pandas as pd
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import audit_comprehensive as ac
 
-ALL_DIRS = ("/tmp/px9r-diag-data", "/tmp/px9r-cand-data", "/tmp/px9r-cand2-data", "/tmp/px9r-cand3-data", "/tmp/px9r-cand4-data", "/tmp/px9r-cand5-data")
-ARMS = ["PX9r_MAIN", "OLD_MAIN", "AB_S3v2", "AB_P2v2", "V3_physA2", "V3_mod", "V3_clean2", "V3_gold1", "V3_gold2"]
+ALL_DIRS = ("/tmp/px9r-diag-data", "/tmp/px9r-cand-data", "/tmp/px9r-cand2-data", "/tmp/px9r-cand3-data", "/tmp/px9r-cand4-data", "/tmp/px9r-cand5-data", "/tmp/px9r-cand6-data")
+ARMS = ["PX9r_MAIN", "OLD_MAIN", "AB_S3v2", "AB_P2v2", "V3_physA2", "V3_mod", "V3_clean2", "V3_gold1", "V3_gold2", "Gold2_NoRelRaw", "Gold2_NoRel58", "V3_gold2_sig20", "V3_gold2_sigW"]
 RATINGS15 = ["hgt", "stre", "spd", "jmp", "endu", "ins", "dnk", "ft", "fg", "tp", "oiq", "diq", "drb", "pss", "reb"]
 
 CELLS_3 = {("real", 2026, 202637, 20), ("real", 2026, 202673, 20), ("random", 2026, 37, 20)}
@@ -34,7 +34,7 @@ def load_all_with_r15():
     nba = ac.load_nba_g9()
     p_rows, t_rows = [], []
     seen = set()
-    all_cells = CELLS_3 | CELLS_6_V3
+    all_cells = CELLS_3 | CELLS_6_V3 | {("real", 2026, 202691, 20), ("random", 2026, 91, 20)}
     for ddir in ALL_DIRS:
         if not os.path.exists(ddir):
             continue
